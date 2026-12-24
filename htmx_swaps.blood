@@ -1,0 +1,67 @@
+namespace html_dsl
+
+@derive(Copy)
+pub enum HxSwap { InnerHtml, OuterHtml, TextContent, BeforeBegin, AfterBegin, BeforeEnd, AfterEnd, Delete, None }
+
+pub fn HxSwap.value(mode: HxSwap) -> str {
+    match mode {
+        .InnerHtml => "innerHTML"
+        .OuterHtml => "outerHTML"
+        .TextContent => "textContent"
+        .BeforeBegin => "beforebegin"
+        .AfterBegin => "afterbegin"
+        .BeforeEnd => "beforeend"
+        .AfterEnd => "afterend"
+        .Delete => "delete"
+        .None => "none"
+    }
+}
+
+@derive(Copy)
+pub enum HxEdge { Top, Bottom }
+pub struct HxPosition { edge: HxEdge, target: Option<str> = .None }
+pub struct HxSwapOptions {
+    mode: HxSwap
+    swap_ms: Option<u64> = .None
+    settle_ms: Option<u64> = .None
+    transition: Option<bool> = .None
+    scroll: Option<HxPosition> = .None
+    show: Option<HxPosition> = .None
+    focus_scroll: Option<bool> = .None
+    ignore_title: Option<bool> = .None
+}
+
+priv fn hx_bool(b: bool) -> str { if b { "true" } else { "false" } }
+
+priv fn hx_time(mut out: str, label: str, ms: u64) {
+    out.push(label)
+    std.text.push_u64(mut out, ms)
+    out.push("ms")
+}
+
+priv fn hx_position(mut out: str, key: str, position: HxPosition) -> bool {
+    out.push(key)
+    if position.target is .Some(s) {
+        if !hx_text(s) || s.contains(" ") || s.contains(":") || s.contains(",") { return false }
+        out.push(s)
+        out.push(":")
+    }
+    out.push(match position.edge { .Top => "top", .Bottom => "bottom" })
+    true
+}
+
+pub fn Attrs.hx_swap(move a: Attrs, mode: HxSwap) -> Attrs {
+    hx(move a, "hx-swap", mode.value())
+}
+
+pub fn Attrs.hx_swap_with(move a: Attrs, options: HxSwapOptions) -> Attrs {
+    let out = options.mode.value()
+    if options.swap_ms is .Some(n) { hx_time(mut out, " swap:", n) }
+    if options.settle_ms is .Some(n) { hx_time(mut out, " settle:", n) }
+    if options.transition is .Some(b) { out.push(" transition:"); out.push(hx_bool(b)) }
+    if options.scroll is .Some(p) && !hx_position(mut out, " scroll:", p) { return hx_bad(move a) }
+    if options.show is .Some(p) && !hx_position(mut out, " show:", p) { return hx_bad(move a) }
+    if options.focus_scroll is .Some(b) { out.push(" focus-scroll:"); out.push(hx_bool(b)) }
+    if options.ignore_title is .Some(b) { out.push(" ignoreTitle:"); out.push(hx_bool(b)) }
+    hx(move a, "hx-swap", move out)
+}

@@ -81,7 +81,7 @@
   {"tag": "ruby", "family": "text", "syntax": "normal", "status": "supported", "children": "callback", "calls": ["ruby"], "options": "Attrs", "required": "", "evidence": "ruby", "generate": true},
   {"tag": "s", "family": "text", "syntax": "normal", "status": "supported", "children": "text or callback", "calls": ["s", "s_block"], "options": "Attrs", "required": "", "evidence": "s", "generate": true},
   {"tag": "samp", "family": "text", "syntax": "normal", "status": "supported", "children": "text or callback", "calls": ["samp", "samp_block"], "options": "Attrs", "required": "", "evidence": "samp", "generate": true},
-  {"tag": "script", "family": "excluded", "syntax": "raw text", "status": "restricted", "reason": "Executable script and raw text"},
+  {"tag": "script", "family": "external", "syntax": "raw text", "status": "supported", "calls": ["external_script"], "children": "external only", "options": "ExternalScript", "required": "src", "evidence": "script"},
   {"tag": "search", "family": "group", "syntax": "normal", "status": "supported", "children": "callback", "calls": ["search"], "options": "Attrs", "required": "", "evidence": "search", "generate": true},
   {"tag": "section", "family": "core", "syntax": "normal", "status": "supported", "children": "callback", "calls": ["section"], "options": "Attrs", "required": "", "evidence": "section"},
   {"tag": "select", "family": "control", "syntax": "normal", "status": "supported", "children": "callback", "calls": ["select"], "options": "Select", "required": "", "evidence": "select"},

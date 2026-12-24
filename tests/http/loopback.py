@@ -85,7 +85,7 @@ def stop(signum, frame):
     raise SystemExit(128 + signum)
 
 
-def run(server):
+def run(server, check=verify):
     if not __debug__:
         raise RuntimeError("loopback checks require Python assertions")
     for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
@@ -98,7 +98,7 @@ def run(server):
             match = re.fullmatch(rb"http://127\.0\.0\.1:(\d+)\n", line)
             if not match:
                 raise RuntimeError(f"server startup failed: {line!r}")
-            verify(int(match[1]))
+            check(int(match[1]))
         finally:
             proc.terminate()
             try:

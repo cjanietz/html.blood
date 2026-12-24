@@ -49,3 +49,13 @@ pub fn Builder.link_resource(mut h: Builder, resource: Resource) {
     referrer(mut items, resource.referrerpolicy)
     void_element(mut h, "link", items)
 }
+
+/// Only use application-selected executable resources. No inline content.
+pub struct ExternalScript {
+    src: str
+    integrity: Option<str> = .None
+    crossorigin: Option<CrossOrigin> = .None
+    nonce: Option<str> = .None
+    deferred: bool = false
+    asynchronous: bool = false
+}

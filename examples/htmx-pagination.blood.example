@@ -1,0 +1,8 @@
+namespace client
+
+test "htmx pagination" {
+    let result = html_dsl.fragment { h =>
+        h.link(.{ href: "/tasks?page=2", attrs: html_dsl.Attrs.new().hx_get("/tasks?page=2").hx_target(.Id("tasks")).hx_swap(.OuterHtml) }, "Next")
+    }
+    assert result is .Ok(v) && v.read() == "<a hx-get=\"/tasks?page=2\" hx-target=\"#tasks\" hx-swap=\"outerHTML\" href=\"/tasks?page=2\">Next</a>"
+}

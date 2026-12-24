@@ -1,0 +1,8 @@
+namespace client
+
+test "htmx inline-edit" {
+    let result = html_dsl.fragment { h =>
+        h.form(.{ attrs: html_dsl.Attrs.new().hx_patch("/tasks/1").hx_target(.Closest("li")).hx_swap(.OuterHtml), method: .Some(.Post), action: .Some("/tasks/1/edit") }) { h => h.input("edit", .Text, .{ name: .Some("title"), value: .Some("A&B") }); h.button("Save") }
+    }
+    assert result is .Ok(v) && v.read() == "<form hx-patch=\"/tasks/1\" hx-target=\"closest li\" hx-swap=\"outerHTML\" method=\"post\" action=\"/tasks/1/edit\"><input id=\"edit\" type=\"text\" name=\"title\" value=\"A&amp;B\"><button>Save</button></form>"
+}

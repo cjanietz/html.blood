@@ -1,8 +1,8 @@
 # HTML element coverage
 
-The [pinned inventory](../tools/README.md) contains 113 HTML names. The original 40 include the automatic root. M4 adds 62 names. Four are deferred and seven are restricted.
+The [pinned inventory](../tools/README.md) contains 113 HTML names. The original 40 include the automatic root. M4 adds 62 names. M9 adds external script only. Four are deferred and six are restricted.
 
-Supported names: 102. Public call forms: 157. These counts measure API coverage, not source coverage.
+Supported names: 103. Public call forms: 158. These counts measure API coverage, not source coverage.
 
 See [call conventions](elements.md), [attribute order](attributes.md) and [security](security.md). Each supported row has a case keyed by tag in [the external fixture](../tests/element-forms.blood.example).
 
@@ -90,7 +90,7 @@ See [call conventions](elements.md), [attribute order](attributes.md) and [secur
 | ruby | supported | `ruby` | callback | Attrs | - |
 | s | supported | `s`, `s_block` | text or callback | Attrs | - |
 | samp | supported | `samp`, `samp_block` | text or callback | Attrs | - |
-| script | restricted | Executable script and raw text | - | - | - |
+| script | supported | `external_script` | external only | ExternalScript | src |
 | search | supported | `search` | callback | Attrs | - |
 | section | supported | `section` | callback | Attrs | - |
 | select | supported | `select` | callback | Select | - |

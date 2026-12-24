@@ -41,7 +41,7 @@ Expect 86 package tests in each build, one version client test, results for
 E01 through E24, five rendering client passes and six rendering rejections.
 The DSL adds eight named client examples, a separate passing control
 and 19 compiler rejections. The additional element suite runs six examples,
-a fixture covering all 157 call forms and 36 rejection checks. Expected rejections count as successful
+a fixture covering all 158 call forms and 36 rejection checks. Expected rejections count as successful
 checks only when the matching compiler diagnostic is present.
 A cached result can report `executed=0` with `passed=1`. The client script
 copies the library into a temporary workspace beside a client with `caps: []`
@@ -198,3 +198,40 @@ unrelated compiler error or changed lock fails verification. If the cache
 is absent, run fetch. If the lock differs, inspect the fixture manifests
 and compiler version before updating it. Use [the server guide](http-server.md)
 to inspect a route independently. No tests require a public listener.
+
+## HTMX core
+
+Run `python3 -B tools/htmx.py`, `sh tests/htmx-consumer.sh` and
+`sh tests/htmx-rejections.sh` for offline coverage, isolated empty-grant
+clients and diagnostic checks. Pass `vocabulary` to the consumer runner
+for just the public option fixture. A coverage row stays deferred until
+its client has independent expected output. Use `python3 -B tools/htmx.py --write`
+to refresh the guide after reviewing the inventory. No HTTP cache or runtime
+asset is needed by these steps.
+
+## HTMX integration
+
+CI splits the core, HTTP and browser jobs on pull requests and main pushes.
+Reproduce HTTP checks with the three commands above followed by
+`sh tests/htmx-http.sh`. This compiles eight selected checks in both builds,
+including the event example. The native application serves a local fixture
+in this job. The loopback supervisor also exercises assertion failure,
+request timeout and termination. Startup waits five seconds and termination
+escalates to a kill after two seconds.
+
+The browser job runs these commands in a separate checkout.
+
+```sh
+sh tests/http.sh fetch
+sh tests/htmx-browser.sh fetch
+sh tests/htmx-browser.sh test
+```
+
+Preparation uses Python 3, venv, pip, curl and network access. The runner
+checks the runtime digest before serving it. Chromium uses fresh contexts,
+blocks off-origin requests and exercises the [task flow](htmx.md) and
+compiled examples on loopback. Test-only routes handle example submissions
+and inspect a known multipart fixture. Controlled delays and HTTP failures
+are injected by the browser tests. The standalone server excludes these
+routes. Browser launch, actions and navigation use timeouts. CI limits the
+browser test step to five minutes. Scheduled jobs also record timings.

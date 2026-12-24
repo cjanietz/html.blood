@@ -1,0 +1,99 @@
+namespace html_dsl_http
+
+pub struct HxMetadata {
+    requested: Option<bool> = .None
+    boosted: Option<bool> = .None
+    restore: Option<bool> = .None
+    current_url: Option<str> = .None
+    prompt: Option<str> = .None
+    target: Option<str> = .None
+    trigger: Option<str> = .None
+    trigger_name: Option<str> = .None
+}
+
+@derive(Copy)
+pub enum HxError { InvalidRequest, Duplicate, InvalidHeader, Conflict, UnsafeUrl }
+
+priv fn flag_field(mut slot: Option<bool>, value: str) -> bool {
+    if slot is .Some(_) { return false }
+    if value.eq_ignore_ascii_case("true") { slot = .Some(true); return true }
+    if value.eq_ignore_ascii_case("false") { slot = .Some(false); return true }
+    false
+}
+
+priv fn text_field(mut slot: Option<str>, value: str) -> bool {
+    if slot is .Some(_) { return false }
+    slot = .Some(value.clone())
+    true
+}
+
+/// Read only the parsed header span. Result strings outlive the receive buffer.
+pub fn inspect_hx(head: http.RequestHead, rx: [u8]) -> Result<HxMetadata, HxError> {
+    let begin = head.headers.off.to_u64()
+    let end = begin + head.headers.len.to_u64()
+    if end > rx.len() { return .Err(.InvalidRequest) }
+    let fields = HxMetadata {}
+    let at = begin
+    while at < end {
+        let lf = rx.find_byte(at, end, 10)
+        let raw = rx[at..lf]
+        at = lf + 1
+        if raw.len() < 3 || !raw.eq_ignore_ascii_case(0, 3, "hx-") { continue }
+        let stop = if raw[raw.len()-1] == 13 { raw.len()-1 } else { raw.len() }
+        let colon = raw.find_byte(0, stop, ':')
+        if colon == stop { return .Err(.InvalidRequest) }
+        let name = std.text.ascii_lower_str(std.text.from_utf8_lossy(raw[0..colon]))
+        let value = try { std.text.from_utf8_slice(std.bytes.trim_ascii(raw[colon+1..stop]))? }
+            catch { std.Malformed { .. } => return .Err(.InvalidRequest) }
+        let valid = match name {
+            "hx-request" => flag_field(mut fields.requested, value)
+            "hx-boosted" => flag_field(mut fields.boosted, value)
+            "hx-history-restore-request" => flag_field(mut fields.restore, value)
+            "hx-current-url" => text_field(mut fields.current_url, value)
+            "hx-prompt" => text_field(mut fields.prompt, value)
+            "hx-target" => text_field(mut fields.target, value)
+            "hx-trigger" => text_field(mut fields.trigger, value)
+            "hx-trigger-name" => text_field(mut fields.trigger_name, value)
+            _ => true
+        }
+        if !valid { return .Err(.InvalidRequest) }
+    }
+    .Ok(move fields)
+}
+
+pub fn wants_fragment(metadata: Result<HxMetadata, HxError>) -> bool {
+    metadata is .Ok(v) && v.requested is .Some(true) && !(v.restore is .Some(true))
+}
+
+/// Include both representation decisions without discarding existing Vary keys.
+pub fn vary_hx(move r: http.Response) -> http.Response {
+    let vary = ""
+    let requested = false
+    let history = false
+    for line in r.headers.split("\r\n") {
+        if line.len() == 0 { continue }
+        let pair = std.text.split_once(line, ":") ?? continue
+        if !pair.before.eq_ignore_ascii_case("vary") { continue }
+        for item in pair.after.split(",") {
+            let key = std.text.trim(item)
+            if key == "*" { return r.with_header("Vary", "*") }
+            if key.eq_ignore_ascii_case("HX-Request") {
+                if requested { continue }
+                requested = true
+            }
+            if key.eq_ignore_ascii_case("HX-History-Restore-Request") {
+                if history { continue }
+                history = true
+            }
+            if key.len() == 0 { continue }
+            if vary.len() > 0 { vary.push(", ") }
+            vary.push(key)
+        }
+    }
+    if !requested {
+        if vary.len() > 0 { vary.push(", ") }
+        vary.push("HX-Request")
+    }
+    if !history { vary.push(", HX-History-Restore-Request") }
+    r.with_header("Vary", vary)
+}

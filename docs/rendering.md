@@ -80,3 +80,7 @@ cover InvalidAttributeName and UnsupportedAttribute. See [URL tests](../tests/ur
 for UnsafeUrl and [element cases](../tests/element_tests.blood) for InvalidContext,
 InvalidElementName and UnsupportedElement. The private byte conversion test
 in [builder](../builder.blood) covers InvalidEncoding.
+
+[External scripts](elements.md#external-scripts) require an explicit call.
+The renderer writes a validated opening tag and an immediate closing tag.
+It never fetches a source, inserts a runtime automatically or accepts inline code.

@@ -8,7 +8,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFERRED = set("area map picture selectedcontent".split())
-RESTRICTED = set("base embed iframe noscript object script style".split())
+RESTRICTED = set("base embed iframe noscript object style".split())
 DIGEST = "7e25cc37cafa07c8c0a4c170a83e42f0744181ab26a71c12d384ffd50ea8e66f"
 
 
@@ -43,7 +43,7 @@ def inventory():
             seen.add(call)
     families = Counter(row["family"] for row in rows)
     require(families == dict(core=40, group=10, text=22, table=10, interactive=5,
-                             media=5, control=10, excluded=11), f"Family counts: {families}")
+                             media=5, control=10, external=1, excluded=10), f"Family counts: {families}")
     return rows
 
 
@@ -52,7 +52,7 @@ def guide(rows):
     lines = ["# HTML element coverage", "",
              "The [pinned inventory](../tools/README.md) contains 113 HTML names. "
              "The original 40 include the automatic root. M4 adds 62 names. "
-             "Four are deferred and seven are restricted.", "",
+             "M9 adds external script only. Four are deferred and six are restricted.", "",
              f"Supported names: {len(live)}. Public call forms: {sum(len(r['calls']) for r in live)}. "
              "These counts measure API coverage, not source coverage.", "",
              "See [call conventions](elements.md), [attribute order](attributes.md) and "
@@ -132,7 +132,11 @@ def coverage(rows):
             exports.remove(method)
             require(re.search(fr"\bh\.{method}\b", calls), f"{tag}: missing client call {method}")
         children = row["children"]
-        if tag in ("progress", "meter"):
+        if tag == "script":
+            policy = "external only"
+            require(forms == [False] and row["syntax"] == "raw text" and
+                    row["calls"] == ["external_script"], "script: expected one external-only call")
+        elif tag in ("progress", "meter"):
             policy = "fallback text"
         elif tag == "colgroup":
             policy = "callback or span only"

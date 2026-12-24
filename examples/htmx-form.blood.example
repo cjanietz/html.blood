@@ -1,0 +1,8 @@
+namespace client
+
+test "htmx form" {
+    let result = html_dsl.fragment { h =>
+        h.form(.{ attrs: html_dsl.Attrs.new().hx_post("/upload").hx_encoding(), method: .Some(.Post), action: .Some("/upload"), enctype: .Some(.MultipartFormData) }) { h => h.input("file", .File, .{ name: .Some("file") }); h.button("Send") }
+    }
+    assert result is .Ok(v) && v.read() == "<form hx-post=\"/upload\" hx-encoding=\"multipart/form-data\" method=\"post\" action=\"/upload\" enctype=\"multipart/form-data\"><input id=\"file\" type=\"file\" name=\"file\"><button>Send</button></form>"
+}

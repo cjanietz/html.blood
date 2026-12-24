@@ -154,3 +154,18 @@ measurements are available in this version.
 Use the [form options](forms.md) for selections, named textareas and
 associated outputs. Meter also accepts signed low, high and optimum within
 the effective bounds. Low cannot exceed high.
+
+## External scripts
+
+Use a paired element without children. The source-only call is the single
+exception to the earlier exclusion of script. The [client fixture](../tests/element-forms.blood.example)
+checks this exact call.
+
+```blood
+h.external_script(.{ src: "/assets/htmx.js", deferred: true })
+```
+
+Optional fields are integrity, crossorigin (Anonymous or UseCredentials),
+nonce, deferred and asynchronous, emitted in that order. The flags produce
+bare defer and async when true. The browser gives async precedence when both
+are present. See [asset trust](security.md#external-scripts).

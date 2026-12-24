@@ -6,6 +6,7 @@ priv fn check(name: str, expected: str, body: (mut html_dsl.Builder) -> ()) {
 }
 
 test "elements forms" {
+    check("script", "<script src=\"/assets/htmx.js\" defer></script>") { h => h.external_script(.{ src: "/assets/htmx.js", deferred: true }) }
     let doc = html_dsl.document_with(html_dsl.Attrs.new().lang("de")) { _ => }
     assert doc is .Ok(v) && v.read() == "<!doctype html><html lang=\"de\"></html>"
     check("html", "<!doctype html><html></html>") { _ => }

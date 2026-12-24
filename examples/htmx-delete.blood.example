@@ -1,0 +1,8 @@
+namespace client
+
+test "htmx delete" {
+    let result = html_dsl.fragment { h =>
+        h.button("Remove", .{ attrs: html_dsl.Attrs.new().hx_delete("/tasks/1").hx_confirm("Delete?").hx_target(.Closest("li")).hx_swap(.Delete), kind: .Some(.Button) })
+    }
+    assert result is .Ok(v) && v.read() == "<button hx-delete=\"/tasks/1\" hx-confirm=\"Delete?\" hx-target=\"closest li\" hx-swap=\"delete\" type=\"button\">Remove</button>"
+}

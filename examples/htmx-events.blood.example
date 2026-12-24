@@ -1,0 +1,19 @@
+namespace client
+
+fn event_reply() -> http.Response {
+    let .Ok(page) = html_dsl.fragment { h => h.p("Saved") } else { return http.Response.text(500, "Event error") }
+    let result = html_dsl_http.with_hx(html_dsl_http.ok(move page), [
+        .Trigger([.{ key: "saved", value: .Object([.{ key: "title", value: .Text("A & \"茶🍵\"") }]) }]),
+        .AfterSwap([.{ key: "updated", value: .Integer(2) }]),
+        .AfterSettle([.{ key: "ready", value: .Bool(true) }])
+    ])
+    let .Ok(reply) = result else { return http.Response.text(500, "Event error") }
+    reply
+}
+
+test "htmx events" {
+    let reply = event_reply()
+    assert reply.headers.contains("HX-Trigger: {\"saved\":{\"title\":\"A & \\\"\\u8336\\ud83c\\udf75\\\"\"}}\r\n")
+    assert reply.headers.contains("HX-Trigger-After-Swap: {\"updated\":2}\r\n")
+    assert reply.headers.contains("HX-Trigger-After-Settle: {\"ready\":true}\r\n")
+}

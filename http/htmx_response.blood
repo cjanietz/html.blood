@@ -1,0 +1,111 @@
+namespace html_dsl_http
+
+pub enum HxHeader {
+    Location(str), Redirect(str), Push(Option<str>), Replace(Option<str>), Refresh
+    Reswap(html_dsl.HxSwap), Retarget(html_dsl.HxSelector), Reselect(str)
+    Trigger(Vec<html_dsl.HxPair>), AfterSettle(Vec<html_dsl.HxPair>), AfterSwap(Vec<html_dsl.HxPair>)
+}
+
+priv fn hx_header_name(h: HxHeader) -> str {
+    match h {
+        .Location(_) => "HX-Location", .Redirect(_) => "HX-Redirect"
+        .Push(_) => "HX-Push-Url", .Replace(_) => "HX-Replace-Url", .Refresh => "HX-Refresh"
+        .Reswap(_) => "HX-Reswap", .Retarget(_) => "HX-Retarget", .Reselect(_) => "HX-Reselect"
+        .Trigger(_) => "HX-Trigger", .AfterSettle(_) => "HX-Trigger-After-Settle", .AfterSwap(_) => "HX-Trigger-After-Swap"
+    }
+}
+
+priv fn escape_unit(mut out: str, unit: u64) {
+    out.push("\\u")
+    for shift in [12u64, 8u64, 4u64, 0u64] {
+        std.text.push_byte(mut out, std.enc.hex_digit_lower((unit >> shift) & 15) & 127)
+    }
+}
+
+priv fn event_json(events: [html_dsl.HxPair]) -> Option<str> {
+    if events.len() == 0 { return .None }
+    for event in events {
+        if !html_dsl.hx_event_name(event.key) { return .None }
+    }
+    let .Some(s) = html_dsl.hx_object(events) else { return .None }
+    let out = ""
+    let i = 0u64
+    while i < s.len() {
+        let d = std.text.decode_char(s, i)
+        let n = d.c.to_u64()
+        if n < 127 { std.text.push_byte(mut out, n.to_u8()) }
+        else if n < 65536 { escape_unit(mut out, n) }
+        else {
+            let code = n - 65536
+            escape_unit(mut out, 55296 + code / 1024)
+            escape_unit(mut out, 56320 + code % 1024)
+        }
+        i += d.len
+    }
+    .Some(move out)
+}
+
+priv fn header_value(h: HxHeader) -> Option<str> {
+    match h {
+        .Location(s) | .Redirect(s) => .Some(s.clone())
+        .Push(v) | .Replace(v) => match v { .None => .Some("false"), .Some(s) => .Some(s.clone()) }
+        .Refresh => .Some("true")
+        .Reswap(mode) => .Some(mode.value())
+        .Retarget(target) => target.value()
+        .Reselect(s) => .Some(s.clone())
+        .Trigger(events) | .AfterSwap(events) | .AfterSettle(events) => event_json(events)
+    }
+}
+
+priv fn action_group(name: str) -> u64 {
+    match name {
+        "hx-location" | "hx-refresh" | "hx-redirect" => 1
+        "hx-push-url" | "hx-replace-url" => 2
+        _ => 0
+    }
+}
+
+priv fn record_name(mut names: Vec<str>, name: str) -> Option<HxError> {
+    let lower = std.text.ascii_lower_str(name)
+    if !lower.starts_with("hx-") { return .None }
+    for prev in names {
+        if lower == prev { return .Some(.Duplicate) }
+        if action_group(lower) != 0 && action_group(lower) == action_group(prev) { return .Some(.Conflict) }
+    }
+    names.push(move lower)
+    .None
+}
+
+priv fn visible(s: str) -> bool {
+    if s.len() == 0 || s.starts_with(" ") || s.ends_with(" ") { return false }
+    for i in 0..s.len() {
+        if s.byte(i) < 32 || s.byte(i) > 126 { return false }
+    }
+    true
+}
+
+/// Validate every directive before transferring the native response.
+pub fn with_hx(move r: http.Response, directives: [HxHeader]) -> Result<http.Response, HxError> {
+    let names: Vec<str> = []
+    for line in r.headers.split("\r\n") {
+        if line.len() == 0 { continue }
+        let pair = std.text.split_once(line, ":") ?? return .Err(.InvalidHeader)
+        if record_name(mut names, pair.before) is .Some(e) { return .Err(e) }
+    }
+    let extra = http.HeaderBuf.new()
+    for item in directives {
+        let key = hx_header_name(item)
+        if record_name(mut names, key) is .Some(e) { return .Err(e) }
+        let .Some(s) = header_value(item) else { return .Err(.InvalidHeader) }
+        if !visible(s) { return .Err(.InvalidHeader) }
+        match item {
+            .Location(_) | .Redirect(_) | .Push(.Some(_)) | .Replace(.Some(_)) => {
+                if !html_dsl.hx_destination(s) || s.starts_with("{") { return .Err(.UnsafeUrl) }
+                if (item is .Push(_) || item is .Replace(_)) && s == "false" { return .Err(.UnsafeUrl) }
+            }
+            _ => {}
+        }
+        if !extra.push(key, s) { return .Err(.InvalidHeader) }
+    }
+    .Ok(r.with_headers(move extra))
+}

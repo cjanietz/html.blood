@@ -1,0 +1,8 @@
+namespace client
+
+test "htmx indicator" {
+    let result = html_dsl.fragment { h =>
+        h.button("Save", .{ attrs: html_dsl.Attrs.new().hx_post("/save").hx_indicator([.Id("busy")]).hx_disabled_elt([.This]), kind: .Some(.Button) })
+    }
+    assert result is .Ok(v) && v.read() == "<button hx-post=\"/save\" hx-indicator=\"#busy\" hx-disabled-elt=\"this\" type=\"button\">Save</button>"
+}

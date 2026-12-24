@@ -27,3 +27,12 @@ copy_server() {
     cp "$root/examples/http/errors.blood.example" client/errors.blood
     cp "$root/examples/http/server.blood.example" client/server.blood
 }
+
+# Forward termination to the server or its loopback supervisor before cleanup.
+run_child() {
+    "$@" &
+    child=$!
+    trap 'kill -TERM "$child" 2>/dev/null || true; wait "$child" || true; exit 1' HUP INT TERM
+    wait "$child"
+    trap 'exit 1' HUP INT TERM
+}

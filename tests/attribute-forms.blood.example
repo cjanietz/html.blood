@@ -7,6 +7,8 @@ priv fn verify(key: str, expected: str, body: (mut html_dsl.Builder) -> ()) {
 }
 
 test "attributes forms" {
+    verify("script/crossorigin", "<script src=\"/x.js\" crossorigin=\"use-credentials\"></script>") { h => h.external_script(.{ src: "/x.js", crossorigin: .Some(.UseCredentials) }) }
+    verify("script/src script/integrity script/crossorigin script/defer script/async", "<script src=\"/app.js\" integrity=\"abc\" crossorigin=\"anonymous\" nonce=\"test\" defer async></script>") { h => h.external_script(.{ src: "/app.js", integrity: .Some("abc"), crossorigin: .Some(.Anonymous), nonce: .Some("test"), deferred: true, asynchronous: true }) }
     let base = html_dsl.Attrs.new().classes(["card", "large"]).optional_title(.None)
     let extra = html_dsl.Attrs.id("offer").classes_if(true, ["hot"])
     let sample = html_dsl.fragment { h => card(mut h, base, extra); h.br(base); h.hr(extra) }

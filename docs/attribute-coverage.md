@@ -1,7 +1,7 @@
 # Attribute coverage
 
 HTML covers 237 distinct names across 386 contexts.
-Of these, 107 names are supported in 197 contexts.
+Of these, 109 names are supported in 202 contexts.
 The API also supports 47 ARIA attributes and 81 role values.
 
 See [sources and counting](../tools/README.md), [options](attributes.md) and [security](security.md).
@@ -26,7 +26,7 @@ See the [attribute assertions](../tests/attribute-forms.blood.example) and
 | `img` | `alt` | `supported` | `alt` | `text` | `required on variant` | `escape, reject null` | `img/alt` |
 | `input` | `alt` | `supported` | `alt` | `text` | `omit if absent` | `image only, nonempty and required` | `input/alt` |
 | `link` | `as` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
-| `script` | `async` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
+| `script` | `async` | `supported` | `asynchronous` | `bool` | `omit if false` | `external script only` | `script/async` |
 | `*` | `autocapitalize` | `supported` | `autocapitalize` | `Capitalization` | `omit if absent` | `declared tokens` | `html/autocapitalize` |
 | `form` | `autocomplete` | `supported` | `autocomplete` | `FormAutocomplete` | `omit if absent` | `on or off` | `form/autocomplete` |
 | `input` | `autocomplete` | `supported` | `autocomplete` | `Autocomplete` | `omit if absent` | `applicable states, details only on hidden` | `input/autocomplete` |
@@ -37,7 +37,7 @@ See the [attribute assertions](../tests/attribute-forms.blood.example) and
 | `audio` | `autoplay` | `supported` | `autoplay` | `presence` | `omit false` | `bare name` | `audio/autoplay` |
 | `video` | `autoplay` | `supported` | `autoplay` | `presence` | `omit false` | `bare name` | `video/autoplay` |
 | `link` | `blocking` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
-| `script` | `blocking` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
+| `script` | `blocking` | `restricted` | `-` | `-` | `-` | `Outside the source-only script API` | `-` |
 | `style` | `blocking` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `meta` | `charset` | `supported` | `meta_charset` | `text` | `required on variant` | `UTF-8 only` | `meta/charset` |
 | `input` | `checked` | `supported` | `checked` | `presence` | `omit false` | `applicable input states only` | `input/checked` |
@@ -63,7 +63,7 @@ See the [attribute assertions](../tests/attribute-forms.blood.example) and
 | `audio` | `crossorigin` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `img` | `crossorigin` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `link` | `crossorigin` | `supported` | `crossorigin` | `CrossOrigin` | `omit if absent` | `declared tokens` | `link/crossorigin` |
-| `script` | `crossorigin` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
+| `script` | `crossorigin` | `supported` | `crossorigin` | `CrossOrigin` | `omit if absent` | `external script only` | `script/crossorigin` |
 | `video` | `crossorigin` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `*` | `customelementregistry` | `restricted` | `-` | `-` | `-` | `Executable or privileged context` | `-` |
 | `object` | `data` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
@@ -73,7 +73,7 @@ See the [attribute assertions](../tests/attribute-forms.blood.example) and
 | `time` | `datetime` | `supported` | `datetime` | `text` | `omit if absent` | `checked date` | `time/datetime` |
 | `img` | `decoding` | `supported` | `decoding` | `Decoding` | `omit if absent` | `declared tokens` | `img/decoding` |
 | `track` | `default` | `supported` | `default` | `presence` | `omit false` | `bare name` | `track/default` |
-| `script` | `defer` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
+| `script` | `defer` | `supported` | `deferred` | `bool` | `omit if false` | `external script only` | `script/defer` |
 | `*` | `dir` | `supported` | `dir` | `TextDirection` | `omit if absent` | `declared tokens` | `html/dir` |
 | `bdo` | `dir` | `supported` | `direction` | `Direction` | `required on variant` | `declared tokens` | `bdo/dir` |
 | `input` | `dirname` | `supported` | `dirname` | `text` | `omit if absent` | `nonempty` | `input/dirname` |
@@ -94,7 +94,7 @@ See the [attribute assertions](../tests/attribute-forms.blood.example) and
 | `*` | `enterkeyhint` | `supported` | `enterkeyhint` | `EnterKeyHint` | `omit if absent` | `declared tokens` | `html/enterkeyhint` |
 | `img` | `fetchpriority` | `supported` | `fetchpriority` | `FetchPriority` | `omit if absent` | `declared tokens` | `img/fetchpriority` |
 | `link` | `fetchpriority` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
-| `script` | `fetchpriority` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
+| `script` | `fetchpriority` | `restricted` | `-` | `-` | `-` | `Outside the source-only script API` | `-` |
 | `label` | `for` | `supported` | `label` | `text` | `required on variant` | `escape, reject null` | `label/for` |
 | `output` | `for` | `supported` | `for` | `IDs` | `omit if absent` | `ordered distinct references` | `output/for` |
 | `template` | `for` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
@@ -143,7 +143,7 @@ See the [attribute assertions](../tests/attribute-forms.blood.example) and
 | `*` | `inert` | `supported` | `inert` | `presence` | `omit false` | `bare name` | `html/inert` |
 | `*` | `inputmode` | `supported` | `inputmode` | `InputMode` | `omit if absent` | `declared tokens` | `html/inputmode` |
 | `link` | `integrity` | `supported` | `integrity` | `text` | `omit if absent` | `escape, reject null` | `link/integrity` |
-| `script` | `integrity` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
+| `script` | `integrity` | `supported` | `integrity` | `str` | `omit if absent` | `external script only` | `script/integrity` |
 | `*` | `is` | `restricted` | `-` | `-` | `-` | `Executable or privileged context` | `-` |
 | `img` | `ismap` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `*` | `itemid` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
@@ -196,8 +196,8 @@ See the [attribute assertions](../tests/attribute-forms.blood.example) and
 | `select` | `name` | `supported` | `name` | `text` | `omit if absent` | `escape, reject null` | `select/name` |
 | `slot` | `name` | `supported` | `name` | `text` | `omit if absent` | `escape, reject null` | `slot/name` |
 | `textarea` | `name` | `supported` | `name` | `text` | `omit if absent` | `escape, reject null` | `textarea/name` |
-| `script` | `nomodule` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
-| `*` | `nonce` | `restricted` | `-` | `-` | `-` | `Executable or privileged context` | `-` |
+| `script` | `nomodule` | `restricted` | `-` | `-` | `-` | `Outside the source-only script API` | `-` |
+| `*` | `nonce` | `restricted` | `-` | `-` | `-` | `Only available on external_script, never as a shared option` | `-` |
 | `form` | `novalidate` | `supported` | `novalidate` | `presence` | `omit false` | `bare name` | `form/novalidate` |
 | `body` | `onafterprint` | `restricted` | `-` | `-` | `-` | `Executable or privileged context` | `-` |
 | `*` | `onauxclick` | `restricted` | `-` | `-` | `-` | `Executable or privileged context` | `-` |
@@ -313,7 +313,7 @@ See the [attribute assertions](../tests/attribute-forms.blood.example) and
 | `iframe` | `referrerpolicy` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `img` | `referrerpolicy` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `link` | `referrerpolicy` | `supported` | `referrerpolicy` | `ReferrerPolicy` | `omit if absent` | `declared tokens` | `link/referrerpolicy` |
-| `script` | `referrerpolicy` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
+| `script` | `referrerpolicy` | `restricted` | `-` | `-` | `-` | `Outside the source-only script API` | `-` |
 | `a` | `rel` | `supported` | `rel` | `ordered tokens` | `omit if absent` | `nonempty list, no blank members, whitespace or nulls` | `a/rel` |
 | `area` | `rel` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `link` | `rel` | `supported` | `rel` | `text` | `required on variant` | `escape, reject null` | `link/rel` |
@@ -349,7 +349,7 @@ See the [attribute assertions](../tests/attribute-forms.blood.example) and
 | `iframe` | `src` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `img` | `src` | `supported` | `src` | `resource URL` | `required on variant` | `resource URL` | `img/src` |
 | `input` | `src` | `supported` | `src` | `resource URL` | `omit if absent` | `image only, required` | `input/src` |
-| `script` | `src` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
+| `script` | `src` | `supported` | `src` | `URL` | `required` | `external script only` | `script/src` |
 | `source` | `src` | `supported` | `src` | `resource URL` | `required on variant` | `resource URL` | `source/src` |
 | `track` | `src` | `supported` | `src` | `resource URL` | `required on variant` | `resource URL` | `track/src` |
 | `video` | `src` | `supported` | `src` | `resource URL` | `omit if absent` | `resource URL` | `video/src` |
@@ -380,7 +380,7 @@ See the [attribute assertions](../tests/attribute-forms.blood.example) and
 | `link` | `type` | `supported` | `type` | `text` | `omit if absent` | `escape, reject null` | `link/type` |
 | `object` | `type` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `ol` | `type` | `supported` | `numbering` | `Numbering` | `omit if absent` | `Numbering` | `ol/type` |
-| `script` | `type` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
+| `script` | `type` | `restricted` | `-` | `-` | `-` | `Outside the source-only script API` | `-` |
 | `source` | `type` | `supported` | `type` | `text` | `omit if absent` | `escape, reject null` | `source/type` |
 | `img` | `usemap` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `button` | `value` | `supported` | `value` | `text` | `omit if absent` | `preserve empty` | `button/value` |

@@ -1,0 +1,8 @@
+namespace client
+
+test "htmx search" {
+    let result = html_dsl.fragment { h =>
+        h.input("query", .Search, .{ attrs: html_dsl.Attrs.new().hx_get("/search").hx_trigger(.{ event: .Input, changed: true, delay_ms: .Some(300) }).hx_target(.Id("results")).hx_sync(.This, .Replace), name: .Some("q") })
+    }
+    assert result is .Ok(v) && v.read() == "<input id=\"query\" hx-get=\"/search\" hx-trigger=\"input changed delay:300ms\" hx-target=\"#results\" hx-sync=\"this:replace\" type=\"search\" name=\"q\">"
+}

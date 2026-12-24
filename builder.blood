@@ -191,7 +191,7 @@ priv fn attributes(mut h: Builder, attrs: [Attribute]) {
         match a {
             .Id(_) | .Class { .. } => {}
             .TypedRole(s) => h.quoted("role", s)
-            .Aria { name, value } | .Data { name, value } | .Field { name, value } | .Shared { name, value } => h.quoted(name, value)
+            .Hx { name, value } | .Aria { name, value } | .Data { name, value } | .Field { name, value } | .Shared { name, value } => h.quoted(name, value)
             .Flag(name) => { h.emit(" "); h.emit(name) }
             .Invalid(reason) => h.reject(reason)
             .Dir(s) => h.quoted("dir", s)
@@ -236,10 +236,14 @@ priv fn attributes(mut h: Builder, attrs: [Attribute]) {
 }
 
 @derive(Copy, Eq)
-priv enum Content { Normal, Void, Text }
+priv enum Content { Normal, Void, Text, ExternalScript }
 
 priv fn element_error(tag: str, kind: Content, attrs: [Attribute]) -> Option<RenderError> {
     if !valid_name(tag) { return .Some(.InvalidElementName) }
+    if tag == "script" && kind == .ExternalScript {
+        if attrs.len() == 0 || !(attrs[0] is .Src(_)) { return .Some(.InvalidContext) }
+        return validate_attrs(tag, attrs)
+    }
     let declared: Content = match tag {
         "blockquote" | "dl" | "dt" | "dd" | "figure" | "figcaption" | "hgroup" | "menu" | "search"
         | "abbr" | "bdi" | "cite" | "dfn" | "kbd" | "s" | "samp" | "sub" | "sup" | "u" | "var"
@@ -306,4 +310,20 @@ pub fn Builder.insert(mut h: Builder, child: Html) {
         return
     }
     h.emit(child.value)
+}
+
+pub fn Builder.external_script(mut h: Builder, script: ExternalScript) {
+    let items: Vec<Attribute> = [.Src(script.src.clone())]
+    if script.integrity is .Some(s) { field(mut items, "integrity", s.clone()) }
+    if script.crossorigin is .Some(mode) {
+        field(mut items, "crossorigin", match mode {
+            .Anonymous => "anonymous"
+            .UseCredentials => "use-credentials"
+        })
+    }
+    if script.nonce is .Some(s) { field(mut items, "nonce", s.clone()) }
+    if script.deferred { items.push(.Flag("defer")) }
+    if script.asynchronous { items.push(.Flag("async")) }
+    h.open("script", .ExternalScript, items)
+    h.close("script")
 }

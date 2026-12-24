@@ -190,3 +190,33 @@ including sample model construction for the dashboard. The batch reports
 time for all 100 responses. The small differences vary across runs.
 Compiler optimizations and concurrent machine load affect these numbers.
 They establish neither an allocation count nor an HTTP throughput limit.
+
+## HTMX 2.0.11 workloads
+
+Measured on Apple M4 Max, macOS 27.2.1, Blood 0.0.20 (#9858feae,
+store #c0ae8ad1). Run `sh tests/http.sh fetch` once, then run
+`sh tests/htmx-http.sh bench` twice. The [workload generator](../tests/htmx/bench.py)
+checks nine complete outputs in release mode before invoking `blood bench`
+at -O3 with seven samples, 50 ms warmup and 50 ms minimum measurement.
+Both columns show median nanoseconds per iteration.
+
+| Workload | Bytes | Run 1 | Run 2 |
+|---|---:|---:|---:|
+| Reload button | 39 | 229.9 | 234.3 |
+| Debounced search | 134 | 855.5 | 856.2 |
+| 100 interactive rows | 10,580 | 56,435 | 55,662 |
+| 1,000 interactive rows | 107,780 | 552,807 | 566,932 |
+| JSON settings | 96 | 354.4 | 346.9 |
+| Primary and two out-of-band siblings | 100 | 535.7 | 537.6 |
+| Three event headers | 141 | 947.6 | 945.0 |
+| Full document | 140 | 637.4 | 632.9 |
+| Same section alone | 66 | 374.3 | 371.7 |
+
+Byte counts cover rendered UTF-8 markup, except the event row which counts
+the three serialized header lines including CRLF. That timing includes
+building a small HTML response and attaching the events. The last two
+workloads render the same control and section, adding a doctype, title and
+document structure for the full page. They isolate rendering costs and
+omit transport, compression, DOM work, JavaScript and application data
+access. Machine load and compiler optimization affect results. Scheduled CI
+records timings without an elapsed-time threshold.

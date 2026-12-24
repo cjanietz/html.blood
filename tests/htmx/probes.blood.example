@@ -1,0 +1,65 @@
+namespace client
+
+// Fixture endpoints are available only in the browser test binary.
+fn probe_view(path: str) -> Result<html_dsl.Html, html_dsl.RenderError> {
+    match path {
+        // EXAMPLES
+        "/example/controls" => html_dsl.fragment { h =>
+            h.div(html_dsl.Attrs.id("selector").hx_target(.Css("[title=\"A&B\"]"))) { _ => }
+            h.button("Plain", .{ attrs: html_dsl.Attrs.new().hx_get("/text").hx_swap(.TextContent) })
+            h.button("Keep", .{ attrs: html_dsl.Attrs.new().hx_get("/events").hx_swap(.None) })
+            h.button("Update", .{ attrs: html_dsl.Attrs.new().hx_get("/nested").hx_target(.Id("slot"))
+                .hx_headers([("X-View", "a&b")]).hx_vals([.{ key: "q", value: .Text("A & \"茶\"") }]) })
+            h.button("Regions", .{ attrs: html_dsl.Attrs.new().hx_get("/regions").hx_target(.Id("slot"))
+                .hx_select_oob([.{ id: "count" }, .{ id: "notice", mode: .Some(.AfterBegin) }]) })
+            h.button("Table", .{ attrs: html_dsl.Attrs.new().hx_get("/example/oob").hx_swap(.None) })
+            h.div(.id("slot")) { h => h.input("draft", .Text, .{ attrs: html_dsl.Attrs.new().hx_preserve() }) }
+            h.table { h => h.tbody { h => h.tr(.id("row")) { h => h.td("Old") } } }
+            h.span("0", .id("count"))
+            h.div(.id("notice")) { h => h.text("First") }
+            h.div(.id("alerts")) { _ => }
+        }
+        "/nested" => html_dsl.fragment { h =>
+            h.div { h =>
+                h.input("draft", .Text, .{ attrs: html_dsl.Attrs.new().hx_preserve() })
+                h.span("21", html_dsl.Attrs.id("count").hx_swap_oob())
+            }
+        }
+        "/regions" => html_dsl.fragment { h =>
+            h.p("Primary")
+            h.span("22", .id("count"))
+            h.div(.id("notice")) { h => h.span("Second") }
+        }
+        "/more" => html_dsl.fragment { h => h.li_text("Next item") }
+        "/count" => html_dsl.fragment { h => h.text("3") }
+        "/text" => html_dsl.fragment { h => h.strong("Plain") }
+        "/tasks/1" => html_dsl.fragment { h =>
+            h.li_text("Saved")
+        }
+        _ => html_dsl.fragment { h => h.text("Done") }
+    }
+}
+
+fn route(mut board: Board, req: http.WireRequest, rx: [u8]) -> http.Response {
+    let path = http.path(rx, req.head)
+    if path == "/events" { return event_reply() }
+    if path == "/upload" {
+        let start = req.body.off.to_u64()
+        let data = std.text.from_utf8_lossy(rx[start..start + req.body.len.to_u64()])
+        let ct = header_text(rx, req.head, "Content-Type")
+        if !(req.head.method is .Post) || !ct.starts_with("multipart/form-data; boundary=")
+            || !data.contains("name=\"file\"; filename=\"sample.txt\"") || !data.contains("\r\n\r\nA & tea\r\n") {
+            return http.Response.text(400, "Invalid upload")
+        }
+        let .Ok(page) = html_dsl.document { h => h.body { h => h.p("Upload received") } } else {
+            return http.Response.text(500, "Upload error")
+        }
+        return html_dsl_http.ok(move page)
+    }
+    if path.starts_with("/example/") || path == "/more" || path == "/count" || path == "/text"
+        || path == "/tasks/1" || path == "/nested" || path == "/regions" || path == "/save" {
+        let .Ok(view) = probe_view(path) else { return http.Response.text(500, "Probe error") }
+        return html_dsl_http.ok(move view)
+    }
+    task_route(mut board, req, rx)
+}

@@ -3,6 +3,7 @@ namespace html_dsl
 // Only declared attributes can reach the writer. Extension names have
 // their own, narrower lookup even when a built-in has the same spelling.
 priv enum Attribute {
+    Hx { name: str, value: str }
     Aria { name: str, value: str }
     TypedRole(str)
     Data { name: str, value: str }
@@ -73,7 +74,7 @@ priv fn valid_name(s: str) -> bool {
 priv fn attr_name(a: Attribute) -> str {
     match a {
         .TypedRole(_) => "role"
-        .Aria { name, .. } | .Data { name, .. } | .Field { name, .. } | .Shared { name, .. } => name.clone()
+        .Hx { name, .. } | .Aria { name, .. } | .Data { name, .. } | .Field { name, .. } | .Shared { name, .. } => name.clone()
         .Flag(name) => name.clone()
         .Invalid(_) => ""
         .Dir(_) => "dir"
@@ -141,6 +142,14 @@ priv fn attr_present(a: Attribute) -> bool {
 }
 
 priv fn allowed(tag: str, a: Attribute, name: str) -> bool {
+    if tag == "script" {
+        return match a {
+            .Src(_) => true
+            .Field { .. } => name == "integrity" || name == "crossorigin" || name == "nonce"
+            .Flag(_) => name == "defer" || name == "async"
+            _ => false
+        }
+    }
     if tag == "html" {
         return match a {
             .Id(_) | .Class { .. } | .Lang(_) | .Data { .. } => true
@@ -150,6 +159,7 @@ priv fn allowed(tag: str, a: Attribute, name: str) -> bool {
     }
     match a {
         .Id(_) | .Class { .. } | .Title(_) | .Label(_) | .Lang(_) | .Role(_) | .Hidden(_) => true
+        .Hx { .. } => tag != "head"
         .Aria { .. } | .TypedRole(_) | .Data { .. } => true
         .Shared { .. } => match name {
             "dir" | "tabindex" | "hidden" | "slot" | "accesskey" | "draggable"
@@ -248,6 +258,7 @@ priv fn validate_attrs(tag: str, attrs: [Attribute]) -> Option<RenderError> {
         let a = attrs[i]
         if a is .Invalid(reason) { return .Some(reason) }
         let name = attr_name(a)
+        if a is .Extension { .. } && name.starts_with("hx-on:") { return .Some(.UnsupportedAttribute) }
         if !valid_name(name) { return .Some(.InvalidAttributeName) }
         if !allowed(tag, a, name) { return .Some(.UnsupportedAttribute) }
         if !attr_present(a) { continue }
@@ -261,12 +272,13 @@ priv fn validate_attrs(tag: str, attrs: [Attribute]) -> Option<RenderError> {
         let safe = match a {
             .Href(s) => allowed_url(s, tag == "a")
             .Poster(s) | .Cite(s) | .Src(s) | .Action(s) | .FormAction(s) => allowed_url(s, false)
+            .Hx { value, .. } if hx_verb(name) => allowed_url(value, false)
             .Extension { value, .. } if name == "hx-get" => allowed_url(value, false)
             _ => true
         }
         if !safe { return .Some(.UnsafeUrl) }
         let invalid = match a {
-            .Aria { value, .. } | .Data { value, .. } | .Field { value, .. } | .Shared { value, .. } => value.contains("\x00")
+            .Hx { value, .. } | .Aria { value, .. } | .Data { value, .. } | .Field { value, .. } | .Shared { value, .. } => value.contains("\x00")
             .Dir(s) => s.contains("\x00")
             .Datetime(s) => !valid_date(s)
             .Scope(s) => s.contains("\x00")
@@ -294,6 +306,7 @@ priv fn validate_attrs(tag: str, attrs: [Attribute]) -> Option<RenderError> {
 
 // Run cross-field checks only once all individual fields have passed.
 priv fn combination_error(tag: str, attrs: [Attribute], missing_language: bool) -> Option<RenderError> {
+    if hx_error(attrs) is .Some(reason) { return .Some(reason) }
     if tag == "meter" || tag == "progress" {
         if measurement_error(tag, attrs) is .Some(reason) { return .Some(reason) }
     }

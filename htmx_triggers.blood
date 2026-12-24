@@ -1,0 +1,112 @@
+namespace html_dsl
+
+pub enum HxEvent {
+    Click, DoubleClick, Input, Change, Submit, Focus, Blur, KeyDown, KeyUp
+    MouseEnter, MouseLeave, Load, Revealed, Intersect, Custom(str)
+}
+
+@derive(Copy)
+pub enum HxQueue { First, Last, All, None }
+
+pub struct HxTrigger {
+    event: HxEvent
+    once: bool = false
+    changed: bool = false
+    delay_ms: Option<u64> = .None
+    throttle_ms: Option<u64> = .None
+    consume: bool = false
+    source: Option<str> = .None
+    target: Option<str> = .None
+    queue: Option<HxQueue> = .None
+}
+
+pub fn hx_event_name(s: str) -> bool {
+    if s.len() == 0 || s == "every" || !std.text.is_ascii_alpha(s.byte(0)) { return false }
+    for i in 1..s.len() {
+        let c = s.byte(i)
+        if !std.text.is_ascii_alpha(c) && !std.text.is_ascii_digit(c) && c != ':' && c != '-' && c != '_' && c != '.' { return false }
+    }
+    true
+}
+
+priv fn hx_event(e: HxEvent) -> str {
+    match e {
+        .Click => "click", .DoubleClick => "dblclick", .Input => "input", .Change => "change"
+        .Submit => "submit", .Focus => "focus", .Blur => "blur", .KeyDown => "keydown", .KeyUp => "keyup"
+        .MouseEnter => "mouseenter", .MouseLeave => "mouseleave", .Load => "load"
+        .Revealed => "revealed", .Intersect => "intersect", .Custom(s) => s.clone()
+    }
+}
+
+priv fn trigger_selector(s: str) -> bool {
+    let v = if s.starts_with("#") || s.starts_with(".") { std.text.from_utf8_lossy(std.bytes.of_str(s)[1..s.len()]) } else { s.clone() }
+    hx_ident(v)
+}
+
+priv fn hx_trigger_value(mut out: str, t: HxTrigger) -> bool {
+    let event = hx_event(t.event)
+    if !hx_event_name(event) { return false }
+    out.push(event)
+    if t.once { out.push(" once") }
+    if t.changed { out.push(" changed") }
+    if t.delay_ms is .Some(ms) { hx_time(mut out, " delay:", ms) }
+    if t.throttle_ms is .Some(ms) { hx_time(mut out, " throttle:", ms) }
+    if t.consume { out.push(" consume") }
+    if t.source is .Some(s) {
+        if !trigger_selector(s) { return false }
+        out.push(" from:"); out.push(s)
+    }
+    if t.target is .Some(s) {
+        if !trigger_selector(s) { return false }
+        out.push(" target:"); out.push(s)
+    }
+    if t.queue is .Some(q) {
+        out.push(match q { .First => " queue:first", .Last => " queue:last", .All => " queue:all", .None => " queue:none" })
+    }
+    true
+}
+
+pub fn Attrs.hx_trigger(move a: Attrs, trigger: HxTrigger) -> Attrs {
+    let out = ""
+    if !hx_trigger_value(mut out, trigger) { return hx_bad(move a) }
+    hx(move a, "hx-trigger", move out)
+}
+
+pub fn Attrs.hx_triggers(move a: Attrs, triggers: [HxTrigger]) -> Attrs {
+    if triggers.len() == 0 { return hx_bad(move a) }
+    let out = ""
+    for t in triggers {
+        if out.len() > 0 { out.push(", ") }
+        if !hx_trigger_value(mut out, t) { return hx_bad(move a) }
+    }
+    hx(move a, "hx-trigger", move out)
+}
+
+pub fn Attrs.hx_poll_ms(move a: Attrs, ms: u64) -> Attrs {
+    if ms == 0 { return hx_bad(move a) }
+    let out = ""
+    hx_time(mut out, "every ", ms)
+    hx(move a, "hx-trigger", move out)
+}
+
+@derive(Copy)
+pub enum HxSync { Drop, Abort, Replace, QueueFirst, QueueLast, QueueAll }
+
+pub fn Attrs.hx_sync(move a: Attrs, target: HxSelector, strategy: HxSync) -> Attrs {
+    let .Some(s) = target.value() else { return hx_bad(move a) }
+    if s.contains(":") || s.contains(",") { return hx_bad(move a) }
+    let out = s.clone()
+    out.push(match strategy {
+        .Drop => ":drop", .Abort => ":abort", .Replace => ":replace"
+        .QueueFirst => ":queue first", .QueueLast => ":queue last", .QueueAll => ":queue all"
+    })
+    hx(move a, "hx-sync", move out)
+}
+
+pub fn Attrs.hx_indicator(move a: Attrs, selectors: [HxSelector]) -> Attrs {
+    hx_list(move a, "hx-indicator", selectors)
+}
+
+pub fn Attrs.hx_disabled_elt(move a: Attrs, selectors: [HxSelector]) -> Attrs {
+    hx_list(move a, "hx-disabled-elt", selectors)
+}

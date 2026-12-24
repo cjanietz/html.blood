@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### HTMX support
+
+- Added [typed HTMX attributes](docs/htmx.md), source-only external
+  scripts and [optional native HTTP controls](docs/htmx-http.md).
+- Added a progressive task example, offline client checks and a separately
+  prepared browser suite. The core retains empty grants and version 0.1.0.
+
 ### Native HTTP for the 0.6.0 candidate
 
 - Added the optional [html_dsl_http package](docs/http.md) for completed

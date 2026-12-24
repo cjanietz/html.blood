@@ -1,0 +1,72 @@
+namespace html_dsl
+
+pub enum HxHistory { Enabled, Disabled, Url(str) }
+
+priv fn history_value(move a: Attrs, name: str, choice: HxHistory) -> Attrs {
+    match choice {
+        .Enabled => hx(move a, name, "true")
+        .Disabled => hx(move a, name, "false")
+        .Url(url) => {
+            if !allowed_url(url, false) || url == "true" || url == "false" {
+                return append_attr(move a, .Invalid(.UnsafeUrl))
+            }
+            hx(move a, name, url.clone())
+        }
+    }
+}
+
+pub fn Attrs.hx_push_url(move a: Attrs, value: HxHistory) -> Attrs { history_value(move a, "hx-push-url", value) }
+pub fn Attrs.hx_replace_url(move a: Attrs, value: HxHistory) -> Attrs { history_value(move a, "hx-replace-url", value) }
+pub fn Attrs.hx_boost(move a: Attrs, on: bool) -> Attrs { hx(move a, "hx-boost", hx_bool(on)) }
+pub fn Attrs.hx_history(move a: Attrs, on: bool) -> Attrs { hx(move a, "hx-history", hx_bool(on)) }
+pub fn Attrs.hx_history_elt(move a: Attrs) -> Attrs { hx(move a, "hx-history-elt", "true") }
+pub fn Attrs.hx_disable(move a: Attrs) -> Attrs { hx(move a, "hx-disable", "true") }
+pub fn Attrs.hx_preserve(move a: Attrs) -> Attrs { hx(move a, "hx-preserve", "true") }
+
+pub enum HxInheritance { All, Names(Vec<str>) }
+
+priv fn inheritance(move a: Attrs, name: str, options: HxInheritance) -> Attrs {
+    let .Names(names) = options else { return hx(move a, name, "*") }
+    if names.len() == 0 { return hx_bad(move a) }
+    let out = ""
+    for item in names {
+        match item {
+            "hx-boost" | "hx-confirm" | "hx-disabled-elt" | "hx-encoding" | "hx-headers" | "hx-include"
+            | "hx-indicator" | "hx-params" | "hx-prompt" | "hx-push-url" | "hx-replace-url" | "hx-request"
+            | "hx-select" | "hx-select-oob" | "hx-swap" | "hx-sync" | "hx-target" | "hx-vals" => {}
+            _ => return hx_bad(move a)
+        }
+        if permits(" ${out} ", item) { return hx_bad(move a) }
+        if out.len() > 0 { out.push(" ") }
+        out.push(item)
+    }
+    hx(move a, name, move out)
+}
+
+pub fn Attrs.hx_inherit(move a: Attrs, options: HxInheritance) -> Attrs { inheritance(move a, "hx-inherit", options) }
+pub fn Attrs.hx_disinherit(move a: Attrs, options: HxInheritance) -> Attrs { inheritance(move a, "hx-disinherit", options) }
+
+pub struct HxOob { id: str, mode: Option<HxSwap> = .None }
+
+pub fn Attrs.hx_select_oob(move a: Attrs, regions: [HxOob]) -> Attrs {
+    if regions.len() == 0 { return hx_bad(move a) }
+    let out = ""
+    for part in regions {
+        if !hx_ident(part.id) { return hx_bad(move a) }
+        if out.len() > 0 { out.push(",") }
+        out.push("#"); out.push(part.id)
+        if part.mode is .Some(mode) { out.push(":"); out.push(mode.value()) }
+    }
+    hx(move a, "hx-select-oob", move out)
+}
+
+pub fn Attrs.hx_swap_oob(move a: Attrs) -> Attrs { hx(move a, "hx-swap-oob", "true") }
+
+pub fn Attrs.hx_swap_oob_with(move a: Attrs, mode: HxSwap, target: Option<str> = .None) -> Attrs {
+    let out = mode.value()
+    if target is .Some(s) {
+        if !hx_text(s) { return hx_bad(move a) }
+        out.push(":"); out.push(s)
+    }
+    hx(move a, "hx-swap-oob", move out)
+}

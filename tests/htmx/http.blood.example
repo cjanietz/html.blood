@@ -1,0 +1,119 @@
+namespace client
+
+fn inspect(fields: str) -> Result<html_dsl_http.HxMetadata, html_dsl_http.HxError> fails { http.Rejected } {
+    let head_text = "GET /tasks HTTP/1.1\r\nHost: localhost\r\n${fields}\r\n"
+    let raw = "${head_text}HX-Request: true\r\n"
+    let rx = std.bytes.of_str(raw)
+    html_dsl_http.inspect_hx(http.parse_head(rx, head_text.len())?, rx)
+}
+
+test "htmx metadata" {
+    let data = inspect("HX-Request: \tTrUe \r\nHX-Boosted: false\r\nHX-History-Restore-Request: false\r\nHX-Current-URL: http://localhost/tasks\r\nHX-Prompt: test\r\nHX-Target: tasks\r\nHX-Trigger: item\r\nHX-Trigger-Name: save\r\n")?
+    assert html_dsl_http.wants_fragment(data)
+    let .Ok(m) = data else { assert false
+        return }
+    assert m.boosted is .Some(false) && m.restore is .Some(false)
+    assert m.current_url is .Some(url) && url == "http://localhost/tasks"
+    assert m.prompt is .Some(p) && p == "test"
+    assert m.trigger is .Some(t) && t == "item"
+    assert m.trigger_name is .Some(n) && n == "save"
+    assert m.target is .Some(x) && x == "tasks"
+    assert inspect("")? is .Ok(v) && v.prompt is .None && v.requested is .None
+    for bad in ["HX-Request: true\r\nHX-Request: false\r\n", "HX-Request: yes\r\n", "hX-TaRgEt: a\r\nhx-target: b\r\n"] {
+        let metadata = inspect(bad)?
+        assert metadata is .Err(.InvalidRequest) && !html_dsl_http.wants_fragment(metadata)
+    }
+}
+
+test "htmx negotiation" {
+    for req in ["", "HX-Request: true\r\n", "HX-Request: false\r\n"] {
+        for restore in ["", "HX-History-Restore-Request: true\r\n", "HX-History-Restore-Request: false\r\n"] {
+            let input = "${req}${restore}HX-Boosted: true\r\n"
+            let data = inspect(input)?
+            assert html_dsl_http.wants_fragment(data) == (req.contains("true") && !restore.contains("true"))
+        }
+    }
+    let override = html_dsl_http.ok(small()?)
+    assert override.body == http.Body.Text("<p>é</p>")
+}
+
+test "htmx vary" {
+    for value in ["Accept-Encoding", "Accept-Encoding, HX-Request"] {
+        let base = html_dsl_http.ok(small()?).with_header("Vary", value)
+        let output = wire(html_dsl_http.vary_hx(html_dsl_http.vary_hx(move base)))
+        assert output.count("\r\nVary: Accept-Encoding, HX-Request, HX-History-Restore-Request\r\n") == 1
+    }
+    assert wire(html_dsl_http.vary_hx(html_dsl_http.ok(small()?).with_header("Vary", "*"))).contains("\r\nVary: *\r\n")
+}
+
+test "htmx malformed metadata and cacheable representations" {
+    let bad = b"GET / HTTP/1.1\r\nHost: local\r\nHX-Prompt: \xff\r\n\r\n"
+    let head = http.parse_head(bad, bad.len())?
+    assert html_dsl_http.inspect_hx(head, bad) is .Err(.InvalidRequest)
+    assert html_dsl_http.inspect_hx(head, []) is .Err(.InvalidRequest)
+    for fields in ["", "HX-Request: true\r\n", "HX-Request: true\r\nHX-History-Restore-Request: true\r\n", ""] {
+        let partial = html_dsl_http.wants_fragment(inspect(fields)?)
+        let view = if partial { html_dsl.fragment { h => h.p("Tasks") } } else { html_dsl.document { h => h.body { h => h.p("Tasks") } } }
+        let .Ok(page) = view else { assert false
+            return }
+        let result = wire(html_dsl_http.vary_hx(html_dsl_http.ok(move page).with_header("Vary", "Accept-Encoding")))
+        assert result.contains("Vary: Accept-Encoding, HX-Request, HX-History-Restore-Request\r\n")
+        if fields == "HX-Request: true\r\n" { assert result.ends_with("\r\n\r\n<p>Tasks</p>") }
+        else { assert result.ends_with("\r\n\r\n<!doctype html><html><body><p>Tasks</p></body></html>") }
+    }
+}
+
+test "htmx native directives" {
+    let statuses: [u16; 8] = [200, 201, 204, 400, 403, 404, 422, 500]
+    for code in statuses {
+        let base = html_dsl_http.response(code, small()?).with_header("Cache-Control", "no-store")
+        let .Ok(reply) = html_dsl_http.with_hx(move base, [
+            .Location("/tasks?p=2&open=1"), .Push(.None), .Reswap(.OuterHtml), .Retarget(.Id("task")), .Reselect(".summary"),
+            .Trigger([.{ key: "saved", value: .Text("A&B") }]), .AfterSwap([.{ key: "done", value: .Null }]), .AfterSettle([.{ key: "ok", value: .Bool(true) }])
+        ]) else { assert false
+            return }
+        assert reply.status == code && reply.content_type == "text/html; charset=utf-8"
+        let head = wire(reply.clone(), .HeadOnly)
+        let full = wire(move reply)
+        for line in ["Cache-Control: no-store", "HX-Location: /tasks?p=2&open=1", "HX-Push-Url: false", "HX-Reswap: outerHTML", "HX-Retarget: #task", "HX-Reselect: .summary", "HX-Trigger: {\"saved\":\"A&B\"}", "HX-Trigger-After-Swap: {\"done\":null}", "HX-Trigger-After-Settle: {\"ok\":true}"] {
+            assert head.count("\r\n${line}\r\n") == 1
+        }
+        if code == 204 { assert head == full && !head.contains("Content-Length") }
+        else { assert full == "${head}<p>é</p>" }
+    }
+    let .Ok(other) = html_dsl_http.with_hx(html_dsl_http.ok(small()?), [.Redirect("/tasks"), .Replace(.Some("/page"))]) else { assert false
+        return }
+    let raw = wire(move other)
+    assert raw.contains("HX-Redirect: /tasks\r\n") && raw.contains("HX-Replace-Url: /page\r\n")
+    let .Ok(refresh) = html_dsl_http.with_hx(html_dsl_http.ok(small()?), [.Refresh]) else { assert false
+        return }
+    assert wire(move refresh).contains("HX-Refresh: true\r\n")
+}
+
+test "htmx atomic directive rejection" {
+    let base = html_dsl_http.ok(small()?).with_header("hx-retarget", "#old")
+    assert html_dsl_http.with_hx(base.clone(), [.Refresh, .Retarget(.This)]) is .Err(.Duplicate)
+    assert html_dsl_http.with_hx(base.clone(), [.Trigger([])]) is .Err(.InvalidHeader)
+    assert html_dsl_http.with_hx(base.clone(), [.Refresh, .Redirect("/")]) is .Err(.Conflict)
+    assert html_dsl_http.with_hx(base.clone(), [.Push(.None), .Replace(.None)]) is .Err(.Conflict)
+    assert html_dsl_http.with_hx(base.clone(), [.Push(.Some("false"))]) is .Err(.UnsafeUrl)
+    for s in ["a\rb", "a\nb", "a\x00b", " ", "茶"] {
+        assert html_dsl_http.with_hx(base.clone(), [.Reselect(s.clone())]) is .Err(.InvalidHeader)
+    }
+    for s in ["//host", "javascript:x", "{\"path\":\"/bad\"}"] {
+        assert html_dsl_http.with_hx(base.clone(), [.Location(s.clone())]) is .Err(.UnsafeUrl)
+    }
+    assert html_dsl_http.with_hx(base.clone(), [.Trigger([.{ key: "a,b", value: .Null }])]) is .Err(.InvalidHeader)
+    assert base.headers == "hx-retarget: #old\r\n"
+}
+
+test "htmx native header capacity" {
+    let r = html_dsl_http.ok(small()?)
+    let value = ""
+    for _ in 0..8192 { value.push("x") }
+    for i in 0..32 { r = r.with_header("X-Example-${i}", "yes") }
+    let .Ok(result) = html_dsl_http.with_hx(move r, [.Reselect(value.clone())]) else { assert false
+        return }
+    let raw = wire(move result)
+    assert raw.count("X-Example-") == 32 && raw.contains("HX-Reselect: ${value}\r\n")
+}

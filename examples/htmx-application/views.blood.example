@@ -1,0 +1,127 @@
+namespace client
+
+struct Task { id: u64, title: str, done: bool = false }
+struct Screen {
+    token: str
+    query: str = ""
+    page: u64 = 1
+    notice: str = ""
+    invalid: bool = false
+    draft: str = ""
+    editing: u64 = 0
+}
+
+fn submit(mut h: html_dsl.Builder, path: str, label: str, id: str, screen: Screen,
+          content: (mut html_dsl.Builder) -> ()) {
+    let opts = html_dsl.Attrs.new().hx_post(path).hx_target(.Id("tasks")).hx_swap(.OuterHtml)
+        .hx_indicator([.Id("busy")]).hx_disabled_elt([.Find("button")]).hx_sync(.Css("#tasks"), .Drop)
+    h.form(.{ method: .Some(.Post), action: .Some(path.clone()), attrs: opts.clone() }) { h =>
+        h.input("token-${id}", .Hidden, .{ name: .Some("csrf"), value: .Some(screen.token.clone()) })
+        content(mut h)
+        h.button(label, .{ kind: .Some(.Submit) })
+    }
+}
+
+fn title_field(mut h: html_dsl.Builder, screen: Screen, id: u64, title: str) {
+    let editing = id != 0
+    let field = "title-${id}"
+    let invalid = screen.invalid && screen.editing == id
+    let attrs = html_dsl.Attrs.new()
+    if invalid {
+        attrs = attrs.aria_invalid(.True).aria_describedby(["error"])
+        h.p("Enter a title of 1 to 100 bytes.", html_dsl.Attrs.id("error").role("alert"))
+    }
+    h.label(field, if editing { "Edit title" } else { "New task" })
+    h.input(field, .Text, .{ name: .Some("title"), attrs: attrs.clone(),
+        value: .Some(if invalid { screen.draft.clone() } else { title.clone() }) })
+}
+
+fn row(mut h: html_dsl.Builder, t: Task, screen: Screen) {
+    let id = t.id
+    h.li(.id("task-${id}")) { h =>
+        h.span(t.title)
+        if t.done { h.strong("Complete") }
+        submit(mut h, "/edit?id=${id}", "Save", "edit-${id}", screen) { h => title_field(mut h, screen, id, t.title) }
+        submit(mut h, "/toggle?id=${id}", if t.done { "Reopen" } else { "Complete" }, "toggle-${id}", screen) { _ => }
+        submit(mut h, "/delete?id=${id}", "Delete", "delete-${id}", screen) { _ => }
+    }
+}
+
+fn page_link(mut h: html_dsl.Builder, page: u64, q: str, label: str) {
+    let url = "/tasks?page=${page}&q="
+    std.url.encode_component(mut url, q)
+    h.link(.{ href: url.clone(), attrs: html_dsl.Attrs.new().hx_get(url).hx_target(.Id("tasks"))
+        .hx_swap(.OuterHtml).hx_push_url(.Enabled) }, label)
+}
+
+fn task_list(mut h: html_dsl.Builder, tasks: [Task], screen: Screen) {
+    h.section(.id("tasks")) { h =>
+        h.h2("Tasks")
+        submit(mut h, "/create", "Add", "new", screen) { h => title_field(mut h, screen, 0, "") }
+        let offset = (screen.page - 1) * 2
+        let hits = 0u64
+        h.ul { h =>
+            for t in tasks {
+                if !t.title.contains(screen.query) { continue }
+                if hits >= offset && hits < offset + 2 { row(mut h, t, screen) }
+                hits += 1
+            }
+        }
+        if hits == 0 { h.p("No matching tasks") }
+        if screen.page > 1 { page_link(mut h, screen.page - 1, screen.query, "Previous") }
+        if hits > offset + 2 { page_link(mut h, screen.page + 1, screen.query, "Next") }
+    }
+}
+
+fn status_views(mut h: html_dsl.Builder, tasks: [Task], screen: Screen, oob: bool) {
+    let count = html_dsl.Attrs.id("count")
+    let notice = html_dsl.Attrs.id("notice").role("status")
+    if oob { count = count.hx_swap_oob(); notice = notice.hx_swap_oob() }
+    let total = tasks.len
+    let done = 0u64
+    for t in tasks { if t.done { done += 1 } }
+    h.span("${done} of ${total} complete", count)
+    h.p(screen.notice, notice)
+}
+
+fn search_form(mut h: html_dsl.Builder, screen: Screen, oob: bool) {
+    let attrs = html_dsl.Attrs.id("search")
+    if oob { attrs = attrs.hx_swap_oob() }
+    h.form(.{ attrs: attrs.clone(), method: .Some(.Get), action: .Some("/tasks") }) { h =>
+        h.label("query", "Search")
+        h.input("query", .Search, .{ name: .Some("q"), value: .Some(screen.query.clone()),
+            attrs: html_dsl.Attrs.new().hx_get("/tasks").hx_target(.Id("tasks")).hx_swap(.OuterHtml)
+                .hx_trigger(.{ event: .Input, changed: true, delay_ms: .Some(300) })
+                .hx_indicator([.Id("busy")]).hx_sync(.Css("#tasks"), .Replace).hx_replace_url(.Enabled) })
+        h.button("Search")
+    }
+}
+
+fn render_tasks(tasks: [Task], screen: Screen, partial: bool) -> Result<html_dsl.Html, html_dsl.RenderError> {
+    if partial {
+        return html_dsl.fragment { h =>
+            task_list(mut h, tasks, screen)
+            if screen.notice != "" {
+                status_views(mut h, tasks, screen, true)
+                search_form(mut h, screen, true)
+            }
+        }
+    }
+    html_dsl.document { h =>
+        h.head { h =>
+            h.meta_charset("utf-8")
+            h.title("Tasks")
+            h.link_resource(.{ rel: "stylesheet", href: "/tasks.css" })
+            h.meta(.{ name: "htmx-config", content: "{\"allowEval\":false,\"allowScriptTags\":false,\"historyRestoreAsHxRequest\":false,\"responseHandling\":[{\"code\":\"204\",\"swap\":false},{\"code\":\"422\",\"swap\":true},{\"code\":\"[23]..\",\"swap\":true},{\"code\":\"[45]..\",\"swap\":false,\"error\":true}]}" })
+            h.external_script(.{ src: "/htmx.min.js", deferred: true, integrity: .Some("sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg") })
+        }
+        h.body(html_dsl.Attrs.new().hx_history(false)) { h =>
+            h.h1("Task list")
+            h.nav(html_dsl.Attrs.new().hx_boost(true)) { h => h.link(.{ href: "/tasks" }, "All tasks") }
+            search_form(mut h, screen, false)
+            h.span("Working…", html_dsl.Attrs.id("busy").add_class("htmx-indicator").role("status"))
+            status_views(mut h, tasks, screen, false)
+            task_list(mut h, tasks, screen)
+        }
+    }
+}

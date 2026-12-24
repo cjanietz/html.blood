@@ -76,3 +76,15 @@ After HTTP preparation, run `sh tests/http-rejections.sh` for direct,
 transitive and adapter grant checks, ownership and invalid inputs.
 The [handler tests](../tests/http/handler.blood.example) distinguish
 header-like body text from actual HTTP fields.
+
+## External scripts
+
+Only [external_script](elements.md#external-scripts) emits a script element.
+Its required source passes the resource URL policy. Never let a user choose
+the URL, its redirects, integrity metadata or page configuration. A valid
+URL can serve executable code. Choose trusted origins, pin asset bytes and
+configure CORS for cross-origin integrity checks. The browser verifies the
+integrity hash and enforces CSP. Generate a fresh unpredictable nonce for
+each response if the policy uses one, and pass the same value to the CSP
+header and the script record. Rendering only quotes those values. Inline
+code, child callbacks and arbitrary attributes remain unavailable.

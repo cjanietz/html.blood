@@ -1,0 +1,98 @@
+namespace html_dsl
+
+priv fn hx_render(attrs: Attrs) -> Result<Html, RenderError> {
+    fragment { h => h.div(attrs) { _ => } }
+}
+
+test "htmx request composition" {
+    let get = Attrs.new().hx_get("/tasks")
+    let legacy = Attrs.new().extension("HX-GET", "/tasks")
+    let post = Attrs.new().hx_post("/tasks")
+    assert hx_render(Attrs.combine(get, legacy)) is .Err(.DuplicateAttribute)
+    assert hx_render(Attrs.combine(legacy, get)) is .Err(.DuplicateAttribute)
+    assert hx_render(Attrs.combine(get, get)) is .Err(.DuplicateAttribute)
+    assert hx_render(Attrs.combine(legacy, post)) is .Err(.InvalidContext)
+    assert hx_render(Attrs.combine(post, legacy)) is .Err(.InvalidContext)
+    assert hx_render(Attrs.combine(get, post)) is .Err(.InvalidContext)
+    assert hx_render(Attrs.new().class_if(false, "x").merge(get)) is .Ok(v) && v.read() == "<div hx-get=\"/tasks\"></div>"
+    assert document_with(get) { _ => } is .Err(.UnsupportedAttribute)
+    assert document { h => h.head(get) { _ => } } is .Err(.UnsupportedAttribute)
+    let count = 0u64
+    let bad = fragment { h =>
+        h.text("secret")
+        h.div(Attrs.combine(get, legacy)) { _ => count += 1 }
+        h.div(Attrs.new().hx_delete("data:x")) { _ => count += 1 }
+    }
+    assert count == 2 && bad is .Err(.DuplicateAttribute)
+    assert hx_render(get) is .Ok(_)
+    for name in ["hx-post", "hx-on", "hx-on:click", "data-hx-get", "hx-vars"] {
+        assert hx_render(Attrs.new().extension(name, "x")) is .Err(.UnsupportedAttribute)
+    }
+}
+
+test "htmx URL matrix" {
+    for s in ["", "//x", "mailto:a", "tel:1", "data:x", "jAvAsCrIpT:x", "a\tb", "a\\b", "a\x00", "http:", "file:x", "http://host:65536"] {
+        for a in [Attrs.new().hx_get(s), Attrs.new().hx_patch(s), Attrs.new().hx_put(s), Attrs.new().hx_delete(s), Attrs.new().hx_post(s), Attrs.new().extension("HX-GET", s)] {
+            assert hx_render(a) is .Err(.UnsafeUrl)
+        }
+    }
+}
+
+test "htmx selectors and swaps" {
+    for s in ["", " ", "a,b", "a\tb", "a:b", "2x", "a b"] {
+        assert hx_render(Attrs.new().hx_target(.Id(s.clone()))) is .Err(.InvalidText)
+    }
+    assert hx_render(Attrs.new().hx_select(" ")) is .Err(.InvalidText)
+    assert hx_render(Attrs.new().hx_include([])) is .Err(.InvalidText)
+    assert hx_render(Attrs.new().hx_include([.Css("a,b")])) is .Err(.InvalidText)
+    assert hx_render(Attrs.new().hx_swap(.None).hx_swap_with(.{ mode: .OuterHtml })) is .Err(.DuplicateAttribute)
+    assert hx_render(Attrs.new().hx_swap_with(.{ mode: .OuterHtml, show: .Some(.{ edge: .Top, target: .Some("a:b") }) })) is .Err(.InvalidText)
+    assert hx_render(Attrs.new().hx_target(.This).extension("HX-TARGET", "this")) is .Err(.DuplicateAttribute)
+}
+
+test "htmx checked event operands" {
+    for s in ["click[ctrlKey]", "click,load", "every", "", "input delay:1ms", "a\tb"] {
+        assert hx_render(Attrs.new().hx_trigger(.{ event: .Custom(s.clone()) })) is .Err(.InvalidText)
+        if s != "every" { assert hx_render(Attrs.new().hx_trigger(.{ event: .Click, source: .Some(s.clone()) })) is .Err(.InvalidText) }
+    }
+    assert hx_render(Attrs.new().hx_triggers([])) is .Err(.InvalidText)
+    assert hx_render(Attrs.new().hx_poll_ms(0)) is .Err(.InvalidText)
+    assert hx_render(Attrs.new().hx_sync(.Css("this:drop"), .Abort)) is .Err(.InvalidText)
+    assert hx_render(Attrs.new().hx_indicator([])) is .Err(.InvalidText)
+}
+
+test "htmx parameter and JSON errors" {
+    for s in ["a,b", " ", "none", "*", "not", ""] {
+        assert hx_render(Attrs.new().hx_params(.Include([s.clone()]))) is .Err(.InvalidText)
+    }
+    assert hx_render(Attrs.new().hx_params(.Exclude([]))) is .Err(.InvalidText)
+    assert hx_render(Attrs.new().hx_params(.Include(["x", "x"]))) is .Err(.InvalidText)
+    assert hx_render(Attrs.new().hx_headers([("X-A", "1"), ("x-a", "2")])) is .Err(.InvalidText)
+    assert hx_render(Attrs.new().hx_headers([("Bad Name", "1")])) is .Err(.InvalidText)
+    assert hx_render(Attrs.new().hx_headers([("Good", "x\r\nY")])) is .Err(.InvalidText)
+    assert hx_render(Attrs.new().hx_vals([.{ key: "x", value: .Null }, .{ key: "x", value: .Null }])) is .Err(.InvalidText)
+    assert hx_render(Attrs.new().hx_vals([.{ key: "__proto__", value: .Null }])) is .Err(.InvalidText)
+    assert hx_render(Attrs.new().hx_vals([.{ key: "bad", value: .Number(std.f64.NAN) }])) is .Err(.InvalidText)
+    let obj = hx_object([.{ key: "data", value: .List([.Bool(true), .Text("茶 & \""), .Null, .Object([])]) }])
+    assert obj is .Some(v) && v == "{\"data\":[true,\"茶 & \\\"\",null,{}]}"
+}
+
+test "htmx history and secondary updates" {
+    for s in ["true", "false", "", "javascript:x", "//example.com"] {
+        assert hx_render(Attrs.new().hx_push_url(.Url(s.clone()))) is .Err(.UnsafeUrl)
+        assert hx_render(Attrs.new().hx_replace_url(.Url(s.clone()))) is .Err(.UnsafeUrl)
+    }
+    assert hx_render(Attrs.new().hx_push_url(.Enabled).hx_replace_url(.Disabled)) is .Err(.InvalidContext)
+    assert hx_render(Attrs.new().hx_preserve()) is .Err(.InvalidContext)
+    assert hx_render(Attrs.new().hx_inherit(.Names([]))) is .Err(.InvalidText)
+    assert hx_render(Attrs.new().hx_disinherit(.Names(["hx-on"]))) is .Err(.InvalidText)
+    assert hx_render(Attrs.new().hx_inherit(.Names(["hx-get", "hx-delete"]))) is .Err(.InvalidText)
+    assert hx_render(Attrs.new().hx_inherit(.Names(["hx-target", "hx-target"]))) is .Err(.InvalidText)
+    let input = fragment { h => h.input("draft", .Text, .{ attrs: Attrs.new().hx_preserve() }) }
+    assert input is .Ok(v) && v.read() == "<input id=\"draft\" hx-preserve=\"true\" type=\"text\">"
+    assert hx_render(Attrs.id("").hx_swap_oob()) is .Err(.InvalidContext)
+    assert hx_render(Attrs.new().hx_select_oob([.{ id: "a,b" }])) is .Err(.InvalidText)
+    assert hx_render(Attrs.id("row").hx_swap_oob_with(.OuterHtml)) is .Ok(_)
+    let bad = fragment { h => h.p("private"); h.div(Attrs.new().hx_swap_oob_with(.BeforeEnd, .Some(" "))) { _ => } }
+    assert bad is .Err(.InvalidText)
+}

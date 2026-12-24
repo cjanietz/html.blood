@@ -1,0 +1,10 @@
+namespace client
+
+test "htmx oob" {
+    let result = html_dsl.fragment { h =>
+        h.template { h => h.tr(html_dsl.Attrs.id("row").hx_swap_oob()) { h => h.td("New") } }
+        h.span("42", html_dsl.Attrs.id("count").hx_swap_oob())
+        h.div(html_dsl.Attrs.new().hx_swap_oob_with(.BeforeEnd, .Some("#alerts"))) { h => h.p("Saved") }
+    }
+    assert result is .Ok(v) && v.read() == "<template><tr id=\"row\" hx-swap-oob=\"true\"><td>New</td></tr></template><span id=\"count\" hx-swap-oob=\"true\">42</span><div hx-swap-oob=\"beforeend:#alerts\"><p>Saved</p></div>"
+}

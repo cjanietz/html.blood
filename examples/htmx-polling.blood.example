@@ -1,0 +1,8 @@
+namespace client
+
+test "htmx polling" {
+    let result = html_dsl.fragment { h =>
+        h.div(html_dsl.Attrs.new().hx_get("/count").hx_poll_ms(5000)) { h => h.text("Loading") }
+    }
+    assert result is .Ok(v) && v.read() == "<div hx-get=\"/count\" hx-trigger=\"every 5000ms\">Loading</div>"
+}

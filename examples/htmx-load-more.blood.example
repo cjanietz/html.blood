@@ -1,0 +1,8 @@
+namespace client
+
+test "htmx load-more" {
+    let result = html_dsl.fragment { h =>
+        h.button("More", .{ attrs: html_dsl.Attrs.new().hx_get("/more").hx_target(.Id("items")).hx_swap(.BeforeEnd), kind: .Some(.Button) })
+    }
+    assert result is .Ok(v) && v.read() == "<button hx-get=\"/more\" hx-target=\"#items\" hx-swap=\"beforeend\" type=\"button\">More</button>"
+}

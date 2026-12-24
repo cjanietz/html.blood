@@ -1,0 +1,46 @@
+namespace html_dsl
+
+priv fn hx(move a: Attrs, name: str, move value: str) -> Attrs {
+    append_attr(move a, .Hx { name: name.clone(), value: move value })
+}
+
+priv fn hx_verb(name: str) -> bool {
+    match name {
+        "hx-get" | "hx-post" | "hx-put" | "hx-patch" | "hx-delete" => true
+        _ => false
+    }
+}
+
+priv fn hx_error(attrs: [Attribute]) -> Option<RenderError> {
+    let verb = false
+    let history = false
+    let needs_id = false
+    let has_id = false
+    for a in attrs {
+        if a is .Id(s) { has_id = s.len() > 0 }
+        if a is .Hx { name, value } {
+            if name == "hx-preserve" || (name == "hx-swap-oob" && !value.contains(":")) { needs_id = true }
+            if name == "hx-push-url" || name == "hx-replace-url" {
+                if history { return .Some(.InvalidContext) }
+                history = true
+            }
+        }
+        if a is .Hx { .. } || a is .Extension { .. } {
+            if hx_verb(attr_name(a)) {
+                if verb { return .Some(.InvalidContext) }
+                verb = true
+            }
+        }
+    }
+    if needs_id && !has_id { return .Some(.InvalidContext) }
+    .None
+}
+
+pub fn Attrs.hx_get(move a: Attrs, url: str) -> Attrs { hx(move a, "hx-get", url.clone()) }
+pub fn Attrs.hx_post(move a: Attrs, url: str) -> Attrs { hx(move a, "hx-post", url.clone()) }
+pub fn Attrs.hx_put(move a: Attrs, url: str) -> Attrs { hx(move a, "hx-put", url.clone()) }
+pub fn Attrs.hx_patch(move a: Attrs, url: str) -> Attrs { hx(move a, "hx-patch", url.clone()) }
+pub fn Attrs.hx_delete(move a: Attrs, url: str) -> Attrs { hx(move a, "hx-delete", url.clone()) }
+
+/// Shared resource policy for HTMX attributes and native response directives.
+pub fn hx_destination(url: str) -> bool { allowed_url(url, false) }

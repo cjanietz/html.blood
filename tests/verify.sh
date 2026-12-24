@@ -30,3 +30,6 @@ sh tests/components-consumer.sh
 sh tests/components-rejections.sh
 sh tests/forms-consumer.sh
 sh tests/forms-rejections.sh
+python3 -B tools/htmx.py
+sh tests/htmx-consumer.sh
+sh tests/htmx-rejections.sh

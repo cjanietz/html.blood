@@ -1,0 +1,144 @@
+namespace html_dsl
+
+pub enum HxParams { All, None, Include(Vec<str>), Exclude(Vec<str>) }
+
+pub fn Attrs.hx_params(move a: Attrs, params: HxParams) -> Attrs {
+    let out = ""
+    match params {
+        .All => out.push("*")
+        .None => out.push("none")
+        .Include(names) | .Exclude(names) => {
+            if names.len() == 0 { return hx_bad(move a) }
+            if params is .Exclude(_) { out.push("not ") }
+            for i in 0..names.len() {
+                let name = names.view_of()[i]
+                if !hx_text(name) || name.contains(" ") || name.contains(",") || name == "*" || name == "none" || name == "not" { return hx_bad(move a) }
+                for j in 0..i {
+                    if names.view_of()[j] == name { return hx_bad(move a) }
+                }
+                if i > 0 { out.push(",") }
+                out.push(name)
+            }
+        }
+    }
+    hx(move a, "hx-params", move out)
+}
+
+pub fn Attrs.hx_encoding(move a: Attrs) -> Attrs { hx(move a, "hx-encoding", "multipart/form-data") }
+pub fn Attrs.hx_validate(move a: Attrs, on: bool) -> Attrs { hx(move a, "hx-validate", hx_bool(on)) }
+pub fn Attrs.hx_confirm(move a: Attrs, text: str) -> Attrs { hx(move a, "hx-confirm", text.clone()) }
+pub fn Attrs.hx_prompt(move a: Attrs, text: str) -> Attrs { hx(move a, "hx-prompt", text.clone()) }
+
+pub enum HxValue { Null, Text(str), Integer(i64), Number(f64), Bool(bool), Object(Vec<HxPair>), List(Vec<HxValue>) }
+pub struct HxPair { key: str, value: HxValue }
+
+priv fn json_key_ok(s: str) -> bool {
+    s != "__proto__" && s != "constructor" && s != "prototype" && !s.contains("\x00")
+}
+
+priv fn hx_json_value(mut out: str, item: HxValue) -> bool {
+    match item {
+        .Null => out.push("null")
+        .Text(s) => out.push(std.json.encode(s))
+        .Integer(n) => std.text.push_i64(mut out, n)
+        .Number(n) => {
+            if !std.f64.is_finite(n) { return false }
+            std.text.push_f64_shortest_compact(mut out, n)
+        }
+        .Bool(b) => out.push(hx_bool(b))
+        .Object(pairs) => return hx_json_fields(mut out, pairs)
+        .List(values) => {
+            out.push("[")
+            for i in 0..values.len() {
+                if i > 0 { out.push(",") }
+                if !hx_json_value(mut out, values.view_of()[i]) { return false }
+            }
+            out.push("]")
+        }
+    }
+    true
+}
+
+priv fn hx_json_fields(mut out: str, pairs: [HxPair]) -> bool {
+    out.push("{")
+    for i in 0..pairs.len() {
+        let k = pairs[i].key
+        if !json_key_ok(k) { return false }
+        for j in 0..i {
+            if pairs[j].key == k { return false }
+        }
+        if i > 0 { out.push(",") }
+        out.push(std.json.encode(k))
+        out.push(":")
+        if !hx_json_value(mut out, pairs[i].value) { return false }
+    }
+    out.push("}")
+    true
+}
+
+pub fn hx_object(pairs: [HxPair]) -> Option<str> {
+    let out = ""
+    if !hx_json_fields(mut out, pairs) { return .None }
+    .Some(move out)
+}
+
+pub fn Attrs.hx_vals(move a: Attrs, values: [HxPair]) -> Attrs {
+    let .Some(s) = hx_object(values) else { return hx_bad(move a) }
+    hx(move a, "hx-vals", move s)
+}
+
+priv fn header_key(s: str) -> bool {
+    if !json_key_ok(s) || s.len() == 0 { return false }
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if std.text.is_ascii_alpha(c) || std.text.is_ascii_digit(c) { continue }
+        match c {
+            '!' | '#' | '$' | '%' | '&' | 39 | '*' | '+' | '-' | '.' | '^' | '_' | 96 | '|' | '~' => {}
+            _ => return false
+        }
+    }
+    true
+}
+
+pub fn Attrs.hx_headers(move a: Attrs, headers: [(str, str)]) -> Attrs {
+    let pairs: Vec<HxPair> = []
+    for i in 0..headers.len() {
+        let k = headers[i].0
+        let v = headers[i].1
+        if !header_key(k) { return hx_bad(move a) }
+        for j in 0..v.len() {
+            if v.byte(j) < 32 || v.byte(j) == 127 { return hx_bad(move a) }
+        }
+        for j in 0..i {
+            if std.text.ascii_lower_str(k) == std.text.ascii_lower_str(headers[j].0) { return hx_bad(move a) }
+        }
+        pairs.push(HxPair { key: k.clone(), value: .Text(v.clone()) })
+    }
+    let .Some(s) = hx_object(pairs) else { return hx_bad(move a) }
+    hx(move a, "hx-headers", move s)
+}
+
+@derive(Copy)
+pub struct HxRequest {
+    timeout_ms: Option<u64> = .None
+    credentials: Option<bool> = .None
+    no_headers: Option<bool> = .None
+}
+
+pub fn Attrs.hx_request(move a: Attrs, options: HxRequest) -> Attrs {
+    let out = "{"
+    if options.timeout_ms is .Some(n) {
+        out.push("\"timeout\":")
+        std.text.push_u64(mut out, n)
+    }
+    if options.credentials is .Some(b) {
+        if out.len() > 1 { out.push(",") }
+        out.push("\"credentials\":"); out.push(hx_bool(b))
+    }
+    if options.no_headers is .Some(b) {
+        if out.len() > 1 { out.push(",") }
+        out.push("\"noHeaders\":"); out.push(hx_bool(b))
+    }
+    out.push("}")
+    hx(move a, "hx-request", move out)
+}

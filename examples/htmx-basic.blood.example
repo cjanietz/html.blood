@@ -1,0 +1,7 @@
+namespace client
+
+test "htmx basic" {
+    let opts = html_dsl.Attrs.class("btn").hx_get("/tasks").with_id("reload")
+    let r = html_dsl.fragment { h => h.button("Reload", .{ attrs: opts.clone(), kind: .Some(.Button) }) }
+    assert r is .Ok(v) && v.read() == "<button id=\"reload\" class=\"btn\" hx-get=\"/tasks\" type=\"button\">Reload</button>"
+}

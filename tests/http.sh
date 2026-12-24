@@ -2,15 +2,6 @@
 set -eu
 cd "$(dirname "$0")/.."
 . tests/http/workspace.sh
-# Forward termination to the server or its loopback supervisor before cleanup.
-run_child() {
-    "$@" &
-    child=$!
-    trap 'kill -TERM "$child" 2>/dev/null || true; wait "$child" || true; exit 1' HUP INT TERM
-    wait "$child"
-    trap 'exit 1' HUP INT TERM
-}
-
 case "${1:-test}" in
     lock) blood pkg lock; cp package.lock "$lock"; exit ;;
     fetch)
@@ -18,7 +9,7 @@ case "${1:-test}" in
         blood pkg fetch
         cmp "$lock" package.lock
         mkdir -p "$cache"
-        cp -R .blood/pkgs "$cache/"
+        cp -Rf .blood/pkgs "$cache/"
         exit ;;
     serve)
         prepare_http

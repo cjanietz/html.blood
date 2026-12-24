@@ -1,0 +1,10 @@
+namespace client
+
+test "htmx validation" {
+    let result = html_dsl.fragment { h =>
+        h.label("pw", "Password")
+        h.input("pw", .Password, .{ attrs: html_dsl.Attrs.new().hx_validate(true).aria_invalid(.True).aria_describedby(["error"]) })
+        h.p("A&B <bad>", .id("error"))
+    }
+    assert result is .Ok(v) && v.read() == "<label for=\"pw\">Password</label><input id=\"pw\" hx-validate=\"true\" aria-invalid=\"true\" aria-describedby=\"error\" type=\"password\"><p id=\"error\">A&amp;B &lt;bad&gt;</p>"
+}

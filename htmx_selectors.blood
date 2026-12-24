@@ -1,0 +1,65 @@
+namespace html_dsl
+
+pub enum HxSelector { This, Id(str), Class(str), Css(str), Closest(str), Find(str), Next, Previous }
+
+priv fn hx_text(s: str) -> bool {
+    let present = false
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if c < 32 || c == 127 { return false }
+        if c != 32 { present = true }
+    }
+    present
+}
+
+priv fn hx_ident(s: str) -> bool {
+    if s.len() == 0 { return false }
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if std.text.is_ascii_alpha(c) || c == '_' { continue }
+        if i == 0 || !(std.text.is_ascii_digit(c) || c == '-') { return false }
+    }
+    true
+}
+
+pub fn HxSelector.value(sel: HxSelector) -> Option<str> {
+    match sel {
+        .This => .Some("this")
+        .Next => .Some("next")
+        .Previous => .Some("previous")
+        .Id(s) if hx_ident(s) => .Some("#${s}")
+        .Class(s) if hx_ident(s) => .Some(".${s}")
+        .Css(s) if hx_text(s) => .Some(s.clone())
+        .Closest(s) if hx_text(s) => .Some("closest ${s}")
+        .Find(s) if hx_text(s) => .Some("find ${s}")
+        _ => .None
+    }
+}
+
+priv fn hx_bad(move a: Attrs) -> Attrs { append_attr(move a, .Invalid(.InvalidText)) }
+
+pub fn Attrs.hx_target(move a: Attrs, target: HxSelector) -> Attrs {
+    let .Some(s) = target.value() else { return hx_bad(move a) }
+    hx(move a, "hx-target", move s)
+}
+
+pub fn Attrs.hx_select(move a: Attrs, css: str) -> Attrs {
+    if !hx_text(css) { return hx_bad(move a) }
+    hx(move a, "hx-select", css.clone())
+}
+
+priv fn hx_list(move a: Attrs, name: str, selectors: [HxSelector]) -> Attrs {
+    if selectors.len() == 0 { return hx_bad(move a) }
+    let out = ""
+    for item in selectors {
+        let .Some(s) = item.value() else { return hx_bad(move a) }
+        if s.contains(",") { return hx_bad(move a) }
+        if out.len() > 0 { out.push(", ") }
+        out.push(s)
+    }
+    hx(move a, name, move out)
+}
+
+pub fn Attrs.hx_include(move a: Attrs, selectors: [HxSelector]) -> Attrs {
+    hx_list(move a, "hx-include", selectors)
+}

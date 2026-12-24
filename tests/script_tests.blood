@@ -1,0 +1,20 @@
+namespace html_dsl
+
+test "external script paired and opt-in" {
+    let page = document { h => h.head { h => h.external_script(.{ src: "/assets/htmx.js" }) } }
+    assert page is .Ok(v) && v.read() == "<!doctype html><html><head><script src=\"/assets/htmx.js\"></script></head></html>"
+    let plain = document { h => h.div(Attrs.new().extension("hx-get", "/")) { _ => } }
+    assert plain is .Ok(v) && !v.read().contains("<script")
+}
+
+test "external script fields and source validation" {
+    let script = fragment { h =>
+        h.external_script(.{ src: "/a.js?a=1&b=2", crossorigin: .Some(.Anonymous), nonce: .Some("abc"), deferred: true })
+        h.external_script(.{ src: "https://example.org/a", integrity: .Some("abc&\""), crossorigin: .Some(.UseCredentials), deferred: true, asynchronous: true })
+    }
+    assert script is .Ok(s) && s.read() == "<script src=\"/a.js?a=1&amp;b=2\" crossorigin=\"anonymous\" nonce=\"abc\" defer></script><script src=\"https://example.org/a\" integrity=\"abc&amp;&quot;\" crossorigin=\"use-credentials\" defer async></script>"
+    for url in ["", "//bad", "mailto:a", "tel:1", "data:x", "jAvAsCrIpT:x", "a\tb", "a\\b", "a\x00"] {
+        assert fragment { h => h.text("prefix"); h.external_script(.{ src: url.clone() }) } is .Err(.UnsafeUrl)
+    }
+    assert fragment { h => h.external_script(.{ src: "/a", nonce: .Some("a\x00") }) } is .Err(.InvalidText)
+}

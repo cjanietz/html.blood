@@ -1,0 +1,141 @@
+namespace client
+
+struct Board {
+    tasks: Vec<Task>
+    next: u64 = 4
+    sessions: u64 = 0
+    key: Vec<u8>
+    runtime: str
+}
+
+fn header_text(rx: [u8], head: http.RequestHead, name: str) -> str {
+    let span = http.header(rx, head, name) ?? return ""
+    let start = span.off.to_u64()
+    std.text.from_utf8_slice(rx[start..start + span.len.to_u64()]) ?? ""
+}
+
+fn session_id(key: [u8], cookies: str) -> Option<str> {
+    let .Some(s) = http.Cookie.get(cookies, "session") else { return .None }
+    let .Some(id) = http.Cookie.verify(key, s) else { return .None }
+    if !id.starts_with("session-") { return .None }
+    .Some(move id)
+}
+
+fn field(pairs: Vec<(str, str)>, name: str) -> str {
+    match http.Form.get_cloned(pairs, name) { .Some(s) => s, .None => "" }
+}
+
+fn display(board: Board, screen: Screen, partial: bool) -> http.Response {
+    let .Ok(page) = render_tasks(board.tasks, screen, partial) else {
+        return http.Response.text(500, "Internal server error")
+    }
+    let code: u16 = if screen.invalid { 422 } else { 200 }
+    html_dsl_http.response(code, move page)
+}
+
+fn update(mut board: Board, path: str, id: u64, form: Vec<(str, str)>, token: str, partial: bool) -> http.Response {
+    let title = std.text.trim(field(form, "title"))
+    let index = 0u64
+    if path != "/create" {
+        while index < board.tasks.len() && board.tasks[index].id != id { index += 1 }
+        if index == board.tasks.len() { return http.Response.text(404, "Missing task") }
+    }
+    if (path == "/create" || path == "/edit") && (title == "" || title.len() > 100 || title.contains("\x00")) {
+        let safe = if title.contains("\x00") { "" } else { title.clone() }
+        return display(board, Screen { token: token.clone(), invalid: true, draft: move safe,
+            editing: if path == "/edit" { id } else { 0 }, page: index / 2 + 1 }, partial)
+    }
+    match path {
+        "/create" => {
+            if board.tasks.len() >= 100 { return http.Response.text(409, "Task limit reached") }
+            board.tasks.insert(0, Task { id: board.next, title: move title }) ?? return http.Response.text(500, "Insert failed")
+            board.next += 1
+        }
+        "/edit" => board.tasks[index].title = move title
+        "/toggle" => board.tasks[index].done = !board.tasks[index].done
+        _ => { let _removed = board.tasks.remove(index) ?? return http.Response.text(404, "Missing task") }
+    }
+    if !partial { return http.Response.text(303, "").with_header("Location", "/tasks") }
+    let screen = Screen { token: token.clone(), notice: "Tasks updated" }
+    let reply = display(board, screen, true)
+    let .Ok(result) = html_dsl_http.with_hx(move reply, [.Replace(.Some("/tasks"))]) else {
+        return http.Response.text(500, "Internal server error")
+    }
+    result
+}
+
+fn route(mut board: Board, req: http.WireRequest, rx: [u8]) -> http.Response {
+    let head = req.head
+    let path = http.path(rx, head)
+    let get = head.method is .Get || head.method is .Head
+    if path == "/tasks.css" && get {
+        return http.Response.text(200, "#busy:not(.htmx-request){display:none}").with_content_type("text/css")
+    }
+    if path == "/htmx.min.js" && get {
+        return http.Response.text(200, board.runtime.clone()).with_content_type("application/javascript")
+    }
+    let read = path == "/" || path == "/tasks"
+    if !read && path != "/create" && path != "/edit" && path != "/toggle" && path != "/delete" {
+        return http.Response.text(404, "Not found")
+    }
+    if read && !get { return http.Response.wrong_method("GET, HEAD") }
+    if !read && !(head.method is .Post) { return http.Response.wrong_method("POST") }
+    let meta = html_dsl_http.inspect_hx(head, rx)
+    let partial = html_dsl_http.wants_fragment(meta) && !(meta is .Ok(m) && m.boosted is .Some(true))
+    let query = http.Form.parse(http.query_text(rx, head))
+    let session = session_id(board.key, header_text(rx, head, "Cookie"))
+    let id = match session {
+        .Some(s) => s
+        .None => {
+            if !read { return http.Response.text(403, "Invalid session") }
+            board.sessions += 1
+            let n = board.sessions
+            "session-${n}"
+        }
+    }
+    let token = http.Cookie.sign(board.key, "csrf-${id}")
+    if read {
+        let page = std.num.parse_u64(field(query, "page")) ?? 1
+        let q = field(query, "q")
+        if q.len() > 100 || page < 1 || page > 50 { return http.Response.text(400, "Invalid query") }
+        let screen = Screen { token: move token, page: page, query: move q }
+        let cookie = http.Cookie.sign(board.key, id)
+        return display(board, screen, partial).with_header("Set-Cookie", "session=${cookie}; Path=/; HttpOnly; SameSite=Strict")
+    }
+    let start = req.body.off.to_u64()
+    let body = std.text.from_utf8_slice(rx[start..start + req.body.len.to_u64()]) ?? return http.Response.text(400, "Invalid body")
+    let form = http.Form.parse(body)
+    let .Some(proof) = http.Cookie.verify(board.key, field(form, "csrf")) else { return http.Response.text(403, "Invalid token") }
+    if proof != "csrf-${id}" { return http.Response.text(403, "Invalid token") }
+    let ct = header_text(rx, head, "Content-Type")
+    if !ct.split(";")[0].eq_ignore_ascii_case("application/x-www-form-urlencoded") {
+        return http.Response.text(415, "Expected form data")
+    }
+    let task = std.num.parse_u64(field(query, "id")) ?? 0
+    update(mut board, path, task, form, token, partial)
+}
+
+impl http.Handler for Board {
+    fn check_head(mut board: Self, head: http.RequestHead, rx: [u8], date: [u8], mut tx: std.bytes.Bytes) -> bool { true }
+
+    fn handle(mut board: Self, req: http.WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) {
+        let reply = route(mut board, req, rx).with_header("Cache-Control", "private, no-store")
+            .with_header("X-Content-Type-Options", "nosniff")
+        let mode = if req.head.method is .Head { http.BodyMode.HeadOnly } else { http.BodyMode.Full }
+        http.write_response(mut tx, move reply, date, close, mode)
+    }
+}
+
+pub fn main() needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio, std.sys.Random, std.sys.Fs } fails { std.sys.IoError } {
+    let runtime = std.sys.Fs.read_text("htmx.min.js") ?? return
+    let key = std.sys.Random.bytes(32) ?? return
+    let board = Board { runtime: move runtime, key: move key, tasks: [
+        Task { id: 1, title: "Buy tea" }, Task { id: 2, title: "Water plants" }, Task { id: 3, title: "Read a book" }
+    ] }
+    let listener = http.listen_on(0x7f000001, 0)?
+    defer std.sys.Net.close_quiet(move listener)
+    let port = std.sys.Net.local_port(listener)?
+    let url = "http://127.0.0.1:${port}\n"
+    std.sys.Stdio.write_out(std.bytes.of_str(url))?
+    http.serve_handler(listener, mut board, http.Config { max_body: 4096 }, 16)?
+}

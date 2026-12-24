@@ -75,3 +75,18 @@ on file and image. The DSL limits popover invokers to plain buttons. Review
 changes against the pinned HTML keys, update the reviewed digest in
 attributes.py and run python3 -B tools/attributes.py. Keep the historical
 keys independent of the current status of each option.
+
+## HTMX 2.0.11
+
+Reviewed 2026-12-24 at [fa978b24](https://github.com/bigskysoftware/htmx/tree/fa978b24e75fb03c137bf2cdae4fef0e711cf8a1).
+The [snapshot](htmx-reference.json) records the exact source, distribution and
+reference URLs and SHA-256 digests. Count the first column of each of the
+two attribute tables and each header direction separately. Count hx-on*
+once and keep hx-partial in its reference category even though the runtime
+uses a special element. Exclude classes, events and configuration entries.
+
+Run `python3 -B tools/htmx_reference.py | cmp - tools/htmx-reference.json`
+online to reproduce the snapshot. For a new release review the tag and
+distribution, change the revision, version and review date in the extractor,
+write its output to a temporary file and review the diff before replacing
+the snapshot and updating the coverage policy. Routine checks remain offline.

@@ -4,6 +4,10 @@ Render HTML in Blood with a single buffer, automatic escaping and checked
 completion. The `html_dsl` package is at development version `0.1.0`.
 It runs offline without external dependencies or capability grants.
 
+For progressive enhancement, try the [HTMX guide and task application](docs/htmx.md).
+The [coverage guide](docs/htmx-coverage.md) lists the supported HTMX 2.0.11
+options. External scripts and the [HTTP adapter](docs/htmx-http.md) are opt-in.
+
 ## Try it locally
 
 Use Blood 0.0.20 with its matching `std-store`, Clang 16 or newer and a
@@ -38,9 +42,9 @@ test "dsl example homepage" {
 
 See [Getting started](docs/getting-started.md), [elements](docs/elements.md),
 [attributes](docs/attributes.md) and [components](docs/composition.md).
-The [inventory](docs/element-coverage.md) covers 102 supported HTML names
-through 157 call forms, including the automatic root. Four names are
-deferred and seven are restricted. Use `main_block`
+The [inventory](docs/element-coverage.md) covers 103 supported HTML names
+through 158 call forms, including the automatic root. Four names are
+deferred and six are restricted. Use `main_block`
 for `<main>` because Blood reserves `main` for an application entry point.
 
 Use `document` for the doctype and HTML root, or `fragment` for content
@@ -123,3 +127,6 @@ Run `sh tests/attributes-consumer.sh localized-document` for an
 See [typed roles](docs/roles.md), [ARIA options](docs/aria.md),
 [accessibility examples](docs/accessibility.md) and
 [attribute coverage](docs/attribute-coverage.md).
+
+Load an application-selected asset with [external_script](docs/elements.md#external-scripts).
+Read the [origin, integrity and CSP requirements](docs/security.md#external-scripts) first.

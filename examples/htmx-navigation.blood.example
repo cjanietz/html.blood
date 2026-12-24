@@ -1,0 +1,8 @@
+namespace client
+
+test "htmx navigation" {
+    let result = html_dsl.fragment { h =>
+        h.nav(html_dsl.Attrs.new().hx_boost(true)) { h => h.link(.{ href: "/tasks", attrs: html_dsl.Attrs.new().hx_boost(false).hx_push_url(.Disabled) }, "Tasks") }
+    }
+    assert result is .Ok(v) && v.read() == "<nav hx-boost=\"true\"><a hx-boost=\"false\" hx-push-url=\"false\" href=\"/tasks\">Tasks</a></nav>"
+}
