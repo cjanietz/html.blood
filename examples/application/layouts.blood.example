@@ -1,0 +1,15 @@
+namespace client
+
+fn site(mut h: html_dsl.Builder, title: str, body: (mut html_dsl.Builder) -> ()) {
+    h.head { h => h.title(title) }
+    h.body { h =>
+        h.nav { h => h.link(.{ href: "/" }, "Home") }
+        body(mut h)
+        h.footer { h => h.small("Shop") }
+    }
+}
+
+fn workspace_layout(mut h: html_dsl.Builder, content: (mut html_dsl.Builder) -> ()) {
+    h.aside { h => h.link(.{ href: "/account" }, "Account") }
+    h.main_block(content)
+}

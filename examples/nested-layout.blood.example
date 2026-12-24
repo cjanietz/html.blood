@@ -1,0 +1,81 @@
+namespace client
+
+struct Page {
+    title: str
+    description: Option<str> = .None
+    stylesheet: str = "/site.css"
+    chrome: bool = true
+}
+
+fn base(mut h: html_dsl.Builder, page: Page, body: (mut html_dsl.Builder) -> ()) {
+    h.head { h =>
+        h.meta_charset("utf-8")
+        h.title(page.title)
+        h.meta(.{ name: "viewport", content: "width=device-width" })
+        if page.description is .Some(s) { h.meta(.{ name: "description", content: s.clone() }) }
+        h.meta(.{ name: "author", content: "A&B" })
+        h.link_resource(.{ rel: "stylesheet", href: page.stylesheet.clone() })
+    }
+    h.body { h =>
+        if page.chrome { h.nav { h => h.text("Home") } }
+        body(mut h)
+        if page.chrome { h.footer { h => h.text("End") } }
+    }
+}
+
+fn dashboard(mut h: html_dsl.Builder, content: (mut html_dsl.Builder) -> ()) {
+    h.aside { h => h.text("Menu") }
+    h.main_block(content)
+}
+
+fn account(mut h: html_dsl.Builder) {
+    h.section { h => h.h2("Account") }
+}
+
+test "component example nested-layout" {
+    let start = "<!doctype html><html><head><meta charset=\"utf-8\">"
+    let viewport = "<meta name=\"viewport\" content=\"width=device-width\">"
+    let end_head = "<meta name=\"author\" content=\"A&amp;B\"><link rel=\"stylesheet\" href=\"/site.css\"></head><body>"
+    let panel = "<section><h2>Account</h2></section>"
+    let part = html_dsl.fragment(account)
+    assert part is .Ok(v) && v.read() == panel
+    let info = html_dsl.document { h =>
+        base(mut h, .{ title: "A&B", description: .Some("<team>") }, account)
+    }
+    assert info is .Ok(v) && v.read() == "${start}<title>A&amp;B</title>${viewport}<meta name=\"description\" content=\"&lt;team&gt;\">${end_head}<nav>Home</nav>${panel}<footer>End</footer></body></html>"
+    let public_page = html_dsl.document { h =>
+        base(mut h, .{ title: "Public" }) { h => h.main_block(.new(), account) }
+    }
+    assert public_page is .Ok(v) && v.read() == "${start}<title>Public</title>${viewport}${end_head}<nav>Home</nav><main>${panel}</main><footer>End</footer></body></html>"
+    let auth = html_dsl.document { h =>
+        base(mut h, .{ title: "Sign in", chrome: false }) { h =>
+            h.main_block { h => h.h1("Sign in") }
+        }
+    }
+    assert auth is .Ok(v) && v.read() == "${start}<title>Sign in</title>${viewport}${end_head}<main><h1>Sign in</h1></main></body></html>"
+    let dash = html_dsl.document { h =>
+        base(mut h, .{ title: "Dashboard" }) { h =>
+            dashboard(mut h) { h =>
+                h.article { h => h.p("A") }
+                h.article { h => h.p("B") }
+            }
+        }
+    }
+    assert dash is .Ok(v) && v.read() == "${start}<title>Dashboard</title>${viewport}${end_head}<nav>Home</nav><aside>Menu</aside><main><article><p>A</p></article><article><p>B</p></article></main><footer>End</footer></body></html>"
+    let bad = html_dsl.document { h =>
+        base(mut h, .{ title: "Oops", stylesheet: "javascript:x" }, account)
+    }
+    assert bad is .Err(.UnsafeUrl)
+
+    let lang = html_dsl.Attrs.new().lang("en")
+    let settings = Page { title: "A&B", description: .Some("<team>") }
+    let localized = html_dsl.document_with(lang) { h => base(mut h, settings, account) }
+    assert localized is .Ok(v) && v.read() == "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>A&amp;B</title>${viewport}<meta name=\"description\" content=\"&lt;team&gt;\">${end_head}<nav>Home</nav>${panel}<footer>End</footer></body></html>"
+    let .Ok(original) = info else { assert false
+        return }
+    let same = html_dsl.document_with(.new()) { h => base(mut h, settings, account) }
+    assert same is .Ok(v) && v.read() == original.read()
+    let directed = html_dsl.document_with(lang.clone().dir(.Ltr)) { h => base(mut h, settings, account) }
+    assert directed is .Ok(v) && v.read() == "<!doctype html><html lang=\"en\" dir=\"ltr\"><head><meta charset=\"utf-8\"><title>A&amp;B</title>${viewport}<meta name=\"description\" content=\"&lt;team&gt;\">${end_head}<nav>Home</nav>${panel}<footer>End</footer></body></html>"
+    assert html_dsl.document_with(html_dsl.Attrs.combine(lang, lang), account) is .Err(.DuplicateAttribute)
+}

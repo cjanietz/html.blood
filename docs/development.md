@@ -27,9 +27,15 @@ sh tests/dsl-rejections.sh
 python3 -B tools/elements.py
 sh tests/elements-consumer.sh
 sh tests/elements-rejections.sh
+python3 -B tools/roles.py
+python3 -B tools/attributes.py
+sh tests/attributes-consumer.sh
+sh tests/attributes-rejections.sh
+sh tests/components-consumer.sh
+sh tests/components-rejections.sh
 ```
 
-Expect 53 package tests in each build, one version client test, results for
+Expect 66 package tests in each build, one version client test, results for
 E01 through E24, five rendering client passes and six rendering rejections.
 The DSL adds eight named client examples, a separate passing control
 and 19 compiler rejections. The additional element suite runs six examples,
@@ -150,3 +156,16 @@ the passing control and client diagnostics. Run `python3 -B tools/attributes.py`
 to compare [coverage](attribute-coverage.md) with the pinned catalogs and
 assertions. After editing a catalog use `python3 tools/attributes.py --write`
 to refresh the guide and repeat the check. See [reference refresh](../tools/README.md).
+
+## Component checks
+
+Run `sh tests/components-consumer.sh` for all nine isolated cases, or
+`sh tests/components-consumer.sh application` for just the dashboard
+and related views. See the [catalog](component-patterns.md) for individual
+commands. The runner stages each selected test and its declared companion
+files in a fresh client. It requires exactly one selected, passing test per
+case. Run `sh tests/components-rejections.sh` for two controls and six
+diagnostic checks. Both scripts are part of `sh tests/verify.sh`.
+
+Run `python3 -B tests/bench.py --components` separately to reproduce the
+[component measurements](performance.md#m6-component-comparisons).

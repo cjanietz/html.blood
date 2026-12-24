@@ -1,0 +1,29 @@
+namespace client
+
+fn dashboard(user: User, data: Dashboard) -> Result<html_dsl.Html, html_dsl.RenderError> {
+    html_dsl.document { h =>
+        site(mut h, "Dashboard") { h =>
+            workspace_layout(mut h) { h =>
+                profile(mut h, user)
+                orders(mut h, data)
+                notifications(mut h, data.notices)
+            }
+        }
+    }
+}
+
+fn account(user: User) -> Result<html_dsl.Html, html_dsl.RenderError> {
+    html_dsl.document { h =>
+        site(mut h, "Account") { h =>
+            h.main_block { h => profile(mut h, user) }
+        }
+    }
+}
+
+fn missing() -> Result<html_dsl.Html, html_dsl.RenderError> {
+    html_dsl.document { h =>
+        site(mut h, "Missing") { h =>
+            h.main_block { h => alert(mut h, "Page not found") }
+        }
+    }
+}

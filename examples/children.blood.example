@@ -1,0 +1,56 @@
+namespace client
+
+fn content(mut h: html_dsl.Builder, body: (mut html_dsl.Builder) -> ()) {
+    h.section(body)
+}
+
+fn panel(mut h: html_dsl.Builder, body: (mut html_dsl.Builder) -> ()) {
+    h.main_block { h => content(mut h, body) }
+}
+
+fn shell(mut h: html_dsl.Builder, mut order: str, heading: (mut html_dsl.Builder) -> (),
+         foot: (mut html_dsl.Builder) -> (), body: (mut html_dsl.Builder) -> ()) {
+    h.header { h => order.push("H"); heading(mut h) }
+    panel(mut h) { h => order.push("B"); body(mut h) }
+    h.footer { h => order.push("F"); foot(mut h) }
+}
+
+test "component example children" {
+    let order = ""
+    let calls = 0u64
+    let page = html_dsl.fragment { h =>
+        shell(mut h, mut order, { h => h.text("H") }, { h => h.text("F") }) { h =>
+            calls += 1
+            h.p("A")
+            h.p("B")
+            if calls == 1 { return }
+            h.p("unexpected")
+        }
+    }
+    assert order == "HBF" && calls == 1
+    assert page is .Ok(v) && v.read() == "<header>H</header><main><section><p>A</p><p>B</p></section></main><footer>F</footer>"
+
+    let .Ok(badge) = html_dsl.fragment { h => h.small("A&B") } else { assert false
+        return }
+    let .Ok(blank) = html_dsl.fragment { _ => } else { assert false
+        return }
+    let include_middle = false
+    for _ in 0..2 {
+        let log = ""
+        let decorated = html_dsl.fragment { h =>
+            shell(mut h, mut log, { h => h.insert(badge) }, { h => h.insert(badge) }) { h =>
+                h.p("A")
+                h.insert(blank)
+                if include_middle { h.insert(badge) }
+                h.p("B")
+            }
+        }
+        assert decorated is .Ok(v) && v.read() == "<header><small>A&amp;B</small></header><main><section><p>A</p><p>B</p></section></main><footer><small>A&amp;B</small></footer>"
+        assert badge.read() == "<small>A&amp;B</small>"
+    }
+    assert badge.take() == "<small>A&amp;B</small>"
+    let .Ok(doc) = html_dsl.document { _ => } else { assert false
+        return }
+    let invalid = html_dsl.fragment { h => panel(mut h) { h => h.insert(doc) } }
+    assert invalid is .Err(.InvalidContext)
+}

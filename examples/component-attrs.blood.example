@@ -1,0 +1,40 @@
+namespace client
+
+fn card(mut h: html_dsl.Builder, defaults: html_dsl.Attrs, local: html_dsl.Attrs) {
+    h.article(html_dsl.Attrs.combine(defaults, local)) { h => h.p("Body") }
+}
+
+fn action(mut h: html_dsl.Builder, attrs: html_dsl.Attrs) {
+    h.div { h => h.button("Go", .{ attrs: attrs.clone() }) }
+}
+
+fn field(mut h: html_dsl.Builder, attrs: html_dsl.Attrs) {
+    h.input("id", .Text, .{ attrs: attrs.clone() })
+}
+
+fn destination(mut h: html_dsl.Builder, url: str) {
+    h.link(.{ href: url.clone() }, "Open")
+}
+
+test "component example component-attrs" {
+    let defaults = html_dsl.Attrs.class("card").hidden(false)
+    let local = html_dsl.Attrs.id("profile").class_if(true, "active").class_if(false, "dim").hidden(true)
+    let result = html_dsl.fragment { h => card(mut h, defaults, local) }
+    assert result is .Ok(v) && v.read() == "<article id=\"profile\" class=\"card active\" hidden><p>Body</p></article>"
+    let again = html_dsl.fragment { h => card(mut h, defaults, .new()); h.hr(local) }
+    assert again is .Ok(v) && v.read() == "<article class=\"card\"><p>Body</p></article><hr id=\"profile\" class=\"active\" hidden>"
+    let options = html_dsl.Attrs.new().aria_label("A&B").data("item", "<42>")
+    let button = html_dsl.fragment { h => action(mut h, options) }
+    assert button is .Ok(v) && v.read() == "<div><button aria-label=\"A&amp;B\" data-item=\"&lt;42&gt;\">Go</button></div>"
+
+    let id = html_dsl.Attrs.id("id")
+    assert html_dsl.fragment { h => card(mut h, id, id) } is .Err(.DuplicateAttribute)
+    assert html_dsl.fragment { h => h.article(html_dsl.Attrs.id("id").with_id("id")) { _ => } } is .Err(.DuplicateAttribute)
+    assert html_dsl.fragment { h => field(mut h, id) } is .Err(.DuplicateAttribute)
+    assert html_dsl.fragment { h => h.input("id", .Text, .{ attrs: .id("id") }) } is .Err(.DuplicateAttribute)
+    let ext = html_dsl.Attrs.new().extension("hx-get", "/users")
+    assert html_dsl.fragment { h => card(mut h, defaults, ext) } is .Err(.UnsupportedAttribute)
+    assert html_dsl.fragment { h => h.article(ext) { _ => } } is .Err(.UnsupportedAttribute)
+    assert html_dsl.fragment { h => destination(mut h, "javascript:x") } is .Err(.UnsafeUrl)
+    assert html_dsl.fragment { h => h.link(.{ href: "javascript:x" }, "Open") } is .Err(.UnsafeUrl)
+}

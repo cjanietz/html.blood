@@ -94,3 +94,44 @@ or DuplicateAttribute before timing. These measurements are advisory.
 Peak process RSS was 2.0–2.1 MiB. Per-render allocation counts were unavailable.
 The prior-name scan grows quadratically. Revisit indexing if real pages
 frequently place dozens of fields on one tag.
+
+## M6 component comparisons
+
+Run `python3 -B tests/bench.py --components` for all pairs, or append
+a name such as `separated` for just that pair. The driver compiles the
+[client iteration functions](../examples/components/iteration.blood.example)
+into its temporary benchmark package. All 16 independent release output
+checks passed before each run. A changed badge of the same serialized
+length failed its comparison in a disposable copy.
+
+Apple M4 Max, macOS 27.2.1, Apple Clang 21.0.0, Blood 0.0.20
+(`9858feae`, store `c0ae8ad1`). Each column shows median nanoseconds
+per finished output from seven samples at -O3, 50 ms warmup and 50 ms
+minimum measurement. Runs 1 and 2 used separate temporary packages.
+
+| Pair | Output bytes | Direct 1 | Direct 2 | Component 1 | Component 2 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| badge | 22 | 94.16 | 95.16 | 94.49 | 94.78 |
+| nested | 60 | 219.9 | 219.1 | 219.3 | 219.1 |
+| cards | 41,000 | 138,319 | 138,844 | 138,270 | 139,774 |
+| rows | 190,000 | 1,380,354 | 1,385,787 | 1,400,146 | 1,376,151 |
+| separated | 19,999 | 221,706 | 212,154 | 197,618 | 195,647 |
+| layout | 90 | 375.4 | 379.1 | 378.2 | 377.2 |
+| reuse | 22,000 | 77,358 | 76,669 | 11,659 | 11,588 |
+| forward | 57 | 264.8 | 257.1 | 265.2 | 266.0 |
+
+Badge and nested render one escaped label, alone and inside two
+containers. Cards renders 1,000 articles. Rows uses a direct loop or
+`each_or_else` for 10,000 single-cell rows. Separated uses an indexed
+loop or a predicate accepting all 10,000 values. Layout compares inline
+header, main and footer with a forwarded card. Forward constructs the
+ID and class directly or combines two borrowed options per render.
+
+Input vectors, source options and a single reusable badge are prepared
+before timing. The badge component row measures the standalone render
+cost of preparing that fragment. Reuse compares 1,000 fresh badge writes
+with 1,000 insertions of its completed bytes. The latter took about
+one sixth of the time on this input. The rows comparison changed order
+between runs. These are local baselines without a timing gate. Peak
+process memory does not measure per-render allocations, which remain
+unmeasured.

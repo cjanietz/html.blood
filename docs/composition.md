@@ -34,3 +34,41 @@ with DuplicateAttribute. `classes(["card", "large"])` adds a collection,
 and `optional_lang` omit None while retaining explicit empty strings.
 Run the [card client](../tests/attribute-forms.blood.example) with
 `sh tests/attributes-consumer.sh forms` to see both sources reused.
+
+## Several live regions
+
+The [children client](../examples/children.blood.example) forwards a
+body through a shell, panel and section. An early return ends just that
+body. The shell still closes its wrappers and emits the footer. The shell
+records order around each call because three arguments cannot all borrow
+the same mutable log at once.
+
+The [regions client](../examples/regions.blood.example) passes a named
+heading and footer before a trailing body. For optional content, branch
+before opening the container. Omission emits nothing, the default emits a
+heading, and an empty callback leaves an empty header. These function
+arguments produce no HTML `<slot>`. Use the separate slot element helper
+when the browser needs that literal markup. The dialog demonstrates
+markup only.
+
+Run `sh tests/components-consumer.sh children` and
+`sh tests/components-consumer.sh regions` to check the cases separately.
+
+## Reuse across renders
+
+The [children example](../examples/children.blood.example) keeps the badge
+in the caller across two renders, inserts it into header and footer and
+then takes its string. Each insertion copies the bytes once. An empty
+fragment contributes no bytes. Store only completed fragments and choose
+their lifetime in the application. Scope personalized markup to the user
+and locale it belongs to. Pass a live callback when reuse is unnecessary.
+
+## Choose the target element
+
+Run `sh tests/components-consumer.sh component-attrs` for the
+[card and button client](../examples/component-attrs.blood.example).
+The card combines borrowed options on the article. The button wrapper
+places the accessible label and data key only on the button, cloning
+borrowed options into the owned record. A duplicate input ID, an
+extension forwarded to the wrong element and a blocked destination
+produce the same errors as direct element calls.

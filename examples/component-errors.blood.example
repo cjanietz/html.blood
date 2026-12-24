@@ -1,0 +1,55 @@
+namespace client
+
+@derive(Copy)
+enum Access { Denied }
+
+fn forward(mut h: html_dsl.Builder, body: (mut html_dsl.Builder) -> () fails E) fails E {
+    body(mut h)?
+}
+
+fn private_panel(denied: bool, invalid: bool) -> Result<html_dsl.Html, html_dsl.RenderError> fails { Access } {
+    let h = html_dsl.Builder.new()
+    forward(mut h) { h =>
+        if invalid { h.link(.{ href: "javascript:x" }, "Bad") }
+        if denied {
+            h.text("Secret")
+            fail Access.Denied
+        }
+        h.p("A&B")
+    }?
+    h.finish()
+}
+
+fn page(denied: bool, invalid: bool, fallback: (mut html_dsl.Builder) -> ()) -> Result<html_dsl.Html, html_dsl.RenderError> {
+    let h = html_dsl.Builder.new()
+    h.text("Before")
+    try {
+        let child = private_panel(denied, invalid)?
+        match child {
+            .Ok(panel) => h.insert(panel)
+            .Err(reason) => return .Err(reason)
+        }
+    } catch { Access.Denied => fallback(mut h) }
+    h.text("After")
+    h.finish()
+}
+
+fn unavailable(mut h: html_dsl.Builder) { h.p("Unavailable") }
+
+test "component example component-errors" {
+    for invalid in [false, true] {
+        let caught = false
+        try {
+            let _ = private_panel(true, invalid)?
+            assert false
+        } catch { Access.Denied => caught = true }
+        assert caught
+        assert html_dsl.fragment { h => h.p("ok") } is .Ok(v) && v.read() == "<p>ok</p>"
+    }
+    assert page(true, false, unavailable) is .Ok(v) && v.read() == "Before<p>Unavailable</p>After"
+    assert page(false, false, unavailable) is .Ok(v) && v.read() == "Before<p>A&amp;B</p>After"
+    assert page(false, true, unavailable) is .Err(.UnsafeUrl)
+    let .Ok(doc) = html_dsl.document { _ => } else { assert false
+        return }
+    assert page(true, false) { h => h.insert(doc) } is .Err(.InvalidContext)
+}

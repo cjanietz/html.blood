@@ -1,0 +1,28 @@
+namespace client
+
+test "component example application" {
+    let user = User { name: "A&B" }
+    let data = Dashboard {
+        orders: [Order { reference: "A<1" }, Order { reference: "B" }]
+        notices: ["New & paid", "Shipped"]
+        next: .Some("/orders?page=2")
+    }
+    let start = "<!doctype html><html><head><title>"
+    let nav = "</title></head><body><nav><a href=\"/\">Home</a></nav>"
+    let end = "</main><footer><small>Shop</small></footer></body></html>"
+    let sidebar = "<aside><a href=\"/account\">Account</a></aside>"
+    let card = "<article><h2>A&amp;B</h2></article>"
+    let table = "<table><thead><tr><th scope=\"col\">Order</th></tr></thead><tbody><tr><td>A&lt;1</td></tr><tr><td>B</td></tr></tbody></table>"
+    let pages = "<nav aria-label=\"Pages\"><a href=\"/orders?page=2\">Next</a></nav>"
+    let news = "<section id=\"notifications\"><h2>Notifications</h2><ul><li>New &amp; paid</li><li>Shipped</li></ul></section>"
+    let full = dashboard(user, data)
+    assert full is .Ok(v) && v.read() == "${start}Dashboard${nav}${sidebar}<main>${card}${table}${pages}${news}${end}"
+
+    let empty = dashboard(user, .{ next: .Some("/stale") })
+    let quiet = "<section id=\"notifications\"><h2>Notifications</h2><p>All caught up</p></section>"
+    assert empty is .Ok(v) && v.read() == "${start}Dashboard${nav}${sidebar}<main>${card}<p>No orders</p>${quiet}${end}"
+    assert account(user) is .Ok(v) && v.read() == "${start}Account${nav}<main>${card}${end}"
+    assert missing() is .Ok(v) && v.read() == "${start}Missing${nav}<main><p class=\"alert\">Page not found</p>${end}"
+    let partial = html_dsl.fragment { h => notifications(mut h, data.notices) }
+    assert partial is .Ok(v) && v.read() == news
+}

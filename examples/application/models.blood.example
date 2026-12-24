@@ -1,0 +1,9 @@
+namespace client
+
+struct User { name: str }
+struct Order { reference: str }
+struct Dashboard {
+    orders: Vec<Order> = []
+    notices: Vec<str> = []
+    next: Option<str> = .None
+}

@@ -86,3 +86,22 @@ test "dsl first error suppresses writes across nested helpers" {
     let fresh = fragment { h => h.p("ok") }
     assert fresh is .Ok(v) && v.read() == "<p>ok</p>"
 }
+
+test "component denial handled after nested rejection" {
+    let h = Builder.new()
+    h.p("before")
+    let stop = written(h)
+    h.section { h => h.link(.{ href: "javascript:x" }, "blocked") }
+    let rejected = written(h)
+    assert rejected == stop + "<section>".len()
+    let handled = false
+    try { component(mut h, false)? } catch { AppError.Denied => handled = true }
+    let calls = 0u64
+    h.div(Attrs.id("a").with_id("b")) { h =>
+        calls += 1
+        h.text("suppressed")
+    }
+    assert handled && calls == 1 && written(h) == rejected
+    assert h.finish() is .Err(.UnsafeUrl)
+    assert fragment { h => h.p("ok") } is .Ok(v) && v.read() == "<p>ok</p>"
+}

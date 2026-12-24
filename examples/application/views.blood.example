@@ -1,0 +1,34 @@
+namespace client
+
+fn profile(mut h: html_dsl.Builder, user: User) {
+    h.article { h => h.h2(user.name) }
+}
+
+fn notifications(mut h: html_dsl.Builder, notices: [str]) {
+    h.section(.id("notifications")) { h =>
+        h.h2("Notifications")
+        if notices.len() == 0 { h.p("All caught up"); return }
+        h.ul { h => for notice in notices { h.li_text(notice) } }
+    }
+}
+
+fn pagination(mut h: html_dsl.Builder, url: str) {
+    h.nav(html_dsl.Attrs.new().aria_label("Pages")) { h =>
+        h.link(.{ href: url.clone() }, "Next")
+    }
+}
+
+fn orders(mut h: html_dsl.Builder, data: Dashboard) {
+    if data.orders.len() == 0 { h.p("No orders"); return }
+    h.table { h =>
+        h.thead { h => h.tr { h => h.th("Order", .{ scope: .Some(.Col) }) } }
+        h.tbody { h =>
+            for order in data.orders { h.tr { h => h.td(order.reference) } }
+        }
+    }
+    if data.next is .Some(url) { pagination(mut h, url) }
+}
+
+fn alert(mut h: html_dsl.Builder, message: str) {
+    h.p(message, .class("alert"))
+}

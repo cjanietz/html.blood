@@ -1,0 +1,52 @@
+namespace client
+
+struct View {
+    identity: Option<str> = .None
+    locale: str
+    theme: str
+    route: str
+    reports: bool = false
+}
+
+fn report_link(mut h: html_dsl.Builder, ctx: View) {
+    if ctx.reports {
+        let options = html_dsl.Attrs.new().class_if(ctx.route == "/reports", "active")
+        h.link(.{ href: "/reports", attrs: options }, "Reports")
+    }
+}
+
+fn navigation(mut h: html_dsl.Builder, ctx: View) {
+    h.nav { h =>
+        if ctx.identity is .Some(name) { h.text(name) }
+        else { h.link(.{ href: "/login" }, if ctx.locale == "de" { "Anmelden" } else { "Sign in" }) }
+        report_link(mut h, ctx)
+    }
+}
+
+fn sidebar(mut h: html_dsl.Builder, ctx: View) {
+    h.aside { h => report_link(mut h, ctx) }
+}
+
+fn dashboard(ctx: View) -> Result<html_dsl.Html, html_dsl.RenderError> {
+    html_dsl.document_with(html_dsl.Attrs.new().lang(ctx.locale)) { h =>
+        h.head { h => h.title("Dashboard") }
+        h.body(.class(ctx.theme)) { h =>
+            navigation(mut h, ctx)
+            sidebar(mut h, ctx)
+        }
+    }
+}
+
+test "component example view-context" {
+    let member = View { identity: .Some("A&B"), locale: "en", theme: "dark", route: "/reports", reports: true }
+    let link = "<a class=\"active\" href=\"/reports\">Reports</a>"
+    let expected = "<!doctype html><html lang=\"en\"><head><title>Dashboard</title></head><body class=\"dark\"><nav>A&amp;B${link}</nav><aside>${link}</aside></body></html>"
+    assert dashboard(member) is .Ok(v) && v.read() == expected
+    assert member.identity is .Some(name) && name == "A&B"
+    assert member.locale == "en" && member.theme == "dark" && member.route == "/reports" && member.reports
+    let invalid = View { locale: "en", theme: "bad\x00", route: "/" }
+    assert dashboard(invalid) is .Err(.InvalidText)
+    let guest = View { locale: "de", theme: "light", route: "/" }
+    assert dashboard(guest) is .Ok(v) && v.read() == "<!doctype html><html lang=\"de\"><head><title>Dashboard</title></head><body class=\"light\"><nav><a href=\"/login\">Anmelden</a></nav><aside></aside></body></html>"
+    assert dashboard(member) is .Ok(v) && v.read() == expected
+}

@@ -56,6 +56,14 @@ and [security policy for input](docs/security.md) before embedding results.
 - [Reuse completed fragments](examples/fragments.blood.example)
 - [Handle errors](examples/errors.blood.example)
 
+## Build a page from components
+
+Start with [function components](docs/components.md), then compose
+[layouts](docs/layouts.md) or browse the [runnable catalog](docs/component-patterns.md).
+Run `sh tests/components-consumer.sh application` for the
+[multi-file dashboard](examples/application.blood.example), account page,
+missing page and notifications fragment.
+
 ## More examples
 
 - [Build a glossary](examples/glossary.blood.example) and [annotate text](examples/typography.blood.example)

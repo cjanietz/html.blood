@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Components and layouts for the 0.4.0 candidate
+
+- Added nine [component examples](docs/component-patterns.md) covering
+  shared layouts, typed properties, reusable fragments, borrowed context
+  and fallible children. The dashboard shares views across pages and a partial.
+- Added offline client and compiler checks and eight pairs of
+  [release benchmarks](docs/performance.md#m6-component-comparisons).
+  The public API and development version remain unchanged.
+
 ### Element expansion for the 0.2.0 candidate
 
 - Added 62 HTML names, bringing the [inventory](docs/element-coverage.md)

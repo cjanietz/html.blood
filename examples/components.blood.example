@@ -1,0 +1,24 @@
+namespace client
+
+fn greeting(mut h: html_dsl.Builder, user: User) {
+    h.nav { h =>
+        avatar(mut h, user)
+        h.text(user.name)
+    }
+}
+
+test "component example components" {
+    let user = User { name: "A&B", bio: "<guest>" }
+    let basic = html_dsl.fragment { h => card(mut h, user) }
+    assert basic is .Ok(v) && v.read() == "<article><h2>A&amp;B</h2></article>"
+
+    let props = Card { subtitle: .Some(user.bio.clone()), active: true }
+    let expected = "<article><h2>A&amp;B</h2><p>&lt;guest&gt;</p><small>Active</small></article>"
+    let page = html_dsl.fragment { h =>
+        card(mut h, user, props)
+        greeting(mut h, user)
+        card(mut h, user, props)
+    }
+    assert page is .Ok(v) && v.read() == "${expected}<nav><img src=\"/avatar\" alt=\"A&amp;B\">A&amp;B</nav>${expected}"
+    assert user.name == "A&B" && user.bio == "<guest>"
+}

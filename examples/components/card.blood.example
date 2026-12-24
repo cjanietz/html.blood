@@ -1,0 +1,18 @@
+namespace client
+
+struct User { name: str, bio: str }
+struct Card { subtitle: Option<str> = .None, active: bool = false }
+
+fn badge(mut h: html_dsl.Builder, label: str) { h.small(label) }
+
+fn avatar(mut h: html_dsl.Builder, user: User) {
+    h.image(.{ src: "/avatar", alt: user.name.clone() })
+}
+
+fn card(mut h: html_dsl.Builder, user: User, props: Card = Card {}) {
+    h.article { h =>
+        h.h2(user.name)
+        if props.subtitle is .Some(text) { h.p(text) }
+        if props.active { badge(mut h, "Active") }
+    }
+}

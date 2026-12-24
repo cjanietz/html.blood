@@ -135,15 +135,74 @@ pub fn bench_{name}(mut b: std.perf.Bencher) -> u64 {{
 """
 
 
+def component_helpers():
+    # Compile the actual client candidates against the same builder as the direct calls.
+    source = (ROOT / "examples/components/iteration.blood.example").read_text()
+    return source.removeprefix("namespace client").replace("html_dsl.Builder", "Builder") + """
+priv fn badge(mut h: Builder) { h.small("A&B") }
+priv fn profile_card(mut h: Builder) { h.article { h => badge(mut h) } }
+priv fn row_view(mut h: Builder, n: u64) { h.tr { h => h.td_block { h => h.u64(n) } } }
+priv fn frame(mut h: Builder, child: (mut Builder) -> ()) {
+    h.header { h => h.text("H") }
+    h.main_block(child)
+    h.footer { h => h.text("F") }
+}
+priv fn styled(mut h: Builder, defaults: Attrs, options: Attrs) {
+    h.div(Attrs.combine(defaults, options)) { h => badge(mut h) }
+}
+"""
+
+
+def component_cases(selected):
+    rows = "let rows: Vec<u64> = []\n    for _ in 0..10000 { rows.push(7) }"
+    badge = "<small>A&amp;B</small>"
+    card = f"<article>{badge}</article>"
+    # name, common setup, direct, component, expected unit, repetitions
+    pairs = [
+        ("badge", "", 'h.small("A&B")', "badge(mut h)", badge, 1),
+        ("nested", "", 'h.section { h => h.article { h => h.small("A&B") } }',
+         'h.section { h => profile_card(mut h) }', f"<section>{card}</section>", 1),
+        ("cards", "", 'for _ in 0..1000 { h.article { h => h.small("A&B") } }',
+         "for _ in 0..1000 { profile_card(mut h) }", card, 1000),
+        ("rows", rows, "for n in rows { row_view(mut h, n) }",
+         "each_or_else(mut h, rows, { _ => }, row_view)", "<tr><td>7</td></tr>", 10000),
+        ("separated", rows,
+         'for i in 0..rows.len() { if i > 0 { h.text("/") }; h.u64(rows[i]) }',
+         'let _ = separated(mut h, rows, { _ => true }, { h => h.text("/") }) { h, n, _ => h.u64(n) }',
+         "/".join(["7"] * 10000), 1),
+        ("layout", "",
+         'h.header { h => h.text("H") }; h.main_block { h => h.article { h => h.small("A&B") } }; h.footer { h => h.text("F") }',
+         'frame(mut h, profile_card)', f"<header>H</header><main>{card}</main><footer>F</footer>", 1),
+        ("reuse", 'let .Ok(child) = fragment(badge) else { assert false\n return }',
+         "for _ in 0..1000 { badge(mut h) }", "for _ in 0..1000 { h.insert(child) }", badge, 1000),
+        ("forward", 'let base = Attrs.class("card")\n    let extra = Attrs.id("offer")',
+         'h.div(Attrs.class("card").with_id("offer")) { h => badge(mut h) }',
+         "styled(mut h, base, extra)", f'<div id="offer" class="card">{badge}</div>', 1),
+    ]
+    if selected and selected not in {pair[0] for pair in pairs}:
+        raise SystemExit(f"Unknown component pair: {selected}")
+    for name, setup, direct, component, expected, count in pairs:
+        if selected and selected != name:
+            continue
+        for mode, body in (("direct", direct), ("component", component)):
+            yield generate(f"{name}_{mode}", setup, body, expected, count, False)
+
+
 with tempfile.TemporaryDirectory() as work:
     for source in ROOT.glob("*.blood"):
         if source.is_file():
             shutil.copy(source, work)
-    cases = [generate(*case, reserve) for case in workloads() for reserve in (False, True)]
-    cases.extend(generate(*case, False) for case in element_workloads())
-    if sys.argv[1:] == ["--attributes"]:
+    if sys.argv[1:2] == ["--components"]:
+        if len(sys.argv) > 3:
+            raise SystemExit("Pass at most one component pair")
+        HELPERS += component_helpers()
+        cases = list(component_cases(sys.argv[2] if len(sys.argv) == 3 else None))
+    else:
         cases = []
-    cases.extend(attribute_cases())
+        if sys.argv[1:] != ["--attributes"]:
+            cases.extend(generate(*case, reserve) for case in workloads() for reserve in (False, True))
+            cases.extend(generate(*case, False) for case in element_workloads())
+        cases.extend(attribute_cases())
     Path(work, "workloads.blood").write_text(HELPERS + "".join(cases))
     result = subprocess.run(["blood", "test", "--release", "-k", "preflight"], cwd=work,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)

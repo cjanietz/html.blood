@@ -26,3 +26,5 @@ python3 -B tools/roles.py
 python3 -B tools/attributes.py
 sh tests/attributes-consumer.sh
 sh tests/attributes-rejections.sh
+sh tests/components-consumer.sh
+sh tests/components-rejections.sh

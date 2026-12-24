@@ -1,0 +1,27 @@
+namespace html_dsl
+
+priv fn section_body(mut h: Builder, body: (mut Builder) -> ()) { h.section(body) }
+priv fn panel(mut h: Builder, body: (mut Builder) -> ()) {
+    h.main_block { h => section_body(mut h, body) }
+}
+priv fn shell(mut h: Builder, mut trace: str, body: (mut Builder) -> ()) {
+    h.header { h => trace.push("H"); h.text("H") }
+    panel(mut h) { h => trace.push("B"); body(mut h) }
+    h.footer { h => trace.push("F"); h.text("F") }
+}
+
+test "component regions close on early return" {
+    let trace = ""
+    let calls = 0u64
+    let result = fragment { h =>
+        shell(mut h, mut trace) { h =>
+            calls += 1
+            h.p("A")
+            h.p("B")
+            if calls == 1 { return }
+            h.p("unexpected")
+        }
+    }
+    assert calls == 1 && trace == "HBF"
+    assert result is .Ok(v) && v.read() == "<header>H</header><main><section><p>A</p><p>B</p></section></main><footer>F</footer>"
+}

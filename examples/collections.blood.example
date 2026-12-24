@@ -1,0 +1,102 @@
+namespace client
+
+struct User { name: str }
+struct Order { code: str }
+struct Crumb { label: str, hidden: bool = false }
+
+fn user_item(mut h: html_dsl.Builder, user: User) { h.li_text(user.name) }
+fn order_row(mut h: html_dsl.Builder, order: Order) { h.tr { h => h.td(order.code) } }
+fn empty(mut h: html_dsl.Builder) { h.p("Empty") }
+fn visible(c: Crumb) -> bool { !c.hidden }
+fn slash(mut h: html_dsl.Builder) { h.text(" / ") }
+
+fn breadcrumbs(rows: [Crumb], expected: str, size: u64) {
+    let items = 0u64
+    let separators = 0u64
+    let fallbacks = 0u64
+    let result = html_dsl.fragment { h =>
+        let count = separated(mut h, rows, visible, { h =>
+            separators += 1
+            slash(mut h)
+        }, { h, row, _ =>
+            items += 1
+            h.text(row.label)
+        })
+        if count == 0 { fallbacks += 1; empty(mut h) }
+    }
+    let direct = html_dsl.fragment { h =>
+        let first = true
+        for row in rows {
+            if row.hidden { continue }
+            if !first { slash(mut h) }
+            h.text(row.label)
+            first = false
+        }
+        if first { empty(mut h) }
+    }
+    assert result is .Ok(v) && v.read() == expected
+    assert direct is .Ok(v) && v.read() == expected
+    assert items == size
+    assert separators == (if size == 0 { 0u64 } else { size - 1 })
+    assert fallbacks == (if size == 0 { 1u64 } else { 0u64 })
+}
+
+fn group(mut h: html_dsl.Builder, rows: [Crumb]) {
+    let count = separated(mut h, rows, visible, slash) { h, row, index =>
+        h.u64(index)
+        h.text(". ")
+        h.text(row.label)
+    }
+    if count == 0 { h.text("Empty") }
+}
+
+test "component example collections" {
+    let users = [User { name: "A&B" }, User { name: "Jo" }]
+    let orders = [Order { code: "X" }, Order { code: "Y" }]
+    let expected = "<ul><li>A&amp;B</li><li>Jo</li></ul><table><tr><td>X</td></tr><tr><td>Y</td></tr></table>"
+    let generic = html_dsl.fragment { h =>
+        h.ul { h => each_or_else(mut h, users, empty, user_item) }
+        h.table { h => each_or_else(mut h, orders, empty, order_row) }
+    }
+    let direct = html_dsl.fragment { h =>
+        h.ul { h => for user in users { user_item(mut h, user) } }
+        h.table { h => for order in orders { order_row(mut h, order) } }
+    }
+    assert generic is .Ok(v) && v.read() == expected
+    assert direct is .Ok(v) && v.read() == expected
+    assert users[0].name == "A&B" && orders[1].code == "Y"
+    let codes = html_dsl.fragment { h =>
+        let _ = separated(mut h, orders, { _ => true }, slash) { h, order, _ => h.text(order.code) }
+    }
+    let plain = html_dsl.fragment { h =>
+        for i in 0..orders.len() {
+            if i > 0 { slash(mut h) }
+            h.text(orders[i].code)
+        }
+    }
+    assert codes is .Ok(v) && v.read() == "X / Y"
+    assert plain is .Ok(v) && v.read() == "X / Y"
+    assert orders[0].code == "X"
+    let none: [User] = []
+    let missing = html_dsl.fragment { h => each_or_else(mut h, none, empty, user_item) }
+    assert missing is .Ok(v) && v.read() == "<p>Empty</p>"
+
+    let skip = Crumb { label: "-", hidden: true }
+    let c = Crumb { label: "C" }
+    breadcrumbs([], "<p>Empty</p>", 0)
+    breadcrumbs([skip.clone()], "<p>Empty</p>", 0)
+    breadcrumbs([c.clone()], "C", 1)
+    breadcrumbs([skip.clone(), Crumb { label: "A&B" }, skip.clone(), c.clone(), skip.clone()], "A&amp;B / C", 2)
+    let groups = html_dsl.fragment { h =>
+        h.div { h => group(mut h, [Crumb { label: "A" }, skip.clone(), Crumb { label: "B" }]) }
+        h.div { h => group(mut h, []) }
+        h.div { h => group(mut h, [c.clone()]) }
+    }
+    assert groups is .Ok(v) && v.read() == "<div>1. A / 2. B</div><div>Empty</div><div>1. C</div>"
+    let bad = html_dsl.fragment { h =>
+        each_or_else(mut h, users, empty) { h, _ => h.text("bad\x00") }
+    }
+    assert bad is .Err(.InvalidText)
+    let bad_group = html_dsl.fragment { h => group(mut h, [Crumb { label: "\x00" }]) }
+    assert bad_group is .Err(.InvalidText)
+}

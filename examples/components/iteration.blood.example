@@ -1,0 +1,20 @@
+namespace client
+
+fn each_or_else<T>(mut h: html_dsl.Builder, rows: [T], empty: (mut html_dsl.Builder) -> (),
+                    item: (mut html_dsl.Builder, T) -> ()) {
+    if rows.len() == 0 { empty(mut h) }
+    for row in rows { item(mut h, row) }
+}
+
+fn separated<T>(mut h: html_dsl.Builder, rows: [T], visible: (T) -> bool,
+                between: (mut html_dsl.Builder) -> (),
+                item: (mut html_dsl.Builder, T, u64) -> ()) -> u64 {
+    let count = 0u64
+    for row in rows {
+        if !visible(row) { continue }
+        if count > 0 { between(mut h) }
+        count += 1
+        item(mut h, row, count)
+    }
+    count
+}

@@ -1,0 +1,44 @@
+namespace client
+
+fn title_bar(mut h: html_dsl.Builder) { h.h2("Confirm") }
+fn actions(mut h: html_dsl.Builder) { h.button("Close") }
+
+fn modal(mut h: html_dsl.Builder, heading: (mut html_dsl.Builder) -> (),
+         foot: (mut html_dsl.Builder) -> (), body: (mut html_dsl.Builder) -> ()) {
+    h.dialog { h =>
+        h.header(heading)
+        body(mut h)
+        h.footer(foot)
+    }
+}
+
+enum Heading { Absent, Default, Custom }
+fn panel(mut h: html_dsl.Builder, choice: Heading, custom: (mut html_dsl.Builder) -> (),
+         body: (mut html_dsl.Builder) -> ()) {
+    match choice {
+        .Absent => {}
+        .Default => h.header { h => h.text("Default") }
+        .Custom => h.header(custom)
+    }
+    body(mut h)
+}
+
+test "component example regions" {
+    let dialog = html_dsl.fragment { h =>
+        modal(mut h, title_bar, actions) { h => h.p("Save?") }
+    }
+    assert dialog is .Ok(v) && v.read() == "<dialog><header><h2>Confirm</h2></header><p>Save?</p><footer><button>Close</button></footer></dialog>"
+    for choice in [Heading.Absent, Heading.Default, Heading.Custom] {
+        let calls = 0u64
+        let result = html_dsl.fragment { h =>
+            panel(mut h, choice, { _ => calls += 1 }) { h => h.p("Body") }
+        }
+        let expected = match choice {
+            .Absent => "<p>Body</p>"
+            .Default => "<header>Default</header><p>Body</p>"
+            .Custom => "<header></header><p>Body</p>"
+        }
+        assert calls == (if choice is .Custom { 1u64 } else { 0u64 })
+        assert result is .Ok(v) && v.read() == expected
+    }
+}
