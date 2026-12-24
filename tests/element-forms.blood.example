@@ -1,0 +1,111 @@
+namespace client
+
+priv fn check(name: str, expected: str, body: (mut html_dsl.Builder) -> ()) {
+    let result = if name == "html" { html_dsl.document(body) } else { html_dsl.fragment(body) }
+    assert result is .Ok(v) && v.read() == expected
+}
+
+test "elements forms" {
+    check("html", "<!doctype html><html></html>") { _ => }
+    check("head", "<head></head>") { h => h.head { _ => } }
+    check("body", "<body></body>") { h => h.body { _ => } }
+    check("title", "<title>&amp;</title>") { h => h.title("&") }
+    check("meta", "<meta charset=\"utf-8\"><meta name=\"a\" content=\"b\">") { h => h.meta_charset("utf-8"); h.meta(.{ name: "a", content: "b" }) }
+    check("link", "<link rel=\"icon\" href=\"/i\">") { h => h.link_resource(.{ rel: "icon", href: "/i" }) }
+    check("div", "<div></div>") { h => h.div { _ => } }
+    check("header", "<header></header>") { h => h.header { _ => } }
+    check("main", "<main></main>") { h => h.main_block { _ => } }
+    check("footer", "<footer></footer>") { h => h.footer { _ => } }
+    check("nav", "<nav></nav>") { h => h.nav { _ => } }
+    check("section", "<section></section>") { h => h.section { _ => } }
+    check("article", "<article></article>") { h => h.article { _ => } }
+    check("aside", "<aside></aside>") { h => h.aside { _ => } }
+    check("br", "<br>") { h => h.br() }
+    check("hr", "<hr>") { h => h.hr() }
+    check("ul", "<ul></ul>") { h => h.ul { _ => } }
+    check("ol", "<ol></ol>") { h => h.ol { _ => } }
+    check("li", "<li></li><li>x</li>") { h => h.li { _ => }; h.li_text("x") }
+    check("a", "<a href=\"/\">x</a><a href=\"/\"></a>") { h => h.link(.{ href: "/" }, "x"); h.link_block(.{ href: "/" }) { _ => } }
+    check("img", "<img src=\"/i\" alt=\"\">") { h => h.image(.{ src: "/i", alt: "" }) }
+    check("form", "<form></form>") { h => h.form { _ => } }
+    check("label", "<label for=\"a\">A</label>") { h => h.label("a", "A") }
+    check("input", "<input id=\"a\" type=\"text\">") { h => h.input("a", .Text) }
+    check("button", "<button>A</button>") { h => h.button("A") }
+    check("h1", "<h1>&amp;</h1><h1><br></h1>") { h => h.h1("&"); h.h1_block { h => h.br() } }
+    check("h2", "<h2>&amp;</h2><h2><br></h2>") { h => h.h2("&"); h.h2_block { h => h.br() } }
+    check("h3", "<h3>&amp;</h3><h3><br></h3>") { h => h.h3("&"); h.h3_block { h => h.br() } }
+    check("h4", "<h4>&amp;</h4><h4><br></h4>") { h => h.h4("&"); h.h4_block { h => h.br() } }
+    check("h5", "<h5>&amp;</h5><h5><br></h5>") { h => h.h5("&"); h.h5_block { h => h.br() } }
+    check("h6", "<h6>&amp;</h6><h6><br></h6>") { h => h.h6("&"); h.h6_block { h => h.br() } }
+    check("p", "<p>&amp;</p><p><br></p>") { h => h.p("&"); h.p_block { h => h.br() } }
+    check("span", "<span>&amp;</span><span><br></span>") { h => h.span("&"); h.span_block { h => h.br() } }
+    check("strong", "<strong>&amp;</strong><strong><br></strong>") { h => h.strong("&"); h.strong_block { h => h.br() } }
+    check("em", "<em>&amp;</em><em><br></em>") { h => h.em("&"); h.em_block { h => h.br() } }
+    check("small", "<small>&amp;</small><small><br></small>") { h => h.small("&"); h.small_block { h => h.br() } }
+    check("code", "<code>&amp;</code><code><br></code>") { h => h.code("&"); h.code_block { h => h.br() } }
+    check("pre", "<pre>&amp;</pre><pre><br></pre>") { h => h.pre("&"); h.pre_block { h => h.br() } }
+    check("b", "<b>&amp;</b><b><br></b>") { h => h.b("&"); h.b_block { h => h.br() } }
+    check("i", "<i>&amp;</i><i><br></i>") { h => h.i("&"); h.i_block { h => h.br() } }
+    check("mark", "<mark>&amp;</mark><mark><br></mark>") { h => h.mark("&"); h.mark_block { h => h.br() } }
+    check("address", "<address></address>") { h => h.address { _ => } }
+    check("wbr", "<wbr>") { h => h.wbr() }
+    check("blockquote", "<blockquote></blockquote>") { h => h.blockquote { _ => } }
+    check("dl", "<dl></dl>") { h => h.dl { _ => } }
+    check("figure", "<figure></figure>") { h => h.figure { _ => } }
+    check("hgroup", "<hgroup></hgroup>") { h => h.hgroup { _ => } }
+    check("menu", "<menu></menu>") { h => h.menu { _ => } }
+    check("search", "<search></search>") { h => h.search { _ => } }
+    check("dt", "<dt>&amp;</dt><dt><br></dt>") { h => h.dt("&"); h.dt_block { h => h.br() } }
+    check("dd", "<dd>&amp;</dd><dd><br></dd>") { h => h.dd("&"); h.dd_block { h => h.br() } }
+    check("figcaption", "<figcaption>&amp;</figcaption><figcaption><br></figcaption>") { h => h.figcaption("&"); h.figcaption_block { h => h.br() } }
+    check("abbr", "<abbr>&amp;</abbr><abbr><br></abbr>") { h => h.abbr("&"); h.abbr_block { h => h.br() } }
+    check("bdi", "<bdi>&amp;</bdi><bdi><br></bdi>") { h => h.bdi("&"); h.bdi_block { h => h.br() } }
+    check("cite", "<cite>&amp;</cite><cite><br></cite>") { h => h.cite("&"); h.cite_block { h => h.br() } }
+    check("dfn", "<dfn>&amp;</dfn><dfn><br></dfn>") { h => h.dfn("&"); h.dfn_block { h => h.br() } }
+    check("kbd", "<kbd>&amp;</kbd><kbd><br></kbd>") { h => h.kbd("&"); h.kbd_block { h => h.br() } }
+    check("s", "<s>&amp;</s><s><br></s>") { h => h.s("&"); h.s_block { h => h.br() } }
+    check("samp", "<samp>&amp;</samp><samp><br></samp>") { h => h.samp("&"); h.samp_block { h => h.br() } }
+    check("sub", "<sub>&amp;</sub><sub><br></sub>") { h => h.sub("&"); h.sub_block { h => h.br() } }
+    check("sup", "<sup>&amp;</sup><sup><br></sup>") { h => h.sup("&"); h.sup_block { h => h.br() } }
+    check("u", "<u>&amp;</u><u><br></u>") { h => h.u("&"); h.u_block { h => h.br() } }
+    check("var", "<var>&amp;</var><var><br></var>") { h => h.var("&"); h.var_block { h => h.br() } }
+    check("rp", "<rp>&amp;</rp><rp><br></rp>") { h => h.rp("&"); h.rp_block { h => h.br() } }
+    check("rt", "<rt>&amp;</rt><rt><br></rt>") { h => h.rt("&"); h.rt_block { h => h.br() } }
+    check("ruby", "<ruby>漢<rp>(</rp><rt>かん</rt><rp>)</rp></ruby><wbr>") { h => h.ruby { h => h.text("漢"); h.rp("("); h.rt("かん"); h.rp(")") }; h.wbr() }
+    check("bdo", "<bdo dir=\"rtl\">ABC</bdo><bdo dir=\"ltr\"></bdo>") { h => h.bdo(.Rtl, "ABC"); h.bdo_block(.Ltr) { _ => } }
+    check("data", "<data value=\"A&amp;B\">Model</data><data value=\"\"><br></data>") { h => h.data("A&B", "Model"); h.data_block("") { h => h.br() } }
+    check("q", "<q>&amp;</q><q><br></q>") { h => h.q("&"); h.q_block { h => h.br() } }
+    check("ins", "<ins>&amp;</ins><ins><br></ins>") { h => h.ins("&"); h.ins_block { h => h.br() } }
+    check("del", "<del>&amp;</del><del><br></del>") { h => h.del("&"); h.del_block { h => h.br() } }
+    check("time", "<time>&amp;</time><time><br></time>") { h => h.time("&"); h.time_block { h => h.br() } }
+    check("table", "<table></table>") { h => h.table { _ => } }
+    check("thead", "<thead></thead>") { h => h.thead { _ => } }
+    check("tbody", "<tbody></tbody>") { h => h.tbody { _ => } }
+    check("tfoot", "<tfoot></tfoot>") { h => h.tfoot { _ => } }
+    check("tr", "<tr></tr>") { h => h.tr { _ => } }
+    check("caption", "<caption>&amp;</caption><caption><br></caption>") { h => h.caption("&"); h.caption_block { h => h.br() } }
+    check("th", "<th>&amp;</th><th><br></th>") { h => h.th("&"); h.th_block { h => h.br() } }
+    check("td", "<td>&amp;</td><td><br></td>") { h => h.td("&"); h.td_block { h => h.br() } }
+    check("col", "<col><col span=\"1\">") { h => h.col(); h.col(.{ span: .Some(1) }) }
+    check("colgroup", "<colgroup><col></colgroup><colgroup span=\"2\"></colgroup>") { h => h.colgroup { h => h.col() }; h.colgroup_span(2) }
+    check("summary", "<summary>&amp;</summary><summary><br></summary>") { h => h.summary("&"); h.summary_block { h => h.br() } }
+    check("template", "<template></template>") { h => h.template { _ => } }
+    check("slot", "<slot></slot>") { h => h.slot { _ => } }
+    check("details", "<details></details>") { h => h.details { _ => } }
+    check("dialog", "<dialog></dialog><dialog></dialog><dialog open></dialog>") { h => h.dialog(.{ open: false }) { _ => }; h.dialog { _ => }; h.dialog(.{ open: true }) { _ => } }
+    check("audio", "<audio src=\"/clip\"></audio>") { h => h.audio(.{ src: .Some("/clip"), controls: false }) { _ => } }
+    check("video", "<video controls></video>") { h => h.video(.{ controls: true }) { _ => } }
+    check("source", "<source src=\"/file\">") { h => h.source(.{ src: "/file" }) }
+    check("track", "<track src=\"/en.vtt\" kind=\"subtitles\" srclang=\"en\" label=\"News &amp; sport\" default>") { h => h.track(.{ src: "/en.vtt", kind: .Subtitles, srclang: .Some("en"), label: .Some("News & sport"), default: true }) }
+    check("canvas", "<canvas width=\"320\" height=\"180\">&lt;chart&gt;</canvas><canvas width=\"0\"></canvas>") { h => h.canvas(.{ width: .Some(320), height: .Some(180) }) { h => h.text("<chart>") }; h.canvas(.{ width: .Some(0) }) { _ => } }
+    check("legend", "<legend>&amp;</legend><legend><br></legend>") { h => h.legend("&"); h.legend_block { h => h.br() } }
+    check("output", "<output>&amp;</output><output><br></output>") { h => h.output("&"); h.output_block { h => h.br() } }
+    check("fieldset", "<fieldset></fieldset>") { h => h.fieldset { _ => } }
+    check("select", "<select></select>") { h => h.select { _ => } }
+    check("datalist", "<datalist></datalist>") { h => h.datalist { _ => } }
+    check("optgroup", "<optgroup label=\"A&amp;B\"></optgroup>") { h => h.optgroup(.{ label: "A&B" }) { _ => } }
+    check("option", "<option selected disabled>&amp;</option>") { h => h.option("&", .{ selected: true, disabled: true }) }
+    check("textarea", "<textarea>\n&lt;/textarea&gt;&lt;b&gt;&amp;</textarea>") { h => h.textarea("\n</textarea><b>&") }
+    check("progress", "<progress></progress><progress value=\"0\" max=\"10\"></progress>") { h => h.progress(); h.progress(.{ value: .Some(0), max: .Some(10) }) }
+    check("meter", "<meter value=\"1\"></meter>") { h => h.meter(.{ value: 1 }) }
+}

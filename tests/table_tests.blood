@@ -1,0 +1,37 @@
+namespace html_dsl
+
+test "direct rows and explicit sections" {
+    let r = fragment { h =>
+        h.table { h =>
+            h.caption("Stats")
+            h.colgroup { h => h.col() }
+            h.tr { h =>
+                h.th("Kind")
+                h.td_block { h => h.em("A&B") }
+            }
+        }
+    }
+    assert r is .Ok(v) && v.read() == "<table><caption>Stats</caption><colgroup><col></colgroup><tr><th>Kind</th><td><em>A&amp;B</em></td></tr></table>"
+}
+
+test "scope and span boundaries" {
+    let r = fragment { h =>
+        h.th("Name", .{ scope: .Some(.Col) })
+        h.th("", .{ scope: .Some(.Row), rowspan: .Some(0) })
+        h.th("", .{ scope: .Some(.RowGroup), colspan: .Some(1000) })
+        h.th("", .{ scope: .Some(.ColGroup) })
+        h.td("", .{ colspan: .Some(1), rowspan: .Some(65534) })
+        h.col(.{ span: .Some(1000) })
+    }
+    assert r is .Ok(v) && v.read() == "<th scope=\"col\">Name</th><th scope=\"row\" rowspan=\"0\"></th><th scope=\"rowgroup\" colspan=\"1000\"></th><th scope=\"colgroup\"></th><td colspan=\"1\" rowspan=\"65534\"></td><col span=\"1000\">"
+    for n in [0u64, 1001u64] {
+        assert fragment { h => h.col(.{ span: .Some(n) }) } is .Err(.InvalidContext)
+        assert fragment { h => h.colgroup_span(n) } is .Err(.InvalidContext)
+        assert fragment { h => h.td("", .{ colspan: .Some(n) }) } is .Err(.InvalidContext)
+        assert fragment { h => h.th("", .{ colspan: .Some(n) }) } is .Err(.InvalidContext)
+    }
+    let h = Builder.new()
+    h.td("no", .{ rowspan: .Some(65535) })
+    assert written(h) == 0
+    assert h.finish() is .Err(.InvalidContext)
+}

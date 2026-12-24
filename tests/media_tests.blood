@@ -1,0 +1,51 @@
+namespace html_dsl
+
+test "typed track kinds and labels" {
+    let tracks = fragment { h =>
+        h.track(.{ src: "/d", kind: .Descriptions })
+        h.track(.{ src: "/c", kind: .Chapters })
+        h.track(.{ src: "/m", kind: .Metadata })
+    }
+    assert tracks is .Ok(v) && v.read() == "<track src=\"/d\" kind=\"descriptions\"><track src=\"/c\" kind=\"chapters\"><track src=\"/m\" kind=\"metadata\">"
+    assert fragment { h => h.track(.{ src: "/s", kind: .Subtitles }) } is .Err(.InvalidContext)
+    assert fragment { h => h.track(.{ src: "/s", kind: .Subtitles, srclang: .Some("") }) } is .Err(.InvalidContext)
+    assert fragment { h => h.track(.{ src: "/c", kind: .Captions, label: .Some("") }) } is .Err(.InvalidText)
+    assert fragment { h => h.source(.{ src: "/s", type: .Some("a\x00") }) } is .Err(.InvalidText)
+}
+
+test "media destinations checked before escaping" {
+    for s in ["", "JaVaScRiPt:x", "//host", "/\\x", "java\tscript:x", "data:x", "mailto:a@b", "tel:123", "blob:x", "file:x", "https:", "x y"] {
+        assert fragment { h => h.audio(.{ src: .Some(s.clone()) }) { _ => } } is .Err(.UnsafeUrl)
+        assert fragment { h => h.video(.{ src: .Some(s.clone()) }) { _ => } } is .Err(.UnsafeUrl)
+        assert fragment { h => h.video(.{ poster: .Some(s.clone()) }) { _ => } } is .Err(.UnsafeUrl)
+        assert fragment { h => h.source(.{ src: s.clone() }) } is .Err(.UnsafeUrl)
+        assert fragment { h => h.track(.{ src: s.clone(), kind: .Captions }) } is .Err(.UnsafeUrl)
+    }
+    let r = fragment { h =>
+        let s = "/m?a=1&b=2"
+        h.audio(.{ src: .Some(s.clone()), controls: true }) { _ => }
+        h.video(.{ src: .Some(s.clone()), poster: .Some(s.clone()) }) { _ => }
+        h.source(.{ src: s.clone() })
+        h.track(.{ src: s.clone(), kind: .Captions })
+    }
+    assert r is .Ok(v) && v.read() == "<audio src=\"/m?a=1&amp;b=2\" controls></audio><video src=\"/m?a=1&amp;b=2\" poster=\"/m?a=1&amp;b=2\"></video><source src=\"/m?a=1&amp;b=2\"><track src=\"/m?a=1&amp;b=2\" kind=\"captions\">"
+    for name in ["srcset", "imagesrcset", "ping", "onclick", "style", "srcdoc", "hx-get"] {
+        let options = Video { attrs: Attrs.new().extension(name, "/bad") }
+        assert fragment { h => h.video(options) { _ => } } is .Err(.UnsupportedAttribute)
+    }
+}
+
+test "cell rejection survives invalid media and later callbacks" {
+    let h = Builder.new()
+    let count = 0u64
+    let before = 0u64
+    h.tr { h =>
+        before = written(h)
+        h.td("no", .{ attrs: Attrs.id("a").with_id("b") })
+        h.source(.{ src: "javascript:x" })
+        h.td_block { h => count += 1; h.text("suppressed") }
+    }
+    assert count == 1 && before == 4 && written(h) == before
+    assert h.finish() is .Err(.DuplicateAttribute)
+    assert fragment { h => h.mark("ok") } is .Ok(v) && v.read() == "<mark>ok</mark>"
+}

@@ -1,0 +1,79 @@
+namespace html_dsl
+
+test "excluded names cannot open an element" {
+    for tag in ["area", "map", "picture", "selectedcontent", "base", "embed", "iframe", "noscript", "object", "script", "style"] {
+        for kind in [Content.Normal, .Void, .Text] {
+            assert element_error(tag, kind, []) is .Some(.UnsupportedElement)
+        }
+    }
+}
+
+test "element kinds and reusable options" {
+    assert element_error("mark", .Void, []) is .Some(.InvalidContext)
+    assert element_error("address", .Text, []) is .Some(.InvalidContext)
+    assert element_error("wbr", .Normal, []) is .Some(.InvalidContext)
+    let attrs = Attrs.class("c").with_id("i")
+    let calls = 0u64
+    let r = fragment { h =>
+        for _ in 0..2 {
+            h.mark_block(attrs) { h =>
+                calls += 1
+                h.text("<")
+                if calls == 1 { return }
+                h.wbr()
+            }
+        }
+    }
+    assert calls == 2
+    assert r is .Ok(v) && v.read() == "<mark id=\"i\" class=\"c\">&lt;</mark><mark id=\"i\" class=\"c\">&lt;<wbr></mark>"
+    let bad = fragment { h => h.address(Attrs.id("").with_id("x")) { _ => } }
+    assert bad is .Err(.DuplicateAttribute)
+}
+
+test "machine value cannot contain a null" {
+    let r = fragment { h => h.data("a\x00", "b") }
+    assert r is .Err(.InvalidText)
+}
+
+test "dates use a bounded Gregorian calendar" {
+    for s in ["0001-01-01", "9999-12-31", "2024-02-29", "2000-02-29"] {
+        assert valid_date(s)
+    }
+    for s in ["0000-01-01", "10000-01-01", "1900-02-29", "2025-02-29", "2024-04-31",
+              "2024-00-01", "2024-01-00", "2024-13-01", "2024-02-2x", "2024/01/01", ""] {
+        let r = fragment { h => h.time("x", .{ datetime: .Some(s.clone()) }) }
+        assert r is .Err(.InvalidText)
+    }
+    let bad = fragment { h => h.del("x", .{ datetime: .Some("2025-02-29") }) }
+    assert bad is .Err(.InvalidText)
+}
+
+test "citation destinations" {
+    for s in ["", "JaVaScRiPt:x", "//host", "java\tscript:x", "data:x", "tel:+123", "mailto:a@b", "/\\x"] {
+        assert fragment { h => h.blockquote(.{ cite: .Some(s.clone()) }) { _ => } } is .Err(.UnsafeUrl)
+        assert fragment { h => h.q("x", .{ cite: .Some(s.clone()) }) } is .Err(.UnsafeUrl)
+        assert fragment { h => h.ins("x", .{ cite: .Some(s.clone()) }) } is .Err(.UnsafeUrl)
+        assert fragment { h => h.del("x", .{ cite: .Some(s.clone()) }) } is .Err(.UnsafeUrl)
+    }
+    let r = fragment { h =>
+        let q = Quotation { cite: .Some("/a?x&y") }
+        let edit = Edit { cite: .Some("/a?x&y") }
+        h.blockquote(q) { h => h.cite("A&B") }
+        h.q("x", q)
+        h.ins("a", edit)
+        h.del("b", edit)
+    }
+    assert r is .Ok(v) && v.read() == "<blockquote cite=\"/a?x&amp;y\"><cite>A&amp;B</cite></blockquote><q cite=\"/a?x&amp;y\">x</q><ins cite=\"/a?x&amp;y\">a</ins><del cite=\"/a?x&amp;y\">b</del>"
+}
+
+test "disclosure states and template boundaries" {
+    let d = fragment { h => h.details(.{ open: false }) { h => h.summary("Show") } }
+    assert d is .Ok(v) && v.read() == "<details><summary>Show</summary></details>"
+    assert fragment { h => h.details(.{ name: .Some("") }) { _ => } } is .Err(.InvalidText)
+    let .Ok(doc) = document { _ => } else { assert false
+        return }
+    let r = fragment { h => h.template { h => h.insert(doc) } }
+    assert r is .Err(.InvalidContext)
+    let shadow = Attrs.new().extension("shadowrootmode", "open")
+    assert fragment { h => h.template(shadow) { _ => } } is .Err(.UnsupportedAttribute)
+}

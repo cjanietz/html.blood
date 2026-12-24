@@ -36,9 +36,11 @@ test "dsl example homepage" {
 }
 ```
 
-See [Getting started](docs/getting-started.md), [elements](docs/elements.md)
+See [Getting started](docs/getting-started.md), [elements](docs/elements.md),
 [attributes](docs/attributes.md) and [components](docs/composition.md).
-The 40 supported elements include the automatic HTML root. Use `main_block`
+The [inventory](docs/element-coverage.md) covers 102 supported HTML names
+through 150 call forms, including the automatic root. Four names are
+deferred and seven are restricted. Use `main_block`
 for `<main>` because Blood reserves `main` for an application entry point.
 
 Use `document` for the doctype and HTML root, or `fragment` for content
@@ -54,10 +56,19 @@ and [security policy for input](docs/security.md) before embedding results.
 - [Reuse completed fragments](examples/fragments.blood.example)
 - [Handle errors](examples/errors.blood.example)
 
+## More examples
+
+- [Build a glossary](examples/glossary.blood.example) and [annotate text](examples/typography.blood.example)
+- [Render a table](examples/table.blood.example) and [build a disclosure](examples/disclosure.blood.example)
+- [Add captioned media](examples/media.blood.example) and [collect preferences](examples/preferences.blood.example)
+
+Run `sh tests/elements-consumer.sh table` to check a single example or
+`sh tests/elements-consumer.sh` for all six and the public call fixture.
+
 ## Development
 
-Run `sh tests/verify.sh` for the offline package, consumer and compiler
-checks. See [development](docs/development.md), [ownership and failures](docs/rendering-contract.md),
+Run `sh tests/verify.sh` for offline verification. Contributors need Python
+3.9+ for the inventory check. Clients only need the Blood toolchain. See [development](docs/development.md), [ownership and failures](docs/rendering-contract.md),
 [architecture](docs/architecture.md) and [performance](docs/performance.md).
 
 The [M1 API experiments](docs/api-design.md) use a

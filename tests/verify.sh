@@ -19,3 +19,6 @@ sh tests/experiments.sh
 sh tests/rendering-consumer.sh
 sh tests/dsl-consumer.sh
 sh tests/dsl-rejections.sh
+python3 -B tools/elements.py
+sh tests/elements-consumer.sh
+sh tests/elements-rejections.sh

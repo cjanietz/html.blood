@@ -41,10 +41,10 @@ or HTMX runtime is exported.
 ## Structural boundary
 
 Use the [element reference](elements.md) to choose between text shortcuts,
-block methods, void elements and text-only titles. The complete
+block methods, void elements and literal content. The complete
 attribute list is validated before the opening tag. An ordinary callback
 runs synchronously, and an early return still closes its element. Void
-elements have no child callback and title accepts only literal text.
+elements have no child callback and title, textarea and option take literal text.
 Unsupported names and incompatible content prevent successful completion.
 The library does not check the full HTML content model. Callers must
 choose appropriate nesting, accessible labels and authorized destinations.

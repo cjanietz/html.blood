@@ -1,0 +1,16 @@
+namespace client
+
+test "elements typography" {
+    let result = html_dsl.fragment { h =>
+        h.ruby { h =>
+            h.text("漢")
+            h.rp("(")
+            h.rt("かん")
+            h.rp(")")
+        }
+        h.wbr()
+        h.mark_block { h => h.kbd("Ctrl"); h.text("+S") }
+        h.ins("Saved", .{ datetime: .Some("2024-02-29") })
+    }
+    assert result is .Ok(v) && v.read() == "<ruby>漢<rp>(</rp><rt>かん</rt><rp>)</rp></ruby><wbr><mark><kbd>Ctrl</kbd>+S</mark><ins datetime=\"2024-02-29\">Saved</ins>"
+}

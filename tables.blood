@@ -1,0 +1,71 @@
+namespace html_dsl
+
+pub struct Column {
+    attrs: Attrs = Attrs {}
+    span: Option<u64> = .None
+}
+
+pub fn Builder.col(mut h: Builder, options: Column = Column {}) {
+    let items = options.attrs.items.clone()
+    if options.span is .Some(n) { items.push(.Span(n)) }
+    void_element(mut h, "col", items)
+}
+
+pub fn Builder.colgroup(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "colgroup", attrs.items, body)
+}
+
+pub fn Builder.colgroup_span(mut h: Builder, span: u64, attrs: Attrs = Attrs {}) {
+    let items = attrs.items.clone()
+    items.push(.Span(span))
+    element(mut h, "colgroup", items) { _ => }
+}
+
+@derive(Copy)
+pub enum Scope { Row, Col, RowGroup, ColGroup }
+
+pub struct HeaderCell {
+    attrs: Attrs = Attrs {}
+    scope: Option<Scope> = .None
+    colspan: Option<u64> = .None
+    rowspan: Option<u64> = .None
+}
+
+pub struct Cell {
+    attrs: Attrs = Attrs {}
+    colspan: Option<u64> = .None
+    rowspan: Option<u64> = .None
+}
+
+priv fn spans(mut items: Vec<Attribute>, colspan: Option<u64>, rowspan: Option<u64>) {
+    if colspan is .Some(n) { items.push(.Colspan(n)) }
+    if rowspan is .Some(n) { items.push(.Rowspan(n)) }
+}
+
+pub fn Builder.th(mut h: Builder, value: str, options: HeaderCell = HeaderCell {}) {
+    h.th_block(options) { h => h.text(value) }
+}
+
+pub fn Builder.th_block(mut h: Builder, options: HeaderCell = HeaderCell {}, body: (mut Builder) -> ()) {
+    let items = options.attrs.items.clone()
+    if options.scope is .Some(scope) {
+        items.push(.Scope(match scope {
+            .Row => "row"
+            .Col => "col"
+            .RowGroup => "rowgroup"
+            .ColGroup => "colgroup"
+        }))
+    }
+    spans(mut items, options.colspan, options.rowspan)
+    element(mut h, "th", items, body)
+}
+
+pub fn Builder.td(mut h: Builder, value: str, options: Cell = Cell {}) {
+    h.td_block(options) { h => h.text(value) }
+}
+
+pub fn Builder.td_block(mut h: Builder, options: Cell = Cell {}, body: (mut Builder) -> ()) {
+    let items = options.attrs.items.clone()
+    spans(mut items, options.colspan, options.rowspan)
+    element(mut h, "td", items, body)
+}

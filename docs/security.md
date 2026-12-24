@@ -20,6 +20,8 @@ URL checks run on the original input before quoting.
 | All supported URL slots | Nonempty relative paths, root-relative paths, queries, fragments and HTTP or HTTPS destinations with an explicit host |
 | `link` and `link_block` (anchor href) | Also nonempty mailto and tel destinations |
 | `link_resource` href, `image` src, `form` action and div `hx-get` | Only the common set above |
+| cite on blockquote, q, ins and del | Only the common set above |
+| audio, video, source and track src, video poster | Only the common set above |
 
 Scheme checks ignore ASCII case. The renderer rejects empty input,
 ASCII whitespace, controls through U+001F, DEL, backslashes, a leading
@@ -31,7 +33,7 @@ becomes `/café?q=a%20b&amp;next=x:y` inside the quotes. An apparent entity
 in `/p?x=&amp;` becomes `/p?x=&amp;amp;`.
 
 URL lists (srcset, imagesrcset and ping) and undeclared routes such as
-poster, cite, data and xlink:href are unavailable. The extension allowlist
+data and xlink:href are unavailable. The extension allowlist
 cannot enable an alternate spelling for them.
 
 This policy filters schemes and ambiguous syntax. Applications must still

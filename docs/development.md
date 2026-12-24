@@ -24,12 +24,16 @@ sh tests/experiments.sh
 sh tests/rendering-consumer.sh
 sh tests/dsl-consumer.sh
 sh tests/dsl-rejections.sh
+python3 -B tools/elements.py
+sh tests/elements-consumer.sh
+sh tests/elements-rejections.sh
 ```
 
-Expect 40 package tests in each build, one version client test, results for
+Expect 53 package tests in each build, one version client test, results for
 E01 through E24, five rendering client passes and six rendering rejections.
 The DSL adds eight named client examples, a separate passing control
-and 19 compiler rejections. Expected rejections count as successful
+and 19 compiler rejections. The additional element suite runs six examples,
+a fixture covering all 150 call forms and 36 rejection checks. Expected rejections count as successful
 checks only when the matching compiler diagnostic is present.
 A cached result can report `executed=0` with `passed=1`. The client script
 copies the library into a temporary workspace beside a client with `caps: []`
@@ -99,7 +103,7 @@ blood test -k 'seeded rendering' --seeds 0:512
 
 Run `blood map --sig html_dsl` to inspect the public entries marked
 `pub`. For optional performance work, see the [benchmark instructions](performance.md).
-Only the benchmark driver needs Python 3.
+The benchmark and inventory tools use Python 3.9+.
 
 ## DSL clients
 
@@ -110,3 +114,29 @@ for a single named example or
 `sh tests/dsl-rejections.sh` for the working controls and compiler
 rejections. Both scripts copy the root package into a temporary workspace
 and declare empty grants for the client.
+
+## Element maintenance
+
+Python 3.9+ with its standard library is needed for contributor checks.
+Clients compile the committed Blood sources directly. The address, mark,
+mark_block and wbr pilot matched the four handwritten signatures and
+literal output in an isolated client. Generate repetitive Attrs-only
+wrappers to avoid repeating those same bodies across families. Keep
+specialized records, destination policies and expected bytes handwritten.
+
+Edit [the catalog](../tools/elements.json), add a literal case in
+[the external fixture](../tests/element-forms.blood.example), update the
+private content declaration and add any specialized fields and tests.
+See [reference maintenance](../tools/README.md) for standard updates.
+Run from the root with a clean copy of the inputs.
+
+```sh
+python3 tools/elements.py --write
+python3 tools/elements.py
+sh tests/elements-consumer.sh forms
+sh tests/elements-rejections.sh
+```
+
+The first command regenerates the simple wrappers and coverage guide.
+The second compares their bytes without changing either file. Use the
+client command with a single example name or omit it to run all cases.

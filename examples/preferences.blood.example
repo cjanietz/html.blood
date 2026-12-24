@@ -1,0 +1,14 @@
+namespace client
+
+test "elements preferences" {
+    let result = html_dsl.fragment { h =>
+        h.select(.{ name: .Some("country") }) { h =>
+            h.optgroup(.{ label: "EU" }) { h =>
+                h.option("Choose", .{ value: .Some(""), selected: true })
+                h.option("France")
+            }
+        }
+        h.textarea("Café & tea")
+    }
+    assert result is .Ok(v) && v.read() == "<select name=\"country\"><optgroup label=\"EU\"><option value=\"\" selected>Choose</option><option>France</option></optgroup></select><textarea>Café &amp; tea</textarea>"
+}

@@ -1,0 +1,35 @@
+namespace html_dsl
+
+test "groups and selections" {
+    let result = fragment { h =>
+        h.fieldset(.{ disabled: true }) { h =>
+            h.legend("Size")
+            h.datalist { h => h.option("Small") }
+            h.output_block { h => h.b("1") }
+        }
+        h.select(.{ name: .Some("A&B"), multiple: true, disabled: true }) { h =>
+            h.optgroup(.{ label: "A", disabled: true }) { h =>
+                h.option("é<", .{ selected: false, disabled: true })
+            }
+        }
+    }
+    assert result is .Ok(v) && v.read() == "<fieldset disabled><legend>Size</legend><datalist><option>Small</option></datalist><output><b>1</b></output></fieldset><select name=\"A&amp;B\" multiple disabled><optgroup label=\"A\" disabled><option disabled>é&lt;</option></optgroup></select>"
+    assert fragment { h => h.optgroup(.{ label: "" }) { _ => } } is .Err(.InvalidText)
+    assert fragment { h => h.option("a\x00") } is .Err(.InvalidText)
+    assert fragment { h => h.textarea("a\x00") } is .Err(.InvalidText)
+}
+
+test "progress and signed meter bounds" {
+    let result = fragment { h =>
+        h.progress(.{ value: .Some(1) }, "<done>")
+        h.meter(.{ value: -2, min: .Some(-2), max: .Some(0) }, "A&B")
+        h.meter(.{ value: 0 })
+    }
+    assert result is .Ok(v) && v.read() == "<progress value=\"1\">&lt;done&gt;</progress><meter value=\"-2\" min=\"-2\" max=\"0\">A&amp;B</meter><meter value=\"0\"></meter>"
+    assert fragment { h => h.progress(.{ max: .Some(0) }) } is .Err(.InvalidContext)
+    assert fragment { h => h.progress(.{ value: .Some(2) }) } is .Err(.InvalidContext)
+    assert fragment { h => h.meter(.{ value: -1 }) } is .Err(.InvalidContext)
+    assert fragment { h => h.meter(.{ value: 2 }) } is .Err(.InvalidContext)
+    assert fragment { h => h.meter(.{ value: 0, max: .Some(0) }) } is .Err(.InvalidContext)
+    assert fragment { h => h.meter(.{ value: 1, min: .Some(2) }) } is .Err(.InvalidContext)
+}

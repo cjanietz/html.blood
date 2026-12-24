@@ -1,0 +1,36 @@
+namespace html_dsl
+
+pub struct Details {
+    attrs: Attrs = Attrs {}
+    name: Option<str> = .None
+    open: bool = false
+}
+
+pub struct Dialog {
+    attrs: Attrs = Attrs {}
+    open: bool = false
+}
+
+pub struct Slot {
+    attrs: Attrs = Attrs {}
+    name: Option<str> = .None
+}
+
+pub fn Builder.details(mut h: Builder, options: Details = Details {}, body: (mut Builder) -> ()) {
+    let items = options.attrs.items.clone()
+    if options.name is .Some(name) { items.push(.Name(name.clone())) }
+    items.push(.Open(options.open))
+    element(mut h, "details", items, body)
+}
+
+pub fn Builder.dialog(mut h: Builder, options: Dialog = Dialog {}, body: (mut Builder) -> ()) {
+    let items = options.attrs.items.clone()
+    items.push(.Open(options.open))
+    element(mut h, "dialog", items, body)
+}
+
+pub fn Builder.slot(mut h: Builder, options: Slot = Slot {}, body: (mut Builder) -> ()) {
+    let items = options.attrs.items.clone()
+    if options.name is .Some(name) { items.push(.Name(name.clone())) }
+    element(mut h, "slot", items, body)
+}

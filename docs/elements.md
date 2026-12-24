@@ -63,3 +63,72 @@ disabled is bare when true and omitted when false. Button expanded uses
 `.Some(false)` for `aria-expanded="false"` and `.None` to omit the state.
 Run `sh tests/dsl-consumer.sh registration` to check both states of the
 [registration form](../examples/registration.blood.example).
+
+## Additional elements
+
+See the [complete inventory](element-coverage.md) for all call forms,
+required fields and excluded elements. Blood 0.0.20 accepts the literal
+method names `var`, `data`, `time`, `select` and `output`, and the
+track field `default`. The existing `main_block` spelling stays unchanged.
+
+### Grouping
+
+The [glossary](../examples/glossary.blood.example) combines a description
+list and a captioned quotation. Use `dt`, `dd` and `figcaption` with
+text or append `_block` for children. Use a final callback for address,
+blockquote, dl, figure, hgroup, menu and search. Blockquote accepts a
+Quotation record with optional attrs and cite.
+
+### Text and edits
+
+See [typography](../examples/typography.blood.example) for ruby, rp, rt,
+wbr, mark and kbd. Use `bdo(.Rtl, "ABC")` or `.Ltr`, and
+`data("machine value", "label")`. Their block variants take the direction
+or machine value first, then optional Attrs and a callback.
+
+Use `q("label", .{ cite: .Some("/sources") })` for quoted text.
+The cite element names a work. The cite attribute references a URL.
+The optional Edit record on ins and del has attrs, cite and datetime.
+Time accepts attrs and datetime. Supply dates as `.Some("2024-02-29")`.
+Only Gregorian dates in YYYY-MM-DD format, years 0001 through 9999,
+are supported. An invalid date returns InvalidText. When omitting datetime
+on time, supply valid machine-readable time text yourself.
+
+See [tables](tables.md) for header scope, spans and explicit section order.
+
+### Disclosure and templates
+
+The [disclosure client](../examples/disclosure.blood.example) uses a named
+details group, summary_block and a template with a named slot. Pass
+`.{ open: true }` to details or dialog to emit open. False omits it.
+A supplied details group name must be nonempty. Use summary for plain text.
+Template and slot accept ordinary checked children and borrowed fragments.
+A document child fails with InvalidContext. Raw strings and shadow-root
+options are unavailable. These helpers emit markup only.
+
+See [media](media.md) for audio, video, source, track and canvas.
+
+### Selection and measurements
+
+Run `sh tests/elements-consumer.sh preferences` for the
+[selection example](../examples/preferences.blood.example).
+Fieldset, select, optgroup and option accept disabled. Select also has
+optional name and multiple. Optgroup requires a nonempty label. Option takes
+literal text and an optional Choice with value, selected and disabled.
+An empty value emits `value=""`. Omit value to use the label. Use legend
+and output with text or their block variants with children. Datalist takes
+a callback. Application binding and validation remain the caller's job.
+
+Textarea takes a literal string followed by optional Attrs. The serialized
+bytes retain initial line feeds, although an HTML parser discards the first
+line feed immediately after the opening textarea tag. Supply another
+initial line feed if the value in the browser must begin with one.
+
+Use `progress()` for an indeterminate value or
+`progress(.{ value: .Some(3), max: .Some(4) }, "75%")`. Progress takes
+unsigned 64-bit integers. The maximum defaults to 1 and must be positive.
+Meter requires a signed 64-bit value and accepts optional signed min and
+max, which default to 0 and 1. This API requires min below max. Both
+helpers accept optional escaped fallback text and include endpoints.
+Invalid bounds or out-of-range values return InvalidContext. No fractional
+measurements are available in this version.

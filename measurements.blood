@@ -1,0 +1,54 @@
+namespace html_dsl
+
+pub struct Progress {
+    attrs: Attrs = Attrs {}
+    value: Option<u64> = .None
+    max: Option<u64> = .None
+}
+
+pub struct Meter {
+    value: i64
+    attrs: Attrs = Attrs {}
+    min: Option<i64> = .None
+    max: Option<i64> = .None
+}
+
+// Defaults affect bounds checks only. Omitted values stay absent in markup.
+priv fn measurement_error(tag: str, attrs: [Attribute]) -> Option<RenderError> {
+    if tag == "progress" {
+        let value = 0u64
+        let limit = 1u64
+        for a in attrs {
+            if a is .ProgressValue(n) { value = n }
+            if a is .ProgressMax(n) { limit = n }
+        }
+        if limit == 0 || value > limit { return .Some(.InvalidContext) }
+    } else {
+        let low = 0i64
+        let high = 1i64
+        let value: Option<i64> = .None
+        for a in attrs {
+            if a is .MeterMin(n) { low = n }
+            if a is .MeterMax(n) { high = n }
+            if a is .MeterValue(n) { value = .Some(n) }
+        }
+        let .Some(n) = value else { return .Some(.InvalidContext) }
+        if low >= high || n < low || n > high { return .Some(.InvalidContext) }
+    }
+    .None
+}
+
+pub fn Builder.progress(mut h: Builder, options: Progress = Progress {}, fallback: str = "") {
+    let items = options.attrs.items.clone()
+    if options.value is .Some(n) { items.push(.ProgressValue(n)) }
+    if options.max is .Some(n) { items.push(.ProgressMax(n)) }
+    element(mut h, "progress", items) { h => h.text(fallback) }
+}
+
+pub fn Builder.meter(mut h: Builder, options: Meter, fallback: str = "") {
+    let items = options.attrs.items.clone()
+    items.push(.MeterValue(options.value))
+    if options.min is .Some(n) { items.push(.MeterMin(n)) }
+    if options.max is .Some(n) { items.push(.MeterMax(n)) }
+    element(mut h, "meter", items) { h => h.text(fallback) }
+}

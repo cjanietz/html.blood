@@ -1,0 +1,113 @@
+namespace html_dsl
+
+pub struct Quotation {
+    attrs: Attrs = Attrs {}
+    cite: Option<str> = .None
+}
+
+priv fn citation(options: Quotation) -> Vec<Attribute> {
+    let items = options.attrs.items.clone()
+    if options.cite is .Some(url) { items.push(.Cite(url.clone())) }
+    move items
+}
+
+pub fn Builder.blockquote(mut h: Builder, options: Quotation = Quotation {}, body: (mut Builder) -> ()) {
+    element(mut h, "blockquote", citation(options), body)
+}
+
+@derive(Copy)
+pub enum Direction { Ltr, Rtl }
+
+pub fn Builder.bdo(mut h: Builder, direction: Direction, value: str, attrs: Attrs = Attrs {}) {
+    h.bdo_block(direction, attrs) { h => h.text(value) }
+}
+
+pub fn Builder.bdo_block(mut h: Builder, direction: Direction, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    let items = attrs.items.clone()
+    items.push(.Dir(match direction { .Ltr => "ltr", .Rtl => "rtl" }))
+    element(mut h, "bdo", items, body)
+}
+
+pub fn Builder.data(mut h: Builder, value: str, label: str, attrs: Attrs = Attrs {}) {
+    h.data_block(value, attrs) { h => h.text(label) }
+}
+
+pub fn Builder.data_block(mut h: Builder, value: str, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    let items = attrs.items.clone()
+    items.push(.Value(value.clone()))
+    element(mut h, "data", items, body)
+}
+
+pub fn Builder.q(mut h: Builder, value: str, options: Quotation = Quotation {}) {
+    h.q_block(options) { h => h.text(value) }
+}
+
+pub fn Builder.q_block(mut h: Builder, options: Quotation = Quotation {}, body: (mut Builder) -> ()) {
+    element(mut h, "q", citation(options), body)
+}
+
+pub struct Edit {
+    attrs: Attrs = Attrs {}
+    cite: Option<str> = .None
+    datetime: Option<str> = .None
+}
+
+pub struct Time {
+    attrs: Attrs = Attrs {}
+    datetime: Option<str> = .None
+}
+
+priv fn edit_fields(options: Edit) -> Vec<Attribute> {
+    let items = options.attrs.items.clone()
+    if options.cite is .Some(url) { items.push(.Cite(url.clone())) }
+    if options.datetime is .Some(date) { items.push(.Datetime(date.clone())) }
+    move items
+}
+
+pub fn Builder.ins(mut h: Builder, value: str, options: Edit = Edit {}) {
+    h.ins_block(options) { h => h.text(value) }
+}
+
+pub fn Builder.ins_block(mut h: Builder, options: Edit = Edit {}, body: (mut Builder) -> ()) {
+    element(mut h, "ins", edit_fields(options), body)
+}
+
+pub fn Builder.del(mut h: Builder, value: str, options: Edit = Edit {}) {
+    h.del_block(options) { h => h.text(value) }
+}
+
+pub fn Builder.del_block(mut h: Builder, options: Edit = Edit {}, body: (mut Builder) -> ()) {
+    element(mut h, "del", edit_fields(options), body)
+}
+
+pub fn Builder.time(mut h: Builder, value: str, options: Time = Time {}) {
+    h.time_block(options) { h => h.text(value) }
+}
+
+pub fn Builder.time_block(mut h: Builder, options: Time = Time {}, body: (mut Builder) -> ()) {
+    let items = options.attrs.items.clone()
+    if options.datetime is .Some(date) { items.push(.Datetime(date.clone())) }
+    element(mut h, "time", items, body)
+}
+
+// Accept the calendar-date subset only. Check digits before arithmetic.
+priv fn valid_date(s: str) -> bool {
+    if s.len() != 10 || s.byte(4) != '-' || s.byte(7) != '-' { return false }
+    let digits = 0u64
+    for i in 0..10 {
+        if i == 4 || i == 7 { continue }
+        let c = s.byte(i)
+        if !std.text.is_ascii_digit(c) { return false }
+        digits = digits * 10 + (c - '0').to_u64()
+    }
+    let year = digits / 10000
+    let month = digits / 100 % 100
+    let day = digits % 100
+    if year == 0 || month == 0 || month > 12 || day == 0 { return false }
+    if month == 2 {
+        let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+        return day <= 28 || (leap && day == 29)
+    }
+    if month == 4 || month == 6 || month == 9 || month == 11 { return day <= 30 }
+    day <= 31
+}

@@ -183,6 +183,29 @@ priv fn attributes(mut h: Builder, attrs: [Attribute]) {
         if !attr_present(a) { continue }
         match a {
             .Id(_) | .Class { .. } => {}
+            .Dir(s) => h.quoted("dir", s)
+            .Datetime(s) => h.quoted("datetime", s)
+            .Span(n) => { h.emit(" span=\""); h.u64(n); h.emit("\"") }
+            .Colspan(n) => { h.emit(" colspan=\""); h.u64(n); h.emit("\"") }
+            .Rowspan(n) => { h.emit(" rowspan=\""); h.u64(n); h.emit("\"") }
+            .Scope(s) => h.quoted("scope", s)
+            .Open(_) => h.emit(" open")
+            .Poster(s) => h.quoted("poster", s)
+            .Controls(_) => h.emit(" controls")
+            .MediaType(s) => h.quoted("type", s)
+            .Kind(s) => h.quoted("kind", s)
+            .SourceLang(s) => h.quoted("srclang", s)
+            .CaptionLabel(s) => h.quoted("label", s)
+            .Default(_) => h.emit(" default")
+            .Width(n) => { h.emit(" width=\""); h.u64(n); h.emit("\"") }
+            .Height(n) => { h.emit(" height=\""); h.u64(n); h.emit("\"") }
+            .Multiple(_) => h.emit(" multiple")
+            .Selected(_) => h.emit(" selected")
+            .ProgressValue(n) => { h.emit(" value=\""); h.u64(n); h.emit("\"") }
+            .ProgressMax(n) => { h.emit(" max=\""); h.u64(n); h.emit("\"") }
+            .MeterValue(n) => { h.emit(" value=\""); h.i64(n); h.emit("\"") }
+            .MeterMin(n) => { h.emit(" min=\""); h.i64(n); h.emit("\"") }
+            .MeterMax(n) => { h.emit(" max=\""); h.i64(n); h.emit("\"") }
             .Hidden(_) => h.emit(" hidden")
             .Disabled(_) => h.emit(" disabled")
             .Expanded(on) => h.quoted("aria-expanded", if on { "true" } else { "false" })
@@ -200,7 +223,7 @@ priv fn attributes(mut h: Builder, attrs: [Attribute]) {
             }
             .Method(m) => h.quoted("method", match m { .Get => "get", .Post => "post" })
             .Value(s) | .For(s) | .Rel(s) | .Charset(s) | .Name(s) | .Content(s) => h.quoted(attr_name(a), s)
-            .Href(s) | .Src(s) | .Action(s) | .FormAction(s) => h.quoted(attr_name(a), s)
+            .Cite(s) | .Href(s) | .Src(s) | .Action(s) | .FormAction(s) => h.quoted(attr_name(a), s)
             .Title(s) | .Alt(s) | .Label(s) | .Lang(s) | .Role(s) => h.quoted(attr_name(a), s)
             .Extension { value, .. } => h.quoted(attr_name(a), value)
         }
@@ -213,14 +236,25 @@ priv enum Content { Normal, Void, Text }
 priv fn element_error(tag: str, kind: Content, attrs: [Attribute]) -> Option<RenderError> {
     if !valid_name(tag) { return .Some(.InvalidElementName) }
     let declared: Content = match tag {
-        "div" | "p" | "button" | "form" | "a"
+        "blockquote" | "dl" | "dt" | "dd" | "figure" | "figcaption" | "hgroup" | "menu" | "search"
+        | "abbr" | "bdi" | "cite" | "dfn" | "kbd" | "s" | "samp" | "sub" | "sup" | "u" | "var"
+        | "ruby" | "rp" | "rt" | "bdo" | "data"
+        | "q" | "ins" | "del" | "time"
+        | "table" | "caption" | "colgroup" | "thead" | "tbody" | "tfoot" | "tr" | "th" | "td"
+        | "details" | "dialog" | "summary" | "template" | "slot"
+        | "audio" | "video" | "canvas"
+        | "fieldset" | "legend" | "select" | "optgroup" | "datalist" | "output" | "progress" | "meter"
+        | "address" | "mark" | "div" | "p" | "button" | "form" | "a"
         | "head" | "body"
         | "header" | "main" | "footer" | "nav" | "section" | "article" | "aside"
         | "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
         | "span" | "strong" | "em" | "small" | "code" | "pre" | "b" | "i"
         | "ul" | "ol" | "li" | "label" => .Normal
-        "img" | "input" | "br" | "meta" | "link" | "hr" => .Void
-        "title" => .Text
+        "col"
+        | "source" | "track"
+        | "wbr" | "img" | "input" | "br" | "meta" | "link" | "hr" => .Void
+        "option" | "textarea"
+        | "title" => .Text
         _ => return .Some(.UnsupportedElement)
     }
     if kind != declared { return .Some(.InvalidContext) }

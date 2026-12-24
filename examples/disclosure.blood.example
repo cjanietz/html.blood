@@ -1,0 +1,18 @@
+namespace client
+
+test "elements disclosure" {
+    let .Ok(fallback) = html_dsl.fragment { h => h.text("A&B") } else { assert false
+        return }
+    let result = html_dsl.fragment { h =>
+        h.details(.{ name: .Some("A&B"), open: true }) { h =>
+            h.summary_block { h => h.strong("More") }
+            h.p("Body")
+        }
+        h.template { h =>
+            h.slot(.{ name: .Some("heading") }) { h => h.insert(fallback) }
+        }
+        h.insert(fallback)
+    }
+    assert result is .Ok(v) && v.read() == "<details name=\"A&amp;B\" open><summary><strong>More</strong></summary><p>Body</p></details><template><slot name=\"heading\">A&amp;B</slot></template>A&amp;B"
+    assert fallback.read() == "A&amp;B"
+}

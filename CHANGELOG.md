@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Element expansion for the 0.2.0 candidate
+
+- Added 62 HTML names, bringing the [inventory](docs/element-coverage.md)
+  to 102 supported names and 150 call forms.
+- Added typed table spans and scope, semantic annotations, disclosures,
+  templates, media, selection controls and bounded integer measurements.
+- Added checked citation, media and poster destinations, six examples
+  and independent checks for markup, compiler diagnostics and catalog drift.
+- The development manifest and version query remain at 0.1.0.
+
+### Initial DSL
+
 - Added public helpers for 40 HTML elements including the document root.
   Use `main_block` to render `<main>` on Blood 0.0.20.
 - Added typed attributes, basic forms, checked resource links and eight

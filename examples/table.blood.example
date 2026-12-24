@@ -1,0 +1,28 @@
+namespace client
+
+test "elements table" {
+    let rows: Vec<u64> = []
+    let expected = "<table><thead><tr><th scope=\"col\">ID</th></tr></thead><tbody>"
+    for i in 0..1000 {
+        rows.push(i)
+        expected.push(if i % 2 == 0 { "<tr class=\"even\"><td>" } else { "<tr><td>" })
+        std.text.push_u64(mut expected, i)
+        expected.push("</td></tr>")
+    }
+    expected.push("</tbody><tfoot><tr><td>End</td></tr></tfoot></table>")
+    let result = html_dsl.fragment { h =>
+        h.table { h =>
+            h.thead { h => h.tr { h => h.th("ID", .{ scope: .Some(.Col) }) } }
+            h.tbody { h =>
+                for row in rows {
+                    let attrs = html_dsl.Attrs.new().class_if(row % 2 == 0, "even")
+                    h.tr(attrs) { h => h.td_block { h => h.u64(row) } }
+                }
+            }
+            h.tfoot { h => h.tr { h => h.td("End") } }
+        }
+    }
+    assert result is .Ok(v) && v.read() == expected
+    assert rows.len() == 1000
+    for i in 0..1000 { assert rows[i] == i }
+}

@@ -19,3 +19,85 @@ pub fn Builder.image(mut h: Builder, image: Image) {
     items.push(.Alt(image.alt.clone()))
     void_element(mut h, "img", items)
 }
+
+pub struct Audio {
+    attrs: Attrs = Attrs {}
+    src: Option<str> = .None
+    controls: bool = false
+}
+
+pub struct Video {
+    attrs: Attrs = Attrs {}
+    src: Option<str> = .None
+    poster: Option<str> = .None
+    controls: bool = false
+}
+
+pub struct Canvas {
+    attrs: Attrs = Attrs {}
+    width: Option<u64> = .None
+    height: Option<u64> = .None
+}
+
+pub struct Source {
+    src: str
+    type: Option<str> = .None
+    attrs: Attrs = Attrs {}
+}
+
+@derive(Copy)
+pub enum TrackKind { Subtitles, Captions, Descriptions, Chapters, Metadata }
+
+pub struct Track {
+    src: str
+    kind: TrackKind
+    srclang: Option<str> = .None
+    label: Option<str> = .None
+    default: bool = false
+    attrs: Attrs = Attrs {}
+}
+
+pub fn Builder.audio(mut h: Builder, options: Audio = Audio {}, body: (mut Builder) -> ()) {
+    let items = options.attrs.items.clone()
+    if options.src is .Some(url) { items.push(.Src(url.clone())) }
+    items.push(.Controls(options.controls))
+    element(mut h, "audio", items, body)
+}
+
+pub fn Builder.video(mut h: Builder, options: Video = Video {}, body: (mut Builder) -> ()) {
+    let items = options.attrs.items.clone()
+    if options.src is .Some(url) { items.push(.Src(url.clone())) }
+    if options.poster is .Some(url) { items.push(.Poster(url.clone())) }
+    items.push(.Controls(options.controls))
+    element(mut h, "video", items, body)
+}
+
+pub fn Builder.canvas(mut h: Builder, options: Canvas = Canvas {}, body: (mut Builder) -> ()) {
+    let items = options.attrs.items.clone()
+    if options.width is .Some(n) { items.push(.Width(n)) }
+    if options.height is .Some(n) { items.push(.Height(n)) }
+    element(mut h, "canvas", items, body)
+}
+
+pub fn Builder.source(mut h: Builder, options: Source) {
+    let items = options.attrs.items.clone()
+    items.push(.Src(options.src.clone()))
+    if options.type is .Some(t) { items.push(.MediaType(t.clone())) }
+    void_element(mut h, "source", items)
+}
+
+pub fn Builder.track(mut h: Builder, options: Track) {
+    let items = options.attrs.items.clone()
+    items.push(.Src(options.src.clone()))
+    items.push(.Kind(match options.kind {
+        .Subtitles => "subtitles"
+        .Captions => "captions"
+        .Descriptions => "descriptions"
+        .Chapters => "chapters"
+        .Metadata => "metadata"
+    }))
+    if options.srclang is .Some(lang) { items.push(.SourceLang(lang.clone())) }
+    if options.label is .Some(label) { items.push(.CaptionLabel(label.clone())) }
+    items.push(.Default(options.default))
+    void_element(mut h, "track", items)
+}

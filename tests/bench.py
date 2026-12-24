@@ -47,6 +47,36 @@ def workloads():
         yield f"attrs{count}", "", body, '<input size="20">', count
 
 
+# Each pair has the same independently specified serialization.
+HELPERS += 'priv fn nested0(mut h: Builder) { h.text("") }\n'
+for depth in range(1, 101):
+    HELPERS += f'priv fn nested{depth}(mut h: Builder) {{ h.div(Attrs.new(), nested{depth-1}) }}\n'
+
+
+def element_workloads():
+    pairs = [
+        ("rows", '<tr><td>42</td></tr>' * 1000,
+         'for _ in 0..1000 { h.tr { h => h.td("42") } }',
+         'for _ in 0..1000 { element(mut h, "tr", []) { h => element(mut h, "td", []) { h => h.text("42") } } }'),
+        ("inline", '<mark>&amp;</mark>' * 10000,
+         'for _ in 0..10000 { h.mark("&") }',
+         'for _ in 0..10000 { element(mut h, "mark", []) { h => h.text("&") } }'),
+        ("nested", "<div>" * 100 + "</div>" * 100, 'nested100(mut h)', 'level100(mut h)'),
+        ("choices", "<select>" + "<option>X</option>" * 1000 + "</select>",
+         'h.select { h => for _ in 0..1000 { h.option("X") } }',
+         'element(mut h, "select", []) { h => for _ in 0..1000 { text_element(mut h, "option", [], "X") } }'),
+        ("cells", '<th class="n" scope="row" colspan="2" rowspan="3">X</th>' * 1000,
+         'for _ in 0..1000 { h.th("X", .{ attrs: .class("n"), scope: .Some(.Row), colspan: .Some(2), rowspan: .Some(3) }) }',
+         'for _ in 0..1000 { element(mut h, "th", [.Class { value: "n", enabled: true }, .Scope("row"), .Colspan(2), .Rowspan(3)]) { h => h.text("X") } }'),
+        ("mixed", '<ruby>漢&amp;<rt>かん🙂</rt></ruby>' * 1000,
+         'for _ in 0..1000 { h.ruby { h => h.text("漢&"); h.rt("かん🙂") } }',
+         'for _ in 0..1000 { element(mut h, "ruby", []) { h => h.text("漢&"); element(mut h, "rt", []) { h => h.text("かん🙂") } } }'),
+    ]
+    for name, expected, public, primitive in pairs:
+        for mode, body in (("public", public), ("primitive", primitive)):
+            yield f"{name}_{mode}", "", body, expected, 1
+
+
 def generate(name, setup, body, expected, count, reserve):
     size = len(expected.encode()) * count
     label = f"{name}_{'reserved' if reserve else 'default'}_{size}"
@@ -77,6 +107,7 @@ with tempfile.TemporaryDirectory() as work:
         if source.is_file():
             shutil.copy(source, work)
     cases = [generate(*case, reserve) for case in workloads() for reserve in (False, True)]
+    cases.extend(generate(*case, False) for case in element_workloads())
     Path(work, "workloads.blood").write_text(HELPERS + "".join(cases))
     result = subprocess.run(["blood", "test", "--release", "-k", "preflight"], cwd=work,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)

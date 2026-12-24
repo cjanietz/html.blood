@@ -4,22 +4,7 @@ probe=client/probe_tests.blood
 cp "$root/tests/dsl-control.blood.example" "$probe"
 pass_one 'dsl control'
 
-reject() {
-    cat > "$probe" <<BLOOD
-namespace client
-test "dsl invalid" {
-    let h = html_dsl.Builder.new()
-    $2
-}
-BLOOD
-    if blood test --no-color -k 'dsl invalid' >log 2>&1; then
-        echo "Unexpected acceptance: $2" >&2
-        exit 1
-    fi
-    grep -E "^refused .* (rejected|unsupported) $1[: ]" log | grep -Fq "$probe:4:" ||
-        { echo "Expected $1 for $2" >&2; cat log >&2; exit 1; }
-    echo "$1 rejected: $2"
-}
+. "$root/tests/reject-call.sh"
 
 reject closure 'h.br { h => h.text("x") }'
 reject unbound_name 'html_dsl.element(mut h, "p", []) { _ => }'

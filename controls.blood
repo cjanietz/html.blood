@@ -54,3 +54,57 @@ pub fn Builder.button(mut h: Builder, label: str, options: Button = Button {}) {
     if options.expanded is .Some(on) { items.push(.Expanded(on)) }
     element(mut h, "button", items) { h => h.text(label) }
 }
+
+pub struct Fieldset {
+    attrs: Attrs = Attrs {}
+    disabled: bool = false
+}
+
+pub struct Select {
+    attrs: Attrs = Attrs {}
+    name: Option<str> = .None
+    multiple: bool = false
+    disabled: bool = false
+}
+
+pub struct OptGroup {
+    label: str
+    attrs: Attrs = Attrs {}
+    disabled: bool = false
+}
+
+pub struct Choice {
+    attrs: Attrs = Attrs {}
+    value: Option<str> = .None
+    selected: bool = false
+    disabled: bool = false
+}
+
+pub fn Builder.fieldset(mut h: Builder, options: Fieldset = Fieldset {}, body: (mut Builder) -> ()) {
+    let items = options.attrs.items.clone()
+    items.push(.Disabled(options.disabled))
+    element(mut h, "fieldset", items, body)
+}
+
+pub fn Builder.select(mut h: Builder, options: Select = Select {}, body: (mut Builder) -> ()) {
+    let items = options.attrs.items.clone()
+    if options.name is .Some(name) { items.push(.Name(name.clone())) }
+    items.push(.Multiple(options.multiple))
+    items.push(.Disabled(options.disabled))
+    element(mut h, "select", items, body)
+}
+
+pub fn Builder.optgroup(mut h: Builder, options: OptGroup, body: (mut Builder) -> ()) {
+    let items = options.attrs.items.clone()
+    items.push(.CaptionLabel(options.label.clone()))
+    items.push(.Disabled(options.disabled))
+    element(mut h, "optgroup", items, body)
+}
+
+pub fn Builder.option(mut h: Builder, label: str, options: Choice = Choice {}) {
+    let items = options.attrs.items.clone()
+    if options.value is .Some(value) { items.push(.Value(value.clone())) }
+    items.push(.Selected(options.selected))
+    items.push(.Disabled(options.disabled))
+    text_element(mut h, "option", items, label)
+}

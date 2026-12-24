@@ -1,0 +1,15 @@
+namespace client
+
+test "elements glossary" {
+    let result = html_dsl.fragment { h =>
+        h.dl { h =>
+            h.dt("OS")
+            h.dd("A&B")
+        }
+        h.figure { h =>
+            h.blockquote(.{ cite: .Some("/sources") }) { h => h.p("A < B") }
+            h.figcaption_block { h => h.strong("One") }
+        }
+    }
+    assert result is .Ok(v) && v.read() == "<dl><dt>OS</dt><dd>A&amp;B</dd></dl><figure><blockquote cite=\"/sources\"><p>A &lt; B</p></blockquote><figcaption><strong>One</strong></figcaption></figure>"
+}

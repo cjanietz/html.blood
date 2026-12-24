@@ -11,3 +11,8 @@ does not compile them as library source.
 Describe the behavior you changed, how you verified it and any compatibility
 impact. Update the [changelog](CHANGELOG.md) for user-visible changes.
 Follow the [security policy](SECURITY.md) for sensitive reports.
+
+For element changes, follow the [catalog workflow](docs/development.md#element-maintenance).
+Include the catalog, regenerated Blood and reference outputs in the same
+change. Author the expected HTML independently. Use Python 3.9+ for the
+offline inventory check. Keep generators out of the client build.

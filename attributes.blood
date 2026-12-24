@@ -3,10 +3,34 @@ namespace html_dsl
 // Only declared attributes can reach the writer. Extension names have
 // their own, narrower lookup even when a built-in has the same spelling.
 priv enum Attribute {
+    Dir(str)
+    Datetime(str)
+    Span(u64)
+    Colspan(u64)
+    Rowspan(u64)
+    Scope(str)
+    Open(bool)
+    Poster(str)
+    Controls(bool)
+    MediaType(str)
+    Kind(str)
+    SourceLang(str)
+    CaptionLabel(str)
+    Default(bool)
+    Width(u64)
+    Height(u64)
+    Multiple(bool)
+    Selected(bool)
+    ProgressValue(u64)
+    ProgressMax(u64)
+    MeterValue(i64)
+    MeterMin(i64)
+    MeterMax(i64)
     Charset(str)
     Name(str)
     Content(str)
     Rel(str)
+    Cite(str)
     Href(str)
     Src(str)
     Method(FormMethod)
@@ -41,10 +65,34 @@ priv fn valid_name(s: str) -> bool {
 
 priv fn attr_name(a: Attribute) -> str {
     match a {
+        .Dir(_) => "dir"
+        .Datetime(_) => "datetime"
+        .Span(_) => "span"
+        .Colspan(_) => "colspan"
+        .Rowspan(_) => "rowspan"
+        .Scope(_) => "scope"
+        .Open(_) => "open"
+        .Poster(_) => "poster"
+        .Controls(_) => "controls"
+        .MediaType(_) => "type"
+        .Kind(_) => "kind"
+        .SourceLang(_) => "srclang"
+        .CaptionLabel(_) => "label"
+        .Default(_) => "default"
+        .Width(_) => "width"
+        .Height(_) => "height"
+        .Multiple(_) => "multiple"
+        .Selected(_) => "selected"
+        .ProgressValue(_) => "value"
+        .ProgressMax(_) => "max"
+        .MeterValue(_) => "value"
+        .MeterMin(_) => "min"
+        .MeterMax(_) => "max"
         .Charset(_) => "charset"
         .Name(_) => "name"
         .Content(_) => "content"
         .Rel(_) => "rel"
+        .Cite(_) => "cite"
         .Href(_) => "href"
         .Src(_) => "src"
         .Method(_) => "method"
@@ -71,6 +119,11 @@ priv fn attr_name(a: Attribute) -> str {
 priv fn attr_present(a: Attribute) -> bool {
     match a {
         .Class { enabled, .. } => enabled
+        .Open(on) => on
+        .Controls(on) => on
+        .Default(on) => on
+        .Multiple(on) => on
+        .Selected(on) => on
         .Disabled(on) | .Hidden(on) => on
         _ => true
     }
@@ -79,37 +132,79 @@ priv fn attr_present(a: Attribute) -> bool {
 priv fn allowed(tag: str, a: Attribute, name: str) -> bool {
     match a {
         .Id(_) | .Class { .. } | .Title(_) | .Label(_) | .Lang(_) | .Role(_) | .Hidden(_) => true
+        .Dir(_) => tag == "bdo"
+        .Datetime(_) => tag == "time" || tag == "ins" || tag == "del"
+        .Span(_) => tag == "col" || tag == "colgroup"
+        .Colspan(_) => tag == "td" || tag == "th"
+        .Rowspan(_) => tag == "td" || tag == "th"
+        .Scope(_) => tag == "th"
+        .Open(_) => tag == "details" || tag == "dialog"
+        .Poster(_) => tag == "video"
+        .Controls(_) => tag == "audio" || tag == "video"
+        .MediaType(_) => tag == "source"
+        .Kind(_) => tag == "track"
+        .SourceLang(_) => tag == "track"
+        .CaptionLabel(_) => tag == "track" || tag == "optgroup"
+        .Default(_) => tag == "track"
+        .Width(_) => tag == "canvas"
+        .Height(_) => tag == "canvas"
+        .Multiple(_) => tag == "select"
+        .Selected(_) => tag == "option"
+        .ProgressValue(_) => tag == "progress"
+        .ProgressMax(_) => tag == "progress"
+        .MeterValue(_) => tag == "meter"
+        .MeterMin(_) => tag == "meter"
+        .MeterMax(_) => tag == "meter"
         .Charset(_) | .Content(_) => tag == "meta"
-        .Name(_) => tag == "meta" || tag == "input"
+        .Name(_) => tag == "meta" || tag == "input" || tag == "details" || tag == "slot" || tag == "select"
         .Rel(_) => tag == "link"
+        .Cite(_) => tag == "blockquote" || tag == "q" || tag == "ins" || tag == "del"
         .Href(_) => tag == "a" || tag == "link"
-        .Src(_) => tag == "img"
+        .Src(_) => tag == "img" || tag == "audio" || tag == "video" || tag == "source" || tag == "track"
         .For(_) => tag == "label"
         .Method(_) | .Action(_) => tag == "form"
         .FormAction(_) => tag == "button" || tag == "input"
         .Alt(_) => tag == "img"
-        .InputType(_) | .Value(_) | .Size(_) => tag == "input"
-        .Disabled(_) => tag == "button" || tag == "input"
+        .InputType(_) | .Size(_) => tag == "input"
+        .Value(_) => tag == "input" || tag == "data" || tag == "option"
+        .Disabled(_) => tag == "button" || tag == "input" || tag == "fieldset"
+            || tag == "select" || tag == "optgroup" || tag == "option"
         .Expanded(_) => tag == "button"
         .Extension { .. } => tag == "div" && (name == "data-id" || name == "aria-label" || name == "hx-target" || name == "hx-get")
     }
 }
 
 priv fn validate_attrs(tag: str, attrs: [Attribute]) -> Option<RenderError> {
+    let subtitles = false
+    let language = false
     for i in 0..attrs.len() {
         let a = attrs[i]
         let name = attr_name(a)
         if !valid_name(name) { return .Some(.InvalidAttributeName) }
         if !allowed(tag, a, name) { return .Some(.UnsupportedAttribute) }
         if !attr_present(a) { continue }
+        match a {
+            .Kind(s) => subtitles = s == "subtitles"
+            .SourceLang(s) => language = s.len() > 0
+            .Span(n) | .Colspan(n) if n == 0 || n > 1000 => return .Some(.InvalidContext)
+            .Rowspan(n) if n > 65534 => return .Some(.InvalidContext)
+            _ => {}
+        }
         let safe = match a {
             .Href(s) => allowed_url(s, tag == "a")
-            .Src(s) | .Action(s) | .FormAction(s) => allowed_url(s, false)
+            .Poster(s) | .Cite(s) | .Src(s) | .Action(s) | .FormAction(s) => allowed_url(s, false)
             .Extension { value, .. } if name == "hx-get" => allowed_url(value, false)
             _ => true
         }
         if !safe { return .Some(.UnsafeUrl) }
         let invalid = match a {
+            .Dir(s) => s.contains("\x00")
+            .Datetime(s) => !valid_date(s)
+            .Scope(s) => s.contains("\x00")
+            .MediaType(s) => s.contains("\x00")
+            .Kind(s) => s.contains("\x00")
+            .SourceLang(s) => s.contains("\x00")
+            .CaptionLabel(s) => s.len() == 0 || s.contains("\x00")
             .Id(s) | .Title(s) | .Alt(s) | .Label(s) | .Lang(s) | .Role(s) => s.contains("\x00")
             .Value(s) | .For(s) | .Rel(s) | .Charset(s) | .Name(s) | .Content(s) => s.contains("\x00")
             .Class { value, .. } => value.contains("\x00")
@@ -117,6 +212,7 @@ priv fn validate_attrs(tag: str, attrs: [Attribute]) -> Option<RenderError> {
             _ => false
         }
         if invalid { return .Some(.InvalidText) }
+        if a is .Name(s) && tag == "details" && s.len() == 0 { return .Some(.InvalidText) }
         if a is .Charset(s) && std.text.ascii_lower_str(s) != "utf-8" { return .Some(.UnsupportedAttribute) }
         if name != "class" {
             for j in 0..i {
@@ -124,6 +220,8 @@ priv fn validate_attrs(tag: str, attrs: [Attribute]) -> Option<RenderError> {
             }
         }
     }
+    if tag == "meter" || tag == "progress" { return measurement_error(tag, attrs) }
+    if subtitles && !language { return .Some(.InvalidContext) }
     .None
 }
 

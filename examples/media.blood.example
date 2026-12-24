@@ -1,0 +1,12 @@
+namespace client
+
+test "elements media" {
+    let result = html_dsl.fragment { h =>
+        h.video(.{ poster: .Some("/cover"), controls: true }) { h =>
+            h.source(.{ src: "/clip.mp4", type: .Some("video/mp4") })
+            h.track(.{ src: "/en.vtt", kind: .Captions, srclang: .Some("en"), label: .Some("English") })
+            h.text("A&B")
+        }
+    }
+    assert result is .Ok(v) && v.read() == "<video poster=\"/cover\" controls><source src=\"/clip.mp4\" type=\"video/mp4\"><track src=\"/en.vtt\" kind=\"captions\" srclang=\"en\" label=\"English\">A&amp;B</video>"
+}

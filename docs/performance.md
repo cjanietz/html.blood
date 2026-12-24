@@ -50,3 +50,27 @@ Peak process RSS includes the harness. Allocation counts and per-render
 memory were not measured. The variation between runs is a reason to
 repeat these measurements on the target machine before choosing capacity
 hints. These numbers set no CI threshold.
+
+## M4 element comparisons
+
+On 24 December 2026, `python3 -B tests/bench.py` passed 40 release
+preflight checks and timed all 40 cases on the toolchain and machine
+listed above. The twelve additional checks compare the complete output
+of each implementation against the same expected bytes before timing.
+Both paths use default capacity. The primitive path calls the internal
+checked renderer directly. The public path includes construction of the
+options used in the example.
+
+| Workload | Bytes | Public median ns | Primitive median ns |
+| --- | ---: | ---: | ---: |
+| 1,000 rows with one cell each | 20,000 | 137341 | 133350 |
+| 10,000 marks containing an ampersand | 180,000 | 740646 | 731016 |
+| 100 nested divs | 1,100 | 6620.8 | 6226.7 |
+| Select with 1,000 options | 18,017 | 83604 | 73427 |
+| 1,000 headers with class, scope and both spans | 56,000 | 296893 | 252048 |
+| 1,000 ruby annotations with Unicode and escaping | 40,000 | 149078 | 150077 |
+
+These are single-run medians from seven samples per case. Attribute-heavy
+cells showed the largest absolute difference in this run. The harness
+does not isolate allocation counts or memory per element. Repeat the
+measurements before drawing conclusions about small differences.
