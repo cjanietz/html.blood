@@ -1,0 +1,45 @@
+namespace html_dsl
+
+priv fn check_destination(result: Result<Html, RenderError>, safe: bool) {
+    if safe { assert result is .Ok(_) }
+    else { assert result is .Err(.UnsafeUrl) }
+}
+
+priv fn check_options(url: str, navigation: bool, resource: bool) {
+    let link = Link { href: url.clone(), target: .Some(.Blank), rel: .Some(["noopener"]) }
+    check_destination(fragment { h => h.link(link, "Go") }, navigation)
+    check_destination(fragment { h => h.link_block(link) { _ => } }, navigation)
+    check_destination(fragment { h =>
+        h.link_resource(.{ rel: "stylesheet", href: url.clone(), media: .Some("print"), crossorigin: .Some(.Anonymous) })
+    }, resource)
+    check_destination(fragment { h => h.image(.{ src: url.clone(), alt: "", loading: .Some(.Lazy) }) }, resource)
+    check_destination(fragment { h => h.audio(.{ src: .Some(url.clone()), muted: true }) { _ => } }, resource)
+    check_destination(fragment { h => h.video(.{ src: .Some(url.clone()), width: .Some(0) }) { _ => } }, resource)
+    check_destination(fragment { h => h.video(.{ poster: .Some(url.clone()), playsinline: true }) { _ => } }, resource)
+}
+
+test "M5 anchor and media defaults and escaping" {
+    let result = fragment { h =>
+        h.link(.{ href: "/" }, "X")
+        h.link_block(.{ href: "/" }) { h => h.text("Y") }
+        h.image(.{ src: "/", alt: "" })
+        h.audio { _ => }
+        h.video { _ => }
+    }
+    assert result is .Ok(v) && v.read() == "<a href=\"/\">X</a><a href=\"/\">Y</a><img src=\"/\" alt=\"\"><audio></audio><video></video>"
+    let link = fragment { h => h.link(.{ href: "/", rel: .Some(["a&b", "next"]), download: .Some(.File("")) }, "") }
+    assert link is .Ok(v) && v.read() == "<a href=\"/\" rel=\"a&amp;b next\" download=\"\"></a>"
+    assert fragment { h => h.link(.{ href: "/", rel: .Some([]) }, "") } is .Err(.InvalidText)
+    assert fragment { h => h.link(.{ href: "/", rel: .Some(["two words"]) }, "") } is .Err(.InvalidText)
+    assert fragment { h => h.video(.{ poster: .Some("mailto:a"), muted: true }) { _ => } } is .Err(.UnsafeUrl)
+}
+
+test "M5 cell token lists and span checks" {
+    for s in ["", "a b", "a\tb", "x\x00"] {
+        assert fragment { h => h.td("", .{ headers: .Some(["ok", s.clone()]) }) } is .Err(.InvalidText)
+        assert fragment { h => h.th("", .{ headers: .Some([s.clone()]) }) } is .Err(.InvalidText)
+    }
+    assert fragment { h => h.th("", .{ headers: .Some([]) }) } is .Err(.InvalidText)
+    assert fragment { h => h.td("", .{ colspan: .Some(0), headers: .Some(["x"]) }) } is .Err(.InvalidContext)
+    assert fragment { h => h.th("", .{ rowspan: .Some(65535), abbr: .Some("A") }) } is .Err(.InvalidContext)
+}

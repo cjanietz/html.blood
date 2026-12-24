@@ -17,3 +17,11 @@ Source and track have no children. See [URL checks](security.md).
 Canvas accepts optional unsigned width and height, including zero.
 Use its final callback for ordinary escaped fallback text or components.
 These helpers perform no network requests and provide no player or scripts.
+
+For playback, set preload to `.Some(.None)`, `.Some(.Metadata)` or
+`.Some(.Auto)`. An outer `.None` omits preload entirely. After controls
+and preload, the flags muted, `r#loop` and autoplay emit bare names only
+when true. Blood reserves loop. Video adds unsigned width and height and
+the playsinline flag, in that order. For example,
+`h.video(.{ preload: .Some(.Metadata), muted: true, playsinline: true }) { _ => }`
+emits `<video preload="metadata" muted playsinline></video>`.

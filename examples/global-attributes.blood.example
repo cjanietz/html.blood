@@ -1,0 +1,9 @@
+namespace client
+
+test "attributes global-attributes" {
+    let options = html_dsl.Attrs.class("card").with_id("plan")
+        .dir(.Auto).tabindex(-1).inert(true).autofocus(false)
+        .accesskey(["s", "k"]).slot("A&B")
+    let page = html_dsl.fragment { h => h.section(options) { h => h.h2("Plan") } }
+    assert page is .Ok(v) && v.read() == "<section id=\"plan\" class=\"card\" dir=\"auto\" tabindex=\"-1\" inert accesskey=\"s k\" slot=\"A&amp;B\"><h2>Plan</h2></section>"
+}

@@ -1,0 +1,7 @@
+namespace client
+
+test "attributes data-attributes" {
+    let a = html_dsl.Attrs.new().data("product-id", "42").data("category", "A&B").data("note", "")
+    let r = html_dsl.fragment { h => h.article(a) { _ => } }
+    assert r is .Ok(v) && v.read() == "<article data-product-id=\"42\" data-category=\"A&amp;B\" data-note=\"\"></article>"
+}

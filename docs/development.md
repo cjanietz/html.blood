@@ -140,3 +140,13 @@ sh tests/elements-rejections.sh
 The first command regenerates the simple wrappers and coverage guide.
 The second compares their bytes without changing either file. Use the
 client command with a single example name or omit it to run all cases.
+
+## Attribute checks
+
+Run `sh tests/attributes-consumer.sh forms` for the public option fixture,
+or replace forms with an example such as global-attributes. Omit the
+argument to run them all. Run `sh tests/attributes-rejections.sh` to check
+the passing control and client diagnostics. Run `python3 -B tools/attributes.py`
+to compare [coverage](attribute-coverage.md) with the pinned catalogs and
+assertions. After editing a catalog use `python3 tools/attributes.py --write`
+to refresh the guide and repeat the check. See [reference refresh](../tools/README.md).

@@ -1,0 +1,151 @@
+namespace html_dsl
+
+priv fn decimal(n: i64) -> str {
+    let output = ""
+    std.text.push_i64(mut output, n)
+    output
+}
+
+priv fn token_valid(s: str) -> bool {
+    if s.len() == 0 { return false }
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if c == 0 || c == 32 || (c >= 9 && c <= 13 && c != 11) { return false }
+    }
+    true
+}
+
+priv fn token_list(values: [str], keys: bool) -> Option<str> {
+    if values.len() == 0 { return .None }
+    let out = ""
+    for i in 0..values.len() {
+        let s = values[i]
+        if !token_valid(s) { return .None }
+        if keys {
+            if std.text.char_count(s) != 1 { return .None }
+            for j in 0..i {
+                if values[j] == s { return .None }
+            }
+        }
+        if i > 0 { out.push(" ") }
+        out.push(s)
+    }
+    .Some(move out)
+}
+
+pub fn Attrs.accesskey(move a: Attrs, keys: [str]) -> Attrs {
+    let .Some(s) = token_list(keys, true) else { return append_attr(move a, .Invalid(.InvalidText)) }
+    append_attr(move a, .Shared { name: "accesskey", value: move s })
+}
+
+pub fn Attrs.tabindex(move a: Attrs, n: i64) -> Attrs {
+    append_attr(move a, .Shared { name: "tabindex", value: decimal(n) })
+}
+
+pub fn Attrs.inert(move a: Attrs, on: bool) -> Attrs {
+    if !on { return move a }
+    append_attr(move a, .Flag("inert"))
+}
+
+pub fn Attrs.autofocus(move a: Attrs, on: bool) -> Attrs {
+    if !on { return move a }
+    append_attr(move a, .Flag("autofocus"))
+}
+
+pub fn Attrs.hidden_until_found(move a: Attrs) -> Attrs {
+    append_attr(move a, .Shared { name: "hidden", value: "until-found" })
+}
+
+pub fn Attrs.slot(move a: Attrs, name: str) -> Attrs {
+    append_attr(move a, .Shared { name: "slot", value: name.clone() })
+}
+
+pub fn Attrs.draggable(move a: Attrs, on: bool) -> Attrs {
+    append_attr(move a, .Shared { name: "draggable", value: if on { "true" } else { "false" } })
+}
+
+pub fn Attrs.spellcheck(move a: Attrs, on: bool) -> Attrs {
+    append_attr(move a, .Shared { name: "spellcheck", value: if on { "true" } else { "false" } })
+}
+
+pub fn Attrs.translate(move a: Attrs, on: bool) -> Attrs {
+    append_attr(move a, .Shared { name: "translate", value: if on { "yes" } else { "no" } })
+}
+
+@derive(Copy)
+pub enum TextDirection { Ltr, Rtl, Auto }
+
+pub fn Attrs.dir(move a: Attrs, choice: TextDirection) -> Attrs {
+    append_attr(move a, .Shared { name: "dir", value: match choice {
+        .Ltr => "ltr"
+        .Rtl => "rtl"
+        .Auto => "auto"
+    } })
+}
+
+@derive(Copy)
+pub enum Editing { True, False, PlaintextOnly }
+
+pub fn Attrs.contenteditable(move a: Attrs, choice: Editing) -> Attrs {
+    append_attr(move a, .Shared { name: "contenteditable", value: match choice {
+        .True => "true"
+        .False => "false"
+        .PlaintextOnly => "plaintext-only"
+    } })
+}
+
+@derive(Copy)
+pub enum InputMode { None, Text, Decimal, Numeric, Tel, Search, Email, Url }
+
+pub fn Attrs.inputmode(move a: Attrs, choice: InputMode) -> Attrs {
+    append_attr(move a, .Shared { name: "inputmode", value: match choice {
+        .None => "none"
+        .Text => "text"
+        .Decimal => "decimal"
+        .Numeric => "numeric"
+        .Tel => "tel"
+        .Search => "search"
+        .Email => "email"
+        .Url => "url"
+    } })
+}
+
+@derive(Copy)
+pub enum Capitalization { Off, None, On, Sentences, Words, Characters }
+
+pub fn Attrs.autocapitalize(move a: Attrs, choice: Capitalization) -> Attrs {
+    append_attr(move a, .Shared { name: "autocapitalize", value: match choice {
+        .Off => "off"
+        .None => "none"
+        .On => "on"
+        .Sentences => "sentences"
+        .Words => "words"
+        .Characters => "characters"
+    } })
+}
+
+@derive(Copy)
+pub enum EnterKeyHint { Enter, Done, Go, Next, Previous, Search, Send }
+
+pub fn Attrs.enterkeyhint(move a: Attrs, choice: EnterKeyHint) -> Attrs {
+    append_attr(move a, .Shared { name: "enterkeyhint", value: match choice {
+        .Enter => "enter"
+        .Done => "done"
+        .Go => "go"
+        .Next => "next"
+        .Previous => "previous"
+        .Search => "search"
+        .Send => "send"
+    } })
+}
+
+@derive(Copy)
+pub enum Popover { Auto, Manual, Hint }
+
+pub fn Attrs.popover(move a: Attrs, choice: Popover) -> Attrs {
+    append_attr(move a, .Shared { name: "popover", value: match choice {
+        .Auto => "auto"
+        .Manual => "manual"
+        .Hint => "hint"
+    } })
+}

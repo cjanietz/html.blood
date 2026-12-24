@@ -1,0 +1,116 @@
+namespace html_dsl
+
+priv fn aria_error(tag: str, attrs: [Attribute]) -> Option<RenderError> {
+    if html_role_error(tag, attrs) is .Some(reason) { return .Some(reason) }
+    let min: Option<f64> = .None
+    let max: Option<f64> = .None
+    let now: Option<f64> = .None
+    for a in attrs {
+        if a is .Aria { name, value } && (name == "aria-valuemin" || name == "aria-valuemax" || name == "aria-valuenow") {
+            try {
+                let v = std.num.parse_f64(value)?
+                if name == "aria-valuemin" { min = .Some(v) }
+                if name == "aria-valuemax" { max = .Some(v) }
+                if name == "aria-valuenow" { now = .Some(v) }
+            } catch { std.Malformed { .. } => return .Some(.InvalidContext) }
+        }
+    }
+    if min is .Some(lo) && max is .Some(hi) && lo > hi { return .Some(.InvalidContext) }
+    if now is .Some(v) {
+        if min is .Some(lo) && v < lo { return .Some(.InvalidContext) }
+        if max is .Some(hi) && v > hi { return .Some(.InvalidContext) }
+    }
+    .None
+}
+
+priv fn permits(choices: str, role: str) -> bool {
+    if choices == "*" { return true }
+    let needle = " "
+    needle.push(role)
+    needle.push(" ")
+    choices.contains(needle)
+}
+
+priv fn html_role_error(tag: str, attrs: [Attribute]) -> Option<RenderError> {
+    let checked = false
+    for a in attrs {
+        if a is .TypedRole(_) || a is .Aria { .. } { checked = true }
+    }
+    if !checked { return .None }
+
+    let context = tag.clone()
+    let explicit = ""
+    let named = false
+    let decorative = false
+    let has_role = false
+    for a in attrs {
+        match a {
+            .TypedRole(s) => { explicit = s.clone(); has_role = true }
+            .Role(s) => {
+                has_role = true
+                for token in std.text.split_whitespace(std.text.ascii_lower_str(s)) {
+                    if known_role(token) { explicit = token.clone(); break }
+                }
+            }
+            .InputType(kind) => context = match kind {
+                .Text => "input-text"
+                .Email => "input-email"
+                .Password => "input-password"
+                .Submit => "input-submit"
+                .Hidden => "input-hidden"
+            }
+            .Multiple(true) => context = "select-multiple-or-size-greater-1"
+            .Alt(s) => decorative = s.len() == 0
+            .Label(s) | .Title(s) if s.len() > 0 => named = true
+            .Aria { name, .. } if name == "aria-labelledby" => named = true
+            _ => {}
+        }
+    }
+    if decorative && !named { context = "img-no-name" }
+    if tag.len() == 2 && tag.byte(0) == 'h' && tag.byte(1) >= '1' && tag.byte(1) <= '6' {
+        context = "h1-h6"
+    }
+    match context {
+        "head" | "col" | "colgroup" | "template" | "slot" | "source" | "track" | "input-hidden" => return .Some(.UnsupportedAttribute)
+        _ => {}
+    }
+    let choices = allowed_roles(context)
+    if has_role && choices == " - " { return .Some(.UnsupportedAttribute) }
+    if explicit != "" && !permits(choices, explicit) { return .Some(.InvalidContext) }
+    let role = if has_role { explicit.clone() } else { implicit_role(context) }
+    if !has_role && tag == "section" && named { role = "region" }
+    if !has_role && context == "input-password" { role = "textbox" }
+    if !has_role && context == "img-no-name" { role = "presentation" }
+    let position = 0i64
+    let size = -1i64
+    for a in attrs {
+        let name = attr_name(a)
+        if !name.starts_with("aria-") { continue }
+        if context == "datalist" || context == "img-no-name" { return .Some(.UnsupportedAttribute) }
+        if (tag == "br" || tag == "wbr") && name != "aria-hidden" { return .Some(.UnsupportedAttribute) }
+        if role != "" && !permits(property_roles(name), role) { return .Some(.InvalidContext) }
+        if !has_role && (name == "aria-label" || name == "aria-labelledby") {
+            match tag {
+                "abbr" | "cite" | "kbd" | "label" | "legend" | "mark" | "rp" | "rt" | "samp" | "time" | "var" => return .Some(.InvalidContext)
+                _ => {}
+            }
+        }
+        if a is .Aria { value, .. } {
+            if tag == "body" && name == "aria-hidden" && value == "true" { return .Some(.InvalidContext) }
+            if name == "aria-checked" && value == "mixed" && role != "" && role != "checkbox" && role != "menuitemcheckbox" {
+                return .Some(.InvalidContext)
+            }
+            if name == "aria-posinset" || name == "aria-setsize" {
+                try {
+                    let n = std.text.parse_i64(value)?
+                    if name == "aria-posinset" { position = n } else { size = n }
+                } catch {
+                    std.Malformed { .. } => return .Some(.InvalidContext)
+                    std.Overflow { .. } => return .Some(.InvalidContext)
+                }
+            }
+        }
+    }
+    if size >= 0 && position > size { return .Some(.InvalidContext) }
+    .None
+}

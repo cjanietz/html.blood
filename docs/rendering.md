@@ -67,3 +67,16 @@ output. If a duplicate ID comes before an unsafe link, the result is
 `DuplicateAttribute`. Later writes, including closing tags, have no effect.
 Sibling callbacks can still execute. Do not rely on validation to stop
 application work or undo side effects. A fresh render starts independently.
+
+## Validation order
+
+Each field is checked in supplied order before rendering the opening tag.
+Name grammar, placement, presence, URL or literal checks and duplicate
+detection precede checks that depend on the complete element. Omission
+does not claim a name. The first failure suppresses writes, including end
+tags, while ordinary callbacks continue. [Global cases](../tests/global_tests.blood)
+cover InvalidText and DuplicateAttribute. [Attribute cases](../tests/attribute_tests.blood)
+cover InvalidAttributeName and UnsupportedAttribute. See [URL tests](../tests/url_tests.blood)
+for UnsafeUrl and [element cases](../tests/element_tests.blood) for InvalidContext,
+InvalidElementName and UnsupportedElement. The private byte conversion test
+in [builder](../builder.blood) covers InvalidEncoding.

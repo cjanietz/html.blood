@@ -1,0 +1,74 @@
+namespace html_dsl
+
+priv fn render_attrs(attrs: Attrs) -> Result<Html, RenderError> {
+    fragment { h => h.div(attrs) { _ => } }
+}
+
+test "M5 references and states" {
+    let ids: Vec<str> = []
+    assert render_attrs(Attrs.new().aria_controls(ids)) is .Err(.InvalidText)
+    for bad in ["", "a b", "a\tb", "c\x00"] {
+        assert render_attrs(Attrs.new().aria_details(bad)) is .Err(.InvalidText)
+        assert render_attrs(Attrs.new().aria_labelledby(["yes", bad.clone()])) is .Err(.InvalidText)
+    }
+    let external = Attrs.new().aria_describedby(["hint", "a&b"])
+    assert render_attrs(external) is .Ok(v) && v.read() == "<div aria-describedby=\"hint a&amp;b\"></div>"
+    assert render_attrs(Attrs.new().aria_description("x\x00")) is .Err(.InvalidText)
+    assert render_attrs(Attrs.new().aria_label("x").extension("ARIA-LABEL", "x")) is .Err(.DuplicateAttribute)
+    for on in [true, false] {
+        let r = fragment { h => h.button("X", .{ attrs: Attrs.new().aria_expanded(on), expanded: .Some(on) }) }
+        assert r is .Err(.DuplicateAttribute)
+    }
+}
+
+test "M5 numeric domains" {
+    for bad in [
+        Attrs.new().aria_rowcount(-2), Attrs.new().aria_colcount(-2),
+        Attrs.new().aria_rowindex(0), Attrs.new().aria_colindex(0),
+        Attrs.new().aria_rowspan(-1), Attrs.new().aria_colspan(0),
+        Attrs.new().aria_posinset(0), Attrs.new().aria_setsize(0), Attrs.new().aria_level(0),
+        Attrs.new().aria_valuenow(std.f64.NAN), Attrs.new().aria_valuemin(std.f64.INFINITY),
+        Attrs.new().role("slider").aria_valuemin(2.0).aria_valuemax(1.0),
+        Attrs.new().role("slider").aria_valuenow(11.0).aria_valuemax(10.0),
+        Attrs.new().role("slider").aria_valuemin(0.0).aria_valuenow(-0.5)
+    ] { assert render_attrs(bad) is .Err(.InvalidContext) }
+    let grid = Attrs.new().role("grid").aria_rowcount(-1).aria_colcount(0)
+    assert render_attrs(grid) is .Ok(v) && v.read() == "<div role=\"grid\" aria-rowcount=\"-1\" aria-colcount=\"0\"></div>"
+    assert render_attrs(Attrs.new().role("cell").aria_rowspan(0)) is .Ok(_)
+    assert render_attrs(Attrs.new().role("listitem").aria_posinset(1).aria_setsize(-1)) is .Ok(_)
+    let slider = Attrs.new().role("slider").aria_valuenow(-2.5).aria_valuemax(0.0).aria_valuemin(-2.5)
+    assert render_attrs(slider) is .Ok(v) && v.read() == "<div role=\"slider\" aria-valuenow=\"-2.5\" aria-valuemax=\"0\" aria-valuemin=\"-2.5\"></div>"
+}
+
+test "M5 typed role compatibility" {
+    assert render_attrs(Attrs.new().role("note").with_role(.Note)) is .Err(.DuplicateAttribute)
+    assert render_attrs(Attrs.new().with_role(.Heading).aria_level(2)) is .Ok(_)
+    assert render_attrs(Attrs.new().role("future checkbox").aria_checked(.Mixed)) is .Ok(_)
+    assert render_attrs(Attrs.new().role("future").aria_checked(.Mixed)) is .Ok(_)
+    assert render_attrs(Attrs.new().with_role(.Button).aria_pressed(.Mixed)) is .Ok(_)
+    assert render_attrs(Attrs.new().aria_label("x")) is .Ok(_)
+    for attrs in [
+        Attrs.new().with_role(.Presentation).aria_label("x"),
+        Attrs.new().aria_label("x").with_role(.Presentation),
+        Attrs.new().with_role(.Switch).aria_checked(.Mixed),
+        Attrs.new().aria_checked(.Mixed).with_role(.Switch),
+        Attrs.new().with_role(.Listitem).aria_setsize(1).aria_posinset(2)
+    ] {
+        let h = Builder.new()
+        let count = 0u64
+        h.div(attrs) { h => count += 1; h.text("x") }
+        assert count == 1 && written(h) == 0
+        assert h.finish() is .Err(.InvalidContext)
+    }
+}
+
+test "M5 tag restrictions" {
+    assert fragment { h => h.col(.{ attrs: Attrs.new().with_role(.Group) }) } is .Err(.UnsupportedAttribute)
+    assert fragment { h => h.body(Attrs.new().aria_hidden(true)) { _ => } } is .Err(.InvalidContext)
+    assert fragment { h => h.h1("X", Attrs.new().with_role(.Button)) } is .Err(.InvalidContext)
+    assert fragment { h => h.input("x", .Hidden, .{ attrs: Attrs.new().aria_busy(true) }) } is .Err(.UnsupportedAttribute)
+    assert fragment { h => h.input("x", .Text, .{ attrs: Attrs.new().aria_required(true) }) } is .Ok(_)
+    assert fragment { h => h.input("x", .Submit, .{ attrs: Attrs.new().aria_required(true) }) } is .Err(.InvalidContext)
+    assert fragment { h => h.image(.{ src: "/line", alt: "", attrs: Attrs.new().with_role(.Button) }) } is .Err(.InvalidContext)
+    assert fragment { h => h.image(.{ src: "/logo", alt: "Home", attrs: Attrs.new().with_role(.Button) }) } is .Ok(_)
+}

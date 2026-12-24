@@ -1,0 +1,668 @@
+aria	aria-activedescendant	ID reference	active
+aria	aria-atomic	true/false	active
+aria	aria-autocomplete	token	active
+aria	aria-busy	true/false	active
+aria	aria-checked	tristate	active
+aria	aria-colcount	integer	active
+aria	aria-colindex	integer	active
+aria	aria-colspan	integer	active
+aria	aria-controls	ID reference list	active
+aria	aria-current	token	active
+aria	aria-describedby	ID reference list	active
+aria	aria-description	string	1.3
+aria	aria-details	ID reference	active
+aria	aria-disabled	true/false	active
+aria	aria-dropeffect	token list	deprecated
+aria	aria-errormessage	ID reference	active
+aria	aria-expanded	true/false/undefined	active
+aria	aria-flowto	ID reference list	active
+aria	aria-grabbed	true/false/undefined	deprecated
+aria	aria-haspopup	token	active
+aria	aria-hidden	true/false/undefined	active
+aria	aria-invalid	token	active
+aria	aria-keyshortcuts	string	active
+aria	aria-label	string	active
+aria	aria-labelledby	ID reference list	active
+aria	aria-level	integer	active
+aria	aria-live	token	active
+aria	aria-modal	true/false	active
+aria	aria-multiline	true/false	active
+aria	aria-multiselectable	true/false	active
+aria	aria-orientation	token	active
+aria	aria-owns	ID reference list	active
+aria	aria-placeholder	string	active
+aria	aria-posinset	integer	active
+aria	aria-pressed	tristate	active
+aria	aria-readonly	true/false	active
+aria	aria-relevant	token list	active
+aria	aria-required	true/false	active
+aria	aria-roledescription	string	active
+aria	aria-rowcount	integer	active
+aria	aria-rowindex	integer	active
+aria	aria-rowspan	integer	active
+aria	aria-selected	true/false/undefined	active
+aria	aria-setsize	integer	active
+aria	aria-sort	token	active
+aria	aria-valuemax	number	active
+aria	aria-valuemin	number	active
+aria	aria-valuenow	number	active
+aria	aria-valuetext	string	active
+html	abbr	th
+html	accept	input
+html	accept-charset	form
+html	accesskey	*
+html	action	form
+html	allow	iframe
+html	allowfullscreen	iframe
+html	alpha	input
+html	alt	area
+html	alt	img
+html	alt	input
+html	as	link
+html	async	script
+html	autocapitalize	*
+html	autocomplete	form
+html	autocomplete	input
+html	autocomplete	select
+html	autocomplete	textarea
+html	autocorrect	*
+html	autofocus	*
+html	autoplay	audio
+html	autoplay	video
+html	blocking	link
+html	blocking	script
+html	blocking	style
+html	charset	meta
+html	checked	input
+html	cite	blockquote
+html	cite	del
+html	cite	ins
+html	cite	q
+html	class	*
+html	closedby	dialog
+html	color	link
+html	colorspace	input
+html	cols	textarea
+html	colspan	td
+html	colspan	th
+html	command	button
+html	commandfor	button
+html	content	meta
+html	contenteditable	*
+html	controls	audio
+html	controls	img
+html	controls	video
+html	coords	area
+html	crossorigin	audio
+html	crossorigin	img
+html	crossorigin	link
+html	crossorigin	script
+html	crossorigin	video
+html	customelementregistry	*
+html	data	object
+html	data-*	*
+html	datetime	del
+html	datetime	ins
+html	datetime	time
+html	decoding	img
+html	default	track
+html	defer	script
+html	dir	*
+html	dir	bdo
+html	dirname	input
+html	dirname	textarea
+html	disabled	button
+html	disabled	custom
+html	disabled	fieldset
+html	disabled	input
+html	disabled	link
+html	disabled	optgroup
+html	disabled	option
+html	disabled	select
+html	disabled	textarea
+html	download	a
+html	download	area
+html	draggable	*
+html	enctype	form
+html	enterkeyhint	*
+html	fetchpriority	img
+html	fetchpriority	link
+html	fetchpriority	script
+html	for	label
+html	for	output
+html	for	template
+html	form	button
+html	form	custom
+html	form	fieldset
+html	form	input
+html	form	object
+html	form	output
+html	form	select
+html	form	textarea
+html	formaction	button
+html	formaction	input
+html	formenctype	button
+html	formenctype	input
+html	formmethod	button
+html	formmethod	input
+html	formnovalidate	button
+html	formnovalidate	input
+html	formtarget	button
+html	formtarget	input
+html	headers	td
+html	headers	th
+html	headingoffset	*
+html	headingreset	*
+html	height	canvas
+html	height	embed
+html	height	iframe
+html	height	img
+html	height	input
+html	height	object
+html	height	source
+html	height	video
+html	hidden	*
+html	high	meter
+html	href	a
+html	href	area
+html	href	base
+html	href	link
+html	hreflang	a
+html	hreflang	link
+html	http-equiv	meta
+html	id	*
+html	imagesizes	link
+html	imagesrcset	link
+html	inert	*
+html	inputmode	*
+html	integrity	link
+html	integrity	script
+html	is	*
+html	ismap	img
+html	itemid	*
+html	itemprop	*
+html	itemref	*
+html	itemscope	*
+html	itemtype	*
+html	kind	track
+html	label	optgroup
+html	label	option
+html	label	track
+html	lang	*
+html	list	input
+html	loading	audio
+html	loading	iframe
+html	loading	img
+html	loading	video
+html	loop	audio
+html	loop	video
+html	low	meter
+html	max	input
+html	max	meter
+html	max	progress
+html	maxlength	input
+html	maxlength	textarea
+html	media	link
+html	media	meta
+html	media	source
+html	media	style
+html	method	form
+html	min	input
+html	min	meter
+html	minlength	input
+html	minlength	textarea
+html	multiple	input
+html	multiple	select
+html	muted	audio
+html	muted	video
+html	name	button
+html	name	custom
+html	name	details
+html	name	fieldset
+html	name	form
+html	name	iframe
+html	name	input
+html	name	map
+html	name	meta
+html	name	object
+html	name	output
+html	name	select
+html	name	slot
+html	name	textarea
+html	nomodule	script
+html	nonce	*
+html	novalidate	form
+html	onafterprint	body
+html	onauxclick	*
+html	onbeforeinput	*
+html	onbeforematch	*
+html	onbeforeprint	body
+html	onbeforetoggle	*
+html	onbeforeunload	body
+html	onblur	*
+html	oncancel	*
+html	oncanplay	*
+html	oncanplaythrough	*
+html	onchange	*
+html	onclick	*
+html	onclose	*
+html	oncommand	*
+html	oncontextlost	*
+html	oncontextmenu	*
+html	oncontextrestored	*
+html	oncopy	*
+html	oncuechange	*
+html	oncut	*
+html	ondblclick	*
+html	ondrag	*
+html	ondragend	*
+html	ondragenter	*
+html	ondragleave	*
+html	ondragover	*
+html	ondragstart	*
+html	ondrop	*
+html	ondurationchange	*
+html	onemptied	*
+html	onended	*
+html	onerror	*
+html	onfocus	*
+html	onformdata	*
+html	onhashchange	body
+html	oninput	*
+html	oninvalid	*
+html	onkeydown	*
+html	onkeypress	*
+html	onkeyup	*
+html	onlanguagechange	body
+html	onload	*
+html	onloadeddata	*
+html	onloadedmetadata	*
+html	onloadstart	*
+html	onmessage	body
+html	onmessageerror	body
+html	onmousedown	*
+html	onmouseenter	*
+html	onmouseleave	*
+html	onmousemove	*
+html	onmouseout	*
+html	onmouseover	*
+html	onmouseup	*
+html	onoffline	body
+html	ononline	body
+html	onpagehide	body
+html	onpagereveal	body
+html	onpageshow	body
+html	onpageswap	body
+html	onpaste	*
+html	onpause	*
+html	onplay	*
+html	onplaying	*
+html	onpopstate	body
+html	onprogress	*
+html	onratechange	*
+html	onrejectionhandled	body
+html	onreset	*
+html	onresize	*
+html	onscroll	*
+html	onscrollend	*
+html	onsecuritypolicyviolation	*
+html	onseeked	*
+html	onseeking	*
+html	onselect	*
+html	onslotchange	*
+html	onstalled	*
+html	onstorage	body
+html	onsubmit	*
+html	onsuspend	*
+html	ontimeupdate	*
+html	ontoggle	*
+html	onunhandledrejection	body
+html	onunload	body
+html	onvolumechange	*
+html	onwaiting	*
+html	onwheel	*
+html	open	details
+html	open	dialog
+html	optimum	meter
+html	pattern	input
+html	ping	a
+html	ping	area
+html	placeholder	input
+html	placeholder	textarea
+html	playsinline	video
+html	popover	*
+html	popovertarget	button
+html	popovertarget	input
+html	popovertargetaction	button
+html	popovertargetaction	input
+html	poster	video
+html	preload	audio
+html	preload	video
+html	readonly	custom
+html	readonly	input
+html	readonly	textarea
+html	referrerpolicy	a
+html	referrerpolicy	area
+html	referrerpolicy	iframe
+html	referrerpolicy	img
+html	referrerpolicy	link
+html	referrerpolicy	script
+html	rel	a
+html	rel	area
+html	rel	link
+html	required	input
+html	required	select
+html	required	textarea
+html	reversed	ol
+html	role	*
+html	rows	textarea
+html	rowspan	td
+html	rowspan	th
+html	sandbox	iframe
+html	scope	th
+html	selected	option
+html	shadowrootclonable	template
+html	shadowrootcustomelementregistry	template
+html	shadowrootdelegatesfocus	template
+html	shadowrootmode	template
+html	shadowrootserializable	template
+html	shadowrootslotassignment	template
+html	shape	area
+html	size	input
+html	size	select
+html	sizes	img
+html	sizes	link
+html	sizes	source
+html	slot	*
+html	span	col
+html	span	colgroup
+html	spellcheck	*
+html	src	audio
+html	src	embed
+html	src	iframe
+html	src	img
+html	src	input
+html	src	script
+html	src	source
+html	src	track
+html	src	video
+html	srcdoc	iframe
+html	srclang	track
+html	srcset	img
+html	srcset	source
+html	start	ol
+html	step	input
+html	style	*
+html	switch	input
+html	tabindex	*
+html	target	a
+html	target	area
+html	target	base
+html	target	form
+html	title	*
+html	title	abbr
+html	title	dfn
+html	title	input
+html	title	link
+html	title	style
+html	translate	*
+html	type	a
+html	type	button
+html	type	embed
+html	type	input
+html	type	link
+html	type	object
+html	type	ol
+html	type	script
+html	type	source
+html	usemap	img
+html	value	button
+html	value	data
+html	value	input
+html	value	li
+html	value	meter
+html	value	option
+html	value	progress
+html	width	canvas
+html	width	embed
+html	width	iframe
+html	width	img
+html	width	input
+html	width	object
+html	width	source
+html	width	video
+html	wrap	textarea
+html	writingsuggestions	*
+placement	a	button checkbox link menuitem menuitemcheckbox menuitemradio option radio switch tab treeitem	link
+placement	a-no-href	*	generic
+placement	abbr	*	-
+placement	address	*	group
+placement	area	link	link
+placement	area-no-href	button generic link	generic
+placement	article	application article document feed main none presentation region	article
+placement	aside	complementary feed none note presentation region search	complementary
+placement	audio	application	-
+placement	autonomous-custom-element	*	generic
+placement	b	*	generic
+placement	base	-	-
+placement	bdi	*	generic
+placement	bdo	*	generic
+placement	blockquote	*	blockquote
+placement	body	generic	generic
+placement	br	none presentation	-
+placement	button	button checkbox combobox gridcell link menuitem menuitemcheckbox menuitemradio option radio separator slider switch tab treeitem	button
+placement	canvas	*	-
+placement	caption	caption	caption
+placement	cite	*	-
+placement	code	*	code
+placement	col	-	-
+placement	colgroup	-	-
+placement	data	*	generic
+placement	datalist	listbox	listbox
+placement	dd	-	-
+placement	del	*	deletion
+placement	details	group	group
+placement	dfn	*	term
+placement	dialog	alertdialog dialog	dialog
+placement	div	*	generic
+placement	dl	group list none presentation	-
+placement	dt	listitem	-
+placement	em	*	emphasis
+placement	embed	application document img none presentation	-
+placement	fieldset	group none presentation radiogroup	group
+placement	figcaption	group none presentation	-
+placement	figure	*	figure
+placement	footer	contentinfo generic group none presentation	article contentinfo generic
+placement	form	form none presentation search	form
+placement	form-associated-custom-element	button checkbox combobox generic group listbox progressbar radio radiogroup searchbox slider spinbutton switch textbox	generic
+placement	h1-h6	heading none presentation tab	heading
+placement	head	-	-
+placement	header	banner generic group none presentation	article banner generic
+placement	hgroup	*	group
+placement	hr	none presentation separator	separator
+placement	html	document generic	generic
+placement	i	*	generic
+placement	iframe	application document img none presentation	-
+placement	img	button checkbox img link math menuitem menuitemcheckbox menuitemradio meter none option presentation progressbar radio scrollbar separator slider switch tab treeitem	img
+placement	img-no-name	none presentation	none presentation
+placement	input-button	button checkbox combobox gridcell link menuitem menuitemcheckbox menuitemradio option radio separator slider switch tab treeitem	button
+placement	input-checkbox	button checkbox menuitemcheckbox option switch	checkbox
+placement	input-color	-	-
+placement	input-date	-	-
+placement	input-datetime-local	-	-
+placement	input-email	textbox	textbox
+placement	input-file	-	-
+placement	input-hidden	-	-
+placement	input-image	button checkbox gridcell link menuitem menuitemcheckbox menuitemradio option radio separator slider switch tab treeitem	button
+placement	input-month	-	-
+placement	input-number	spinbutton	spinbutton
+placement	input-password	-	-
+placement	input-radio	menuitemradio radio	radio
+placement	input-range	slider	slider
+placement	input-reset	button checkbox combobox gridcell link menuitem menuitemcheckbox menuitemradio option radio separator slider switch tab treeitem	button
+placement	input-search	searchbox	searchbox
+placement	input-submit	button checkbox combobox gridcell link menuitem menuitemcheckbox menuitemradio option radio separator slider switch tab treeitem	button
+placement	input-tel	textbox	textbox
+placement	input-text	combobox searchbox spinbutton textbox	textbox
+placement	input-text-list	combobox	combobox
+placement	input-time	-	-
+placement	input-url	textbox	textbox
+placement	input-week	-	-
+placement	ins	*	insertion
+placement	kbd	*	-
+placement	label	*	-
+placement	legend	-	-
+placement	li	*	list listitem generic
+placement	link	-	-
+placement	main	main	main
+placement	map	-	-
+placement	mark	*	-
+placement	math	math	math
+placement	menu	directory group list listbox menu menubar none presentation radiogroup tablist toolbar tree	list
+placement	meta	-	-
+placement	meter	meter	meter
+placement	nav	menu menubar navigation none presentation tablist	navigation
+placement	noscript	-	-
+placement	object	application document img	-
+placement	ol	directory group list listbox menu menubar none presentation radiogroup tablist toolbar tree	list
+placement	optgroup	group	group
+placement	option	option	option
+placement	output	*	status
+placement	p	*	paragraph
+placement	param	-	-
+placement	picture	-	-
+placement	pre	*	generic
+placement	progress	progressbar	progressbar
+placement	q	*	generic
+placement	rp	*	-
+placement	rt	*	-
+placement	ruby	*	-
+placement	s	*	deletion
+placement	samp	*	generic
+placement	script	-	-
+placement	search	form group none presentation region search	search
+placement	section	alert alertdialog application banner complementary contentinfo dialog document feed generic group log main marquee navigation none note presentation region search status tabpanel	region generic
+placement	select	combobox menu	combobox
+placement	select-multiple-or-size-greater-1	listbox	listbox
+placement	selectedcontent	*	generic
+placement	slot	-	-
+placement	small	*	generic
+placement	source	-	-
+placement	span	*	generic
+placement	strong	*	strong
+placement	style	-	-
+placement	sub	*	subscript
+placement	summary	*	-
+placement	sup	*	superscript
+placement	svg	*	graphics
+placement	table	*	table
+placement	tbody	*	rowgroup
+placement	td	*	cell table gridcell grid table
+placement	template	-	-
+placement	textarea	textbox	textbox
+placement	tfoot	*	rowgroup
+placement	th	*	columnheader table columnheader grid table
+placement	thead	*	rowgroup
+placement	time	*	time
+placement	title	-	-
+placement	tr	*	row
+placement	track	-	-
+placement	u	*	generic
+placement	ul	directory group list listbox menu menubar none presentation radiogroup tablist toolbar tree	list
+placement	var	*	-
+placement	video	application	-
+placement	wbr	none presentation	-
+role	alert	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	alertdialog	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-modal aria-owns aria-relevant aria-roledescription
+role	application	concrete	aria-activedescendant aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	article	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-posinset aria-relevant aria-roledescription aria-setsize
+role	banner	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	blockquote	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	button	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-pressed aria-relevant aria-roledescription
+role	caption	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-live aria-owns aria-relevant aria-roledescription
+role	cell	concrete	aria-atomic aria-busy aria-colindex aria-colspan aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription aria-rowindex aria-rowspan
+role	checkbox	concrete	aria-atomic aria-busy aria-checked aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-readonly aria-relevant aria-required aria-roledescription
+role	code	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-live aria-owns aria-relevant aria-roledescription
+role	columnheader	concrete	aria-atomic aria-busy aria-colindex aria-colspan aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-readonly aria-relevant aria-required aria-roledescription aria-rowindex aria-rowspan aria-selected aria-sort
+role	combobox	concrete	aria-activedescendant aria-atomic aria-autocomplete aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-readonly aria-relevant aria-required aria-roledescription
+role	command	abstract	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	complementary	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	composite	abstract	aria-activedescendant aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	contentinfo	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	definition	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	deletion	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-live aria-owns aria-relevant aria-roledescription
+role	dialog	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-modal aria-owns aria-relevant aria-roledescription
+role	directory	deprecated	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	document	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	emphasis	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-live aria-owns aria-relevant aria-roledescription
+role	feed	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	figure	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	form	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	generic	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-live aria-owns aria-relevant
+role	grid	concrete	aria-activedescendant aria-atomic aria-busy aria-colcount aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-multiselectable aria-owns aria-readonly aria-relevant aria-roledescription aria-rowcount
+role	gridcell	concrete	aria-atomic aria-busy aria-colindex aria-colspan aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-readonly aria-relevant aria-required aria-roledescription aria-rowindex aria-rowspan aria-selected
+role	group	concrete	aria-activedescendant aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	heading	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-level aria-live aria-owns aria-relevant aria-roledescription
+role	img	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	input	abstract	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	insertion	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-live aria-owns aria-relevant aria-roledescription
+role	landmark	abstract	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	link	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	list	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	listbox	concrete	aria-activedescendant aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-multiselectable aria-orientation aria-owns aria-readonly aria-relevant aria-required aria-roledescription
+role	listitem	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-level aria-live aria-owns aria-posinset aria-relevant aria-roledescription aria-setsize
+role	log	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	main	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	marquee	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	math	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	menu	concrete	aria-activedescendant aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-orientation aria-owns aria-relevant aria-roledescription
+role	menubar	concrete	aria-activedescendant aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-orientation aria-owns aria-relevant aria-roledescription
+role	menuitem	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-posinset aria-relevant aria-roledescription aria-setsize
+role	menuitemcheckbox	concrete	aria-atomic aria-busy aria-checked aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-posinset aria-relevant aria-roledescription aria-setsize
+role	menuitemradio	concrete	aria-atomic aria-busy aria-checked aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-posinset aria-relevant aria-roledescription aria-setsize
+role	meter	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription aria-valuemax aria-valuemin aria-valuenow aria-valuetext
+role	navigation	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	none	concrete	-
+role	note	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	option	concrete	aria-atomic aria-busy aria-checked aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-posinset aria-relevant aria-roledescription aria-selected aria-setsize
+role	paragraph	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-live aria-owns aria-relevant aria-roledescription
+role	presentation	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-live aria-owns aria-relevant aria-roledescription
+role	progressbar	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription aria-valuemax aria-valuemin aria-valuenow aria-valuetext
+role	radio	concrete	aria-atomic aria-busy aria-checked aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-posinset aria-relevant aria-roledescription aria-setsize
+role	radiogroup	concrete	aria-activedescendant aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-orientation aria-owns aria-readonly aria-relevant aria-required aria-roledescription
+role	range	abstract	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription aria-valuemax aria-valuemin aria-valuenow aria-valuetext
+role	region	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	roletype	abstract	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	row	concrete	aria-activedescendant aria-atomic aria-busy aria-colindex aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-level aria-live aria-owns aria-posinset aria-relevant aria-roledescription aria-rowindex aria-selected aria-setsize
+role	rowgroup	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	rowheader	concrete	aria-atomic aria-busy aria-colindex aria-colspan aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-readonly aria-relevant aria-required aria-roledescription aria-rowindex aria-rowspan aria-selected aria-sort
+role	scrollbar	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-orientation aria-owns aria-relevant aria-roledescription aria-valuemax aria-valuemin aria-valuenow aria-valuetext
+role	search	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	searchbox	concrete	aria-activedescendant aria-atomic aria-autocomplete aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-multiline aria-owns aria-placeholder aria-readonly aria-relevant aria-required aria-roledescription
+role	section	abstract	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	sectionhead	abstract	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	select	abstract	aria-activedescendant aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-orientation aria-owns aria-relevant aria-roledescription
+role	separator	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-orientation aria-owns aria-relevant aria-roledescription aria-valuemax aria-valuemin aria-valuenow aria-valuetext
+role	slider	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-orientation aria-owns aria-readonly aria-relevant aria-roledescription aria-valuemax aria-valuemin aria-valuenow aria-valuetext
+role	spinbutton	concrete	aria-activedescendant aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-readonly aria-relevant aria-required aria-roledescription aria-valuemax aria-valuemin aria-valuenow aria-valuetext
+role	status	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	strong	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-live aria-owns aria-relevant aria-roledescription
+role	structure	abstract	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	subscript	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-live aria-owns aria-relevant aria-roledescription
+role	superscript	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-live aria-owns aria-relevant aria-roledescription
+role	switch	concrete	aria-atomic aria-busy aria-checked aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-readonly aria-relevant aria-required aria-roledescription
+role	tab	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-posinset aria-relevant aria-roledescription aria-selected aria-setsize
+role	table	concrete	aria-atomic aria-busy aria-colcount aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription aria-rowcount
+role	tablist	concrete	aria-activedescendant aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-multiselectable aria-orientation aria-owns aria-relevant aria-roledescription
+role	tabpanel	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	term	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	textbox	concrete	aria-activedescendant aria-atomic aria-autocomplete aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-multiline aria-owns aria-placeholder aria-readonly aria-relevant aria-required aria-roledescription
+role	time	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	timer	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	toolbar	concrete	aria-activedescendant aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-orientation aria-owns aria-relevant aria-roledescription
+role	tooltip	concrete	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	tree	concrete	aria-activedescendant aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-multiselectable aria-orientation aria-owns aria-relevant aria-required aria-roledescription
+role	treegrid	concrete	aria-activedescendant aria-atomic aria-busy aria-colcount aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-multiselectable aria-orientation aria-owns aria-readonly aria-relevant aria-required aria-roledescription aria-rowcount
+role	treeitem	concrete	aria-atomic aria-busy aria-checked aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-expanded aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-level aria-live aria-owns aria-posinset aria-relevant aria-roledescription aria-selected aria-setsize
+role	widget	abstract	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-owns aria-relevant aria-roledescription
+role	window	abstract	aria-atomic aria-busy aria-controls aria-current aria-describedby aria-details aria-disabled aria-dropeffect aria-errormessage aria-flowto aria-grabbed aria-haspopup aria-hidden aria-invalid aria-keyshortcuts aria-label aria-labelledby aria-live aria-modal aria-owns aria-relevant aria-roledescription

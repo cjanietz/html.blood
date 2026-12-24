@@ -15,3 +15,44 @@ pub fn Builder.li(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -
 pub fn Builder.li_text(mut h: Builder, value: str, attrs: Attrs = Attrs {}) {
     h.li(attrs) { h => h.text(value) }
 }
+
+@derive(Copy)
+pub enum Numbering { Decimal, LowerAlpha, UpperAlpha, LowerRoman, UpperRoman }
+
+pub struct OrderedList {
+    attrs: Attrs = Attrs {}
+    start: Option<i64> = .None
+    reversed: bool = false
+    numbering: Option<Numbering> = .None
+}
+
+pub struct ListItem {
+    attrs: Attrs = Attrs {}
+    value: Option<i64> = .None
+}
+
+pub fn Builder.ol_with(mut h: Builder, options: OrderedList, body: (mut Builder) -> ()) {
+    let items = options.attrs.items.clone()
+    if options.start is .Some(n) { items.push(.Field { name: "start", value: decimal(n) }) }
+    if options.reversed { items.push(.Flag("reversed")) }
+    if options.numbering is .Some(style) {
+        items.push(.Field { name: "type", value: match style {
+            .Decimal => "1"
+            .LowerAlpha => "a"
+            .UpperAlpha => "A"
+            .LowerRoman => "i"
+            .UpperRoman => "I"
+        } })
+    }
+    element(mut h, "ol", items, body)
+}
+
+pub fn Builder.li_with(mut h: Builder, options: ListItem, body: (mut Builder) -> ()) {
+    let items = options.attrs.items.clone()
+    if options.value is .Some(n) { items.push(.Field { name: "value", value: decimal(n) }) }
+    element(mut h, "li", items, body)
+}
+
+pub fn Builder.li_text_with(mut h: Builder, value: str, options: ListItem) {
+    h.li_with(options) { h => h.text(value) }
+}

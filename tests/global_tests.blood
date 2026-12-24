@@ -1,0 +1,95 @@
+namespace html_dsl
+
+test "M5 global values and placement" {
+    let a = Attrs.new().hidden(false).hidden(true).inert(false).autofocus(false).tabindex(0)
+    let result = fragment { h =>
+        h.div(a) { _ => }
+        h.br(Attrs.new().tabindex(-9223372036854775807 - 1))
+        h.hr(Attrs.new().tabindex(9223372036854775807))
+        h.p("", Attrs.new().slot("é&<>\"'&amp;"))
+    }
+    assert result is .Ok(v) && v.read() == "<div hidden tabindex=\"0\"></div><br tabindex=\"-9223372036854775808\"><hr tabindex=\"9223372036854775807\"><p slot=\"é&amp;&lt;&gt;&quot;&#39;&amp;amp;\"></p>"
+    assert fragment { h => h.br(Attrs.new().slot("bad\x00")) } is .Err(.InvalidText)
+    assert fragment { h => h.bdo(.Rtl, "x", Attrs.new().dir(.Rtl)) } is .Err(.DuplicateAttribute)
+    assert fragment { h => h.br(Attrs.new().hidden(true).hidden_until_found()) } is .Err(.DuplicateAttribute)
+}
+
+test "M5 invalid access keys and suppressed writes" {
+    let empty: Vec<str> = []
+    let prior = Attrs.new().accesskey(empty)
+    assert fragment { h => h.br(prior) } is .Err(.InvalidText)
+    assert fragment { h => h.br(Attrs.new().accesskey(["a", "a"])) } is .Err(.InvalidText)
+    for bad in ["", "hi", "\x00", "\t", " ", "é"] {
+        let h = Builder.new()
+        h.text("prefix")
+        let calls = 0u64
+        h.div(Attrs.new().accesskey([bad.clone()])) { h => calls += 1; h.text("lost") }
+        h.link(.{ href: "javascript:x" }, "lost")
+        assert written(h) == 6 && calls == 1
+        assert h.finish() is .Err(.InvalidText)
+    }
+    assert fragment { h => h.br(Attrs.new().accesskey(["🌎"])) } is .Ok(v) && v.read() == "<br accesskey=\"🌎\">"
+}
+
+test "M5 groups preserve collisions and order" {
+    let a = Attrs.new().optional_title(.Some("")).classes(["card", "card"])
+    let b = Attrs.id("plan").classes_if(false, ["x", "y"]).classes_if(true, ["active", "wide"])
+        .optional_title(.None).optional_lang(.Some("en"))
+    let pair = Attrs.combine(a, b)
+    for _ in 0..2 {
+        let r = fragment { h =>
+            h.div(pair) { _ => }
+            h.div(a) { _ => }
+            h.p("", b)
+        }
+        assert r is .Ok(v) && v.read() == "<div id=\"plan\" class=\"card card active wide\" title=\"\" lang=\"en\"></div><div class=\"card card\" title=\"\"></div><p id=\"plan\" class=\"active wide\" lang=\"en\"></p>"
+    }
+    let opt = Attrs.new().optional_lang(.None).optional_lang(.Some("a&b")).optional_title(.Some("a>b"))
+    assert fragment { h => h.br(opt) } is .Ok(v) && v.read() == "<br lang=\"a&amp;b\" title=\"a&gt;b\">"
+    let duplicate = Attrs.combine(a, opt)
+    let h = Builder.new()
+    h.text("a")
+    h.div(duplicate) { h => h.text("lost") }
+    h.link(.{ href: "javascript:x" }, "lost")
+    assert written(h) == 1 && h.finish() is .Err(.DuplicateAttribute)
+    let empty = Attrs.id("").merge(a)
+    assert fragment { h => h.input("x", .Text, .{ attrs: empty.clone() }) } is .Err(.DuplicateAttribute)
+}
+
+test "M5 custom data and extension isolation" {
+    for key in ["", "-a", "a-", "a--b", "A", "1a", "é", "a b", "a\x00", "a=", "a/", "a\"b", "hX-get"] {
+        assert fragment { h => h.br(Attrs.new().data(key, "")) } is .Err(.InvalidAttributeName)
+    }
+    for key in ["hx-get", "hx-post", "hx-on"] {
+        assert fragment { h => h.br(Attrs.new().data(key, "")) } is .Err(.UnsupportedAttribute)
+    }
+    let d = Attrs.new().data("id", "42")
+    let e = Attrs.new().extension("DATA-ID", "43")
+    for opts in [Attrs.combine(d, e), Attrs.combine(e, d)] {
+        assert fragment { h => h.div(opts) { _ => } } is .Err(.DuplicateAttribute)
+    }
+    for name in ["data-id", "aria-label", "hx-get", "hx-target"] {
+        assert fragment { h => h.p("", Attrs.new().extension(name, "/")) } is .Err(.UnsupportedAttribute)
+    }
+    assert fragment { h => h.br(Attrs.new().data("a2-3", "x\x00")) } is .Err(.InvalidText)
+    assert fragment { h => h.div(Attrs.new().extension("HX-GET", "javascript:x")) { _ => } } is .Err(.UnsafeUrl)
+}
+
+test "M5 root ownership and failure" {
+    let .Ok(a) = document { _ => } else { assert false
+        return }
+    let .Ok(b) = document_with(Attrs.new()) { _ => } else { assert false
+        return }
+    assert a.read() == b.read() && a.read() == "<!doctype html><html></html>"
+    assert fragment { h => h.insert(b) } is .Err(.InvalidContext)
+    let count = 0u64
+    let bad = document_with(Attrs.new().lang("en").lang("de")) { h =>
+        count += 1
+        h.text("ignored")
+        assert written(h) == 0
+    }
+    assert count == 1 && bad is .Err(.DuplicateAttribute)
+    assert document_with(Attrs.new().data("", "")) { _ => } is .Err(.InvalidAttributeName)
+    assert document_with(Attrs.new().extension("data-id", "x")) { _ => } is .Err(.UnsupportedAttribute)
+    assert fragment { h => h.text("ok") } is .Ok(v) && v.read() == "ok"
+}

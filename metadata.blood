@@ -22,8 +22,30 @@ pub fn Builder.meta(mut h: Builder, meta: Meta) {
     void_element(mut h, "meta", [.Name(meta.name.clone()), .Content(meta.content.clone())])
 }
 
-pub struct Resource { rel: str, href: str }
+@derive(Copy)
+pub enum CrossOrigin { Anonymous, UseCredentials }
+
+pub struct Resource {
+    rel: str
+    href: str
+    media: Option<str> = .None
+    type: Option<str> = .None
+    crossorigin: Option<CrossOrigin> = .None
+    integrity: Option<str> = .None
+    referrerpolicy: Option<ReferrerPolicy> = .None
+}
 
 pub fn Builder.link_resource(mut h: Builder, resource: Resource) {
-    void_element(mut h, "link", [.Rel(resource.rel.clone()), .Href(resource.href.clone())])
+    let items: Vec<Attribute> = [.Rel(resource.rel.clone()), .Href(resource.href.clone())]
+    if resource.media is .Some(s) { items.push(.Field { name: "media", value: s.clone() }) }
+    if resource.type is .Some(t) { items.push(.MediaType(t.clone())) }
+    if resource.crossorigin is .Some(choice) {
+        items.push(.Field { name: "crossorigin", value: match choice {
+            .Anonymous => "anonymous"
+            .UseCredentials => "use-credentials"
+        } })
+    }
+    if resource.integrity is .Some(s) { items.push(.Field { name: "integrity", value: s.clone() }) }
+    referrer(mut items, resource.referrerpolicy)
+    void_element(mut h, "link", items)
 }

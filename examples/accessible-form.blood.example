@@ -1,0 +1,12 @@
+namespace client
+
+test "attributes accessible-form" {
+    let r = html_dsl.fragment { h =>
+        h.label("contact", "Email")
+        h.input("contact", .Email, .{ attrs: html_dsl.Attrs.new()
+            .aria_invalid(.True).aria_describedby(["hint", "error"]) })
+        h.p("Use a work address", .id("hint"))
+        h.p("Required", .id("error"))
+    }
+    assert r is .Ok(v) && v.read() == "<label for=\"contact\">Email</label><input id=\"contact\" aria-invalid=\"true\" aria-describedby=\"hint error\" type=\"email\"><p id=\"hint\">Use a work address</p><p id=\"error\">Required</p>"
+}

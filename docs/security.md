@@ -44,3 +44,16 @@ data later executed by JavaScript.
 
 See the [public destination tests](../tests/dsl_url_tests.blood), [URL cases](../tests/url_tests.blood), [attribute cases](../tests/attribute_tests.blood)
 and [private reporting guidance](../SECURITY.md).
+
+The application selects custom data keys. Only supply untrusted text as a
+value, and treat it as untrusted again when read from the DOM. Frameworks
+can interpret data attributes as instructions. The dedicated data option
+reserves hx- because HTMX recognizes data-hx-* as an alternate syntax.
+The four div extensions and their destination rules remain unchanged.
+
+Destination checks also apply when supplying download, target, relation,
+preload or other options. Only anchor href accepts mailto and tel. Resource
+href, image and playback src and video poster keep the resource policy.
+Choose trusted resource origins and appropriate referrer, opener and
+cross-origin policies. The renderer quotes integrity, media and type as
+literal text. It does not verify resource contents or integrity metadata.

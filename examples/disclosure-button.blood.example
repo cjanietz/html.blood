@@ -1,0 +1,9 @@
+namespace client
+
+test "attributes disclosure-button" {
+    let r = html_dsl.fragment { h =>
+        h.button("Menu", .{ attrs: html_dsl.Attrs.new().aria_controls(["navigation"]).aria_expanded(false) })
+        h.nav(html_dsl.Attrs.id("navigation").hidden(true)) { _ => }
+    }
+    assert r is .Ok(v) && v.read() == "<button aria-controls=\"navigation\" aria-expanded=\"false\">Menu</button><nav id=\"navigation\" hidden></nav>"
+}

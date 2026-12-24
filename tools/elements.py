@@ -118,6 +118,11 @@ def coverage(rows):
         require(re.search(fr"<{tag}[ >]", expected), f"{tag}: missing literal output")
         forms = []
         for method in row["calls"]:
+            if method == "document_with":
+                require("pub fn document_with(" in source and "html_dsl.document_with(" in fixture,
+                        "missing configured document")
+                forms.append(True)
+                continue
             if method == "document":
                 require("html_dsl.document(body)" in fixture, "missing document call")
                 forms.append(True)

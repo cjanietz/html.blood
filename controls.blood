@@ -42,16 +42,27 @@ pub fn Builder.input(mut h: Builder, id: str, kind: InputKind, options: Input = 
     void_element(mut h, "input", items)
 }
 
+@derive(Copy)
+pub enum ButtonKind { Button, Submit, Reset }
+
 pub struct Button {
     attrs: Attrs = Attrs {}
     disabled: bool = false
     expanded: Option<bool> = .None
+    kind: Option<ButtonKind> = .None
 }
 
 pub fn Builder.button(mut h: Builder, label: str, options: Button = Button {}) {
     let items = options.attrs.items.clone()
     items.push(.Disabled(options.disabled))
     if options.expanded is .Some(on) { items.push(.Expanded(on)) }
+    if options.kind is .Some(kind) {
+        items.push(.Field { name: "type", value: match kind {
+            .Button => "button"
+            .Submit => "submit"
+            .Reset => "reset"
+        } })
+    }
     element(mut h, "button", items) { h => h.text(label) }
 }
 

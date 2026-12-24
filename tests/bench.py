@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -102,12 +103,47 @@ pub fn bench_{label}(mut b: std.perf.Bencher) -> u64 {{
 """
 
 
+def attribute_cases():
+    for count in (5, 10, 25, 50, 100):
+        expected = '<div' + ''.join(f' data-k{i}="v"' for i in range(count)) + '></div>'
+        for duplicate in (False, True):
+            name = f"data_{count}_{'duplicate' if duplicate else 'valid'}"
+            setup = f"""let items = Attrs.new()
+    for i in 0..{count} {{
+        let key = "k"
+        std.text.push_u64(mut key, i)
+        items = items.data(key, "v")
+    }}"""
+            if duplicate:
+                setup += '\n    items = items.data("k0", "v")'
+            check = 'is .Err(.DuplicateAttribute)' if duplicate else f'is .Ok(v) && v.read() == {json.dumps(expected)}'
+            trace = 'is .Err(.DuplicateAttribute)' if duplicate else 'is .Ok(_)'
+            yield f"""
+test "preflight {name}" {{
+    {setup}
+    assert fragment {{ h => h.div(items) {{ _ => }} }} {check}
+}}
+
+pub fn bench_{name}(mut b: std.perf.Bencher) -> u64 {{
+    {setup}
+    let total = 0u64
+    while b.step() {{
+        if (fragment {{ h => h.div(items) {{ _ => }} }}) {trace} {{ total += 1 }}
+    }}
+    total
+}}
+"""
+
+
 with tempfile.TemporaryDirectory() as work:
     for source in ROOT.glob("*.blood"):
         if source.is_file():
             shutil.copy(source, work)
     cases = [generate(*case, reserve) for case in workloads() for reserve in (False, True)]
     cases.extend(generate(*case, False) for case in element_workloads())
+    if sys.argv[1:] == ["--attributes"]:
+        cases = []
+    cases.extend(attribute_cases())
     Path(work, "workloads.blood").write_text(HELPERS + "".join(cases))
     result = subprocess.run(["blood", "test", "--release", "-k", "preflight"], cwd=work,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)

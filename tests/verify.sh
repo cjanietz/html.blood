@@ -22,3 +22,7 @@ sh tests/dsl-rejections.sh
 python3 -B tools/elements.py
 sh tests/elements-consumer.sh
 sh tests/elements-rejections.sh
+python3 -B tools/roles.py
+python3 -B tools/attributes.py
+sh tests/attributes-consumer.sh
+sh tests/attributes-rejections.sh

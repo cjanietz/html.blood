@@ -150,9 +150,16 @@ pub fn fragment(body: (mut Builder) -> ()) -> Result<Html, RenderError> {
 }
 
 pub fn document(body: (mut Builder) -> ()) -> Result<Html, RenderError> {
+    document_with(Attrs.new(), body)
+}
+
+pub fn document_with(attrs: Attrs, body: (mut Builder) -> ()) -> Result<Html, RenderError> {
     let h = Builder.new()
     h.is_document = true
-    h.emit("<!doctype html><html>")
+    if validate_attrs("html", attrs.items) is .Some(reason) { h.reject(reason) }
+    h.emit("<!doctype html><html")
+    if h.error is .None { attributes(mut h, attrs.items) }
+    h.emit(">")
     h.children(body)
     h.emit("</html>")
     h.finish()
@@ -183,6 +190,10 @@ priv fn attributes(mut h: Builder, attrs: [Attribute]) {
         if !attr_present(a) { continue }
         match a {
             .Id(_) | .Class { .. } => {}
+            .TypedRole(s) => h.quoted("role", s)
+            .Aria { name, value } | .Data { name, value } | .Field { name, value } | .Shared { name, value } => h.quoted(name, value)
+            .Flag(name) => { h.emit(" "); h.emit(name) }
+            .Invalid(reason) => h.reject(reason)
             .Dir(s) => h.quoted("dir", s)
             .Datetime(s) => h.quoted("datetime", s)
             .Span(n) => { h.emit(" span=\""); h.u64(n); h.emit("\"") }

@@ -1,0 +1,7 @@
+namespace client
+
+test "attributes localized-document" {
+    let opts = html_dsl.Attrs.class("dark").with_id("site").lang("ar").dir(.Rtl).data("theme", "night")
+    let r = html_dsl.document_with(opts) { h => h.body { _ => } }
+    assert r is .Ok(v) && v.read() == "<!doctype html><html id=\"site\" class=\"dark\" lang=\"ar\" dir=\"rtl\" data-theme=\"night\"><body></body></html>"
+}

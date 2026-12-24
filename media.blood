@@ -1,7 +1,57 @@
 namespace html_dsl
 
-pub struct Link { href: str, attrs: Attrs = Attrs {} }
-pub struct Image { src: str, alt: str, attrs: Attrs = Attrs {} }
+@derive(Copy)
+pub enum Target { Current, Blank, Parent, Top }
+
+pub enum Download { Bare, File(str) }
+
+@derive(Copy)
+pub enum ReferrerPolicy { NoReferrer, NoReferrerWhenDowngrade, Origin, OriginWhenCrossOrigin, SameOrigin, StrictOrigin, StrictOriginWhenCrossOrigin, UnsafeUrl }
+
+priv fn referrer(mut items: Vec<Attribute>, policy: Option<ReferrerPolicy>) {
+    if policy is .Some(choice) {
+        items.push(.Field { name: "referrerpolicy", value: match choice {
+            .NoReferrer => "no-referrer"
+            .NoReferrerWhenDowngrade => "no-referrer-when-downgrade"
+            .Origin => "origin"
+            .OriginWhenCrossOrigin => "origin-when-cross-origin"
+            .SameOrigin => "same-origin"
+            .StrictOrigin => "strict-origin"
+            .StrictOriginWhenCrossOrigin => "strict-origin-when-cross-origin"
+            .UnsafeUrl => "unsafe-url"
+        } })
+    }
+}
+
+pub struct Link {
+    href: str
+    attrs: Attrs = Attrs {}
+    target: Option<Target> = .None
+    rel: Option<Vec<str>> = .None
+    download: Option<Download> = .None
+    hreflang: Option<str> = .None
+    referrerpolicy: Option<ReferrerPolicy> = .None
+}
+
+@derive(Copy)
+pub enum Loading { Eager, Lazy }
+
+@derive(Copy)
+pub enum Decoding { Sync, Async, Auto }
+
+@derive(Copy)
+pub enum FetchPriority { High, Low, Auto }
+
+pub struct Image {
+    src: str
+    alt: str
+    attrs: Attrs = Attrs {}
+    width: Option<u64> = .None
+    height: Option<u64> = .None
+    loading: Option<Loading> = .None
+    decoding: Option<Decoding> = .None
+    fetchpriority: Option<FetchPriority> = .None
+}
 
 pub fn Builder.link(mut h: Builder, link: Link, label: str) {
     h.link_block(link) { h => h.text(label) }
@@ -10,6 +60,26 @@ pub fn Builder.link(mut h: Builder, link: Link, label: str) {
 pub fn Builder.link_block(mut h: Builder, link: Link, body: (mut Builder) -> ()) {
     let items = link.attrs.items.clone()
     items.push(.Href(link.href.clone()))
+    if link.target is .Some(target) {
+        items.push(.Field { name: "target", value: match target {
+            .Current => "_self"
+            .Blank => "_blank"
+            .Parent => "_parent"
+            .Top => "_top"
+        } })
+    }
+    if link.rel is .Some(tokens) {
+        if token_list(tokens, false) is .Some(s) { items.push(.Rel(s.clone())) }
+        else { items.push(.Invalid(.InvalidText)) }
+    }
+    if link.download is .Some(download) {
+        match download {
+            .Bare => items.push(.Flag("download"))
+            .File(s) => items.push(.Field { name: "download", value: s.clone() })
+        }
+    }
+    if link.hreflang is .Some(s) { items.push(.Field { name: "hreflang", value: s.clone() }) }
+    referrer(mut items, link.referrerpolicy)
     element(mut h, "a", items, body)
 }
 
@@ -17,13 +87,55 @@ pub fn Builder.image(mut h: Builder, image: Image) {
     let items = image.attrs.items.clone()
     items.push(.Src(image.src.clone()))
     items.push(.Alt(image.alt.clone()))
+    if image.width is .Some(n) { items.push(.Width(n)) }
+    if image.height is .Some(n) { items.push(.Height(n)) }
+    if image.loading is .Some(choice) {
+        items.push(.Field { name: "loading", value: match choice {
+            .Eager => "eager"
+            .Lazy => "lazy"
+        } })
+    }
+    if image.decoding is .Some(choice) {
+        items.push(.Field { name: "decoding", value: match choice {
+            .Sync => "sync"
+            .Async => "async"
+            .Auto => "auto"
+        } })
+    }
+    if image.fetchpriority is .Some(choice) {
+        items.push(.Field { name: "fetchpriority", value: match choice {
+            .High => "high"
+            .Low => "low"
+            .Auto => "auto"
+        } })
+    }
     void_element(mut h, "img", items)
+}
+
+@derive(Copy)
+pub enum Preload { None, Metadata, Auto }
+
+priv fn playback(mut items: Vec<Attribute>, preload: Option<Preload>, muted: bool, repeat: bool, autoplay: bool) {
+    if preload is .Some(choice) {
+        items.push(.Field { name: "preload", value: match choice {
+            .None => "none"
+            .Metadata => "metadata"
+            .Auto => "auto"
+        } })
+    }
+    if muted { items.push(.Flag("muted")) }
+    if repeat { items.push(.Flag("loop")) }
+    if autoplay { items.push(.Flag("autoplay")) }
 }
 
 pub struct Audio {
     attrs: Attrs = Attrs {}
     src: Option<str> = .None
     controls: bool = false
+    preload: Option<Preload> = .None
+    muted: bool = false
+    r#loop: bool = false
+    autoplay: bool = false
 }
 
 pub struct Video {
@@ -31,6 +143,13 @@ pub struct Video {
     src: Option<str> = .None
     poster: Option<str> = .None
     controls: bool = false
+    preload: Option<Preload> = .None
+    muted: bool = false
+    r#loop: bool = false
+    autoplay: bool = false
+    width: Option<u64> = .None
+    height: Option<u64> = .None
+    playsinline: bool = false
 }
 
 pub struct Canvas {
@@ -61,6 +180,7 @@ pub fn Builder.audio(mut h: Builder, options: Audio = Audio {}, body: (mut Build
     let items = options.attrs.items.clone()
     if options.src is .Some(url) { items.push(.Src(url.clone())) }
     items.push(.Controls(options.controls))
+    playback(mut items, options.preload, options.muted, options.r#loop, options.autoplay)
     element(mut h, "audio", items, body)
 }
 
@@ -69,6 +189,10 @@ pub fn Builder.video(mut h: Builder, options: Video = Video {}, body: (mut Build
     if options.src is .Some(url) { items.push(.Src(url.clone())) }
     if options.poster is .Some(url) { items.push(.Poster(url.clone())) }
     items.push(.Controls(options.controls))
+    playback(mut items, options.preload, options.muted, options.r#loop, options.autoplay)
+    if options.width is .Some(n) { items.push(.Width(n)) }
+    if options.height is .Some(n) { items.push(.Height(n)) }
+    if options.playsinline { items.push(.Flag("playsinline")) }
     element(mut h, "video", items, body)
 }
 

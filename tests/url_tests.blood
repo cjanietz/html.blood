@@ -5,14 +5,17 @@ test "destinations by context" {
               "./a:b", "/café?q=a%20b&next=x:y", "/p?x=&amp;", "https://[::1]:443/a",
               "https://user@host:65535", "http://host:0", "a/b:c", "?s=a:b"] {
         assert allowed_url(s, true)
+        check_options(s, true, true)
         assert allowed_url(s, false)
     }
     for s in ["mailto:a@example.org", "tel:+123", "MaIlTo:a@example.org"] {
         assert allowed_url(s, true)
+        check_options(s, true, false)
         assert !allowed_url(s, false)
     }
     for s in ["javascript:x", "JaVaScRiPt:x", "vbscript:x", "data:x", "file:x", "blob:x", "other:x",
               "tel:", "mailto:", "mailto:?x", "1bad:x", ":x", "https:", "http:/x", "http:x", "https:///path"] {
+        check_options(s, false, false)
         assert !allowed_url(s, true)
         assert !allowed_url(s, false)
     }
@@ -22,6 +25,7 @@ test "ambiguous URLs and authority boundaries" {
     for s in ["", " a", "a ", "ja\tvascript:x", "a\nb", "\r", "\x00", "\x1f", "\x7f", "\\", "/\\x", "//x",
               "https://", "https://?q", "https://#x", "https://:80", "https://user@/x", "http://u@:40",
               "http://[]", "http://[::1", "http://[::1]x", "http://[::1]:65536", "http://a:bad", "http://a:1:2"] {
+        check_options(s, false, false)
         assert !allowed_url(s, true)
     }
 }

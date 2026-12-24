@@ -1,0 +1,311 @@
+namespace html_dsl
+
+priv fn aria(move a: Attrs, name: str, move value: str) -> Attrs {
+    append_attr(move a, .Aria { name: name.clone(), value: move value })
+}
+
+priv fn references(move a: Attrs, name: str, ids: [str]) -> Attrs {
+    let .Some(s) = token_list(ids, false) else { return append_attr(move a, .Invalid(.InvalidText)) }
+    aria(move a, name, move s)
+}
+
+priv fn reference(move a: Attrs, name: str, id: str) -> Attrs {
+    if !token_valid(id) { return append_attr(move a, .Invalid(.InvalidText)) }
+    aria(move a, name, id.clone())
+}
+
+priv fn range_value(move a: Attrs, name: str, n: f64) -> Attrs {
+    if !std.f64.is_finite(n) { return append_attr(move a, .Invalid(.InvalidContext)) }
+    let text = ""
+    std.text.push_f64_shortest_compact(mut text, n)
+    aria(move a, name, move text)
+}
+
+pub fn Attrs.aria_activedescendant(move a: Attrs, value: str) -> Attrs {
+    reference(move a, "aria-activedescendant", value)
+}
+
+pub fn Attrs.aria_atomic(move a: Attrs, value: bool) -> Attrs {
+    aria(move a, "aria-atomic", if value { "true" } else { "false" })
+}
+
+@derive(Copy)
+pub enum AriaAutocomplete { None, Inline, List, Both }
+
+pub fn Attrs.aria_autocomplete(move a: Attrs, value: AriaAutocomplete) -> Attrs {
+    aria(move a, "aria-autocomplete", match value {
+        .None => "none"
+        .Inline => "inline"
+        .List => "list"
+        .Both => "both"
+    })
+}
+
+pub fn Attrs.aria_busy(move a: Attrs, value: bool) -> Attrs {
+    aria(move a, "aria-busy", if value { "true" } else { "false" })
+}
+
+@derive(Copy)
+pub enum AriaChecked { True, False, Mixed, Undefined }
+
+pub fn Attrs.aria_checked(move a: Attrs, value: AriaChecked) -> Attrs {
+    aria(move a, "aria-checked", match value {
+        .True => "true"
+        .False => "false"
+        .Mixed => "mixed"
+        .Undefined => "undefined"
+    })
+}
+
+pub fn Attrs.aria_colcount(move a: Attrs, value: i64) -> Attrs {
+    if value < -1 { return append_attr(move a, .Invalid(.InvalidContext)) }
+    aria(move a, "aria-colcount", decimal(value))
+}
+
+pub fn Attrs.aria_colindex(move a: Attrs, value: i64) -> Attrs {
+    if value < 1 { return append_attr(move a, .Invalid(.InvalidContext)) }
+    aria(move a, "aria-colindex", decimal(value))
+}
+
+pub fn Attrs.aria_colspan(move a: Attrs, value: i64) -> Attrs {
+    if value < 1 { return append_attr(move a, .Invalid(.InvalidContext)) }
+    aria(move a, "aria-colspan", decimal(value))
+}
+
+pub fn Attrs.aria_controls(move a: Attrs, value: [str]) -> Attrs {
+    references(move a, "aria-controls", value)
+}
+
+@derive(Copy)
+pub enum AriaCurrent { Page, Step, Location, Date, Time, True, False }
+
+pub fn Attrs.aria_current(move a: Attrs, value: AriaCurrent) -> Attrs {
+    aria(move a, "aria-current", match value {
+        .Page => "page"
+        .Step => "step"
+        .Location => "location"
+        .Date => "date"
+        .Time => "time"
+        .True => "true"
+        .False => "false"
+    })
+}
+
+pub fn Attrs.aria_describedby(move a: Attrs, value: [str]) -> Attrs {
+    references(move a, "aria-describedby", value)
+}
+
+pub fn Attrs.aria_description(move a: Attrs, value: str) -> Attrs {
+    aria(move a, "aria-description", value.clone())
+}
+
+pub fn Attrs.aria_details(move a: Attrs, value: str) -> Attrs {
+    reference(move a, "aria-details", value)
+}
+
+pub fn Attrs.aria_disabled(move a: Attrs, value: bool) -> Attrs {
+    aria(move a, "aria-disabled", if value { "true" } else { "false" })
+}
+
+pub fn Attrs.aria_errormessage(move a: Attrs, value: str) -> Attrs {
+    reference(move a, "aria-errormessage", value)
+}
+
+pub fn Attrs.aria_expanded(move a: Attrs, value: bool) -> Attrs {
+    aria(move a, "aria-expanded", if value { "true" } else { "false" })
+}
+
+pub fn Attrs.aria_expanded_undefined(move a: Attrs) -> Attrs {
+    aria(move a, "aria-expanded", "undefined")
+}
+
+pub fn Attrs.aria_flowto(move a: Attrs, value: [str]) -> Attrs {
+    references(move a, "aria-flowto", value)
+}
+
+@derive(Copy)
+pub enum AriaHaspopup { False, True, Menu, Listbox, Tree, Grid, Dialog }
+
+pub fn Attrs.aria_haspopup(move a: Attrs, value: AriaHaspopup) -> Attrs {
+    aria(move a, "aria-haspopup", match value {
+        .False => "false"
+        .True => "true"
+        .Menu => "menu"
+        .Listbox => "listbox"
+        .Tree => "tree"
+        .Grid => "grid"
+        .Dialog => "dialog"
+    })
+}
+
+pub fn Attrs.aria_hidden(move a: Attrs, value: bool) -> Attrs {
+    aria(move a, "aria-hidden", if value { "true" } else { "false" })
+}
+
+pub fn Attrs.aria_hidden_undefined(move a: Attrs) -> Attrs {
+    aria(move a, "aria-hidden", "undefined")
+}
+
+@derive(Copy)
+pub enum AriaInvalid { True, False, Grammar, Spelling }
+
+pub fn Attrs.aria_invalid(move a: Attrs, value: AriaInvalid) -> Attrs {
+    aria(move a, "aria-invalid", match value {
+        .True => "true"
+        .False => "false"
+        .Grammar => "grammar"
+        .Spelling => "spelling"
+    })
+}
+
+pub fn Attrs.aria_keyshortcuts(move a: Attrs, value: str) -> Attrs {
+    aria(move a, "aria-keyshortcuts", value.clone())
+}
+
+pub fn Attrs.aria_labelledby(move a: Attrs, value: [str]) -> Attrs {
+    references(move a, "aria-labelledby", value)
+}
+
+pub fn Attrs.aria_level(move a: Attrs, value: i64) -> Attrs {
+    if value < 1 { return append_attr(move a, .Invalid(.InvalidContext)) }
+    aria(move a, "aria-level", decimal(value))
+}
+
+@derive(Copy)
+pub enum AriaLive { Off, Polite, Assertive }
+
+pub fn Attrs.aria_live(move a: Attrs, value: AriaLive) -> Attrs {
+    aria(move a, "aria-live", match value {
+        .Off => "off"
+        .Polite => "polite"
+        .Assertive => "assertive"
+    })
+}
+
+pub fn Attrs.aria_modal(move a: Attrs, value: bool) -> Attrs {
+    aria(move a, "aria-modal", if value { "true" } else { "false" })
+}
+
+pub fn Attrs.aria_multiline(move a: Attrs, value: bool) -> Attrs {
+    aria(move a, "aria-multiline", if value { "true" } else { "false" })
+}
+
+pub fn Attrs.aria_multiselectable(move a: Attrs, value: bool) -> Attrs {
+    aria(move a, "aria-multiselectable", if value { "true" } else { "false" })
+}
+
+@derive(Copy)
+pub enum AriaOrientation { Horizontal, Vertical, Undefined }
+
+pub fn Attrs.aria_orientation(move a: Attrs, value: AriaOrientation) -> Attrs {
+    aria(move a, "aria-orientation", match value {
+        .Horizontal => "horizontal"
+        .Vertical => "vertical"
+        .Undefined => "undefined"
+    })
+}
+
+pub fn Attrs.aria_owns(move a: Attrs, value: [str]) -> Attrs {
+    references(move a, "aria-owns", value)
+}
+
+pub fn Attrs.aria_placeholder(move a: Attrs, value: str) -> Attrs {
+    aria(move a, "aria-placeholder", value.clone())
+}
+
+pub fn Attrs.aria_posinset(move a: Attrs, value: i64) -> Attrs {
+    if value < 1 { return append_attr(move a, .Invalid(.InvalidContext)) }
+    aria(move a, "aria-posinset", decimal(value))
+}
+
+@derive(Copy)
+pub enum AriaPressed { True, False, Mixed, Undefined }
+
+pub fn Attrs.aria_pressed(move a: Attrs, value: AriaPressed) -> Attrs {
+    aria(move a, "aria-pressed", match value {
+        .True => "true"
+        .False => "false"
+        .Mixed => "mixed"
+        .Undefined => "undefined"
+    })
+}
+
+pub fn Attrs.aria_readonly(move a: Attrs, value: bool) -> Attrs {
+    aria(move a, "aria-readonly", if value { "true" } else { "false" })
+}
+
+@derive(Copy)
+pub enum Relevant { Additions, Removals, Text, All }
+
+pub fn Attrs.aria_relevant(move a: Attrs, value: [Relevant]) -> Attrs {
+    if value.len() == 0 { return append_attr(move a, .Invalid(.InvalidText)) }
+    let parts: Vec<str> = []
+    for token in value {
+        parts.push(match token { .Additions => "additions", .Removals => "removals", .Text => "text", .All => "all" })
+    }
+    aria(move a, "aria-relevant", std.text.join(parts, " "))
+}
+
+pub fn Attrs.aria_required(move a: Attrs, value: bool) -> Attrs {
+    aria(move a, "aria-required", if value { "true" } else { "false" })
+}
+
+pub fn Attrs.aria_roledescription(move a: Attrs, value: str) -> Attrs {
+    aria(move a, "aria-roledescription", value.clone())
+}
+
+pub fn Attrs.aria_rowcount(move a: Attrs, value: i64) -> Attrs {
+    if value < -1 { return append_attr(move a, .Invalid(.InvalidContext)) }
+    aria(move a, "aria-rowcount", decimal(value))
+}
+
+pub fn Attrs.aria_rowindex(move a: Attrs, value: i64) -> Attrs {
+    if value < 1 { return append_attr(move a, .Invalid(.InvalidContext)) }
+    aria(move a, "aria-rowindex", decimal(value))
+}
+
+pub fn Attrs.aria_rowspan(move a: Attrs, value: i64) -> Attrs {
+    if value < 0 { return append_attr(move a, .Invalid(.InvalidContext)) }
+    aria(move a, "aria-rowspan", decimal(value))
+}
+
+pub fn Attrs.aria_selected(move a: Attrs, value: bool) -> Attrs {
+    aria(move a, "aria-selected", if value { "true" } else { "false" })
+}
+
+pub fn Attrs.aria_selected_undefined(move a: Attrs) -> Attrs {
+    aria(move a, "aria-selected", "undefined")
+}
+
+pub fn Attrs.aria_setsize(move a: Attrs, value: i64) -> Attrs {
+    if value < -1 || value == 0 { return append_attr(move a, .Invalid(.InvalidContext)) }
+    aria(move a, "aria-setsize", decimal(value))
+}
+
+@derive(Copy)
+pub enum AriaSort { None, Ascending, Descending, Other }
+
+pub fn Attrs.aria_sort(move a: Attrs, value: AriaSort) -> Attrs {
+    aria(move a, "aria-sort", match value {
+        .None => "none"
+        .Ascending => "ascending"
+        .Descending => "descending"
+        .Other => "other"
+    })
+}
+
+pub fn Attrs.aria_valuemax(move a: Attrs, value: f64) -> Attrs {
+    range_value(move a, "aria-valuemax", value)
+}
+
+pub fn Attrs.aria_valuemin(move a: Attrs, value: f64) -> Attrs {
+    range_value(move a, "aria-valuemin", value)
+}
+
+pub fn Attrs.aria_valuenow(move a: Attrs, value: f64) -> Attrs {
+    range_value(move a, "aria-valuenow", value)
+}
+
+pub fn Attrs.aria_valuetext(move a: Attrs, value: str) -> Attrs {
+    aria(move a, "aria-valuetext", value.clone())
+}

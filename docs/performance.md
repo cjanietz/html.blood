@@ -74,3 +74,23 @@ These are single-run medians from seven samples per case. Attribute-heavy
 cells showed the largest absolute difference in this run. The harness
 does not isolate allocation counts or memory per element. Repeat the
 measurements before drawing conclusions about small differences.
+
+## M5 data attributes
+
+Run `python3 tests/bench.py --attributes`. On the same local Blood 0.0.20
+toolchain, seven release samples (50 ms warmup, 50 ms minimum) used one div
+with prebuilt data-k0 through data-kN options. The duplicate case appends
+another data-k0 and fails before emission. Preflight checks complete strings
+or DuplicateAttribute before timing. These measurements are advisory.
+
+| Distinct keys | Valid median ns | Late duplicate median ns |
+| ---: | ---: | ---: |
+| 5 | 449.2 | 126.3 |
+| 10 | 1006.3 | 355.2 |
+| 25 | 2694.7 | 1253.2 |
+| 50 | 7500.9 | 4217.7 |
+| 100 | 21364 | 16221 |
+
+Peak process RSS was 2.0–2.1 MiB. Per-render allocation counts were unavailable.
+The prior-name scan grows quadratically. Revisit indexing if real pages
+frequently place dozens of fields on one tag.

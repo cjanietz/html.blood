@@ -32,3 +32,50 @@ Common options come before the element fields. A resource link takes rel
 and href. Only anchor destinations accept mailto and tel. Image and
 resource URLs follow the [non-navigation policy](security.md). A missing
 required field fails compilation. An unsafe URL fails the entire render.
+
+For either anchor form, options follow href in this order.
+
+- `target` takes Current, Blank, Parent or Top for _self, _blank, _parent or _top.
+- `rel: .Some(["noopener", "noreferrer"])` joins tokens with a single space.
+  Supply a nonempty collection of nonempty tokens without ASCII whitespace or nulls.
+- `download: .Some(.Bare)` writes download. Use `.Some(.File("A&B"))` for
+  `download="A&amp;B"`. An empty filename still emits quotes.
+- `hreflang` takes a literal language tag. `referrerpolicy` takes one of
+  the eight [ReferrerPolicy choices](../media.blood).
+
+Resource options follow rel and href in the order media, type, crossorigin,
+integrity and referrerpolicy. CrossOrigin takes Anonymous or UseCredentials.
+The resource relation stays a string. Image options follow src and alt in
+the order width, height, loading, decoding and fetchpriority. Dimensions
+are unsigned and include zero. Choose Eager or Lazy for loading, Sync,
+Async or Auto for decoding and High, Low or Auto for priority.
+
+See [playback](media.md), [lists and buttons](elements.md), [cells](tables.md)
+and [accessibility](accessibility.md). Each optional field defaults to omission.
+
+## Global options
+
+[Global example](../examples/global-attributes.blood.example) runs with
+`sh tests/attributes-consumer.sh global-attributes`. The [coverage table](attribute-coverage.md)
+maps each option to its exact-output [client case](../tests/attribute-forms.blood.example).
+
+- Use `dir(.Auto)`, `.Ltr` or `.Rtl`. The mandatory bdo direction remains
+  ltr or rtl. A second direction on bdo is a duplicate.
+- `tabindex(-1)` preserves the sign. Use zero for ordinary keyboard order.
+  `inert(true)` and `autofocus(true)` emit bare names. False omits them.
+  `hidden_until_found()` supplies the searchable hidden state.
+- `draggable`, `spellcheck` and `translate` preserve both booleans. Translate
+  writes yes or no. `contenteditable` takes True, False or PlaintextOnly.
+- Choose keyword variants for `inputmode`, `enterkeyhint`, `autocapitalize`
+  and `popover`. See [the declarations](../globals.blood) for spellings.
+- `slot` takes text. `accesskey(["a", "é"])` requires distinct single
+  Unicode scalars and excludes ASCII whitespace and nulls.
+
+## Application data
+
+Use `html_dsl.Attrs.new().data("product-id", "42")` for data-product-id.
+Supply the suffix only, starting with a lowercase ASCII letter, then lowercase
+letters or digits with single, internal hyphen separators. The hx- prefix
+is reserved. Duplicate names across data and extension calls fail. Run
+`sh tests/attributes-consumer.sh data-attributes` for the [example](../examples/data-attributes.blood.example).
+See [composition](composition.md) for conditional groups and optional text.

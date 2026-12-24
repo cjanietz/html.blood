@@ -1,0 +1,311 @@
+namespace client
+
+priv fn verify(key: str, expected: str, body: (mut html_dsl.Builder) -> ()) {
+    assert key.len() > 0
+    let result = html_dsl.fragment(body)
+    assert result is .Ok(v) && v.read() == expected
+}
+
+test "attributes forms" {
+    let base = html_dsl.Attrs.new().classes(["card", "large"]).optional_title(.None)
+    let extra = html_dsl.Attrs.id("offer").classes_if(true, ["hot"])
+    let sample = html_dsl.fragment { h => card(mut h, base, extra); h.br(base); h.hr(extra) }
+    assert sample is .Ok(v) && v.read() == "<article id=\"offer\" class=\"card large hot\"><p>Body</p></article><br class=\"card large\"><hr id=\"offer\" class=\"hot\">"
+    let invalid = html_dsl.Attrs.id("").merge(base)
+    assert html_dsl.fragment { h => h.input("id", .Text, .{ attrs: invalid.clone() }) } is .Err(.DuplicateAttribute)
+    verify("html/data-*", "<article data-a2-3=\"A&amp;B\"></article>") { h => h.article(html_dsl.Attrs.new().data("a2-3", "A&B")) { _ => } }
+    verify("html/title", "<button title=\"Hi\">Join</button>") { h => h.button("Join", .{ attrs: html_dsl.Attrs.new().title("Hi") }) }
+    verify("html/dir", "<div dir=\"ltr\"></div>") { h => h.div(html_dsl.Attrs.new().dir(.Ltr)) { _ => } }
+    verify("html/dir", "<div dir=\"rtl\"></div>") { h => h.div(html_dsl.Attrs.new().dir(.Rtl)) { _ => } }
+    verify("html/dir", "<div dir=\"auto\"></div>") { h => h.div(html_dsl.Attrs.new().dir(.Auto)) { _ => } }
+    verify("html/contenteditable", "<div contenteditable=\"true\"></div>") { h => h.div(html_dsl.Attrs.new().contenteditable(.True)) { _ => } }
+    verify("html/contenteditable", "<div contenteditable=\"false\"></div>") { h => h.div(html_dsl.Attrs.new().contenteditable(.False)) { _ => } }
+    verify("html/contenteditable", "<div contenteditable=\"plaintext-only\"></div>") { h => h.div(html_dsl.Attrs.new().contenteditable(.PlaintextOnly)) { _ => } }
+    verify("html/inputmode", "<div inputmode=\"none\"></div>") { h => h.div(html_dsl.Attrs.new().inputmode(.None)) { _ => } }
+    verify("html/inputmode", "<div inputmode=\"text\"></div>") { h => h.div(html_dsl.Attrs.new().inputmode(.Text)) { _ => } }
+    verify("html/inputmode", "<div inputmode=\"decimal\"></div>") { h => h.div(html_dsl.Attrs.new().inputmode(.Decimal)) { _ => } }
+    verify("html/inputmode", "<div inputmode=\"numeric\"></div>") { h => h.div(html_dsl.Attrs.new().inputmode(.Numeric)) { _ => } }
+    verify("html/inputmode", "<div inputmode=\"tel\"></div>") { h => h.div(html_dsl.Attrs.new().inputmode(.Tel)) { _ => } }
+    verify("html/inputmode", "<div inputmode=\"search\"></div>") { h => h.div(html_dsl.Attrs.new().inputmode(.Search)) { _ => } }
+    verify("html/inputmode", "<div inputmode=\"email\"></div>") { h => h.div(html_dsl.Attrs.new().inputmode(.Email)) { _ => } }
+    verify("html/inputmode", "<div inputmode=\"url\"></div>") { h => h.div(html_dsl.Attrs.new().inputmode(.Url)) { _ => } }
+    verify("html/autocapitalize", "<div autocapitalize=\"off\"></div>") { h => h.div(html_dsl.Attrs.new().autocapitalize(.Off)) { _ => } }
+    verify("html/autocapitalize", "<div autocapitalize=\"none\"></div>") { h => h.div(html_dsl.Attrs.new().autocapitalize(.None)) { _ => } }
+    verify("html/autocapitalize", "<div autocapitalize=\"on\"></div>") { h => h.div(html_dsl.Attrs.new().autocapitalize(.On)) { _ => } }
+    verify("html/autocapitalize", "<div autocapitalize=\"sentences\"></div>") { h => h.div(html_dsl.Attrs.new().autocapitalize(.Sentences)) { _ => } }
+    verify("html/autocapitalize", "<div autocapitalize=\"words\"></div>") { h => h.div(html_dsl.Attrs.new().autocapitalize(.Words)) { _ => } }
+    verify("html/autocapitalize", "<div autocapitalize=\"characters\"></div>") { h => h.div(html_dsl.Attrs.new().autocapitalize(.Characters)) { _ => } }
+    verify("html/enterkeyhint", "<div enterkeyhint=\"enter\"></div>") { h => h.div(html_dsl.Attrs.new().enterkeyhint(.Enter)) { _ => } }
+    verify("html/enterkeyhint", "<div enterkeyhint=\"done\"></div>") { h => h.div(html_dsl.Attrs.new().enterkeyhint(.Done)) { _ => } }
+    verify("html/enterkeyhint", "<div enterkeyhint=\"go\"></div>") { h => h.div(html_dsl.Attrs.new().enterkeyhint(.Go)) { _ => } }
+    verify("html/enterkeyhint", "<div enterkeyhint=\"next\"></div>") { h => h.div(html_dsl.Attrs.new().enterkeyhint(.Next)) { _ => } }
+    verify("html/enterkeyhint", "<div enterkeyhint=\"previous\"></div>") { h => h.div(html_dsl.Attrs.new().enterkeyhint(.Previous)) { _ => } }
+    verify("html/enterkeyhint", "<div enterkeyhint=\"search\"></div>") { h => h.div(html_dsl.Attrs.new().enterkeyhint(.Search)) { _ => } }
+    verify("html/enterkeyhint", "<div enterkeyhint=\"send\"></div>") { h => h.div(html_dsl.Attrs.new().enterkeyhint(.Send)) { _ => } }
+    verify("html/popover", "<div popover=\"auto\"></div>") { h => h.div(html_dsl.Attrs.new().popover(.Auto)) { _ => } }
+    verify("html/popover", "<div popover=\"manual\"></div>") { h => h.div(html_dsl.Attrs.new().popover(.Manual)) { _ => } }
+    verify("html/popover", "<div popover=\"hint\"></div>") { h => h.div(html_dsl.Attrs.new().popover(.Hint)) { _ => } }
+    verify("html/draggable html/spellcheck html/translate", "<div draggable=\"true\" spellcheck=\"true\" translate=\"yes\"></div>") { h => h.div(html_dsl.Attrs.new().draggable(true).spellcheck(true).translate(true)) { _ => } }
+    verify("html/draggable html/spellcheck html/translate", "<div draggable=\"false\" spellcheck=\"false\" translate=\"no\"></div>") { h => h.div(html_dsl.Attrs.new().draggable(false).spellcheck(false).translate(false)) { _ => } }
+    verify("html/id html/class html/title html/lang html/hidden html/role", "<p id=\"a\" class=\"b\" title=\"\" lang=\"en\" hidden role=\"note\">x</p>") { h => h.p("x", html_dsl.Attrs.id("a").add_class("b").title("").lang("en").hidden(true).role("note")) }
+    verify("html/inert html/autofocus html/tabindex html/slot html/accesskey", "<div inert autofocus tabindex=\"-1\" slot=\"A&amp;B\" accesskey=\"q é\"></div>") { h => h.div(html_dsl.Attrs.new().inert(true).autofocus(true).tabindex(-1).slot("A&B").accesskey(["q", "é"])) { _ => } }
+    verify("html/hidden", "<p hidden=\"until-found\">x</p>") { h => h.p("x", html_dsl.Attrs.new().hidden_until_found()) }
+    verify("html/role", "<div role=\"status\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Status)) { _ => } }
+    verify("bdo/dir", "<bdo dir=\"rtl\">x</bdo><bdo dir=\"ltr\"></bdo>") { h => h.bdo(.Rtl, "x"); h.bdo_block(.Ltr) { _ => } }
+    verify("aria/aria-activedescendant", "<div role=\"group\" aria-activedescendant=\"item\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_activedescendant("item")) { _ => } }
+    verify("aria/aria-atomic", "<div role=\"group\" aria-atomic=\"true\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_atomic(true)) { _ => } }
+    verify("aria/aria-atomic", "<div role=\"group\" aria-atomic=\"false\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_atomic(false)) { _ => } }
+    verify("aria/aria-autocomplete", "<div role=\"textbox\" aria-autocomplete=\"none\"></div>") { h => h.div(html_dsl.Attrs.new().role("textbox").aria_autocomplete(.None)) { _ => } }
+    verify("aria/aria-autocomplete", "<div role=\"textbox\" aria-autocomplete=\"inline\"></div>") { h => h.div(html_dsl.Attrs.new().role("textbox").aria_autocomplete(.Inline)) { _ => } }
+    verify("aria/aria-autocomplete", "<div role=\"textbox\" aria-autocomplete=\"list\"></div>") { h => h.div(html_dsl.Attrs.new().role("textbox").aria_autocomplete(.List)) { _ => } }
+    verify("aria/aria-autocomplete", "<div role=\"textbox\" aria-autocomplete=\"both\"></div>") { h => h.div(html_dsl.Attrs.new().role("textbox").aria_autocomplete(.Both)) { _ => } }
+    verify("aria/aria-busy", "<div role=\"group\" aria-busy=\"true\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_busy(true)) { _ => } }
+    verify("aria/aria-busy", "<div role=\"group\" aria-busy=\"false\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_busy(false)) { _ => } }
+    verify("aria/aria-checked", "<div role=\"checkbox\" aria-checked=\"true\"></div>") { h => h.div(html_dsl.Attrs.new().role("checkbox").aria_checked(.True)) { _ => } }
+    verify("aria/aria-checked", "<div role=\"checkbox\" aria-checked=\"false\"></div>") { h => h.div(html_dsl.Attrs.new().role("checkbox").aria_checked(.False)) { _ => } }
+    verify("aria/aria-checked", "<div role=\"checkbox\" aria-checked=\"mixed\"></div>") { h => h.div(html_dsl.Attrs.new().role("checkbox").aria_checked(.Mixed)) { _ => } }
+    verify("aria/aria-checked", "<div role=\"checkbox\" aria-checked=\"undefined\"></div>") { h => h.div(html_dsl.Attrs.new().role("checkbox").aria_checked(.Undefined)) { _ => } }
+    verify("aria/aria-colcount", "<div role=\"grid\" aria-colcount=\"1\"></div>") { h => h.div(html_dsl.Attrs.new().role("grid").aria_colcount(1)) { _ => } }
+    verify("aria/aria-colindex", "<div role=\"cell\" aria-colindex=\"1\"></div>") { h => h.div(html_dsl.Attrs.new().role("cell").aria_colindex(1)) { _ => } }
+    verify("aria/aria-colspan", "<div role=\"cell\" aria-colspan=\"1\"></div>") { h => h.div(html_dsl.Attrs.new().role("cell").aria_colspan(1)) { _ => } }
+    verify("aria/aria-controls", "<div role=\"group\" aria-controls=\"a b\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_controls(["a", "b"])) { _ => } }
+    verify("aria/aria-current", "<div role=\"group\" aria-current=\"page\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_current(.Page)) { _ => } }
+    verify("aria/aria-current", "<div role=\"group\" aria-current=\"step\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_current(.Step)) { _ => } }
+    verify("aria/aria-current", "<div role=\"group\" aria-current=\"location\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_current(.Location)) { _ => } }
+    verify("aria/aria-current", "<div role=\"group\" aria-current=\"date\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_current(.Date)) { _ => } }
+    verify("aria/aria-current", "<div role=\"group\" aria-current=\"time\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_current(.Time)) { _ => } }
+    verify("aria/aria-current", "<div role=\"group\" aria-current=\"true\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_current(.True)) { _ => } }
+    verify("aria/aria-current", "<div role=\"group\" aria-current=\"false\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_current(.False)) { _ => } }
+    verify("aria/aria-describedby", "<div role=\"group\" aria-describedby=\"a b\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_describedby(["a", "b"])) { _ => } }
+    verify("aria/aria-description", "<div role=\"group\" aria-description=\"A&amp;B\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_description("A&B")) { _ => } }
+    verify("aria/aria-details", "<div role=\"group\" aria-details=\"item\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_details("item")) { _ => } }
+    verify("aria/aria-disabled", "<div role=\"group\" aria-disabled=\"true\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_disabled(true)) { _ => } }
+    verify("aria/aria-disabled", "<div role=\"group\" aria-disabled=\"false\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_disabled(false)) { _ => } }
+    verify("aria/aria-errormessage", "<div role=\"group\" aria-errormessage=\"item\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_errormessage("item")) { _ => } }
+    verify("aria/aria-expanded", "<div role=\"button\" aria-expanded=\"true\"></div>") { h => h.div(html_dsl.Attrs.new().role("button").aria_expanded(true)) { _ => } }
+    verify("aria/aria-expanded", "<div role=\"button\" aria-expanded=\"false\"></div>") { h => h.div(html_dsl.Attrs.new().role("button").aria_expanded(false)) { _ => } }
+    verify("aria/aria-expanded", "<div role=\"button\" aria-expanded=\"undefined\"></div>") { h => h.div(html_dsl.Attrs.new().role("button").aria_expanded_undefined()) { _ => } }
+    verify("aria/aria-flowto", "<div role=\"group\" aria-flowto=\"a b\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_flowto(["a", "b"])) { _ => } }
+    verify("aria/aria-haspopup", "<div role=\"group\" aria-haspopup=\"false\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_haspopup(.False)) { _ => } }
+    verify("aria/aria-haspopup", "<div role=\"group\" aria-haspopup=\"true\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_haspopup(.True)) { _ => } }
+    verify("aria/aria-haspopup", "<div role=\"group\" aria-haspopup=\"menu\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_haspopup(.Menu)) { _ => } }
+    verify("aria/aria-haspopup", "<div role=\"group\" aria-haspopup=\"listbox\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_haspopup(.Listbox)) { _ => } }
+    verify("aria/aria-haspopup", "<div role=\"group\" aria-haspopup=\"tree\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_haspopup(.Tree)) { _ => } }
+    verify("aria/aria-haspopup", "<div role=\"group\" aria-haspopup=\"grid\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_haspopup(.Grid)) { _ => } }
+    verify("aria/aria-haspopup", "<div role=\"group\" aria-haspopup=\"dialog\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_haspopup(.Dialog)) { _ => } }
+    verify("aria/aria-hidden", "<div role=\"group\" aria-hidden=\"true\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_hidden(true)) { _ => } }
+    verify("aria/aria-hidden", "<div role=\"group\" aria-hidden=\"false\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_hidden(false)) { _ => } }
+    verify("aria/aria-hidden", "<div role=\"group\" aria-hidden=\"undefined\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_hidden_undefined()) { _ => } }
+    verify("aria/aria-invalid", "<div role=\"group\" aria-invalid=\"true\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_invalid(.True)) { _ => } }
+    verify("aria/aria-invalid", "<div role=\"group\" aria-invalid=\"false\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_invalid(.False)) { _ => } }
+    verify("aria/aria-invalid", "<div role=\"group\" aria-invalid=\"grammar\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_invalid(.Grammar)) { _ => } }
+    verify("aria/aria-invalid", "<div role=\"group\" aria-invalid=\"spelling\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_invalid(.Spelling)) { _ => } }
+    verify("aria/aria-keyshortcuts", "<div role=\"group\" aria-keyshortcuts=\"Control+K\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_keyshortcuts("Control+K")) { _ => } }
+    verify("aria/aria-label", "<div role=\"group\" aria-label=\"A&amp;B\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_label("A&B")) { _ => } }
+    verify("aria/aria-labelledby", "<div role=\"group\" aria-labelledby=\"a b\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_labelledby(["a", "b"])) { _ => } }
+    verify("aria/aria-level", "<div role=\"heading\" aria-level=\"1\"></div>") { h => h.div(html_dsl.Attrs.new().role("heading").aria_level(1)) { _ => } }
+    verify("aria/aria-live", "<div role=\"group\" aria-live=\"off\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_live(.Off)) { _ => } }
+    verify("aria/aria-live", "<div role=\"group\" aria-live=\"polite\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_live(.Polite)) { _ => } }
+    verify("aria/aria-live", "<div role=\"group\" aria-live=\"assertive\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_live(.Assertive)) { _ => } }
+    verify("aria/aria-modal", "<div role=\"dialog\" aria-modal=\"true\"></div>") { h => h.div(html_dsl.Attrs.new().role("dialog").aria_modal(true)) { _ => } }
+    verify("aria/aria-modal", "<div role=\"dialog\" aria-modal=\"false\"></div>") { h => h.div(html_dsl.Attrs.new().role("dialog").aria_modal(false)) { _ => } }
+    verify("aria/aria-multiline", "<div role=\"textbox\" aria-multiline=\"true\"></div>") { h => h.div(html_dsl.Attrs.new().role("textbox").aria_multiline(true)) { _ => } }
+    verify("aria/aria-multiline", "<div role=\"textbox\" aria-multiline=\"false\"></div>") { h => h.div(html_dsl.Attrs.new().role("textbox").aria_multiline(false)) { _ => } }
+    verify("aria/aria-multiselectable", "<div role=\"listbox\" aria-multiselectable=\"true\"></div>") { h => h.div(html_dsl.Attrs.new().role("listbox").aria_multiselectable(true)) { _ => } }
+    verify("aria/aria-multiselectable", "<div role=\"listbox\" aria-multiselectable=\"false\"></div>") { h => h.div(html_dsl.Attrs.new().role("listbox").aria_multiselectable(false)) { _ => } }
+    verify("aria/aria-orientation", "<div role=\"slider\" aria-orientation=\"horizontal\"></div>") { h => h.div(html_dsl.Attrs.new().role("slider").aria_orientation(.Horizontal)) { _ => } }
+    verify("aria/aria-orientation", "<div role=\"slider\" aria-orientation=\"vertical\"></div>") { h => h.div(html_dsl.Attrs.new().role("slider").aria_orientation(.Vertical)) { _ => } }
+    verify("aria/aria-orientation", "<div role=\"slider\" aria-orientation=\"undefined\"></div>") { h => h.div(html_dsl.Attrs.new().role("slider").aria_orientation(.Undefined)) { _ => } }
+    verify("aria/aria-owns", "<div role=\"group\" aria-owns=\"a b\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_owns(["a", "b"])) { _ => } }
+    verify("aria/aria-placeholder", "<div role=\"textbox\" aria-placeholder=\"A&amp;B\"></div>") { h => h.div(html_dsl.Attrs.new().role("textbox").aria_placeholder("A&B")) { _ => } }
+    verify("aria/aria-posinset", "<div role=\"listitem\" aria-posinset=\"1\"></div>") { h => h.div(html_dsl.Attrs.new().role("listitem").aria_posinset(1)) { _ => } }
+    verify("aria/aria-pressed", "<div role=\"button\" aria-pressed=\"true\"></div>") { h => h.div(html_dsl.Attrs.new().role("button").aria_pressed(.True)) { _ => } }
+    verify("aria/aria-pressed", "<div role=\"button\" aria-pressed=\"false\"></div>") { h => h.div(html_dsl.Attrs.new().role("button").aria_pressed(.False)) { _ => } }
+    verify("aria/aria-pressed", "<div role=\"button\" aria-pressed=\"mixed\"></div>") { h => h.div(html_dsl.Attrs.new().role("button").aria_pressed(.Mixed)) { _ => } }
+    verify("aria/aria-pressed", "<div role=\"button\" aria-pressed=\"undefined\"></div>") { h => h.div(html_dsl.Attrs.new().role("button").aria_pressed(.Undefined)) { _ => } }
+    verify("aria/aria-readonly", "<div role=\"textbox\" aria-readonly=\"true\"></div>") { h => h.div(html_dsl.Attrs.new().role("textbox").aria_readonly(true)) { _ => } }
+    verify("aria/aria-readonly", "<div role=\"textbox\" aria-readonly=\"false\"></div>") { h => h.div(html_dsl.Attrs.new().role("textbox").aria_readonly(false)) { _ => } }
+    verify("aria/aria-relevant", "<div role=\"group\" aria-relevant=\"additions removals text\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_relevant([.Additions, .Removals, .Text])) { _ => } }
+    verify("aria/aria-relevant", "<div role=\"group\" aria-relevant=\"all\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_relevant([.All])) { _ => } }
+    verify("aria/aria-required", "<div role=\"textbox\" aria-required=\"true\"></div>") { h => h.div(html_dsl.Attrs.new().role("textbox").aria_required(true)) { _ => } }
+    verify("aria/aria-required", "<div role=\"textbox\" aria-required=\"false\"></div>") { h => h.div(html_dsl.Attrs.new().role("textbox").aria_required(false)) { _ => } }
+    verify("aria/aria-roledescription", "<div role=\"group\" aria-roledescription=\"A&amp;B\"></div>") { h => h.div(html_dsl.Attrs.new().role("group").aria_roledescription("A&B")) { _ => } }
+    verify("aria/aria-rowcount", "<div role=\"grid\" aria-rowcount=\"1\"></div>") { h => h.div(html_dsl.Attrs.new().role("grid").aria_rowcount(1)) { _ => } }
+    verify("aria/aria-rowindex", "<div role=\"cell\" aria-rowindex=\"1\"></div>") { h => h.div(html_dsl.Attrs.new().role("cell").aria_rowindex(1)) { _ => } }
+    verify("aria/aria-rowspan", "<div role=\"cell\" aria-rowspan=\"1\"></div>") { h => h.div(html_dsl.Attrs.new().role("cell").aria_rowspan(1)) { _ => } }
+    verify("aria/aria-selected", "<div role=\"option\" aria-selected=\"true\"></div>") { h => h.div(html_dsl.Attrs.new().role("option").aria_selected(true)) { _ => } }
+    verify("aria/aria-selected", "<div role=\"option\" aria-selected=\"false\"></div>") { h => h.div(html_dsl.Attrs.new().role("option").aria_selected(false)) { _ => } }
+    verify("aria/aria-selected", "<div role=\"option\" aria-selected=\"undefined\"></div>") { h => h.div(html_dsl.Attrs.new().role("option").aria_selected_undefined()) { _ => } }
+    verify("aria/aria-setsize", "<div role=\"listitem\" aria-setsize=\"1\"></div>") { h => h.div(html_dsl.Attrs.new().role("listitem").aria_setsize(1)) { _ => } }
+    verify("aria/aria-sort", "<div role=\"columnheader\" aria-sort=\"none\"></div>") { h => h.div(html_dsl.Attrs.new().role("columnheader").aria_sort(.None)) { _ => } }
+    verify("aria/aria-sort", "<div role=\"columnheader\" aria-sort=\"ascending\"></div>") { h => h.div(html_dsl.Attrs.new().role("columnheader").aria_sort(.Ascending)) { _ => } }
+    verify("aria/aria-sort", "<div role=\"columnheader\" aria-sort=\"descending\"></div>") { h => h.div(html_dsl.Attrs.new().role("columnheader").aria_sort(.Descending)) { _ => } }
+    verify("aria/aria-sort", "<div role=\"columnheader\" aria-sort=\"other\"></div>") { h => h.div(html_dsl.Attrs.new().role("columnheader").aria_sort(.Other)) { _ => } }
+    verify("aria/aria-valuemax", "<div role=\"slider\" aria-valuemax=\"2.5\"></div>") { h => h.div(html_dsl.Attrs.new().role("slider").aria_valuemax(2.5)) { _ => } }
+    verify("aria/aria-valuemin", "<div role=\"slider\" aria-valuemin=\"2.5\"></div>") { h => h.div(html_dsl.Attrs.new().role("slider").aria_valuemin(2.5)) { _ => } }
+    verify("aria/aria-valuenow", "<div role=\"slider\" aria-valuenow=\"2.5\"></div>") { h => h.div(html_dsl.Attrs.new().role("slider").aria_valuenow(2.5)) { _ => } }
+    verify("aria/aria-valuetext", "<div role=\"slider\" aria-valuetext=\"A&amp;B\"></div>") { h => h.div(html_dsl.Attrs.new().role("slider").aria_valuetext("A&B")) { _ => } }
+    verify("role/alert", "<div role=\"alert\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Alert)) { _ => } }
+    verify("role/alertdialog", "<div role=\"alertdialog\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Alertdialog)) { _ => } }
+    verify("role/application", "<div role=\"application\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Application)) { _ => } }
+    verify("role/article", "<div role=\"article\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Article)) { _ => } }
+    verify("role/banner", "<div role=\"banner\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Banner)) { _ => } }
+    verify("role/blockquote", "<div role=\"blockquote\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Blockquote)) { _ => } }
+    verify("role/button", "<div role=\"button\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Button)) { _ => } }
+    verify("role/caption", "<div role=\"caption\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Caption)) { _ => } }
+    verify("role/cell", "<div role=\"cell\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Cell)) { _ => } }
+    verify("role/checkbox", "<div role=\"checkbox\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Checkbox)) { _ => } }
+    verify("role/code", "<div role=\"code\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Code)) { _ => } }
+    verify("role/columnheader", "<div role=\"columnheader\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Columnheader)) { _ => } }
+    verify("role/combobox", "<div role=\"combobox\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Combobox)) { _ => } }
+    verify("role/complementary", "<div role=\"complementary\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Complementary)) { _ => } }
+    verify("role/contentinfo", "<div role=\"contentinfo\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Contentinfo)) { _ => } }
+    verify("role/definition", "<div role=\"definition\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Definition)) { _ => } }
+    verify("role/deletion", "<div role=\"deletion\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Deletion)) { _ => } }
+    verify("role/dialog", "<div role=\"dialog\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Dialog)) { _ => } }
+    verify("role/document", "<div role=\"document\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Document)) { _ => } }
+    verify("role/emphasis", "<div role=\"emphasis\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Emphasis)) { _ => } }
+    verify("role/feed", "<div role=\"feed\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Feed)) { _ => } }
+    verify("role/figure", "<div role=\"figure\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Figure)) { _ => } }
+    verify("role/form", "<div role=\"form\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Form)) { _ => } }
+    verify("role/generic", "<div role=\"generic\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Generic)) { _ => } }
+    verify("role/grid", "<div role=\"grid\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Grid)) { _ => } }
+    verify("role/gridcell", "<div role=\"gridcell\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Gridcell)) { _ => } }
+    verify("role/group", "<div role=\"group\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Group)) { _ => } }
+    verify("role/heading", "<div role=\"heading\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Heading)) { _ => } }
+    verify("role/img", "<div role=\"img\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Img)) { _ => } }
+    verify("role/insertion", "<div role=\"insertion\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Insertion)) { _ => } }
+    verify("role/link", "<div role=\"link\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Link)) { _ => } }
+    verify("role/list", "<div role=\"list\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.List)) { _ => } }
+    verify("role/listbox", "<div role=\"listbox\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Listbox)) { _ => } }
+    verify("role/listitem", "<div role=\"listitem\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Listitem)) { _ => } }
+    verify("role/log", "<div role=\"log\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Log)) { _ => } }
+    verify("role/main", "<div role=\"main\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Main)) { _ => } }
+    verify("role/marquee", "<div role=\"marquee\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Marquee)) { _ => } }
+    verify("role/math", "<div role=\"math\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Math)) { _ => } }
+    verify("role/menu", "<div role=\"menu\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Menu)) { _ => } }
+    verify("role/menubar", "<div role=\"menubar\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Menubar)) { _ => } }
+    verify("role/menuitem", "<div role=\"menuitem\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Menuitem)) { _ => } }
+    verify("role/menuitemcheckbox", "<div role=\"menuitemcheckbox\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Menuitemcheckbox)) { _ => } }
+    verify("role/menuitemradio", "<div role=\"menuitemradio\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Menuitemradio)) { _ => } }
+    verify("role/meter", "<div role=\"meter\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Meter)) { _ => } }
+    verify("role/navigation", "<div role=\"navigation\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Navigation)) { _ => } }
+    verify("role/none", "<div role=\"none\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.None)) { _ => } }
+    verify("role/note", "<div role=\"note\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Note)) { _ => } }
+    verify("role/option", "<div role=\"option\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Option)) { _ => } }
+    verify("role/paragraph", "<div role=\"paragraph\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Paragraph)) { _ => } }
+    verify("role/presentation", "<div role=\"presentation\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Presentation)) { _ => } }
+    verify("role/progressbar", "<div role=\"progressbar\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Progressbar)) { _ => } }
+    verify("role/radio", "<div role=\"radio\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Radio)) { _ => } }
+    verify("role/radiogroup", "<div role=\"radiogroup\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Radiogroup)) { _ => } }
+    verify("role/region", "<div role=\"region\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Region)) { _ => } }
+    verify("role/row", "<div role=\"row\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Row)) { _ => } }
+    verify("role/rowgroup", "<div role=\"rowgroup\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Rowgroup)) { _ => } }
+    verify("role/rowheader", "<div role=\"rowheader\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Rowheader)) { _ => } }
+    verify("role/scrollbar", "<div role=\"scrollbar\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Scrollbar)) { _ => } }
+    verify("role/search", "<div role=\"search\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Search)) { _ => } }
+    verify("role/searchbox", "<div role=\"searchbox\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Searchbox)) { _ => } }
+    verify("role/separator", "<div role=\"separator\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Separator)) { _ => } }
+    verify("role/slider", "<div role=\"slider\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Slider)) { _ => } }
+    verify("role/spinbutton", "<div role=\"spinbutton\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Spinbutton)) { _ => } }
+    verify("role/status", "<div role=\"status\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Status)) { _ => } }
+    verify("role/strong", "<div role=\"strong\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Strong)) { _ => } }
+    verify("role/subscript", "<div role=\"subscript\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Subscript)) { _ => } }
+    verify("role/superscript", "<div role=\"superscript\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Superscript)) { _ => } }
+    verify("role/switch", "<div role=\"switch\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Switch)) { _ => } }
+    verify("role/tab", "<div role=\"tab\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Tab)) { _ => } }
+    verify("role/table", "<div role=\"table\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Table)) { _ => } }
+    verify("role/tablist", "<div role=\"tablist\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Tablist)) { _ => } }
+    verify("role/tabpanel", "<div role=\"tabpanel\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Tabpanel)) { _ => } }
+    verify("role/term", "<div role=\"term\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Term)) { _ => } }
+    verify("role/textbox", "<div role=\"textbox\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Textbox)) { _ => } }
+    verify("role/time", "<div role=\"time\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Time)) { _ => } }
+    verify("role/timer", "<div role=\"timer\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Timer)) { _ => } }
+    verify("role/toolbar", "<div role=\"toolbar\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Toolbar)) { _ => } }
+    verify("role/tooltip", "<div role=\"tooltip\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Tooltip)) { _ => } }
+    verify("role/tree", "<div role=\"tree\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Tree)) { _ => } }
+    verify("role/treegrid", "<div role=\"treegrid\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Treegrid)) { _ => } }
+    verify("role/treeitem", "<div role=\"treeitem\"></div>") { h => h.div(html_dsl.Attrs.new().with_role(.Treeitem)) { _ => } }
+    verify("a/href a/target a/rel a/download a/hreflang a/referrerpolicy", "<a href=\"/report?a=1&amp;b=2\" target=\"_blank\" rel=\"noopener noreferrer\" download=\"A&amp;B\" hreflang=\"en\" referrerpolicy=\"no-referrer\">Go</a>") { h => h.link(.{ href: "/report?a=1&b=2", target: .Some(.Blank), rel: .Some(["noopener", "noreferrer"]), download: .Some(.File("A&B")), hreflang: .Some("en"), referrerpolicy: .Some(.NoReferrer) }, "Go") }
+    verify("a/download", "<a href=\"/\" download></a>") { h => h.link(.{ href: "/", download: .Some(.Bare) }, "") }
+    verify("a/href a/target a/rel a/download a/hreflang a/referrerpolicy", "<a href=\"/report?a=1&amp;b=2\" target=\"_blank\" rel=\"noopener noreferrer\" download=\"A&amp;B\" hreflang=\"en\" referrerpolicy=\"no-referrer\">Go</a>") { h => h.link_block(.{ href: "/report?a=1&b=2", target: .Some(.Blank), rel: .Some(["noopener", "noreferrer"]), download: .Some(.File("A&B")), hreflang: .Some("en"), referrerpolicy: .Some(.NoReferrer) }) { h => h.text("Go") } }
+    verify("a/download", "<a href=\"/\" download></a>") { h => h.link_block(.{ href: "/", download: .Some(.Bare) }) { _ => } }
+    verify("a/target", "<a href=\"/\" target=\"_self\"></a>") { h => h.link(.{ href: "/", target: .Some(.Current) }, "") }
+    verify("a/target", "<a href=\"/\" target=\"_parent\"></a>") { h => h.link(.{ href: "/", target: .Some(.Parent) }, "") }
+    verify("a/target", "<a href=\"/\" target=\"_top\"></a>") { h => h.link(.{ href: "/", target: .Some(.Top) }, "") }
+    verify("link/rel link/href link/media link/type link/crossorigin link/integrity link/referrerpolicy", "<link rel=\"stylesheet\" href=\"/css\" media=\"print\" type=\"text/css\" crossorigin=\"anonymous\" integrity=\"A&amp;B\" referrerpolicy=\"same-origin\">") { h => h.link_resource(.{ rel: "stylesheet", href: "/css", media: .Some("print"), type: .Some("text/css"), crossorigin: .Some(.Anonymous), integrity: .Some("A&B"), referrerpolicy: .Some(.SameOrigin) }) }
+    verify("link/crossorigin", "<link rel=\"icon\" href=\"/\" crossorigin=\"use-credentials\">") { h => h.link_resource(.{ rel: "icon", href: "/", crossorigin: .Some(.UseCredentials) }) }
+    verify("img/src img/alt img/width img/height img/loading img/decoding img/fetchpriority", "<img src=\"/line\" alt=\"\" width=\"0\" height=\"2\" loading=\"lazy\" decoding=\"async\" fetchpriority=\"low\">") { h => h.image(.{ src: "/line", alt: "", width: .Some(0), height: .Some(2), loading: .Some(.Lazy), decoding: .Some(.Async), fetchpriority: .Some(.Low) }) }
+    verify("img/loading img/decoding img/fetchpriority", "<img src=\"/\" alt=\"X\" loading=\"eager\" decoding=\"sync\" fetchpriority=\"high\">") { h => h.image(.{ src: "/", alt: "X", loading: .Some(.Eager), decoding: .Some(.Sync), fetchpriority: .Some(.High) }) }
+    verify("img/decoding img/fetchpriority", "<img src=\"/\" alt=\"X\" decoding=\"auto\" fetchpriority=\"auto\">") { h => h.image(.{ src: "/", alt: "X", decoding: .Some(.Auto), fetchpriority: .Some(.Auto) }) }
+    verify("audio/src audio/controls audio/preload audio/muted audio/loop audio/autoplay", "<audio src=\"/\" controls preload=\"auto\" muted loop autoplay></audio>") { h => h.audio(.{ src: .Some("/"), controls: true, preload: .Some(.Auto), muted: true, r#loop: true, autoplay: true }) { _ => } }
+    verify("video/src video/poster video/controls video/preload video/muted video/loop video/autoplay video/width video/height video/playsinline", "<video src=\"/\" poster=\"/p\" controls preload=\"none\" muted loop autoplay width=\"0\" height=\"5\" playsinline></video>") { h => h.video(.{ src: .Some("/"), poster: .Some("/p"), controls: true, preload: .Some(.None), muted: true, r#loop: true, autoplay: true, width: .Some(0), height: .Some(5), playsinline: true }) { _ => } }
+    verify("video/preload", "<video preload=\"metadata\" muted playsinline></video>") { h => h.video(.{ preload: .Some(.Metadata), muted: true, r#loop: false, autoplay: false, playsinline: true }) { _ => } }
+    verify("link/referrerpolicy", "<link rel=\"icon\" href=\"/\" referrerpolicy=\"no-referrer\">") { h => h.link_resource(.{ rel: "icon", href: "/", referrerpolicy: .Some(.NoReferrer) }) }
+    verify("link/referrerpolicy", "<link rel=\"icon\" href=\"/\" referrerpolicy=\"no-referrer-when-downgrade\">") { h => h.link_resource(.{ rel: "icon", href: "/", referrerpolicy: .Some(.NoReferrerWhenDowngrade) }) }
+    verify("link/referrerpolicy", "<link rel=\"icon\" href=\"/\" referrerpolicy=\"origin\">") { h => h.link_resource(.{ rel: "icon", href: "/", referrerpolicy: .Some(.Origin) }) }
+    verify("link/referrerpolicy", "<link rel=\"icon\" href=\"/\" referrerpolicy=\"origin-when-cross-origin\">") { h => h.link_resource(.{ rel: "icon", href: "/", referrerpolicy: .Some(.OriginWhenCrossOrigin) }) }
+    verify("link/referrerpolicy", "<link rel=\"icon\" href=\"/\" referrerpolicy=\"same-origin\">") { h => h.link_resource(.{ rel: "icon", href: "/", referrerpolicy: .Some(.SameOrigin) }) }
+    verify("link/referrerpolicy", "<link rel=\"icon\" href=\"/\" referrerpolicy=\"strict-origin\">") { h => h.link_resource(.{ rel: "icon", href: "/", referrerpolicy: .Some(.StrictOrigin) }) }
+    verify("link/referrerpolicy", "<link rel=\"icon\" href=\"/\" referrerpolicy=\"strict-origin-when-cross-origin\">") { h => h.link_resource(.{ rel: "icon", href: "/", referrerpolicy: .Some(.StrictOriginWhenCrossOrigin) }) }
+    verify("link/referrerpolicy", "<link rel=\"icon\" href=\"/\" referrerpolicy=\"unsafe-url\">") { h => h.link_resource(.{ rel: "icon", href: "/", referrerpolicy: .Some(.UnsafeUrl) }) }
+    verify("ol/start ol/reversed ol/type li/value", "<ol start=\"-2\" reversed type=\"I\"><li value=\"0\">End</li></ol>") { h => h.ol_with(.{ start: .Some(-2), reversed: true, numbering: .Some(.UpperRoman) }) { h => h.li_text_with("End", .{ value: .Some(0) }) } }
+    verify("li/value", "<li value=\"-1\">&amp;</li>") { h => h.li_with(.{ value: .Some(-1) }) { h => h.text("&") } }
+    verify("th/scope th/colspan th/rowspan th/headers th/abbr", "<th scope=\"row\" colspan=\"2\" rowspan=\"0\" headers=\"area a&amp;b\" abbr=\"Q&amp;1\">A</th>") { h => h.th("A", .{ scope: .Some(.Row), colspan: .Some(2), rowspan: .Some(0), headers: .Some(["area", "a&b"]), abbr: .Some("Q&1") }) }
+    verify("td/colspan td/rowspan td/headers", "<td colspan=\"3\" rowspan=\"4\" headers=\"region year\">B</td>") { h => h.td("B", .{ colspan: .Some(3), rowspan: .Some(4), headers: .Some(["region", "year"]) }) }
+    verify("th/abbr td/headers", "<th abbr=\"Q1\"></th><td headers=\"region year\"></td>") { h => h.th_block(.{ abbr: .Some("Q1") }) { _ => }; h.td_block(.{ headers: .Some(["region", "year"]) }) { _ => } }
+    verify("button/disabled button/type", "<button disabled aria-expanded=\"false\" type=\"button\">X</button>") { h => h.button("X", .{ disabled: true, expanded: .Some(false), kind: .Some(.Button) }) }
+    verify("button/type", "<button type=\"submit\">X</button><button type=\"reset\">Y</button><button>Z</button>") { h => h.button("X", .{ kind: .Some(.Submit) }); h.button("Y", .{ kind: .Some(.Reset) }); h.button("Z") }
+    verify("abbr/title dfn/title", "<abbr title=\"a\"></abbr><dfn title=\"b\"></dfn>") { h => h.abbr("", html_dsl.Attrs.new().title("a")); h.dfn("", html_dsl.Attrs.new().title("b")) }
+    verify("blockquote/cite q/cite", "<blockquote cite=\"/a\"></blockquote><q cite=\"/b\"></q>") { h => h.blockquote(.{ cite: .Some("/a") }) { _ => }; h.q("", .{ cite: .Some("/b") }) }
+    verify("canvas/width canvas/height", "<canvas width=\"0\" height=\"2\"></canvas>") { h => h.canvas(.{ width: .Some(0), height: .Some(2) }) { _ => } }
+    verify("col/span colgroup/span", "<col span=\"1\"><colgroup span=\"2\"></colgroup>") { h => h.col(.{ span: .Some(1) }); h.colgroup_span(2) }
+    verify("data/value", "<data value=\"x\">y</data>") { h => h.data("x", "y") }
+    verify("details/name details/open dialog/open", "<details name=\"x\" open></details><dialog open></dialog>") { h => h.details(.{ name: .Some("x"), open: true }) { _ => }; h.dialog(.{ open: true }) { _ => } }
+    verify("fieldset/disabled", "<fieldset disabled></fieldset>") { h => h.fieldset(.{ disabled: true }) { _ => } }
+    verify("form/action form/method", "<form method=\"post\" action=\"/\"></form>") { h => h.form(.{ method: .Some(.Post), action: .Some("/") }) { _ => } }
+    verify("input/disabled input/name input/title input/type input/value", "<input id=\"a\" title=\"t\" type=\"text\" name=\"n\" value=\"v\" disabled>") { h => h.input("a", .Text, .{ attrs: html_dsl.Attrs.new().title("t"), name: .Some("n"), value: .Some("v"), disabled: true }) }
+    verify("label/for", "<label for=\"a\">A</label>") { h => h.label("a", "A") }
+    verify("meta/charset meta/content meta/name", "<meta charset=\"utf-8\"><meta name=\"a\" content=\"b\">") { h => h.meta_charset("utf-8"); h.meta(.{ name: "a", content: "b" }) }
+    verify("meter/max meter/min meter/value", "<meter value=\"1\" min=\"-1\" max=\"2\"></meter>") { h => h.meter(.{ value: 1, min: .Some(-1), max: .Some(2) }) }
+    verify("optgroup/disabled optgroup/label", "<optgroup label=\"A\" disabled></optgroup>") { h => h.optgroup(.{ label: "A", disabled: true }) { _ => } }
+    verify("option/disabled option/selected option/value", "<option value=\"A\" selected disabled>X</option>") { h => h.option("X", .{ value: .Some("A"), selected: true, disabled: true }) }
+    verify("progress/max progress/value", "<progress value=\"1\" max=\"2\"></progress>") { h => h.progress(.{ value: .Some(1), max: .Some(2) }) }
+    verify("select/disabled select/multiple select/name", "<select name=\"a\" multiple disabled></select>") { h => h.select(.{ name: .Some("a"), multiple: true, disabled: true }) { _ => } }
+    verify("slot/name", "<slot name=\"x\"></slot>") { h => h.slot(.{ name: .Some("x") }) { _ => } }
+    verify("source/src source/type", "<source src=\"/x\" type=\"audio/wav\">") { h => h.source(.{ src: "/x", type: .Some("audio/wav") }) }
+    verify("time/datetime", "<time datetime=\"2026-01-01\"></time>") { h => h.time("", .{ datetime: .Some("2026-01-01") }) }
+    verify("track/default track/kind track/label track/src track/srclang", "<track src=\"/t\" kind=\"subtitles\" srclang=\"en\" label=\"A\" default>") { h => h.track(.{ src: "/t", kind: .Subtitles, srclang: .Some("en"), label: .Some("A"), default: true }) }
+    verify("ins/cite ins/datetime", "<ins cite=\"/\" datetime=\"2026-01-01\"></ins>") { h => h.ins("", .{ cite: .Some("/"), datetime: .Some("2026-01-01") }) }
+    verify("del/cite del/datetime", "<del cite=\"/\" datetime=\"2026-01-01\"></del>") { h => h.del("", .{ cite: .Some("/"), datetime: .Some("2026-01-01") }) }
+    verify("ol/type", "<ol type=\"1\"></ol>") { h => h.ol_with(.{ numbering: .Some(.Decimal) }) { _ => } }
+    verify("ol/type", "<ol type=\"a\"></ol>") { h => h.ol_with(.{ numbering: .Some(.LowerAlpha) }) { _ => } }
+    verify("ol/type", "<ol type=\"A\"></ol>") { h => h.ol_with(.{ numbering: .Some(.UpperAlpha) }) { _ => } }
+    verify("ol/type", "<ol type=\"i\"></ol>") { h => h.ol_with(.{ numbering: .Some(.LowerRoman) }) { _ => } }
+    verify("form/method", "<form method=\"get\"></form>") { h => h.form(.{ method: .Some(.Get) }) { _ => } }
+    verify("input/type", "<input id=\"x\" type=\"email\">") { h => h.input("x", .Email) }
+    verify("input/type", "<input id=\"x\" type=\"password\">") { h => h.input("x", .Password) }
+    verify("input/type", "<input id=\"x\" type=\"hidden\">") { h => h.input("x", .Hidden) }
+    verify("input/type", "<input id=\"x\" type=\"submit\">") { h => h.input("x", .Submit) }
+    verify("track/kind", "<track src=\"/\" kind=\"captions\">") { h => h.track(.{ src: "/", kind: .Captions }) }
+    verify("track/kind", "<track src=\"/\" kind=\"descriptions\">") { h => h.track(.{ src: "/", kind: .Descriptions }) }
+    verify("track/kind", "<track src=\"/\" kind=\"chapters\">") { h => h.track(.{ src: "/", kind: .Chapters }) }
+    verify("track/kind", "<track src=\"/\" kind=\"metadata\">") { h => h.track(.{ src: "/", kind: .Metadata }) }
+    verify("th/scope", "<th scope=\"col\"></th>") { h => h.th("", .{ scope: .Some(.Col) }) }
+    verify("th/scope", "<th scope=\"rowgroup\"></th>") { h => h.th("", .{ scope: .Some(.RowGroup) }) }
+    verify("th/scope", "<th scope=\"colgroup\"></th>") { h => h.th("", .{ scope: .Some(.ColGroup) }) }
+    verify("a/referrerpolicy", "<a href=\"/\" referrerpolicy=\"no-referrer-when-downgrade\"></a>") { h => h.link(.{ href: "/", referrerpolicy: .Some(.NoReferrerWhenDowngrade) }, "") }
+    verify("a/referrerpolicy", "<a href=\"/\" referrerpolicy=\"origin\"></a>") { h => h.link(.{ href: "/", referrerpolicy: .Some(.Origin) }, "") }
+    verify("a/referrerpolicy", "<a href=\"/\" referrerpolicy=\"origin-when-cross-origin\"></a>") { h => h.link(.{ href: "/", referrerpolicy: .Some(.OriginWhenCrossOrigin) }, "") }
+    verify("a/referrerpolicy", "<a href=\"/\" referrerpolicy=\"same-origin\"></a>") { h => h.link(.{ href: "/", referrerpolicy: .Some(.SameOrigin) }, "") }
+    verify("a/referrerpolicy", "<a href=\"/\" referrerpolicy=\"strict-origin\"></a>") { h => h.link(.{ href: "/", referrerpolicy: .Some(.StrictOrigin) }, "") }
+    verify("a/referrerpolicy", "<a href=\"/\" referrerpolicy=\"strict-origin-when-cross-origin\"></a>") { h => h.link(.{ href: "/", referrerpolicy: .Some(.StrictOriginWhenCrossOrigin) }, "") }
+    verify("a/referrerpolicy", "<a href=\"/\" referrerpolicy=\"unsafe-url\"></a>") { h => h.link(.{ href: "/", referrerpolicy: .Some(.UnsafeUrl) }, "") }
+    verify("audio/preload", "<audio preload=\"none\"></audio>") { h => h.audio(.{ preload: .Some(.None) }) { _ => } }
+    verify("audio/preload", "<audio preload=\"metadata\"></audio>") { h => h.audio(.{ preload: .Some(.Metadata) }) { _ => } }
+    verify("video/preload", "<video preload=\"auto\"></video>") { h => h.video(.{ preload: .Some(.Auto) }) { _ => } }
+}
+
+priv fn card(mut h: html_dsl.Builder, defaults: html_dsl.Attrs, options: html_dsl.Attrs) {
+    h.article(html_dsl.Attrs.combine(defaults, options)) { h => h.p("Body") }
+}

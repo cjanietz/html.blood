@@ -1,0 +1,11 @@
+namespace client
+
+test "attributes accessible-navigation" {
+    let r = html_dsl.fragment { h =>
+        h.nav(html_dsl.Attrs.new().aria_label("Primary")) { h =>
+            h.link(.{ href: "/", attrs: html_dsl.Attrs.new().aria_current(.Page) }, "Home")
+        }
+        h.button("More", .{ attrs: html_dsl.Attrs.new().aria_controls(["external"]) })
+    }
+    assert r is .Ok(v) && v.read() == "<nav aria-label=\"Primary\"><a aria-current=\"page\" href=\"/\">Home</a></nav><button aria-controls=\"external\">More</button>"
+}

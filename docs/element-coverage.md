@@ -2,7 +2,7 @@
 
 The [pinned inventory](../tools/README.md) contains 113 HTML names. The original 40 include the automatic root. M4 adds 62 names. Four are deferred and seven are restricted.
 
-Supported names: 102. Public call forms: 150. These counts measure API coverage, not source coverage.
+Supported names: 102. Public call forms: 154. These counts measure API coverage, not source coverage.
 
 See [call conventions](elements.md), [attribute order](attributes.md) and [security](security.md). Each supported row has a case keyed by tag in [the external fixture](../tests/element-forms.blood.example).
 
@@ -56,7 +56,7 @@ See [call conventions](elements.md), [attribute order](attributes.md) and [secur
 | header | supported | `header` | callback | Attrs | - |
 | hgroup | supported | `hgroup` | callback | Attrs | - |
 | hr | supported | `hr` | none | Attrs | - |
-| html | supported | `document` | callback | document | - |
+| html | supported | `document`, `document_with` | callback | document | - |
 | i | supported | `i`, `i_block` | text or callback | Attrs | - |
 | iframe | restricted | Nested documents need sandbox and srcdoc policies | - | - | - |
 | img | supported | `image` | none | Image | src, alt |
@@ -65,7 +65,7 @@ See [call conventions](elements.md), [attribute order](attributes.md) and [secur
 | kbd | supported | `kbd`, `kbd_block` | text or callback | Attrs | - |
 | label | supported | `label` | literal | Attrs | target |
 | legend | supported | `legend`, `legend_block` | text or callback | Attrs | - |
-| li | supported | `li`, `li_text` | text or callback | Attrs | - |
+| li | supported | `li`, `li_text`, `li_with`, `li_text_with` | text or callback | Attrs or ListItem | - |
 | link | supported | `link_resource` | none | Resource | rel, href |
 | main | supported | `main_block` | callback | Attrs | - |
 | map | deferred | Needs coordinated image-map references | - | - | - |
@@ -76,7 +76,7 @@ See [call conventions](elements.md), [attribute order](attributes.md) and [secur
 | nav | supported | `nav` | callback | Attrs | - |
 | noscript | restricted | Parsing depends on scripting state | - | - | - |
 | object | restricted | External document and resource policy required | - | - | - |
-| ol | supported | `ol` | callback | Attrs | - |
+| ol | supported | `ol`, `ol_with` | callback | Attrs or OrderedList | - |
 | optgroup | supported | `optgroup` | callback | OptGroup | label |
 | option | supported | `option` | literal | Choice | - |
 | output | supported | `output`, `output_block` | text or callback | Attrs | - |

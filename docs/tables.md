@@ -14,3 +14,9 @@ Use `colgroup { h => h.col(.{ span: .Some(2) }) }` to supply explicit
 columns or `colgroup_span(2)` for a group without children. Column and
 group spans range from 1 to 1000. Invalid numbers return InvalidContext
 without clamping. See the [boundary cases](../tests/table_tests.blood).
+
+Both text and callback forms accept `headers: .Some(["region", "year"])`
+after the spans. The list must be nonempty and each ID must be nonempty
+with no ASCII whitespace or nulls. The writer preserves order and escapes
+the joined string once. Ensure the referenced headers exist in the table.
+Only HeaderCell accepts `abbr: .Some("Q1")`, emitted after headers.

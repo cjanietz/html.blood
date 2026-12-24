@@ -6,6 +6,8 @@ priv fn check(name: str, expected: str, body: (mut html_dsl.Builder) -> ()) {
 }
 
 test "elements forms" {
+    let doc = html_dsl.document_with(html_dsl.Attrs.new().lang("de")) { _ => }
+    assert doc is .Ok(v) && v.read() == "<!doctype html><html lang=\"de\"></html>"
     check("html", "<!doctype html><html></html>") { _ => }
     check("head", "<head></head>") { h => h.head { _ => } }
     check("body", "<body></body>") { h => h.body { _ => } }
@@ -23,8 +25,8 @@ test "elements forms" {
     check("br", "<br>") { h => h.br() }
     check("hr", "<hr>") { h => h.hr() }
     check("ul", "<ul></ul>") { h => h.ul { _ => } }
-    check("ol", "<ol></ol>") { h => h.ol { _ => } }
-    check("li", "<li></li><li>x</li>") { h => h.li { _ => }; h.li_text("x") }
+    check("ol", "<ol></ol><ol reversed></ol>") { h => h.ol { _ => }; h.ol_with(.{ reversed: true }) { _ => } }
+    check("li", "<li></li><li>x</li><li></li><li>y</li>") { h => h.li { _ => }; h.li_text("x"); h.li_with(.{}) { _ => }; h.li_text_with("y", .{}) }
     check("a", "<a href=\"/\">x</a><a href=\"/\"></a>") { h => h.link(.{ href: "/" }, "x"); h.link_block(.{ href: "/" }) { _ => } }
     check("img", "<img src=\"/i\" alt=\"\">") { h => h.image(.{ src: "/i", alt: "" }) }
     check("form", "<form></form>") { h => h.form { _ => } }

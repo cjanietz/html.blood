@@ -1,0 +1,32 @@
+#!/bin/sh
+. "$(dirname "$0")/dsl-client.sh"
+. "$root/tests/reject-call.sh"
+probe=client/probe_tests.blood
+cp "$root/tests/attribute-forms.blood.example" "$probe"
+pass_one 'attributes forms'
+reject type_mismatch 'h.button("Join", .{ attrs: html_dsl.Attrs.new().title(false) })'
+reject type_mismatch 'h.div(html_dsl.Attrs.new().inputmode("url")) { _ => }'
+reject type_mismatch 'h.div(html_dsl.Attrs.new().dir("rtl")) { _ => }'
+reject unknown_field 'h.bdo(.Auto, "x")'
+reject argument_arity_mismatch 'h.bdo_block() { _ => }'
+reject type_mismatch 'h.div(html_dsl.Attrs.new().aria_live("polite")) { _ => }'
+reject type_mismatch 'h.button("X", .{ attrs: html_dsl.Attrs.new().aria_expanded("mixed") })'
+reject unknown_field 'h.div(html_dsl.Attrs.new().with_role(.Widget)) { _ => }'
+reject type_mismatch 'h.div(html_dsl.Attrs.new().with_role("button")) { _ => }'
+reject missing_struct_field 'h.link(.{ download: .Some(.Bare) }, "Go")'
+reject missing_struct_field 'h.link_block(.{ target: .Some(.Blank) }) { _ => }'
+reject missing_struct_field 'h.link_resource(.{ rel: "stylesheet", media: .Some("print") })'
+reject missing_struct_field 'h.link_resource(.{ href: "/style", crossorigin: .Some(.Anonymous) })'
+reject type_mismatch 'h.link(.{ href: "/", target: .Some("_blank") }, "Go")'
+reject type_mismatch 'h.link_resource(.{ href: "/", rel: "icon", crossorigin: .Some("anonymous") })'
+reject missing_struct_field 'h.image(.{ src: "/", loading: .Some(.Lazy) })'
+reject missing_struct_field 'h.image(.{ alt: "", width: .Some(2) })'
+reject type_mismatch 'h.image(.{ src: "/", alt: "", loading: .Some("lazy") })'
+reject type_mismatch 'h.image(.{ src: "/", alt: "", decoding: .Some("fast") })'
+reject type_mismatch 'h.image(.{ src: "/", alt: "", fetchpriority: .Some("high") })'
+reject extra_struct_field 'h.image(.{ src: "/", alt: "", srcset: "/x 2x" })'
+reject type_mismatch 'h.audio(.{ preload: .Some("auto") }) { _ => }'
+reject type_mismatch 'h.video(.{ preload: .Some("auto") }) { _ => }'
+reject type_mismatch 'h.ol_with(.{ numbering: .Some("a") }) { _ => }'
+reject extra_struct_field 'h.td("x", .{ abbr: .Some("X") })'
+reject type_mismatch 'h.button("X", .{ kind: .Some("submit") })'

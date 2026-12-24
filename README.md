@@ -77,3 +77,12 @@ Run `sh tests/experiments.sh E24` to reproduce the five experimental
 clients or browse the [compiler results](docs/compiler-experiments.md).
 
 [Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Changelog](CHANGELOG.md)
+
+## Attributes and accessibility
+
+Use `document_with` to configure the root language and direction.
+Run `sh tests/attributes-consumer.sh localized-document` for an
+[Arabic document](examples/localized-document.blood.example).
+See [typed roles](docs/roles.md), [ARIA options](docs/aria.md),
+[accessibility examples](docs/accessibility.md) and
+[attribute coverage](docs/attribute-coverage.md).

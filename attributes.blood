@@ -3,6 +3,13 @@ namespace html_dsl
 // Only declared attributes can reach the writer. Extension names have
 // their own, narrower lookup even when a built-in has the same spelling.
 priv enum Attribute {
+    Aria { name: str, value: str }
+    TypedRole(str)
+    Data { name: str, value: str }
+    Field { name: str, value: str }
+    Shared { name: str, value: str }
+    Flag(str)
+    Invalid(RenderError)
     Dir(str)
     Datetime(str)
     Span(u64)
@@ -65,6 +72,10 @@ priv fn valid_name(s: str) -> bool {
 
 priv fn attr_name(a: Attribute) -> str {
     match a {
+        .TypedRole(_) => "role"
+        .Aria { name, .. } | .Data { name, .. } | .Field { name, .. } | .Shared { name, .. } => name.clone()
+        .Flag(name) => name.clone()
+        .Invalid(_) => ""
         .Dir(_) => "dir"
         .Datetime(_) => "datetime"
         .Span(_) => "span"
@@ -130,8 +141,44 @@ priv fn attr_present(a: Attribute) -> bool {
 }
 
 priv fn allowed(tag: str, a: Attribute, name: str) -> bool {
+    if tag == "html" {
+        return match a {
+            .Id(_) | .Class { .. } | .Lang(_) | .Data { .. } => true
+            .Shared { .. } => name == "dir"
+            _ => false
+        }
+    }
     match a {
         .Id(_) | .Class { .. } | .Title(_) | .Label(_) | .Lang(_) | .Role(_) | .Hidden(_) => true
+        .Aria { .. } | .TypedRole(_) | .Data { .. } => true
+        .Shared { .. } => match name {
+            "dir" | "tabindex" | "hidden" | "slot" | "accesskey" | "draggable"
+            | "spellcheck" | "translate" | "contenteditable" | "inputmode"
+            | "autocapitalize" | "enterkeyhint" | "popover" => true
+            _ => false
+        }
+        .Field { .. } => match name {
+            "target" | "download" | "hreflang" => tag == "a"
+            "referrerpolicy" => tag == "a" || tag == "link"
+            "media" | "crossorigin" | "integrity" => tag == "link"
+            "loading" | "decoding" | "fetchpriority" => tag == "img"
+            "preload" => tag == "audio" || tag == "video"
+            "start" => tag == "ol"
+            "type" => tag == "ol" || tag == "button"
+            "value" => tag == "li"
+            "headers" => tag == "td" || tag == "th"
+            "abbr" => tag == "th"
+            _ => false
+        }
+        .Flag(_) => match name {
+            "inert" | "autofocus" => true
+            "download" => tag == "a"
+            "muted" | "loop" | "autoplay" => tag == "audio" || tag == "video"
+            "playsinline" => tag == "video"
+            "reversed" => tag == "ol"
+            _ => false
+        }
+        .Invalid(_) => false
         .Dir(_) => tag == "bdo"
         .Datetime(_) => tag == "time" || tag == "ins" || tag == "del"
         .Span(_) => tag == "col" || tag == "colgroup"
@@ -141,13 +188,12 @@ priv fn allowed(tag: str, a: Attribute, name: str) -> bool {
         .Open(_) => tag == "details" || tag == "dialog"
         .Poster(_) => tag == "video"
         .Controls(_) => tag == "audio" || tag == "video"
-        .MediaType(_) => tag == "source"
+        .MediaType(_) => tag == "source" || tag == "link"
         .Kind(_) => tag == "track"
         .SourceLang(_) => tag == "track"
         .CaptionLabel(_) => tag == "track" || tag == "optgroup"
         .Default(_) => tag == "track"
-        .Width(_) => tag == "canvas"
-        .Height(_) => tag == "canvas"
+        .Width(_) | .Height(_) => tag == "canvas" || tag == "img" || tag == "video"
         .Multiple(_) => tag == "select"
         .Selected(_) => tag == "option"
         .ProgressValue(_) => tag == "progress"
@@ -157,7 +203,7 @@ priv fn allowed(tag: str, a: Attribute, name: str) -> bool {
         .MeterMax(_) => tag == "meter"
         .Charset(_) | .Content(_) => tag == "meta"
         .Name(_) => tag == "meta" || tag == "input" || tag == "details" || tag == "slot" || tag == "select"
-        .Rel(_) => tag == "link"
+        .Rel(_) => tag == "link" || tag == "a"
         .Cite(_) => tag == "blockquote" || tag == "q" || tag == "ins" || tag == "del"
         .Href(_) => tag == "a" || tag == "link"
         .Src(_) => tag == "img" || tag == "audio" || tag == "video" || tag == "source" || tag == "track"
@@ -179,6 +225,7 @@ priv fn validate_attrs(tag: str, attrs: [Attribute]) -> Option<RenderError> {
     let language = false
     for i in 0..attrs.len() {
         let a = attrs[i]
+        if a is .Invalid(reason) { return .Some(reason) }
         let name = attr_name(a)
         if !valid_name(name) { return .Some(.InvalidAttributeName) }
         if !allowed(tag, a, name) { return .Some(.UnsupportedAttribute) }
@@ -198,6 +245,7 @@ priv fn validate_attrs(tag: str, attrs: [Attribute]) -> Option<RenderError> {
         }
         if !safe { return .Some(.UnsafeUrl) }
         let invalid = match a {
+            .Aria { value, .. } | .Data { value, .. } | .Field { value, .. } | .Shared { value, .. } => value.contains("\x00")
             .Dir(s) => s.contains("\x00")
             .Datetime(s) => !valid_date(s)
             .Scope(s) => s.contains("\x00")
@@ -220,8 +268,16 @@ priv fn validate_attrs(tag: str, attrs: [Attribute]) -> Option<RenderError> {
             }
         }
     }
-    if tag == "meter" || tag == "progress" { return measurement_error(tag, attrs) }
-    if subtitles && !language { return .Some(.InvalidContext) }
+    return combination_error(tag, attrs, subtitles && !language)
+}
+
+// Run cross-field checks only once all individual fields have passed.
+priv fn combination_error(tag: str, attrs: [Attribute], missing_language: bool) -> Option<RenderError> {
+    if tag == "meter" || tag == "progress" {
+        if measurement_error(tag, attrs) is .Some(reason) { return .Some(reason) }
+    }
+    if aria_error(tag, attrs) is .Some(reason) { return .Some(reason) }
+    if missing_language { return .Some(.InvalidContext) }
     .None
 }
 
@@ -229,7 +285,7 @@ pub struct Attrs { priv items: Vec<Attribute> = [] }
 
 pub fn Attrs.new() -> Attrs { Attrs {} }
 
-priv fn Attrs.add(move a: Attrs, move item: Attribute) -> Attrs {
+priv fn append_attr(move a: Attrs, move item: Attribute) -> Attrs {
     a.items.push(move item)
     move a
 }
@@ -238,7 +294,7 @@ pub fn Attrs.id(value: str) -> Attrs { Attrs.new().with_id(value) }
 pub fn Attrs.class(value: str) -> Attrs { Attrs.new().add_class(value) }
 
 pub fn Attrs.with_id(move a: Attrs, value: str) -> Attrs {
-    a.add(.Id(value.clone()))
+    append_attr(move a, .Id(value.clone()))
 }
 
 pub fn Attrs.add_class(move a: Attrs, value: str) -> Attrs {
@@ -247,15 +303,69 @@ pub fn Attrs.add_class(move a: Attrs, value: str) -> Attrs {
 
 pub fn Attrs.class_if(move a: Attrs, enabled: bool, value: str) -> Attrs {
     if !enabled { return move a }
-    a.add(.Class { value: value.clone(), enabled: true })
+    append_attr(move a, .Class { value: value.clone(), enabled: true })
 }
 
-pub fn Attrs.title(move a: Attrs, value: str) -> Attrs { a.add(.Title(value.clone())) }
-pub fn Attrs.lang(move a: Attrs, value: str) -> Attrs { a.add(.Lang(value.clone())) }
-pub fn Attrs.role(move a: Attrs, value: str) -> Attrs { a.add(.Role(value.clone())) }
-pub fn Attrs.hidden(move a: Attrs, on: bool) -> Attrs { a.add(.Hidden(on)) }
-pub fn Attrs.aria_label(move a: Attrs, value: str) -> Attrs { a.add(.Label(value.clone())) }
+pub fn Attrs.title(move a: Attrs, value: str) -> Attrs { append_attr(move a, .Title(value.clone())) }
+pub fn Attrs.lang(move a: Attrs, value: str) -> Attrs { append_attr(move a, .Lang(value.clone())) }
+pub fn Attrs.role(move a: Attrs, value: str) -> Attrs { append_attr(move a, .Role(value.clone())) }
+pub fn Attrs.hidden(move a: Attrs, on: bool) -> Attrs { append_attr(move a, .Hidden(on)) }
+pub fn Attrs.aria_label(move a: Attrs, value: str) -> Attrs { append_attr(move a, .Label(value.clone())) }
 
 pub fn Attrs.extension(move a: Attrs, name: str, value: str) -> Attrs {
-    a.add(.Extension { name: name.clone(), value: value.clone() })
+    append_attr(move a, .Extension { name: name.clone(), value: value.clone() })
+}
+
+pub fn Attrs.classes(move a: Attrs, values: [str]) -> Attrs {
+    a.classes_if(true, values)
+}
+
+pub fn Attrs.classes_if(move a: Attrs, enabled: bool, values: [str]) -> Attrs {
+    if enabled {
+        for s in values { a.items.push(.Class { value: s.clone(), enabled: true }) }
+    }
+    move a
+}
+
+pub fn Attrs.optional_title(move a: Attrs, value: Option<str>) -> Attrs {
+    if value is .Some(s) { return a.title(s) }
+    move a
+}
+
+pub fn Attrs.optional_lang(move a: Attrs, value: Option<str>) -> Attrs {
+    if value is .Some(s) { return a.lang(s) }
+    move a
+}
+
+pub fn Attrs.merge(move a: Attrs, other: Attrs) -> Attrs {
+    for item in other.items { a.items.push(item.clone()) }
+    move a
+}
+
+pub fn Attrs.combine(left: Attrs, right: Attrs) -> Attrs {
+    Attrs.new().merge(left).merge(right)
+}
+
+priv fn data_key(key: str) -> bool {
+    if key.len() == 0 || !std.text.is_ascii_lower(key.byte(0)) { return false }
+    let hyphen = false
+    for i in 0..key.len() {
+        let c = key.byte(i)
+        if c == '-' {
+            if hyphen { return false }
+            hyphen = true
+        } else {
+            if !std.text.is_ascii_lower(c) && !std.text.is_ascii_digit(c) { return false }
+            hyphen = false
+        }
+    }
+    !hyphen
+}
+
+pub fn Attrs.data(move a: Attrs, key: str, value: str) -> Attrs {
+    if !data_key(key) { return append_attr(move a, .Invalid(.InvalidAttributeName)) }
+    if key.starts_with("hx-") { return append_attr(move a, .Invalid(.UnsupportedAttribute)) }
+    let name = "data-"
+    name.push(key)
+    append_attr(move a, .Data { name: move name, value: value.clone() })
 }

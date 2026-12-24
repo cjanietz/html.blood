@@ -29,17 +29,24 @@ pub struct HeaderCell {
     scope: Option<Scope> = .None
     colspan: Option<u64> = .None
     rowspan: Option<u64> = .None
+    headers: Option<Vec<str>> = .None
+    abbr: Option<str> = .None
 }
 
 pub struct Cell {
     attrs: Attrs = Attrs {}
     colspan: Option<u64> = .None
     rowspan: Option<u64> = .None
+    headers: Option<Vec<str>> = .None
 }
 
-priv fn spans(mut items: Vec<Attribute>, colspan: Option<u64>, rowspan: Option<u64>) {
+priv fn cell_fields(mut items: Vec<Attribute>, colspan: Option<u64>, rowspan: Option<u64>, headers: Option<Vec<str>>) {
     if colspan is .Some(n) { items.push(.Colspan(n)) }
     if rowspan is .Some(n) { items.push(.Rowspan(n)) }
+    if headers is .Some(ids) {
+        if token_list(ids, false) is .Some(s) { items.push(.Field { name: "headers", value: s.clone() }) }
+        else { items.push(.Invalid(.InvalidText)) }
+    }
 }
 
 pub fn Builder.th(mut h: Builder, value: str, options: HeaderCell = HeaderCell {}) {
@@ -56,7 +63,8 @@ pub fn Builder.th_block(mut h: Builder, options: HeaderCell = HeaderCell {}, bod
             .ColGroup => "colgroup"
         }))
     }
-    spans(mut items, options.colspan, options.rowspan)
+    cell_fields(mut items, options.colspan, options.rowspan, options.headers)
+    if options.abbr is .Some(s) { items.push(.Field { name: "abbr", value: s.clone() }) }
     element(mut h, "th", items, body)
 }
 
@@ -66,6 +74,6 @@ pub fn Builder.td(mut h: Builder, value: str, options: Cell = Cell {}) {
 
 pub fn Builder.td_block(mut h: Builder, options: Cell = Cell {}, body: (mut Builder) -> ()) {
     let items = options.attrs.items.clone()
-    spans(mut items, options.colspan, options.rowspan)
+    cell_fields(mut items, options.colspan, options.rowspan, options.headers)
     element(mut h, "td", items, body)
 }

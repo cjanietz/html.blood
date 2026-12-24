@@ -20,7 +20,7 @@ are no public raw writers or manual start and end tags.
 
 | HTML | Builder calls |
 | --- | --- |
-| html | `html_dsl.document` adds the doctype and root. Use `fragment` to omit both. |
+| html | `html_dsl.document` adds the doctype and root. Use `document_with(attrs, body)` for root attributes. Use `fragment` to omit both. |
 | head, body | `head`, `body` with optional attributes and a trailing callback |
 | title | `title(text)` accepts literal text only |
 | meta | `meta_charset("utf-8")` or `meta(.{ name: "description", content: "Demo" })` |
@@ -48,6 +48,21 @@ Run [navigation](../examples/navigation.blood.example) with
 with `sh tests/dsl-consumer.sh article`. Whitespace in pre and code is
 preserved in the serialized bytes. No helper inserts indentation.
 
+Use `ol_with` for signed start, reversed and numbering. The numbering
+choices Decimal, LowerAlpha, UpperAlpha, LowerRoman and UpperRoman emit
+1, a, A, i and I. Items accept a signed value in `li_with` and
+`li_text_with`. Either record accepts shared attrs.
+
+```blood
+h.ol_with(.{ start: .Some(-2), reversed: true, numbering: .Some(.UpperRoman) }) { h =>
+    h.li_text_with("End", .{ value: .Some(0) })
+}
+```
+
+This yields `<ol start="-2" reversed type="I"><li value="0">End</li></ol>`.
+See [link and image options](attributes.md#links-and-images) for navigation,
+resource hints and dimensions.
+
 ## Controls
 
 | HTML | Builder calls |
@@ -55,12 +70,14 @@ preserved in the serialized bytes. No helper inserts indentation.
 | form | `form { h => ... }` or supply a record first with optional `method: .Some(.Get)` or `.Some(.Post)` and `action: .Some("/join")`. |
 | label | `label("contact", "Email")` sets for to the input ID. Optional attributes come last. |
 | input | `input("contact", .Email)` takes an ID and `.Text`, `.Email`, `.Password`, `.Hidden` or `.Submit`. The last optional record takes name and value as optional strings and disabled as a boolean. No children. |
-| button | `button("Join")` accepts an optional second record with disabled and expanded. |
+| button | `button("Join")` accepts an optional second record with disabled, expanded and kind. |
 
 Form, input and button records accept `attrs` for common options. Supply an
 input ID only once. Use a separate name for the submitted field. HTML
 disabled is bare when true and omitted when false. Button expanded uses
 `.Some(false)` for `aria-expanded="false"` and `.None` to omit the state.
+Set `kind: .Some(.Button)` for an ordinary button, or use Submit or Reset.
+Omission leaves the browser default intact.
 Run `sh tests/dsl-consumer.sh registration` to check both states of the
 [registration form](../examples/registration.blood.example).
 
@@ -94,7 +111,7 @@ Only Gregorian dates in YYYY-MM-DD format, years 0001 through 9999,
 are supported. An invalid date returns InvalidText. When omitting datetime
 on time, supply valid machine-readable time text yourself.
 
-See [tables](tables.md) for header scope, spans and explicit section order.
+See [tables](tables.md) for headers, abbreviations, scope, spans and section order.
 
 ### Disclosure and templates
 
