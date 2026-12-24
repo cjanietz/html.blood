@@ -86,6 +86,22 @@ missing page and notifications fragment.
 Run `sh tests/elements-consumer.sh table` to check a single example or
 `sh tests/elements-consumer.sh` for all six and the public call fixture.
 
+## Serve a page with Blood HTTP
+
+The optional [html_dsl_http adapter](docs/http.md) turns a completed page
+or fragment into a native response. After matching a successful render,
+use `html_dsl_http.ok(move page)` or choose a status with
+`html_dsl_http.response(404, move page)`. The core needs no HTTP grants.
+
+```sh
+sh tests/http.sh fetch
+sh tests/http.sh serve
+```
+
+Open the printed loopback URL and try `/dashboard` and `/notifications`.
+See [running the server](docs/http-server.md), [response headers and HEAD](docs/http-responses.md),
+[rendering errors](docs/http-errors.md) and [buffered delivery](docs/http-streaming.md).
+
 ## Development
 
 Run `sh tests/verify.sh` for offline verification. Contributors need Python

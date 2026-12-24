@@ -1,0 +1,33 @@
+namespace client
+
+fn convert_page() -> Result<http.SafeHtml, html_dsl.RenderError> {
+    let result = html_dsl.document { h => h.p("café & <茶>") }
+    match result {
+        .Ok(page) => .Ok(html_dsl_http.into_safe_html(move page))
+        .Err(reason) => .Err(reason)
+    }
+}
+
+test "adapter conversion" {
+    let .Ok(value) = convert_page() else { assert false
+        return }
+    let expected = "<!doctype html><html><p>café &amp; &lt;茶&gt;</p></html>"
+    assert value.as_str() == expected
+    assert http.Response.html(200, move value).body == http.Body.Text(expected)
+}
+
+test "adapter fragments" {
+    let .Ok(child) = html_dsl.fragment { h => h.p("&amp;") } else { assert false
+        return }
+    let .Ok(pair) = html_dsl.fragment { h =>
+        h.insert(child)
+        h.text(" + ")
+        h.insert(child)
+    } else { assert false
+        return }
+    assert html_dsl_http.into_safe_html(move pair).into_str() == "<p>&amp;amp;</p> + <p>&amp;amp;</p>"
+    assert html_dsl_http.into_safe_html(move child).into_str() == "<p>&amp;amp;</p>"
+    let .Ok(empty) = html_dsl.fragment { _ => } else { assert false
+        return }
+    assert html_dsl_http.into_safe_html(move empty).into_str() == ""
+}

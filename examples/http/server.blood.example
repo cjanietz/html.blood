@@ -1,0 +1,69 @@
+namespace client
+
+@derive(Copy)
+struct Site {}
+
+fn sample_data() -> Dashboard {
+    Dashboard {
+        orders: [Order { reference: "A<1" }, Order { reference: "B" }]
+        notices: ["New & paid", "Shipped"]
+        next: .Some("/orders?page=2")
+    }
+}
+
+fn large_page() -> Result<html_dsl.Html, html_dsl.RenderError> {
+    html_dsl.document { h =>
+        h.body { h => for _ in 0..8192 { h.p("0123456789") } }
+    }
+}
+
+fn route(path: str) -> http.Response {
+    let user = User { name: "A&B" }
+    match path {
+        "/" => answer(200, html_dsl.document { h =>
+            site(mut h, "Home") { h => h.main_block { h => h.h1("Welcome") } }
+        })
+        "/dashboard" => answer(200, dashboard(user, sample_data()))
+            .with_header("Cache-Control", "no-store")
+            .with_header("X-Content-Type-Options", "nosniff")
+        "/account" => with_error_view(account(user), "Account unavailable")
+        "/notifications" => {
+            let data = sample_data()
+            answer(200, html_dsl.fragment { h => notifications(mut h, data.notices) })
+        }
+        "/empty" => answer(200, html_dsl.fragment { _ => })
+        "/unicode" => answer(200, html_dsl.fragment { h => h.p("café 茶") })
+        "/escape" => answer(200, html_dsl.fragment { h =>
+            h.p("<script>&\"'\r\nX-Fake: yes", html_dsl.Attrs.new().title("\"<&>'"))
+        })
+        "/failure" => answer(200, rejected_page())
+        "/large" => answer(200, large_page())
+        "/validation" => answer(422, html_dsl.fragment { h => email_field(mut h, .Some("A&B <bad>")) })
+        _ => answer(404, missing())
+    }
+}
+
+impl http.Handler for Site {
+    fn check_head(mut app: Self, head: http.RequestHead, rx: [u8], date: [u8], mut tx: std.bytes.Bytes) -> bool {
+        true
+    }
+
+    fn handle(mut app: Self, req: http.WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) {
+        let reply = match req.head.method {
+            .Get | .Head => route(http.path(rx, req.head))
+            _ => http.Response.wrong_method("GET, HEAD")
+        }
+        let mode = if req.head.method is .Head { http.BodyMode.HeadOnly } else { http.BodyMode.Full }
+        http.write_response(mut tx, move reply, date, close, mode)
+    }
+}
+
+pub fn main() needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError } {
+    let listener = http.listen_on(0x7f000001, 0)?
+    defer std.sys.Net.close_quiet(move listener)
+    let port = std.sys.Net.local_port(listener)?
+    let url = "http://127.0.0.1:${port}\n"
+    std.sys.Stdio.write_out(std.bytes.of_str(url))?
+    let app = Site {}
+    http.serve_handler(listener, mut app, http.Config {}, 16)?
+}

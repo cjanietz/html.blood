@@ -1,0 +1,6 @@
+namespace client
+test "adapter rejection" {
+    let .Ok(page) = html_dsl.fragment { h => h.text("done") } else { return }
+    let _ = html_dsl_http.into_safe_html(move page)
+    let _ = page.read()
+}

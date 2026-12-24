@@ -1,0 +1,27 @@
+namespace client
+
+fn plain_failure() -> http.Response {
+    http.Response.text(500, "Internal server error")
+}
+
+fn answer(status: u16, move result: Result<html_dsl.Html, html_dsl.RenderError>) -> http.Response {
+    match result {
+        .Ok(page) => html_dsl_http.response(status, move page)
+        .Err(_) => plain_failure()
+    }
+}
+
+fn rejected_page() -> Result<html_dsl.Html, html_dsl.RenderError> {
+    html_dsl.document { h =>
+        for _ in 0..8192 { h.text("private prefix ") }
+        h.link(.{ href: "javascript:secret" }, "Private")
+        h.text("later\x00")
+    }
+}
+
+fn with_error_view(move result: Result<html_dsl.Html, html_dsl.RenderError>, message: str) -> http.Response {
+    let .Ok(page) = result else {
+        return answer(500, html_dsl.document { h => h.body { h => h.p(message) } })
+    }
+    html_dsl_http.ok(move page)
+}

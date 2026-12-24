@@ -1,0 +1,58 @@
+namespace client
+
+fn small() -> html_dsl.Html fails { std.NotFound } {
+    let .Ok(page) = html_dsl.fragment { h => h.p("é") } else { fail std.NotFound {} }
+    move page
+}
+
+fn wire(move response: http.Response, mode: http.BodyMode = .Full) -> str {
+    let output = std.bytes.Bytes.new()
+    http.write_response(mut output, move response, [], false, mode)
+    output.into_str_lossy()
+}
+
+test "adapter status" {
+    let simple = html_dsl_http.ok(small()?)
+    assert simple.status == 200 && simple.content_type == "text/html; charset=utf-8"
+    assert simple.headers == "" && simple.body == http.Body.Text("<p>é</p>")
+    assert wire(move simple) == wire(html_dsl_http.response(200, small()?))
+    let statuses: [u16; 5] = [201, 400, 404, 422, 500]
+    for code in statuses {
+        let message = wire(html_dsl_http.response(code, small()?))
+        let prefix = "HTTP/1.1 "
+        std.text.push_u64(mut prefix, code.to_u64())
+        prefix.push(" ")
+        assert message.starts_with(prefix)
+        assert message.contains("\r\nContent-Type: text/html; charset=utf-8\r\n")
+        assert message.ends_with("\r\n\r\n<p>é</p>")
+    }
+}
+
+test "adapter headers" {
+    let page = small()?
+    let result = html_dsl_http.ok(move page)
+        .with_header("Cache-Control", "no-store")
+        .with_header("X-Content-Type-Options", "nosniff")
+    let message = wire(move result)
+    assert message.count("\r\nCache-Control: no-store\r\n") == 1
+    assert message.count("\r\nX-Content-Type-Options: nosniff\r\n") == 1
+    assert message.ends_with("\r\n\r\n<p>é</p>")
+}
+
+test "adapter framing" {
+    let head = wire(html_dsl_http.ok(small()?), .HeadOnly)
+    assert head.ends_with("\r\nContent-Length: 9\r\n\r\n")
+    assert wire(html_dsl_http.ok(small()?)) == "${head}<p>é</p>"
+    let .Ok(empty) = html_dsl.fragment { _ => } else { assert false
+        return }
+    let blank = wire(html_dsl_http.ok(move empty))
+    assert blank.starts_with("HTTP/1.1 200 ") && blank.ends_with("\r\nContent-Length: 0\r\n\r\n")
+    let codes: [u16; 3] = [204, 205, 304]
+    for code in codes {
+        let msg = wire(html_dsl_http.response(code, small()?))
+        assert msg.ends_with("\r\n\r\n") && msg.count("\r\n\r\n") == 1
+        if code == 205 {
+            assert msg.count("Content-Length:") == 1 && msg.contains("Content-Length: 0\r\n")
+        } else { assert !msg.contains("Content-Length:") }
+    }
+}

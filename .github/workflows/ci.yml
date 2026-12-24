@@ -12,6 +12,10 @@ permissions:
 
 jobs:
   verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [core, http]
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -30,10 +34,31 @@ jobs:
           echo "$RUNNER_TEMP/toolchain" >> "$GITHUB_PATH"
       - run: blood -V
       - name: Verify package and client
+        if: matrix.suite == 'core'
         run: sh tests/verify.sh
       - name: Address sanitizer
-        if: github.event_name == 'schedule'
+        if: matrix.suite == 'core' && github.event_name == 'schedule'
         run: blood test --asan
       - name: Undefined behavior sanitizer
-        if: github.event_name == 'schedule' && !cancelled()
+        if: matrix.suite == 'core' && github.event_name == 'schedule' && !cancelled()
         run: blood test --ubsan
+      - name: Fetch pinned HTTP packages
+        if: matrix.suite == 'http'
+        run: sh tests/http.sh fetch
+      - name: Check HTTP consumers and loopback
+        if: matrix.suite == 'http'
+        run: sh tests/http.sh test
+      - name: Check compiler and permission rejections
+        if: matrix.suite == 'http'
+        run: sh tests/http-rejections.sh
+      - name: Record HTTP release measurements
+        if: matrix.suite == 'http' && github.event_name == 'schedule'
+        run: |
+          set -eo pipefail
+          sh tests/http.sh bench | tee http-benchmarks.log
+      - uses: actions/upload-artifact@v4
+        if: matrix.suite == 'http' && github.event_name == 'schedule'
+        with:
+          name: http-benchmarks
+          path: http-benchmarks.log
+          if-no-files-found: error

@@ -1,0 +1,43 @@
+namespace client
+
+fn request(raw: str) -> str fails { http.Rejected } {
+    let rx = std.bytes.of_str(raw)
+    let head = http.parse_head(rx, rx.len())?
+    let req = http.WireRequest { head, body: std.bytes.Span { off: rx.len().to_u32(), len: 0 } }
+    let app = Site {}
+    let tx = std.bytes.Bytes.new()
+    let date = b"Date: Thu, 24 Dec 2026 12:00:00 GMT\r\n"
+    assert app.check_head(head, rx, date, mut tx)
+    assert tx.len() == 0
+    app.handle(req, rx, date, true, mut tx)
+    tx.into_str_lossy()
+}
+
+test "adapter handler" {
+    let get = request("GET /dashboard HTTP/1.1\r\nHost: localhost\r\n\r\n")?
+    let head = request("HEAD /dashboard HTTP/1.1\r\nHost: localhost\r\n\r\n")?
+    assert head.contains("\r\nConnection: close\r\n")
+    assert head.contains("\r\nDate: Thu, 24 Dec 2026 12:00:00 GMT\r\n")
+    assert head.ends_with("\r\nContent-Length: 532\r\n\r\n")
+    assert get.starts_with(head) && get.len() == head.len() + 532
+    let partial = request("GET /notifications HTTP/1.1\r\nHost: localhost\r\n\r\n")?
+    let news = partial.split("\r\n\r\n")[1]
+    assert news.starts_with("<section") && news.ends_with("</section>") && get.contains(news)
+    let error = request("GET /validation HTTP/1.1\r\nHost: localhost\r\n\r\n")?
+    assert error.starts_with("HTTP/1.1 422 ") && error.contains("aria-invalid=\"true\"")
+    assert error.ends_with("<p id=\"error\">A&amp;B &lt;bad&gt;</p>")
+}
+
+test "adapter handler boundaries" {
+    let empty = request("GET /empty HTTP/1.1\r\nHost: localhost\r\n\r\n")?
+    assert empty.ends_with("Content-Length: 0\r\n\r\n")
+    let unicode = request("GET /unicode HTTP/1.1\r\nHost: localhost\r\n\r\n")?
+    assert unicode.ends_with("Content-Length: 16\r\n\r\n<p>café 茶</p>")
+    let escaped = request("GET /escape HTTP/1.1\r\nHost: localhost\r\n\r\n")?
+    assert !escaped.split("\r\n\r\n")[0].contains("X-Fake")
+    assert escaped.ends_with("\r\n\r\n<p title=\"&quot;&lt;&amp;&gt;&#39;\">&lt;script&gt;&amp;&quot;&#39;\r\nX-Fake: yes</p>")
+    let failure = request("GET /failure HTTP/1.1\r\nHost: localhost\r\n\r\n")?
+    assert failure.starts_with("HTTP/1.1 500 ") && failure.ends_with("\r\n\r\nInternal server error")
+    let large = request("GET /large HTTP/1.1\r\nHost: localhost\r\n\r\n")?
+    assert large.split("\r\n\r\n")[1].len() == 139305
+}

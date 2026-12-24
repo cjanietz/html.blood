@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Native HTTP for the 0.6.0 candidate
+
+- Added the optional [html_dsl_http package](docs/http.md) for completed
+  HTML, native responses and caller-selected statuses. The core retains
+  empty grants and development version 0.1.0.
+- Added a [loopback example](docs/http-server.md) serving the dashboard,
+  a shared fragment, form feedback and safe error responses.
+
 ### Forms for the 0.5.0 candidate
 
 - Render all 22 input types, submission overrides, autofill, file hints,

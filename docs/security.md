@@ -60,3 +60,19 @@ literal text. It does not verify resource contents or integrity metadata.
 
 See [form security](form-security.md) for submitter overrides, safe redisplay,
 CSRF fields and upload handling.
+
+## Serving HTML
+
+Only pass a completed renderer value to the [optional adapter](http.md).
+Its conversion transfers the original bytes. Calling native
+`http.SafeHtml.raw_trusted` yourself bypasses the renderer's checks.
+Keep any such use restricted to trusted program markup. The application
+chooses Content-Security-Policy, Cache-Control, X-Content-Type-Options
+(e.g. nosniff), Referrer-Policy and Vary. Include the relevant request
+headers in Vary when the same URL can return multiple representations.
+Use native header methods and keep private diagnostics out of error pages.
+
+After HTTP preparation, run `sh tests/http-rejections.sh` for direct,
+transitive and adapter grant checks, ownership and invalid inputs.
+The [handler tests](../tests/http/handler.blood.example) distinguish
+header-like body text from actual HTTP fields.

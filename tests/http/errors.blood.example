@@ -1,0 +1,45 @@
+namespace client
+
+// Local experiment. The handler still has to choose the error policy.
+fn try_response(status: u16, move result: Result<html_dsl.Html, html_dsl.RenderError>) -> Result<http.Response, html_dsl.RenderError> {
+    match result {
+        .Ok(page) => .Ok(html_dsl_http.response(status, move page))
+        .Err(reason) => .Err(reason)
+    }
+}
+
+fn probe_response(move result: Result<html_dsl.Html, html_dsl.RenderError>) -> http.Response {
+    match try_response(200, move result) {
+        .Ok(reply) => move reply
+        .Err(_) => plain_failure()
+    }
+}
+
+test "adapter explicit and checked" {
+    let page = "<!doctype html><html><p>ok</p></html>"
+    assert answer(200, html_dsl.document { h => h.p("ok") }).body == http.Body.Text(page.clone())
+    assert probe_response(html_dsl.document { h => h.p("ok") }).body == http.Body.Text(page)
+    assert answer(200, html_dsl.fragment { h => h.p("ok") }).body == http.Body.Text("<p>ok</p>")
+    assert probe_response(html_dsl.fragment { h => h.p("ok") }).body == http.Body.Text("<p>ok</p>")
+    assert try_response(200, rejected_page()) is .Err(.UnsafeUrl)
+    assert try_response(200, html_dsl.fragment { h => h.text("\x00") }) is .Err(.InvalidText)
+}
+
+test "adapter failures" {
+    let tx = std.bytes.Bytes.new()
+    let bad = rejected_page()
+    assert bad is .Err(.UnsafeUrl)
+    let reply = answer(200, move bad)
+    assert tx.len() == 0 && reply.status == 500
+    assert reply.body == http.Body.Text("Internal server error")
+    http.write_response(mut tx, move reply, [], false, .Full)
+    let output = tx.into_str_lossy()
+    assert !output.contains("private") && !output.contains("secret") && !output.contains("UnsafeUrl")
+    let fresh = with_error_view(rejected_page(), "Retry")
+    assert fresh.status == 500
+    assert fresh.body == http.Body.Text("<!doctype html><html><body><p>Retry</p></body></html>")
+    let failed = with_error_view(rejected_page(), "bad\x00")
+    assert failed.status == 500 && failed.body == http.Body.Text("Internal server error")
+    let next = with_error_view(html_dsl.fragment { h => h.p("ok") }, "unused")
+    assert next.status == 200 && next.body == http.Body.Text("<p>ok</p>")
+}

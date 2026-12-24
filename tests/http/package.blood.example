@@ -1,0 +1,10 @@
+Package {
+    name: "client"
+    version: "0.1.0"
+    entry: "client.main"
+    deps: [
+        Dep { name: "html_dsl", caps: [] }
+        Dep { name: "html_dsl_http", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+}

@@ -47,3 +47,13 @@ Blood 0.0.20 permits reading a private struct field in some contexts.
 The unfinished buffer therefore lives in a private enum payload. The writer
 temporarily moves the buffer out and restores it after each synchronous
 write. A negative client fixture verifies that matching the payload fails.
+
+## Optional native HTTP
+
+The [adapter](../http/lib.blood) consumes a completed `Html` through
+`take()` and passes the owned string directly to the single internal
+`http.SafeHtml.raw_trusted` call. Both response constructors use that
+conversion. A second escape would turn existing entities into visible
+text. No conversion accepts strings, builder storage or prototype traces.
+The [HTTP workspace](http.md) keeps the native dependencies out of the
+root package. See [response framing](http-responses.md).

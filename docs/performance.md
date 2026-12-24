@@ -157,3 +157,36 @@ applies to CI. Allocation counts were unavailable.
 | Select with 10,000 options | 180,017 | 935,974 |
 | Text input with ten attributes | 152 | 1,066.2 |
 | 500 buttons then a rejected file value | No result | 52,702 |
+
+## M8 native HTTP handoff
+
+After [HTTP preparation](http.md), run `sh tests/http.sh bench`.
+The [benchmark generator](../tests/http/bench.py) verifies the completed
+bytes and compares native and adapter response bodies and HTTP/1.1 wire
+output for eight workloads before timing 16 functions. The native control
+passes the same checked markup directly to the trusted native constructor.
+The adapter uses its public API. Neither path includes socket I/O.
+
+Two runs on Apple M4 Max, macOS 27.2.1, Apple Clang 21.0.0, Blood 0.0.20
+(9858feae, store c0ae8ad1) used -O3, seven samples, 50 ms warmup and a
+50 ms minimum measurement. Times are median nanoseconds per iteration.
+Bytes count one HTML representation, excluding HTTP headers.
+
+| Workload | Bytes | Native 1 | Adapter 1 | Native 2 | Adapter 2 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Convert to native HTML | 14 | 5.40 | 5.30 | 5.08 | 5.07 |
+| Construct response | 14 | 6.58 | 6.47 | 6.53 | 6.51 |
+| Serialize response | 14 | 31.48 | 31.05 | 32.30 | 31.22 |
+| Render fragment and respond | 14 | 94.79 | 95.67 | 94.33 | 93.25 |
+| Dashboard | 532 | 2601.8 | 2512.7 | 2500.0 | 2510.3 |
+| Escape 1,024 groups | 13312 | 16186 | 16979 | 16435 | 16560 |
+| Large document | 139305 | 633680 | 626513 | 633578 | 622378 |
+| Batch of 100 fragments | 14 each | 9711.9 | 9396.3 | 9424.2 | 9378.4 |
+
+The first three rows clone a prepared value per iteration for equal
+ownership costs. Serialization includes writing to a fresh byte buffer
+and reading it back as a string. Other rows include fresh rendering,
+including sample model construction for the dashboard. The batch reports
+time for all 100 responses. The small differences vary across runs.
+Compiler optimizations and concurrent machine load affect these numbers.
+They establish neither an allocation count nor an HTTP throughput limit.

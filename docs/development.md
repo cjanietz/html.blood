@@ -179,3 +179,22 @@ or substitute an example name. Run `sh tests/forms-rejections.sh` to
 check unsupported calls in an independent client.
 The full runner covers twelve examples and a separate vocabulary client.
 The rejection runner checks eleven diagnostics. Reproduce the [form benchmarks](performance.md#m7-form-workloads) with `python3 -B tests/bench.py --forms`.
+
+## Optional HTTP checks
+
+The [HTTP setup](http.md) runs separately from the offline core suite.
+
+```sh
+sh tests/http.sh fetch
+sh tests/http.sh test
+sh tests/http-rejections.sh
+```
+
+Fetch requires access to the pinned Blood packages. The other commands
+use the prepared cache and a disposable workspace. Expect nine selected
+adapter tests in each of debug and release, then a loopback check and ten
+compiler or permission rejections. An empty test filter, missing case,
+unrelated compiler error or changed lock fails verification. If the cache
+is absent, run fetch. If the lock differs, inspect the fixture manifests
+and compiler version before updating it. Use [the server guide](http-server.md)
+to inspect a route independently. No tests require a public listener.
