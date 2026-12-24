@@ -1,0 +1,5 @@
+namespace html_dsl
+
+pub fn version() -> str {
+    "0.1.0"
+}

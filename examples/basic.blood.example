@@ -1,0 +1,5 @@
+namespace client
+
+test "consumer version" {
+    assert html_dsl.version() == "0.1.0"
+}

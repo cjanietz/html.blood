@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+
+blood check
+blood lint
+
+# Require a nonempty suite in each build, even if the runner exits successfully.
+check_package_tests() {
+    results=$(blood test "$@") || { echo "$results"; exit 1; }
+    echo "$results"
+    echo "$results" | grep -Eq ' passed=[1-9][0-9]* '
+}
+
+check_package_tests
+check_package_tests --release
+sh tests/consumer.sh

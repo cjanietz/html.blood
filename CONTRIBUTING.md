@@ -1,0 +1,13 @@
+# Contributing to html.blood
+
+Start with the [development guide](docs/development.md). Run
+`sh tests/verify.sh` from the repository root before submitting a change.
+
+Keep the core usable with empty capability grants. For a public API change,
+add a package test and exercise the behavior from a separate client. Keep
+client examples under `examples/` with the `.blood.example` suffix so Blood
+does not compile them as library source.
+
+Describe the behavior you changed, how you verified it and any compatibility
+impact. Update the [changelog](CHANGELOG.md) for user-visible changes.
+Follow the [security policy](SECURITY.md) for sensitive reports.
