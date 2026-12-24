@@ -1,0 +1,19 @@
+namespace client
+
+fn message(mut h: html_dsl.Builder) {
+    h.text("Alice & Bob <3 ")
+    h.u64(42)
+}
+
+test "render client message" {
+    let expected = "Alice &amp; Bob &lt;3 42"
+    let plain = html_dsl.fragment(message)
+    assert plain is .Ok(v) && v.read() == expected
+    for capacity in [1u64, 4096u64] {
+        let h = html_dsl.Builder.with_capacity(capacity)
+        message(mut h)
+        assert h.finish() is .Ok(p) && p.read() == expected
+    }
+    let page = html_dsl.document(message)
+    assert page is .Ok(d) && d.read() == "<!doctype html><html>Alice &amp; Bob &lt;3 42</html>"
+}

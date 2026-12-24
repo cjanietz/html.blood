@@ -1,0 +1,8 @@
+namespace client
+test "render client taken" {
+    let h = html_dsl.Builder.new()
+    let .Ok(v) = h.finish() else { assert false
+        return }
+    let _ = v.take()
+    assert v.is_empty()
+}

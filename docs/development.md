@@ -21,10 +21,12 @@ blood test
 blood test --release
 sh tests/consumer.sh
 sh tests/experiments.sh
+sh tests/rendering-consumer.sh
 ```
 
-Expect one passing package test in each build, one version client test
-and results for E01 through E24. Expected rejections count as successful
+Expect 22 package tests in each build, one version client test, results for
+E01 through E24, five rendering client passes and six negative controls.
+Expected rejections count as successful
 checks only when the matching compiler diagnostic is present.
 A cached result can report `executed=0` with `passed=1`. The client script
 copies the library into a temporary workspace beside a client with `caps: []`
@@ -78,3 +80,20 @@ Only the optional `sh tests/experiments.sh http-granted` command fetches
 the four locked Blood dependencies into a temporary workspace. It tests
 the HTTP buffer with explicit grants and needs no running server. The
 offline E02 check exercises the refusals using the lock alone.
+
+## Rendering regression seeds
+
+Replay one generated case in each build or exercise a larger range.
+The same seed selects Unicode chunks, quoted delimiters, invalid extension
+names and URL prefixes. Each run compares split writes and a single write
+with independently assembled expected bytes.
+
+```sh
+blood test -k 'seeded rendering' --seed 1701
+blood test --release -k 'seeded rendering' --seed 1701
+blood test -k 'seeded rendering' --seeds 0:512
+```
+
+Run `blood map --sig html_dsl` to inspect the public entries marked
+`pub`. For optional performance work, see the [benchmark instructions](performance.md).
+Only the benchmark driver needs Python 3.

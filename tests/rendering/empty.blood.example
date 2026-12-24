@@ -1,0 +1,5 @@
+namespace client
+test "render client empty" {
+    let h = html_dsl.Builder.new()
+    assert h.finish() is .Ok(v) && v.is_empty()
+}

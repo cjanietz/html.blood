@@ -1,7 +1,7 @@
 # M1 experimental API
 
 These calls target the [operation recorder](../tests/experiments/prototype.blood.example).
-The root package only exposes `html_dsl.version()`. Each example is backed by
+The [M2 API](rendering.md) is separate. Each experiment is backed by
 a separate consumer in the [experiment register](compiler-experiments.md).
 
 ## Elements and closures
@@ -80,5 +80,5 @@ prototype. Each compares the full operation trace.
 - [Fragment](../tests/experiments/fragment.blood.example) supplies dynamic HTMX-style attributes without a document wrapper.
 - [Layout](../tests/experiments/layout.blood.example) forwards a body and reuses a badge twice.
 
-M3 can build public helpers around these conventions after M2 implements
-the [rendering contract](rendering-contract.md).
+M3 can build public helpers around these conventions using the M2
+[rendering contract](rendering-contract.md).

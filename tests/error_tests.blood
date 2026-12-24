@@ -1,0 +1,67 @@
+namespace html_dsl
+
+test "nested rejection stops every write but leaves control flow intact" {
+    let .Ok(child) = fragment { h => h.text("child") } else { assert false
+        return }
+    let h = Builder.new()
+    let stop = 0u64
+    let calls = 0u64
+    element(mut h, "div", []) { h =>
+        h.text("before")
+        stop = written(h)
+        element(mut h, "p", [.Id(""), .Id("two")]) { h => h.text("ignored") }
+        element(mut h, "a", [.Href("javascript:x")]) { _ => }
+    }
+    element(mut h, "div", []) { h =>
+        calls += 1
+        h.text("ignored")
+        h.i64(-1)
+        h.u64(20)
+        h.insert(child)
+        void_element(mut h, "br", [])
+    }
+    assert calls == 1 && stop > 0 && written(h) == stop
+    assert h.finish() is .Err(.DuplicateAttribute)
+    let fresh = fragment { h => h.text("ok") }
+    assert fresh is .Ok(v) && v.read() == "ok"
+}
+
+@derive(Copy) priv enum AppError { Denied }
+
+priv fn dispatch(mut h: Builder, body: (mut Builder) -> () fails E) fails E {
+    body(mut h)?
+}
+
+priv fn component(mut h: Builder, invalid: bool) fails { AppError } {
+    dispatch(mut h) { h =>
+        h.text("partial")
+        if invalid { element(mut h, "a", [.Href("javascript:x")]) { _ => } }
+        fail AppError.Denied
+    }?
+}
+
+priv fn page(invalid: bool) -> Result<Html, RenderError> fails { AppError } {
+    let h = Builder.new()
+    component(mut h, invalid)?
+    h.finish()
+}
+
+test "application errors propagate before finish or preserve rejection when caught" {
+    for invalid in [false, true] {
+        let denied = false
+        try {
+            let _ = page(invalid)?
+            assert false
+        } catch { AppError.Denied => denied = true }
+        assert denied
+        let fresh = fragment { h => h.text("ok") }
+        assert fresh is .Ok(v) && v.read() == "ok"
+    }
+    let h = Builder.new()
+    let handled = false
+    try { component(mut h, true)? } catch { AppError.Denied => handled = true }
+    assert handled
+    assert h.finish() is .Err(.UnsafeUrl)
+    let fresh = fragment { h => h.text("ok") }
+    assert fresh is .Ok(v) && v.read() == "ok"
+}

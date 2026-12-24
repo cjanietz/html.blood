@@ -1,0 +1,5 @@
+namespace client
+test "render client internal" {
+    let h = html_dsl.Builder.new()
+    html_dsl.attributes(mut h, [])
+}

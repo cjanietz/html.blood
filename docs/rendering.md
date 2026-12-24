@@ -1,0 +1,60 @@
+# Render HTML with Blood
+
+Run `sh tests/rendering-consumer.sh` to compile the [rendering example](../examples/rendering.blood.example)
+in a clean client with empty grants. Blood 0.0.20 needs no extra packages.
+
+```blood
+let result = html_dsl.fragment { h =>
+    h.text("Alice & Bob <3 ")
+    h.u64(42)
+}
+assert result is .Ok(html) && html.read() == "Alice &amp; Bob &lt;3 42"
+```
+
+Both `fragment` and `document` call the body once and return
+`Result<Html, RenderError>`. A document adds `<!doctype html><html>` and
+`</html>` with no surrounding whitespace. A fragment adds nothing.
+The document boundary leaves page structure to the caller.
+
+Use `Builder.new()` or `Builder.with_capacity(n)` to manage a fragment
+yourself. Capacity is a starting byte reservation. It does not limit the
+output. Append literal strings with `text`, decimal numbers with `i64` and
+`u64`, then consume the builder with `finish()`. Text escapes both quotes,
+ampersands and angle brackets. Even `&amp;` is literal input, so it becomes
+`&amp;amp;`. A null character produces `InvalidText`.
+
+## Internal attribute rules for element authors
+
+M2 keeps element and attribute writers inside the package. ID comes first,
+then a single class value assembled from enabled contributions in order,
+including repeats. Remaining attributes follow the supplied order. Repeating
+a serialized name, even with different capitalization or an empty first
+value, fails the render. An explicit empty string stays present. Omit unused
+options and false HTML booleans. ARIA booleans serialize as quoted
+`"true"` or `"false"`.
+
+Only the wrapper's `data-id`, `aria-label`, `hx-target` and `hx-get`
+extensions are declared. Lookup ignores ASCII case and emits lowercase.
+The request attribute must pass URL validation. No generic attribute
+or HTMX runtime is exported.
+
+## Structural boundary
+
+The package tests exercise paired elements (div, p, a, form and button),
+void elements (br, input and img) and a text-only title. The complete
+attribute list is validated before the opening tag. An ordinary callback
+runs synchronously, and an early return still closes its element. Void
+elements have no child callback and title accepts only literal text.
+Unsupported names and incompatible content prevent successful completion.
+These operations are internal building blocks for M3. Application code
+currently uses the builder, document and fragment APIs above.
+
+## Reusing fragments
+
+The [fragment example](../examples/fragments.blood.example) borrows one
+completed value twice with `h.insert(child)`. Each insertion copies the
+already escaped bytes into the destination. The caller still owns the
+original and can use `child.take()` to extract its string. Passing that
+string to `text` escapes it again. A document passed to `insert` causes
+`InvalidContext`. Attribute and title values require strings, so they
+cannot take completed markup directly.

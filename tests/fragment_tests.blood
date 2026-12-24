@@ -1,0 +1,34 @@
+namespace html_dsl
+
+test "completed markup can be borrowed twice then extracted" {
+    let .Ok(empty) = fragment { _ => } else { assert false
+        return }
+    let .Ok(child) = fragment { h =>
+        element(mut h, "p", []) { h => h.text("A&B") }
+    } else { assert false
+        return }
+    let .Ok(parent) = fragment { h =>
+        element(mut h, "div", []) { h =>
+            h.insert(child)
+            h.insert(empty)
+            h.insert(child)
+        }
+    } else { assert false
+        return }
+    let result = fragment { h => h.insert(parent) }
+    assert result is .Ok(v) && v.read() == "<div><p>A&amp;B</p><p>A&amp;B</p></div>"
+    assert child.take() == "<p>A&amp;B</p>"
+}
+
+test "documents and text only contexts refuse insertion" {
+    let .Ok(doc) = document { _ => } else { assert false
+        return }
+    let bad = fragment { h => h.insert(doc) }
+    assert bad is .Err(.InvalidContext)
+    let .Ok(child) = fragment { h => h.text("A&B") } else { assert false
+        return }
+    let invalid = fragment { h => element(mut h, "title", []) { h => h.insert(child) } }
+    assert invalid is .Err(.InvalidContext)
+    let quoted = fragment { h => element(mut h, "p", [.Title(child.read().to_owned())]) { _ => } }
+    assert quoted is .Ok(q) && q.read() == "<p title=\"A&amp;amp;B\"></p>"
+}

@@ -1,0 +1,102 @@
+namespace html_dsl
+
+// Only declared attributes can reach the writer. Extension names have
+// their own, narrower lookup even when a built-in has the same spelling.
+priv enum Attribute {
+    Href(str)
+    Src(str)
+    Action(str)
+    FormAction(str)
+    Id(str)
+    Class { value: str, enabled: bool }
+    Title(str)
+    Alt(str)
+    Email
+    Size(u64)
+    Disabled(bool)
+    Expanded(bool)
+    Label(str)
+    Extension { name: str, value: str }
+}
+
+priv fn valid_name(s: str) -> bool {
+    if s.len() == 0 { return false }
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if std.text.is_ascii_alpha(c) { continue }
+        if i == 0 || (c != '-' && (c < '0' || c > '9')) { return false }
+    }
+    true
+}
+
+priv fn attr_name(a: Attribute) -> str {
+    match a {
+        .Href(_) => "href"
+        .Src(_) => "src"
+        .Action(_) => "action"
+        .FormAction(_) => "formaction"
+        .Id(_) => "id"
+        .Class { .. } => "class"
+        .Title(_) => "title"
+        .Alt(_) => "alt"
+        .Email => "type"
+        .Size(_) => "size"
+        .Disabled(_) => "disabled"
+        .Expanded(_) => "aria-expanded"
+        .Label(_) => "aria-label"
+        .Extension { name, .. } => std.text.ascii_lower_str(name)
+    }
+}
+
+priv fn attr_present(a: Attribute) -> bool {
+    match a {
+        .Class { enabled, .. } => enabled
+        .Disabled(on) => on
+        _ => true
+    }
+}
+
+priv fn allowed(tag: str, a: Attribute, name: str) -> bool {
+    match a {
+        .Id(_) | .Class { .. } | .Title(_) | .Label(_) => true
+        .Href(_) => tag == "a"
+        .Src(_) => tag == "img"
+        .Action(_) => tag == "form"
+        .FormAction(_) => tag == "button" || tag == "input"
+        .Alt(_) => tag == "img"
+        .Email | .Size(_) => tag == "input"
+        .Disabled(_) => tag == "button" || tag == "input"
+        .Expanded(_) => tag == "button"
+        .Extension { .. } => tag == "div" && (name == "data-id" || name == "aria-label" || name == "hx-target" || name == "hx-get")
+    }
+}
+
+priv fn validate_attrs(tag: str, attrs: [Attribute]) -> Option<RenderError> {
+    for i in 0..attrs.len() {
+        let a = attrs[i]
+        let name = attr_name(a)
+        if !valid_name(name) { return .Some(.InvalidAttributeName) }
+        if !allowed(tag, a, name) { return .Some(.UnsupportedAttribute) }
+        if !attr_present(a) { continue }
+        let safe = match a {
+            .Href(s) => allowed_url(s, true)
+            .Src(s) | .Action(s) | .FormAction(s) => allowed_url(s, false)
+            .Extension { value, .. } if name == "hx-get" => allowed_url(value, false)
+            _ => true
+        }
+        if !safe { return .Some(.UnsafeUrl) }
+        let invalid = match a {
+            .Id(s) | .Title(s) | .Alt(s) | .Label(s) => s.contains("\x00")
+            .Class { value, .. } => value.contains("\x00")
+            .Extension { value, .. } => value.contains("\x00")
+            _ => false
+        }
+        if invalid { return .Some(.InvalidText) }
+        if name != "class" {
+            for j in 0..i {
+                if attr_present(attrs[j]) && attr_name(attrs[j]) == name { return .Some(.DuplicateAttribute) }
+            }
+        }
+    }
+    .None
+}

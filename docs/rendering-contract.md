@@ -33,7 +33,7 @@ If the application handles the error and continues, completion still
 reports any retained validation error. A new render has independent
 state. The ordinary prototype element closures are infallible.
 
-## Production work still required
+## Production rules
 
 | Input | M2 policy |
 | --- | --- |
@@ -44,10 +44,9 @@ state. The ordinary prototype element closures are infallible.
 | Completed markup | Insert only in an ordinary child-content context. Keep it out of attribute values and restricted text contexts. |
 | Script, style and embedded HTML | Refuse ordinary content in executable or nested document contexts. No unchecked raw constructor is offered by the prototype. Any future trusted entry point requires explicit caller intent. |
 
-The prototype's local-path check distinguishes fixture inputs only. M2
-still needs tests for controls, encodings, mixed case, separators, Unicode,
-URL policy, invalid names and context-appropriate escaping. The compiler
-probes provide no sanitization guarantee.
+The prototype's local-path check distinguishes fixture inputs only. The production
+[URL tests](../tests/url_tests.blood) and [escaping tests](../tests/builder_tests.blood)
+check actual bytes and errors independently of the prototype.
 
 ## Extension routing
 
@@ -56,3 +55,27 @@ The last uses the same restricted URL path as ordinary links. Unknown
 names including `onclick` fail. Keep the extension path subject to the
 same name, context and value policies as built-in attributes. Adding
 new names requires an explicit policy for their values.
+
+## M2 ownership checks
+
+A successful `Builder.finish()` returns `Html` inside a result. Read the
+borrowed string with `read()`, inspect its byte length with `len()` or check
+`is_empty()`. Use `take()` once to transfer ownership. Run
+`sh tests/rendering-consumer.sh` to check these boundaries from a separate
+package. The client must fail to construct private HTML or reuse either
+consumed value. An active callback cannot finish the borrowed builder by replacing it with
+a fresh one. Both completion attempts fail with `InvalidContext`.
+
+## Production failure precedence
+
+The [checked failure example](../examples/errors.blood.example) matches
+a typed error after attempting to insert a document. The later invalid
+text cannot replace that error. A new fragment starts empty. Validation
+suppresses writes, including closing tags, while subsequent callback code
+can still run. Keep side effects independent of rendering success.
+
+A fallible application can own a builder and pass it to a component.
+Propagate failure before finish to discard the render and retain the
+application error. If the application handles the failure and continues,
+finish still returns any earlier validation error. See the
+[application error tests](../tests/error_tests.blood).

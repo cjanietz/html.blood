@@ -1,0 +1,52 @@
+# M2 rendering baseline
+
+Run `python3 -B tests/bench.py` from the repository root with Python 3
+and the Blood toolchain. The [driver](../tests/bench.py) copies the root
+package into a temporary directory, generates benchmark functions and
+checks the entire expected output for each workload before measuring.
+Benchmarks are separate from routine verification.
+
+## Local measurements
+
+Apple M4 Max, macOS 27.2.1, Apple Clang 21.0.0, Blood 0.0.20
+(`9858feae`, store `c0ae8ad1`). Two independent runs passed all
+28 release checks and timed all 28 cases with `blood bench` at -O3.
+Each run used seven samples, 50 ms warmup and 50 ms minimum measurement.
+The harness chooses the iteration count automatically and reports time per
+iteration. One iteration builds and finishes one output. Input construction
+and fragment preparation happen before timing.
+
+Default uses a new builder. Reserved requests the exact expected byte count.
+The two timing columns per mode show median nanoseconds per iteration
+in runs 1 and 2. Throughput uses run 2 and counts serialized output in
+decimal MB/s. For expansion-heavy input this exceeds the input rate.
+
+| Workload | Bytes | Default ns 1 / 2 | Reserved ns 1 / 2 | MB/s default / reserved |
+| --- | ---: | ---: | ---: | ---: |
+| empty | 0 | 13.77 / 13.91 | 14.40 / 14.84 | n/a |
+| plain1k | 1,000 | 454.6 / 489.2 | 517.5 / 476.7 | 2044.2 / 2097.8 |
+| plain10k | 10,000 | 4191.1 / 5080.4 | 5976.6 / 4335.7 | 1968.3 / 2306.4 |
+| plain100k | 100,000 | 49653 / 44354 | 43102 / 44142 | 2254.6 / 2265.4 |
+| plain1m | 1,000,000 | 427853 / 436561 | 493703 / 436279 | 2290.6 / 2292.1 |
+| escape | 24,000 | 19906 / 19037 | 17829 / 17905 | 1260.7 / 1340.4 |
+| unicode | 9,000 | 4287.7 / 4256.7 | 4255.7 / 4541.3 | 2114.3 / 1981.8 |
+| numbers | 5,000 | 20487 / 20034 | 19184 / 19050 | 249.6 / 262.5 |
+| depth10 | 110 | 638.7 / 657.8 | 618.9 / 632.5 | 167.2 / 173.9 |
+| depth100 | 1,100 | 6078.2 / 6243.4 | 6003.6 / 6048.7 | 176.2 / 181.9 |
+| reuse | 7,000 | 10252 / 10509 | 9678.4 / 9722.0 | 666.1 / 720.0 |
+| attrs10 | 170 | 726.5 / 734.5 | 643.0 / 664.7 | 231.4 / 255.8 |
+| attrs100 | 1,700 | 6440.4 / 6599.5 | 6351.3 / 6502.8 | 257.6 / 261.4 |
+| attrs1000 | 17,000 | 63829 / 64622 | 62884 / 63603 | 263.1 / 267.3 |
+
+Plain input repeats ten ASCII letters. Escape uses 1,000 repetitions of
+the five escaped characters. Unicode repeats `é漢🙂` 1,000 times.
+Numbers writes -42 and 17 consecutively 1,000 times. Depth wraps empty
+text in 10 or 100 nested divs using generated named functions because
+Blood 0.0.20 rejected recursive callback linking. Reuse inserts the same
+escaped fragment 1,000 times. Each attribute case writes one size
+attribute per input element, with 10, 100 or 1,000 elements.
+
+Peak process RSS includes the harness. Allocation counts and per-render
+memory were not measured. The variation between runs is a reason to
+repeat these measurements on the target machine before choosing capacity
+hints. These numbers set no CI threshold.

@@ -1,0 +1,22 @@
+namespace client
+
+test "render client checked failures" {
+    let .Ok(page) = html_dsl.document { _ => } else { assert false
+        return }
+    let result = html_dsl.fragment { h =>
+        h.text("prefix")
+        h.insert(page)
+        h.text("later\x00")
+    }
+    assert result is .Err(.InvalidContext)
+    let fresh = html_dsl.fragment { h => h.text("ok") }
+    assert fresh is .Ok(v) && v.read() == "ok"
+}
+
+test "render client unfinished callback" {
+    let result = html_dsl.document { h =>
+        let taken = std.mem.replace(mut h, html_dsl.Builder.new())
+        assert taken.finish() is .Err(.InvalidContext)
+    }
+    assert result is .Err(.InvalidContext)
+}

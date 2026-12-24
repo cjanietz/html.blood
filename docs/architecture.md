@@ -33,3 +33,17 @@ this choice entails. Before replacing the buffer with a future native
 HTML package, rerun these cases, compare its refusal and escaping
 behavior, and verify offline use without grants. Keep the application
 call sites independent of that choice.
+
+## Production ownership
+
+The M2 builder owns a private byte buffer and retains the first validation
+error. Construction uses `Builder.new()` or `Builder.with_capacity(n)`.
+Only consuming `finish()` can expose the output, as a checked result.
+The document flag stays private with the completed bytes. The buffer,
+unchecked writer and prototype trace method have no public entry points.
+Inspect the exported surface with `blood map --sig html_dsl`.
+
+Blood 0.0.20 permits reading a private struct field in some contexts.
+The unfinished buffer therefore lives in a private enum payload. The writer
+temporarily moves the buffer out and restores it after each synchronous
+write. A negative client fixture verifies that matching the payload fails.

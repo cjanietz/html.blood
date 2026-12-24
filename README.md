@@ -1,11 +1,10 @@
 # html.blood
 
-A Blood library for building HTML with functions and trailing closures.
-The only public function today is
-`html_dsl.version()`, which returns `"0.1.0"`. This is a development version.
-HTML rendering, escaping and element helpers are planned.
+Render HTML in Blood with a single buffer, automatic escaping and checked
+completion. The `html_dsl` package is at development version `0.1.0`.
+It runs offline without external dependencies or capability grants.
 
-## Try the package locally
+## Try it locally
 
 Use Blood 0.0.20 with its matching `std-store`, Clang 16 or newer and a
 POSIX shell. Run these commands from the repository root.
@@ -13,33 +12,44 @@ POSIX shell. Run these commands from the repository root.
 ```sh
 blood -V
 sh tests/consumer.sh
+sh tests/rendering-consumer.sh
 ```
 
-Look for `passed=1` and `failed=0`. The script runs the [example](examples/basic.blood.example)
-in a temporary client package with no capability grants. The client calls the
-public API and checks the result.
+The first client checks the [package version](examples/basic.blood.example).
+The second runs five rendering tests and checks six expected compiler
+rejections in disposable workspaces.
 
 ```blood
 namespace client
 
-test "consumer version" {
-    assert html_dsl.version() == "0.1.0"
+test "greeting" {
+    let result = html_dsl.fragment { h =>
+        h.text("Alice & Bob <3 ")
+        h.u64(42)
+    }
+    assert result is .Ok(v) && v.read() == "Alice &amp; Bob &lt;3 42"
 }
 ```
 
-The script removes its workspace on exit. The package has no external
-dependencies. See the [development guide](docs/development.md) for checkout setup.
+Use `document` for the doctype and HTML root, or `fragment` for content
+without a wrapper. Both return a checked result. You can also create a
+`Builder` directly and call `finish()`. Read the [rendering guide](docs/rendering.md)
+and [security policy for input](docs/security.md) before embedding results.
+
+- [Render text and integers](examples/rendering.blood.example)
+- [Reuse completed fragments](examples/fragments.blood.example)
+- [Handle errors](examples/errors.blood.example)
 
 ## Development
 
-Run `sh tests/verify.sh` to check the package, client and M1 experiments offline.
+Run `sh tests/verify.sh` for the offline package, consumer and compiler
+checks. See [development](docs/development.md), [ownership and failures](docs/rendering-contract.md),
+[architecture](docs/architecture.md) and [performance](docs/performance.md).
 
-## M1 design experiments
-
-The [experimental API](docs/api-design.md) uses an operation recorder in
-temporary packages. It does not generate safe HTML. Try the five client
-examples with `sh tests/experiments.sh E24`. See the [compiler results](docs/compiler-experiments.md),
-[backend comparison](docs/architecture.md) and [rendering contract](docs/rendering-contract.md)
-for the decisions guiding M2 and M3.
+Element and attribute helpers remain internal in M2. Public tag methods
+are planned for M3. The [M1 API experiments](docs/api-design.md) use a
+separate operation recorder. Its traces cannot be served as HTML.
+Run `sh tests/experiments.sh E24` to reproduce the five experimental
+clients or browse the [compiler results](docs/compiler-experiments.md).
 
 [Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Changelog](CHANGELOG.md)

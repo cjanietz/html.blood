@@ -1,0 +1,50 @@
+namespace html_dsl
+
+priv fn serialized(tag: str, attrs: [Attribute]) -> Result<Html, RenderError> {
+    if validate_attrs(tag, attrs) is .Some(e) { return .Err(e) }
+    let h = Builder.new()
+    attributes(mut h, attrs)
+    h.finish()
+}
+
+test "quoted attributes and value kinds" {
+    let v = serialized("img", [.Alt(""), .Title("&<>\"'")])
+    assert v is .Ok(a) && a.read() == " alt=\"\" title=\"&amp;&lt;&gt;&quot;&#39;\""
+    let opts = serialized("input", [.Email, .Size(20), .Disabled(true)])
+    assert opts is .Ok(o) && o.read() == " type=\"email\" size=\"20\" disabled"
+    assert serialized("p", [.Title("a\x00b")]) is .Err(.InvalidText)
+    assert serialized("p", [.Alt("wrong")]) is .Err(.UnsupportedAttribute)
+}
+
+test "booleans are distinct from ARIA states" {
+    let off = serialized("button", [.Disabled(false), .Expanded(false)])
+    let on = serialized("button", [.Disabled(true), .Expanded(true)])
+    assert off is .Ok(a) && a.read() == " aria-expanded=\"false\""
+    assert on is .Ok(b) && b.read() == " disabled aria-expanded=\"true\""
+    assert serialized("button", [.Disabled(false)]) is .Ok(c) && c.is_empty()
+}
+
+test "attribute order reuse and duplicate checks" {
+    let attrs: [Attribute; 7] = [
+        .Title("title"), .Class { value: "a", enabled: true },
+        .Class { value: "a", enabled: true }, .Class { value: "b", enabled: false },
+        .Label("end"), .Id("x"), .Class { value: "c", enabled: true }
+    ]
+    for _ in 0..2 {
+        let r = serialized("div", attrs)
+        assert r is .Ok(v) && v.read() == " id=\"x\" class=\"a a c\" title=\"title\" aria-label=\"end\""
+    }
+    assert serialized("div", [.Id(""), .Id("x")]) is .Err(.DuplicateAttribute)
+    assert serialized("div", [.Label("a"), .Extension { name: "ARIA-LABEL", value: "b" }]) is .Err(.DuplicateAttribute)
+}
+
+test "extension names are checked even for empty values" {
+    for name in ["", "a\x01b", "x y", "x>", "x\"", "x'", "x=", "x/", "x<"] {
+        assert serialized("div", [.Extension { name: name.clone(), value: "" }]) is .Err(.InvalidAttributeName)
+    }
+    for name in ["OnClick", "style", "srcdoc", "href", "data-hx-get", "unknown", "srcset", "imagesrcset", "ping"] {
+        assert serialized("div", [.Extension { name: name.clone(), value: "" }]) is .Err(.UnsupportedAttribute)
+    }
+    let result = serialized("div", [.Extension { name: "DATA-ID", value: "a&b" }])
+    assert result is .Ok(v) && v.read() == " data-id=\"a&amp;b\""
+}

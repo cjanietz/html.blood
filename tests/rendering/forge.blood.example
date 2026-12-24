@@ -1,0 +1,5 @@
+namespace client
+test "render client forge" {
+    let v = html_dsl.Html { value: "bad", is_document: false }
+    assert v.read() == "bad"
+}

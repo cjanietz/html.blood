@@ -1,0 +1,34 @@
+namespace html_dsl
+
+test "seeded rendering" (seed: u64) {
+    let chunks = ["a", "Ω", "🙂", "\t", "\n", "'", "<", ">", "\"", "&", "&amp;", ""]
+    let escaped = ["a", "Ω", "🙂", "\t", "\n", "&#39;", "&lt;", "&gt;", "&quot;", "&amp;", "&amp;amp;", ""]
+    let state = seed % 2147483647
+    let h = Builder.with_capacity(seed % 64)
+    let input = ""
+    let expected = ""
+    for _ in 0..(seed % 50 + 1) {
+        state = (state * 48271 + 1) % 2147483647
+        let i = state % chunks.len()
+        input.push(chunks[i])
+        h.text(chunks[i])
+        expected.push(escaped[i])
+    }
+    assert h.finish() is .Ok(v) && v.read() == expected
+    let single = fragment { h => h.text(input) }
+    assert single is .Ok(v) && v.read() == expected
+    let attrs = serialized("p", [.Title(input.clone())])
+    let quoted = " title=\""
+    quoted.push(expected)
+    quoted.push("\"")
+    assert attrs is .Ok(v) && v.read() == quoted
+    let bad = [" ", "\"", "\x00", "/", ">", "="]
+    let name = "data-id"
+    name.push(bad[state % bad.len()])
+    assert serialized("div", [.Extension { name: move name, value: "" }]) is .Err(.InvalidAttributeName)
+    let schemes = ["javascript:", "DaTa:", "other:", "http:/", "//", "java\tscript:"]
+    let url = schemes[state % schemes.len()].clone()
+    url.push("example.org")
+    assert !allowed_url(url, true)
+    assert allowed_url("/route?q=a%20b&next=x:y", false)
+}

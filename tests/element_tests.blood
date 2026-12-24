@@ -1,0 +1,66 @@
+namespace html_dsl
+
+test "nested callbacks and sibling order" {
+    let count = 0u64
+    let result = fragment { h =>
+        element(mut h, "div", []) { h =>
+            element(mut h, "p", []) { h =>
+                count += 1
+                h.text("A")
+                void_element(mut h, "br", [])
+                h.text("B")
+                if count == 1 { return }
+                h.text("unreachable")
+            }
+            element(mut h, "p", []) { _ => }
+        }
+    }
+    assert count == 1
+    assert result is .Ok(v) && v.read() == "<div><p>A<br>B</p><p></p></div>"
+    let title = fragment { h => text_element(mut h, "title", [], "&amp;</title>") }
+    assert title is .Ok(t) && t.read() == "<title>&amp;amp;&lt;/title&gt;</title>"
+}
+
+test "exact complete tags and extension ordering" {
+    let result = fragment { h =>
+        void_element(mut h, "img", [.Src("/photo"), .Alt("")])
+        element(mut h, "button", [.Disabled(false), .Expanded(false)]) { _ => }
+        void_element(mut h, "input", [.Email, .Size(20), .Disabled(true)])
+    }
+    assert result is .Ok(v) && v.read() == "<img src=\"/photo\" alt=\"\"><button aria-expanded=\"false\"></button><input type=\"email\" size=\"20\" disabled>"
+    let ext = fragment { h =>
+        element(mut h, "div", [
+            .Extension { name: "DATA-ID", value: "a&b" },
+            .Extension { name: "aria-label", value: "List" },
+            .Extension { name: "hx-target", value: "#rows" },
+            .Extension { name: "hx-get", value: "/rows" }
+        ]) { _ => }
+    }
+    assert ext is .Ok(e) && e.read() == "<div data-id=\"a&amp;b\" aria-label=\"List\" hx-target=\"#rows\" hx-get=\"/rows\"></div>"
+    let both = fragment { h =>
+        element(mut h, "p", [.Title("&<>\"'")]) { h => h.text("&<>\"'") }
+    }
+    assert both is .Ok(p) && p.read() == "<p title=\"&amp;&lt;&gt;&quot;&#39;\">&amp;&lt;&gt;&quot;&#39;</p>"
+}
+
+test "invalid tag and attribute operations remain private" {
+    let h = Builder.new()
+    h.text("ok")
+    element(mut h, "a", [.Id("valid"), .Href("javascript:x")]) { child => child.text("no") }
+    assert written(h) == 2
+    assert h.finish() is .Err(.UnsafeUrl)
+    for tag in ["", "a b", "a>", "a/", "a\n"] {
+        let r = fragment { h => element(mut h, tag, []) { _ => } }
+        assert r is .Err(.InvalidElementName)
+    }
+    for tag in ["script", "style", "custom", "SCRIPT"] {
+        let r = fragment { h => element(mut h, tag, []) { _ => } }
+        assert r is .Err(.UnsupportedElement)
+    }
+    for tag in ["title", "img", "input", "br"] {
+        let r = fragment { h => element(mut h, tag, []) { h => h.text("child") } }
+        assert r is .Err(.InvalidContext)
+    }
+    let void = fragment { h => void_element(mut h, "p", []) }
+    assert void is .Err(.InvalidContext)
+}

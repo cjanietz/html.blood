@@ -1,0 +1,13 @@
+namespace client
+
+test "render client reusable fragment" {
+    let .Ok(child) = html_dsl.fragment { h => h.text("A&B") } else { assert false
+        return }
+    assert child.read() == "A&amp;B"
+    let combined = html_dsl.fragment { h =>
+        h.insert(child)
+        h.insert(child)
+    }
+    assert combined is .Ok(v) && v.read() == "A&amp;BA&amp;B"
+    assert child.take() == "A&amp;B"
+}

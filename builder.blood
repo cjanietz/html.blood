@@ -1,0 +1,256 @@
+namespace html_dsl
+
+@derive(Copy, Eq)
+pub enum RenderError {
+    InvalidElementName
+    UnsupportedElement
+    InvalidAttributeName
+    UnsupportedAttribute
+    DuplicateAttribute
+    UnsafeUrl
+    InvalidContext
+    InvalidText
+    InvalidEncoding
+}
+
+pub struct Html {
+    priv value: str
+    priv is_document: bool
+}
+
+pub fn Html.read(v: Html) -> view str { v.value }
+pub fn Html.take(move v: Html) -> str { v.value }
+pub fn Html.len(v: Html) -> u64 { v.value.len() }
+pub fn Html.is_empty(v: Html) -> bool { v.len() == 0 }
+
+// Blood allows read access to private struct fields. A private variant
+// payload also prevents external pattern matching on the unfinished bytes.
+priv enum Storage { Bytes { priv data: std.bytes.Bytes } }
+
+priv fn unwrap(move storage: Storage) -> std.bytes.Bytes {
+    match storage { .Bytes(b) => move b }
+}
+
+pub struct Builder {
+    priv buf: Storage
+    priv error: Option<RenderError> = .None
+    priv is_document: bool = false
+    priv depth: u64 = 0
+}
+
+pub fn Builder.new() -> Builder {
+    Builder { buf: .Bytes(std.bytes.Bytes.new()) }
+}
+
+pub fn Builder.with_capacity(capacity: u64) -> Builder {
+    Builder { buf: .Bytes(std.bytes.Bytes.with_capacity(capacity)) }
+}
+
+priv fn Builder.reject(mut h: Builder, reason: RenderError) {
+    if h.error is .None { h.error = .Some(reason) }
+}
+
+priv fn Builder.write(mut h: Builder, body: (mut std.bytes.Bytes) -> ()) {
+    if h.error is .Some(_) { return }
+    let b = unwrap(std.mem.replace(mut h.buf, Storage.Bytes(std.bytes.Bytes.new())))
+    body(mut b)
+    h.buf = .Bytes(move b)
+}
+
+priv fn written(h: Builder) -> u64 {
+    match h.buf { .Bytes(b) => b.len() }
+}
+
+priv fn Builder.emit(mut h: Builder, value: str) {
+    h.write { b => b.push_str(value) }
+}
+
+pub fn Builder.finish(move h: Builder) -> Result<Html, RenderError> {
+    if h.error is .Some(reason) { return .Err(reason) }
+    if h.depth != 0 { return .Err(.InvalidContext) }
+    try {
+        let value = unwrap(move h.buf).into_str()?
+        .Ok(Html { value: move value, is_document: h.is_document })
+    } catch { std.Malformed { .. } => .Err(.InvalidEncoding) }
+}
+
+test "private buffer conversion and first error" {
+    let bad = Builder.new()
+    bad.write { b => b.push_byte(255) }
+    assert bad.finish() is .Err(.InvalidEncoding)
+    let h = Builder.new()
+    h.emit("ok")
+    h.reject(.InvalidText)
+    h.reject(.UnsafeUrl)
+    h.emit("ignored")
+    assert written(h) == 2
+    assert h.finish() is .Err(.InvalidText)
+}
+
+test "completed byte length and ownership" {
+    let h = Builder.new()
+    h.emit("é")
+    let .Ok(v) = h.finish() else { assert false
+        return }
+    assert v.len() == 2 && !v.is_empty()
+    assert v.read() == "é"
+    assert v.read() == "é"
+    assert v.take() == "é"
+}
+
+priv fn append_escaped(mut b: std.bytes.Bytes, bytes: [u8]) -> bool {
+    let start = 0u64
+    for i in 0..bytes.len() {
+        let entity = match bytes[i] {
+            '&' => "&amp;"
+            '<' => "&lt;"
+            '>' => "&gt;"
+            '"' => "&quot;"
+            39 => "&#39;"
+            0 => return false
+            _ => continue
+        }
+        b.push_bytes(bytes[start..i])
+        b.push_str(entity)
+        start = i + 1
+    }
+    b.push_bytes(bytes[start..])
+    true
+}
+
+pub fn Builder.text(mut h: Builder, value: str) {
+    let valid = true
+    h.write { b => valid = append_escaped(mut b, value) }
+    if !valid { h.reject(.InvalidText) }
+}
+
+pub fn Builder.u64(mut h: Builder, value: u64) {
+    h.write { b => b.push_u64(value) }
+}
+
+pub fn Builder.i64(mut h: Builder, value: i64) {
+    h.write { b => b.push_i64(value) }
+}
+
+// A mutable callback can replace the whole builder. Neither the displaced
+// builder nor its replacement may complete a half-open render.
+priv fn Builder.children(mut h: Builder, body: (mut Builder) -> ()) {
+    let parent = h.depth
+    let doc = h.is_document
+    h.depth += 1
+    body(mut h)
+    if h.depth != parent + 1 || h.is_document != doc { h.reject(.InvalidContext) }
+    h.depth = parent
+}
+
+pub fn fragment(body: (mut Builder) -> ()) -> Result<Html, RenderError> {
+    let h = Builder.new()
+    h.children(body)
+    h.finish()
+}
+
+pub fn document(body: (mut Builder) -> ()) -> Result<Html, RenderError> {
+    let h = Builder.new()
+    h.is_document = true
+    h.emit("<!doctype html><html>")
+    h.children(body)
+    h.emit("</html>")
+    h.finish()
+}
+
+priv fn Builder.quoted(mut h: Builder, name: str, value: str) {
+    h.emit(" ")
+    h.emit(name)
+    h.emit("=\"")
+    h.text(value)
+    h.emit("\"")
+}
+
+priv fn attributes(mut h: Builder, attrs: [Attribute]) {
+    for a in attrs {
+        if a is .Id(s) { h.quoted("id", s) }
+    }
+    let started = false
+    for a in attrs {
+        if a is .Class { value, enabled } && enabled {
+            h.emit(if started { " " } else { " class=\"" })
+            h.text(value)
+            started = true
+        }
+    }
+    if started { h.emit("\"") }
+    for a in attrs {
+        if !attr_present(a) { continue }
+        match a {
+            .Id(_) | .Class { .. } => {}
+            .Disabled(_) => h.emit(" disabled")
+            .Expanded(on) => h.quoted("aria-expanded", if on { "true" } else { "false" })
+            .Email => h.quoted("type", "email")
+            .Size(n) => {
+                h.emit(" size=\"")
+                h.u64(n)
+                h.emit("\"")
+            }
+            .Href(s) | .Src(s) | .Action(s) | .FormAction(s) => h.quoted(attr_name(a), s)
+            .Title(s) | .Alt(s) | .Label(s) => h.quoted(attr_name(a), s)
+            .Extension { value, .. } => h.quoted(attr_name(a), value)
+        }
+    }
+}
+
+@derive(Copy, Eq)
+priv enum Content { Normal, Void, Text }
+
+priv fn element_error(tag: str, kind: Content, attrs: [Attribute]) -> Option<RenderError> {
+    if !valid_name(tag) { return .Some(.InvalidElementName) }
+    let declared: Content = match tag {
+        "div" | "p" | "button" | "form" | "a" => .Normal
+        "img" | "input" | "br" => .Void
+        "title" => .Text
+        _ => return .Some(.UnsupportedElement)
+    }
+    if kind != declared { return .Some(.InvalidContext) }
+    validate_attrs(tag, attrs)
+}
+
+priv fn Builder.open(mut h: Builder, tag: str, kind: Content, attrs: [Attribute]) {
+    if h.error is .Some(_) { return }
+    if element_error(tag, kind, attrs) is .Some(reason) {
+        h.reject(reason)
+        return
+    }
+    h.emit("<")
+    h.emit(tag)
+    attributes(mut h, attrs)
+    h.emit(">")
+}
+
+priv fn Builder.close(mut h: Builder, tag: str) {
+    h.emit("</")
+    h.emit(tag)
+    h.emit(">")
+}
+
+priv fn element(mut h: Builder, tag: str, attrs: [Attribute], body: (mut Builder) -> ()) {
+    h.open(tag, .Normal, attrs)
+    h.children(body)
+    h.close(tag)
+}
+
+priv fn void_element(mut h: Builder, tag: str, attrs: [Attribute]) {
+    h.open(tag, .Void, attrs)
+}
+
+priv fn text_element(mut h: Builder, tag: str, attrs: [Attribute], value: str) {
+    h.open(tag, .Text, attrs)
+    h.text(value)
+    h.close(tag)
+}
+
+pub fn Builder.insert(mut h: Builder, child: Html) {
+    if child.is_document {
+        h.reject(.InvalidContext)
+        return
+    }
+    h.emit(child.value)
+}

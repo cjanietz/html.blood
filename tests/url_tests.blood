@@ -1,0 +1,46 @@
+namespace html_dsl
+
+test "destinations by context" {
+    for s in ["/users", "../team", "?q=1", "#bio", "HTTPS://example.org/a", "http://example.org",
+              "./a:b", "/café?q=a%20b&next=x:y", "/p?x=&amp;", "https://[::1]:443/a",
+              "https://user@host:65535", "http://host:0", "a/b:c", "?s=a:b"] {
+        assert allowed_url(s, true)
+        assert allowed_url(s, false)
+    }
+    for s in ["mailto:a@example.org", "tel:+123", "MaIlTo:a@example.org"] {
+        assert allowed_url(s, true)
+        assert !allowed_url(s, false)
+    }
+    for s in ["javascript:x", "JaVaScRiPt:x", "vbscript:x", "data:x", "file:x", "blob:x", "other:x",
+              "tel:", "mailto:", "mailto:?x", "1bad:x", ":x", "https:", "http:/x", "http:x", "https:///path"] {
+        assert !allowed_url(s, true)
+        assert !allowed_url(s, false)
+    }
+}
+
+test "ambiguous URLs and authority boundaries" {
+    for s in ["", " a", "a ", "ja\tvascript:x", "a\nb", "\r", "\x00", "\x1f", "\x7f", "\\", "/\\x", "//x",
+              "https://", "https://?q", "https://#x", "https://:80", "https://user@/x", "http://u@:40",
+              "http://[]", "http://[::1", "http://[::1]x", "http://[::1]:65536", "http://a:bad", "http://a:1:2"] {
+        assert !allowed_url(s, true)
+    }
+}
+
+test "every destination passes through validation before quoting" {
+    let bad = "JaVaScRiPt:bad"
+    assert serialized("a", [.Href(bad.clone())]) is .Err(.UnsafeUrl)
+    assert serialized("img", [.Src(bad.clone())]) is .Err(.UnsafeUrl)
+    assert serialized("form", [.Action(bad.clone())]) is .Err(.UnsafeUrl)
+    assert serialized("button", [.FormAction(bad.clone())]) is .Err(.UnsafeUrl)
+    assert serialized("div", [.Extension { name: "HX-GET", value: bad.clone() }]) is .Err(.UnsafeUrl)
+    assert serialized("a", [.Href("tel:+123")]) is .Ok(_)
+    assert serialized("img", [.Src("tel:+123")]) is .Err(.UnsafeUrl)
+    assert serialized("form", [.Action("mailto:a@example.org")]) is .Err(.UnsafeUrl)
+    for name in ["poster", "cite", "data", "xlink:href", "srcset", "imagesrcset", "ping"] {
+        assert serialized("div", [.Extension { name: name.clone(), value: "/x" }]).is_err()
+    }
+    let link = serialized("a", [.Href("/café?q=a%20b&next=x:y")])
+    assert link is .Ok(a) && a.read() == " href=\"/café?q=a%20b&amp;next=x:y\""
+    let ext = serialized("div", [.Extension { name: "hx-get", value: "/p?x=&amp;" }])
+    assert ext is .Ok(e) && e.read() == " hx-get=\"/p?x=&amp;amp;\""
+}

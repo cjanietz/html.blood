@@ -1,0 +1,50 @@
+namespace html_dsl
+
+// Check the authority boundary without resolving, decoding or authorizing a host.
+priv fn has_host(authority: [u8]) -> bool {
+    let start = 0u64
+    for i in 0..authority.len() {
+        if authority[i] == '@' { start = i + 1 }
+    }
+    let end = authority.len()
+    if start == end { return false }
+    let port = authority.find_byte(start, end, ':')
+    if authority[start] == '[' {
+        let close = authority.find_byte(start, end, ']')
+        if close == end || close == start + 1 || port >= close { return false }
+        port = close + 1
+        if port < end && authority[port] != ':' { return false }
+    } else {
+        if port == start || authority.find_byte2(start, port, '[', ']') != port { return false }
+    }
+    if port == end { return true }
+    let number = 0u64
+    for i in (port + 1)..end {
+        if !std.text.is_ascii_digit(authority[i]) { return false }
+        number = number * 10 + (authority[i] - '0').to_u64()
+        if number > 65535 { return false }
+    }
+    true
+}
+
+priv fn allowed_url(s: [u8], navigation: bool) -> bool {
+    let n = s.len()
+    if n == 0 || (n >= 2 && s[0] == '/' && s[1] == '/') { return false }
+    for c in s {
+        if c <= 32 || c == 127 || c == '\\' { return false }
+    }
+    let first = s.find_byte3(0, n, '/', '?', '#')
+    let colon = s.find_byte(0, first, ':')
+    if colon == first { return true }
+    let tail = colon + 1
+    if tail == n { return false }
+    if s.eq_ignore_ascii_case(0, colon, "mailto") || s.eq_ignore_ascii_case(0, colon, "tel") {
+        return navigation && s[tail] != '?' && s[tail] != '#'
+    }
+    if !s.eq_ignore_ascii_case(0, colon, "http") && !s.eq_ignore_ascii_case(0, colon, "https") {
+        return false
+    }
+    if n - tail < 3 || s[tail] != '/' || s[tail + 1] != '/' { return false }
+    let start = tail + 2
+    has_host(s[start..s.find_byte3(start, n, '/', '?', '#')])
+}

@@ -1,0 +1,5 @@
+namespace client
+test "render client string" {
+    let h = html_dsl.Builder.new()
+    h.insert("untrusted")
+}

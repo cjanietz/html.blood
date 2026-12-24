@@ -1,0 +1,6 @@
+namespace client
+test "render client spent" {
+    let h = html_dsl.Builder.new()
+    let _ = h.finish()
+    let _ = h.finish()
+}

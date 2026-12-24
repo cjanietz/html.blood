@@ -1,0 +1,49 @@
+namespace html_dsl
+
+test "empty render capacities" {
+    for capacity in [0u64, 128u64] {
+        let h = Builder.with_capacity(capacity)
+        assert h.finish() is .Ok(v) && v.is_empty() && v.len() == 0
+    }
+}
+
+test "literal text escapes and preserves UTF-8 runs" {
+    let value = fragment { h =>
+        h.text("&<>\"'&amp;")
+        h.text("")
+        h.text("é🙂 中文\t\n")
+    }
+    assert value is .Ok(v) && v.read() == "&amp;&lt;&gt;&quot;&#39;&amp;amp;é🙂 中文\t\n"
+    let bad = fragment { h => h.text("before\x00after") }
+    assert bad is .Err(.InvalidText)
+}
+
+test "decimal boundaries" {
+    for capacity in [1u64, 1024u64] {
+        let h = Builder.with_capacity(capacity)
+        h.u64(0)
+        h.text(" ")
+        h.i64(std.i64.MIN)
+        h.text(" ")
+        h.u64(std.u64.MAX)
+        h.text(" ")
+        h.i64(-42)
+        assert h.finish() is .Ok(v) && v.read() == "0 -9223372036854775808 18446744073709551615 -42"
+    }
+}
+
+test "document and fragment boundaries" {
+    let count = 0u64
+    let doc = document { h =>
+        count += 1
+        h.text("A&B")
+    }
+    assert count == 1
+    assert doc is .Ok(d) && d.read() == "<!doctype html><html>A&amp;B</html>"
+    let part = fragment { h => h.text("A&B") }
+    assert part is .Ok(p) && p.read() == "A&amp;B"
+    let empty = document { _ => }
+    assert empty is .Ok(e) && e.read() == "<!doctype html><html></html>"
+    let blank = fragment { _ => }
+    assert blank is .Ok(b) && b.is_empty()
+}
