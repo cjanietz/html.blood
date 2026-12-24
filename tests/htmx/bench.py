@@ -44,6 +44,7 @@ def generate(name, code, expected):
         step = f"""let .Ok(value) = html_dsl.{render} {{ h => {code} }} else {{ return 0 }}
         let output = value.take()"""
     check = step.replace("return 0", "fail std.NotFound {}")
+    step = step.replace("return 0", "assert false; return 0")
     return f'''
 test "hx preflight {name}" {{
     {check}

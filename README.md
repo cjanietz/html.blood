@@ -119,6 +119,13 @@ Open the printed loopback URL and try `/dashboard` and `/notifications`.
 See [running the server](docs/http-server.md), [response headers and HEAD](docs/http-responses.md),
 [rendering errors](docs/http-errors.md) and [buffered delivery](docs/http-streaming.md).
 
+## Rendering limits
+
+Use [RenderLimits.web()](docs/limits.md) to bound a fragment, a document or
+a series of component calls. Existing entry points remain unlimited.
+The [example](examples/limits.blood.example) handles both exhausted limits
+and validation failures before sending a response.
+
 ## Development
 
 Run `sh tests/verify.sh` for offline verification. Contributors need Python

@@ -1,0 +1,53 @@
+namespace client
+
+fn component(mut h: html_dsl.Builder) { h.p("A&B") }
+
+fn legacy(e: html_dsl.RenderError) -> bool {
+    match e {
+        .InvalidElementName | .UnsupportedElement | .InvalidAttributeName |
+        .UnsupportedAttribute | .DuplicateAttribute | .UnsafeUrl |
+        .InvalidContext | .InvalidText | .InvalidEncoding => true
+    }
+}
+
+test "limits client" {
+    let web = html_dsl.RenderLimits.web()
+    let owner = html_dsl.LimitedBuilder.new(web)
+    owner.render(component)
+    owner.render(component)
+    assert owner.finish() is .Ok(v) && v.read() == "<p>A&amp;B</p><p>A&amp;B</p>"
+    let .Ok(a) = html_dsl.fragment(component) else { assert false; return }
+    assert html_dsl.fragment_limited(web, component) is .Ok(b) && a.read() == b.read()
+    let .Ok(d) = html_dsl.document_with(.id("root"), component) else { assert false; return }
+    assert html_dsl.document_with_limited(web, .id("root"), component) is .Ok(c) && c.read() == d.read()
+    assert html_dsl.document_limited(web) { _ => } is .Ok(v) && v.read() == "<!doctype html><html></html>"
+    assert html_dsl.fragment_limited(web) { _ => } is .Ok(v) && v.is_empty()
+    let invalid = html_dsl.fragment_limited(web) { h => h.text("\x00") }
+    assert invalid is .Err(.Render(e)) && legacy(e) && e == .InvalidText
+}
+
+test "limit ownership" {
+    let a = html_dsl.LimitedBuilder.new(.web())
+    let b = html_dsl.LimitedBuilder.new(.{ max_depth: 1 })
+    a.render { x => b.render { y => std.mem.swap(mut x, mut y) } }
+    assert a.finish() is .Err(.Render(.InvalidContext))
+    assert b.finish() is .Err(.Render(.InvalidContext))
+    let spare = html_dsl.Builder.new()
+    let v = html_dsl.fragment_limited(.web()) { h => std.mem.swap(mut spare, mut h) }
+    assert v is .Err(.Render(.InvalidContext))
+    assert spare.finish() is .Err(.InvalidContext)
+}
+
+test "limit preset" {
+    let l = html_dsl.RenderLimits.web()
+    assert l.max_output_bytes == 8388608 && l.max_depth == 128 && l.max_elements == 100000
+    assert l.max_attributes == 128 && l.max_attribute_bytes == 65536 && l.max_text_bytes == 1048576
+    assert l.max_fragment_bytes == 4194304 && l.max_path_commands == 10000 && l.max_filter_primitives == 128
+    let r = html_dsl.fragment_limited(l) { h =>
+        h.custom("user-card") { h => h.svg { s => s.title("A&B") } }
+        h.p("done")
+    }
+    assert r is .Ok(v) && v.read() == "<user-card><svg><title>A&amp;B</title></svg></user-card><p>done</p>"
+    let tiny = html_dsl.RenderLimits { max_output_bytes: 4 }
+    assert html_dsl.fragment_limited(tiny, component) is .Err(.Limit(.OutputBytes))
+}

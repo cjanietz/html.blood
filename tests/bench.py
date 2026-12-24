@@ -96,7 +96,7 @@ pub fn bench_{label}(mut b: std.perf.Bencher) -> u64 {{
     let total = 0u64
     while b.step() {{
         {render}
-        if h.finish() is .Ok(v) {{ total = total.wrapping_add(v.len() + 1) }}
+        if h.finish() is .Ok(v) {{ total = total.wrapping_add(v.len() + 1) }} else {{ assert false }}
     }}
     total
 }}
@@ -128,7 +128,7 @@ pub fn bench_{name}(mut b: std.perf.Bencher) -> u64 {{
     {setup}
     let total = 0u64
     while b.step() {{
-        if (fragment {{ h => h.div(items) {{ _ => }} }}) {trace} {{ total += 1 }}
+        if (fragment {{ h => h.div(items) {{ _ => }} }}) {trace} {{ total += 1 }} else {{ assert false }}
     }}
     total
 }}
@@ -228,18 +228,87 @@ test "preflight late_failure" {
 pub fn bench_late_failure(mut b: std.perf.Bencher) -> u64 {
     let count = 0u64
     while b.step() {
-        if late_failure() is .Err(.UnsupportedAttribute) { count += 1 }
+        if late_failure() is .Err(.UnsupportedAttribute) { count += 1 } else { assert false }
     }
     count
 }
 """
 
 
+def runtime_cases():
+    # Keep both renderers inside the same callback boundary.
+    cases = [case for case in workloads() if case[0] in
+             ("empty", "plain1m", "escape", "depth100", "reuse", "numbers", "attrs1000")]
+    cases.extend([
+        ("table", "", 'for _ in 0..1000 { h.tr { h => h.td("42") } }', "<tr><td>42</td></tr>", 1000),
+        ("list", "", 'for _ in 0..10000 { h.li_text("x") }', "<li>x</li>", 10000),
+        ("component", "", 'for _ in 0..1000 { profile_card(mut h) }',
+         "<article><small>A&amp;B</small></article>", 1000),
+        ("forms", "", 'for _ in 0..1000 { h.input("q", .Text, .{ value: .Some("a&b") }) }',
+         '<input id="q" type="text" value="a&amp;b">', 1000),
+        ("mixed", "", '''for _ in 0..100 {
+            h.custom("user-card") { h =>
+                h.form(.{ attrs: Attrs.new().hx_post("/save") }) { h => h.button("OK") }
+                h.svg { s => s.path(.{ d: .Data("M0 0 1 1") }) }
+            }
+        }''', '<user-card><form hx-post="/save"><button>OK</button></form>'
+        '<svg><path d="M0 0 L1 1"></path></svg></user-card>', 100),
+    ])
+    for flag in (True, False):
+        setup = 'let items = Attrs.new()\n    for _ in 0..100 { items.items.push(.Class { value: "a", enabled: %s }) }' % str(flag).lower()
+        expected = '<div class="' + " ".join(["a"] * 100) + '"></div>' if flag else "<div></div>"
+        cases.append(("merged" if flag else "omitted", setup, "h.div(items) { _ => }", expected, 1))
+    for name, setup, body, unit, count in cases:
+        for mode, call in (("original", "fragment"), ("web", "fragment_limited(.web())")):
+            size = len(unit.encode()) * count
+            label = f"{name}_{mode}_{size}"
+            yield f'''
+test "preflight {label}" {{
+    {setup}
+    let actual = {call} {{ h => {body} }}
+    let expected = repeated({json.dumps(unit)}, {count})
+    assert actual is .Ok(v) && v.len() == {size} && v.read() == expected
+}}
+pub fn bench_{label}(mut b: std.perf.Bencher) -> u64 {{
+    {setup.replace("return", "return 0")}
+    let total = 0u64
+    while b.step() {{
+        let result = {call} {{ h => {body} }}
+        let .Ok(v) = result else {{ assert false; return 0 }}
+        total = total.wrapping_add(v.len() + 1)
+    }}
+    total
+}}
+'''
+    for name, cap in [("early", 0), ("late", 999)]:
+        yield f'''
+priv fn {name}_budget() -> bool {{
+    let r = fragment_limited(.{{ max_elements: {cap} }}) {{ h =>
+        for _ in 0..1000 {{ h.p("a") }}
+    }}
+    r is .Err(.Limit(.Elements))
+}}
+test "preflight {name}_budget" {{ assert {name}_budget() }}
+pub fn bench_{name}_budget(mut b: std.perf.Bencher) -> u64 {{
+    let total = 0u64
+    while b.step() {{
+        let correct = {name}_budget()
+        assert correct
+        if correct {{ total += 1 }}
+    }}
+    total
+}}
+'''
+
+
 with tempfile.TemporaryDirectory() as work:
     for source in ROOT.glob("*.blood"):
         if source.is_file():
             shutil.copy(source, work)
-    if sys.argv[1:] == ["--forms"]:
+    if sys.argv[1:] == ["--runtime"]:
+        HELPERS += component_helpers()
+        cases = list(runtime_cases())
+    elif sys.argv[1:] == ["--forms"]:
         cases = list(form_cases())
     elif sys.argv[1:2] == ["--components"]:
         if len(sys.argv) > 3:

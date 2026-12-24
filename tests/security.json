@@ -1,0 +1,49 @@
+{
+  "text": {
+    "literal text escapes and preserves UTF-8 runs": 2,
+    "limit overflow and output edges": 10
+  },
+  "attributes": {
+    "quoted attributes and value kinds": 4,
+    "extension names are checked even for empty values": 3
+  },
+  "destinations": {
+    "destinations by context": 6,
+    "ambiguous URLs and authority boundaries": 1
+  },
+  "scripts": {
+    "external script paired and opt-in": 2,
+    "external script fields and source validation": 3
+  },
+  "restricted": {
+    "mixed safe fragment": 2,
+    "excluded names cannot open an element": 1
+  },
+  "forms": {
+    "redisplay literal text and CSRF tokens": 4,
+    "form destination matrix": 2
+  },
+  "htmx": {
+    "htmx request composition": 12,
+    "M5 custom data and extension isolation": 6
+  },
+  "svg": {
+    "svg scope": 9,
+    "svg paint references and access": 24,
+    "svg filter dependencies": 12
+  },
+  "custom": {
+    "custom names and options": 3,
+    "custom field policy": 1,
+    "custom legacy controls": 3
+  },
+  "ownership": {
+    "completed markup can be borrowed twice then extracted": 5,
+    "documents and text only contexts refuse insertion": 5
+  },
+  "isolation": {
+    "limit application precedence": 3,
+    "limit ordering and isolation": 5,
+    "limit nested fragment summaries": 6
+  }
+}

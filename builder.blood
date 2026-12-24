@@ -16,6 +16,7 @@ pub enum RenderError {
 pub struct Html {
     priv value: str
     priv is_document: bool
+    priv usage: Summary = Summary {}
 }
 
 pub fn Html.read(v: Html) -> view str { v.value }
@@ -36,7 +37,11 @@ pub struct Builder {
     priv error: Option<RenderError> = .None
     priv is_document: bool = false
     priv depth: u64 = 0
+    priv level: u64 = 0
+    priv usage: Summary = Summary {}
     priv scope: u64 = 0
+    priv limits: Option<RenderLimits> = .None
+    priv exhausted: Option<LimitKind> = .None
 }
 
 pub fn Builder.new() -> Builder {
@@ -63,15 +68,21 @@ priv fn written(h: Builder) -> u64 {
 }
 
 priv fn Builder.emit(mut h: Builder, value: str) {
+    if h.limits is .Some(l) && exceeds(written(h), value.len(), l.max_output_bytes) {
+        exhaust(mut h, .OutputBytes)
+        return
+    }
     h.write { b => b.push_str(value) }
 }
 
 pub fn Builder.finish(move h: Builder) -> Result<Html, RenderError> {
     if h.error is .Some(reason) { return .Err(reason) }
     if h.depth != 0 { return .Err(.InvalidContext) }
+    // A successful empty fragment has no structural work or nonzero peaks.
+    if written(h) == 0 { return .Ok(Html { value: "", is_document: h.is_document }) }
     try {
         let value = unwrap(move h.buf).into_str()?
-        .Ok(Html { value: move value, is_document: h.is_document })
+        .Ok(Html { value: move value, is_document: h.is_document, usage: h.usage })
     } catch { std.Malformed { .. } => .Err(.InvalidEncoding) }
 }
 
@@ -119,18 +130,78 @@ priv fn append_escaped(mut b: std.bytes.Bytes, bytes: [u8]) -> bool {
     true
 }
 
-pub fn Builder.text(mut h: Builder, value: str) {
+// Check the escaped size before reserving any space in a limited writer.
+priv fn Builder.escaped(mut h: Builder, value: str, attribute: bool, prefix: u64) {
+    if h.error is .Some(_) { return }
+    let start = written(h)
+    // Every input byte emits at most six bytes. When that fits, the
+    // normal escaping pass can validate nulls and write in one scan.
+    if h.limits is .Some(l) && (value.len() > (l.max_output_bytes - start) / 6 ||
+        (attribute && value.len() > (l.max_attribute_bytes - prefix) / 6)) {
+        let n = 0u64
+        for i in 0..value.len() {
+            let width = match value.byte(i) {
+                0 => { h.reject(.InvalidText); return }
+                '&' | 39 => 5u64
+                '<' | '>' => 4u64
+                '"' => 6u64
+                _ => 1u64
+            }
+            if attribute && exceeds(prefix + n, width, l.max_attribute_bytes) {
+                exhaust(mut h, .AttributeBytes)
+                return
+            }
+            if exceeds(start + n, width, l.max_output_bytes) {
+                exhaust(mut h, .OutputBytes)
+                return
+            }
+            n += width
+        }
+    }
     let valid = true
     h.write { b => valid = append_escaped(mut b, value) }
     if !valid { h.reject(.InvalidText) }
+    if attribute { peak(mut h.usage.attribute_bytes, prefix + (written(h) - start)) }
+}
+
+pub fn Builder.text(mut h: Builder, value: str) {
+    if value.len() == 0 { return }
+    if h.error is .Some(_) { return }
+    if h.limits is .Some(l) {
+        if value.len() > l.max_text_bytes { exhaust(mut h, .TextBytes); return }
+    }
+    peak(mut h.usage.text_bytes, value.len())
+    h.escaped(value, false, 0)
 }
 
 pub fn Builder.u64(mut h: Builder, value: u64) {
-    h.write { b => b.push_u64(value) }
+    if h.error is .Some(_) { return }
+    if h.limits is .Some(l) && exceeds(written(h), 20, l.max_output_bytes) {
+        let s = ""
+        std.text.push_u64(mut s, value)
+        h.emit(s)
+    } else { h.write { b => b.push_u64(value) } }
 }
 
 pub fn Builder.i64(mut h: Builder, value: i64) {
-    h.write { b => b.push_i64(value) }
+    if h.error is .Some(_) { return }
+    if h.limits is .Some(l) && exceeds(written(h), 20, l.max_output_bytes) {
+        let s = ""
+        std.text.push_i64(mut s, value)
+        h.emit(s)
+    } else { h.write { b => b.push_i64(value) } }
+}
+
+priv fn Builder.unsigned_attr(mut h: Builder, n: u64) {
+    let s = ""
+    std.text.push_u64(mut s, n)
+    h.escaped(s, true, 0)
+}
+
+priv fn Builder.signed_attr(mut h: Builder, n: i64) {
+    let s = ""
+    std.text.push_i64(mut s, n)
+    h.escaped(s, true, 0)
 }
 
 // A mutable callback can replace the whole builder. Neither the displaced
@@ -147,6 +218,8 @@ priv fn Builder.children(mut h: Builder, body: (mut Builder) -> ()) {
     h.depth = parent
 }
 
+priv fn render_scope(mut h: Builder, body: (mut Builder) -> ()) { h.children(body) }
+
 pub fn fragment(body: (mut Builder) -> ()) -> Result<Html, RenderError> {
     let h = Builder.new()
     h.children(body)
@@ -159,21 +232,27 @@ pub fn document(body: (mut Builder) -> ()) -> Result<Html, RenderError> {
 
 pub fn document_with(attrs: Attrs, body: (mut Builder) -> ()) -> Result<Html, RenderError> {
     let h = Builder.new()
+    render_document(mut h, attrs, body)
+    h.finish()
+}
+
+priv fn render_document(mut h: Builder, attrs: Attrs, body: (mut Builder) -> ()) {
     h.is_document = true
+    check_count(mut h, count_names(attrs.items))
+    enter_tag(mut h)
     if validate_attrs("html", attrs.items) is .Some(reason) { h.reject(reason) }
     h.emit("<!doctype html><html")
     if h.error is .None { attributes(mut h, attrs.items) }
     h.emit(">")
     h.children(body)
-    h.emit("</html>")
-    h.finish()
+    h.close("html")
 }
 
 priv fn Builder.quoted(mut h: Builder, name: str, value: str) {
     h.emit(" ")
     h.emit(name)
     h.emit("=\"")
-    h.text(value)
+    h.escaped(value, true, 0)
     h.emit("\"")
 }
 
@@ -181,11 +260,13 @@ priv fn attributes(mut h: Builder, attrs: [Attribute]) {
     for a in attrs {
         if a is .Id(s) { h.quoted("id", s) }
     }
+    let class_start = 0u64
     let started = false
     for a in attrs {
         if a is .Class { value, enabled } && enabled {
-            h.emit(if started { " " } else { " class=\"" })
-            h.text(value)
+            if started { h.escaped(" ", true, written(h) - class_start) }
+            else { h.emit(" class=\""); class_start = written(h) }
+            h.escaped(value, true, written(h) - class_start)
             started = true
         }
     }
@@ -200,9 +281,9 @@ priv fn attributes(mut h: Builder, attrs: [Attribute]) {
             .Invalid(reason) => h.reject(reason)
             .Dir(s) => h.quoted("dir", s)
             .Datetime(s) => h.quoted("datetime", s)
-            .Span(n) => { h.emit(" span=\""); h.u64(n); h.emit("\"") }
-            .Colspan(n) => { h.emit(" colspan=\""); h.u64(n); h.emit("\"") }
-            .Rowspan(n) => { h.emit(" rowspan=\""); h.u64(n); h.emit("\"") }
+            .Span(n) => { h.emit(" span=\""); h.unsigned_attr(n); h.emit("\"") }
+            .Colspan(n) => { h.emit(" colspan=\""); h.unsigned_attr(n); h.emit("\"") }
+            .Rowspan(n) => { h.emit(" rowspan=\""); h.unsigned_attr(n); h.emit("\"") }
             .Scope(s) => h.quoted("scope", s)
             .Open(_) => h.emit(" open")
             .Poster(s) => h.quoted("poster", s)
@@ -212,22 +293,22 @@ priv fn attributes(mut h: Builder, attrs: [Attribute]) {
             .SourceLang(s) => h.quoted("srclang", s)
             .CaptionLabel(s) => h.quoted("label", s)
             .Default(_) => h.emit(" default")
-            .Width(n) => { h.emit(" width=\""); h.u64(n); h.emit("\"") }
-            .Height(n) => { h.emit(" height=\""); h.u64(n); h.emit("\"") }
+            .Width(n) => { h.emit(" width=\""); h.unsigned_attr(n); h.emit("\"") }
+            .Height(n) => { h.emit(" height=\""); h.unsigned_attr(n); h.emit("\"") }
             .Multiple(_) => h.emit(" multiple")
             .Selected(_) => h.emit(" selected")
-            .ProgressValue(n) => { h.emit(" value=\""); h.u64(n); h.emit("\"") }
-            .ProgressMax(n) => { h.emit(" max=\""); h.u64(n); h.emit("\"") }
-            .MeterValue(n) => { h.emit(" value=\""); h.i64(n); h.emit("\"") }
-            .MeterMin(n) => { h.emit(" min=\""); h.i64(n); h.emit("\"") }
-            .MeterMax(n) => { h.emit(" max=\""); h.i64(n); h.emit("\"") }
+            .ProgressValue(n) => { h.emit(" value=\""); h.unsigned_attr(n); h.emit("\"") }
+            .ProgressMax(n) => { h.emit(" max=\""); h.unsigned_attr(n); h.emit("\"") }
+            .MeterValue(n) => { h.emit(" value=\""); h.signed_attr(n); h.emit("\"") }
+            .MeterMin(n) => { h.emit(" min=\""); h.signed_attr(n); h.emit("\"") }
+            .MeterMax(n) => { h.emit(" max=\""); h.signed_attr(n); h.emit("\"") }
             .Hidden(_) => h.emit(" hidden")
             .Disabled(_) => h.emit(" disabled")
             .Expanded(on) => h.quoted("aria-expanded", if on { "true" } else { "false" })
             .InputType(kind) => h.quoted("type", input_type(kind))
             .Size(n) => {
                 h.emit(" size=\"")
-                h.u64(n)
+                h.unsigned_attr(n)
                 h.emit("\"")
             }
             .Method(m) => h.quoted("method", method_name(m))
@@ -276,10 +357,13 @@ priv fn element_error(tag: str, kind: Content, attrs: [Attribute]) -> Option<Ren
 
 priv fn Builder.open(mut h: Builder, tag: str, kind: Content, attrs: [Attribute]) {
     if h.error is .Some(_) { return }
+    check_count(mut h, count_names(attrs))
+    if h.error is .Some(_) { return }
     if element_error(tag, kind, attrs) is .Some(reason) {
         h.reject(reason)
         return
     }
+    enter_tag(mut h)
     h.emit("<")
     h.emit(tag)
     attributes(mut h, attrs)
@@ -287,6 +371,7 @@ priv fn Builder.open(mut h: Builder, tag: str, kind: Content, attrs: [Attribute]
 }
 
 priv fn Builder.close(mut h: Builder, tag: str) {
+    leave_tag(mut h)
     h.emit("</")
     h.emit(tag)
     h.emit(">")
@@ -300,6 +385,7 @@ priv fn element(mut h: Builder, tag: str, attrs: [Attribute], body: (mut Builder
 
 priv fn void_element(mut h: Builder, tag: str, attrs: [Attribute]) {
     h.open(tag, .Void, attrs)
+    leave_tag(mut h)
 }
 
 priv fn text_element(mut h: Builder, tag: str, attrs: [Attribute], value: str) {
@@ -313,6 +399,8 @@ pub fn Builder.insert(mut h: Builder, child: Html) {
         h.reject(.InvalidContext)
         return
     }
+    if h.error is .Some(_) { return }
+    insert_usage(mut h, child)
     h.emit(child.value)
 }
 
@@ -334,16 +422,29 @@ pub fn Builder.external_script(mut h: Builder, script: ExternalScript) {
 
 // The scoped SVG writer shares the HTML buffer and escaping boundary.
 priv fn svg_open(mut h: Builder, tag: str, a: SvgFields, valid: bool) {
+    let names = 0u64
+    let has_class = false
+    for item in a.items {
+        if item.name == "class" {
+            if has_class { continue }
+            has_class = true
+        }
+        names += 1
+    }
+    check_count(mut h, names)
     if !valid { h.reject(.InvalidContext) }
     if a.error is .Some(reason) { h.reject(reason) }
+    enter_tag(mut h)
     h.emit("<")
     h.emit(tag)
     for item in a.items { if item.name == "id" { h.quoted("id", item.value) } }
+    let class_start = 0u64
     let started = false
     for item in a.items {
         if item.name == "class" {
-            h.emit(if started { " " } else { " class=\"" })
-            h.text(item.value)
+            if started { h.escaped(" ", true, written(h) - class_start) }
+            else { h.emit(" class=\""); class_start = written(h) }
+            h.escaped(item.value, true, written(h) - class_start)
             started = true
         }
     }
@@ -358,6 +459,8 @@ priv fn svg_close(mut h: Builder, tag: str) { h.close(tag) }
 pub fn Builder.custom(mut h: Builder, name: str, opts: CustomOptions = CustomOptions {}, body: (mut Builder) -> ()) {
     let fields: Vec<Attribute> = []
     if custom_error(name, opts, mut fields) is .Some(reason) { h.reject(reason) }
+    check_count(mut h, count_names(opts.attrs.items) + count_names(fields))
+    enter_tag(mut h)
     if h.error is .None {
         h.emit("<")
         h.emit(name)

@@ -1,0 +1,132 @@
+namespace client
+
+test "svg contexts" {
+    let case3 = html_dsl.fragment { h => h.svg { s => s.svg(.{ attrs: [.Id("i"), .Class("c"), .SystemLanguage("en"), .Transform([.Scale([2.0])])], view_box: .Some([0.0,0.0,1.0,1.0]), preserve_aspect_ratio: .Some(.None) }) { _ => } } }
+    assert case3 is .Ok(v) && v.read().contains("<svg id=\"i\" class=\"c\" systemLanguage=\"en\" transform=\"scale(2)\" viewBox=\"0 0 1 1\" preserveAspectRatio=\"none\">")
+    let case5 = html_dsl.fragment { h => h.svg { s => s.view(.{ attrs: [.Id("i"), .Class("c")], view_box: .Some([0.0,0.0,1.0,1.0]), preserve_aspect_ratio: .Some(.None) }) } }
+    assert case5 is .Ok(v) && v.read().contains("<view id=\"i\" class=\"c\" viewBox=\"0 0 1 1\" preserveAspectRatio=\"none\">")
+    let case7 = html_dsl.fragment { h => h.svg { s => s.g(.{ attrs: [.Id("i"), .Class("c"), .SystemLanguage("en")] }) { _ => } } }
+    assert case7 is .Ok(v) && v.read().contains("<g id=\"i\" class=\"c\" systemLanguage=\"en\">")
+    let case9 = html_dsl.fragment { h => h.svg { s => s.defs(.{ attrs: [.Id("i"), .Class("c")] }) { _ => } } }
+    assert case9 is .Ok(v) && v.read().contains("<defs id=\"i\" class=\"c\">")
+    let case11 = html_dsl.fragment { h => h.svg { s => s.switch_group(.{ attrs: [.Id("i"), .Class("c"), .SystemLanguage("en")] }) { _ => } } }
+    assert case11 is .Ok(v) && v.read().contains("<switch id=\"i\" class=\"c\" systemLanguage=\"en\">")
+    let case13 = html_dsl.fragment { h => h.svg { s => s.symbol(.{ attrs: [.Id("i"), .Class("c")], view_box: .Some([0.0,0.0,1.0,1.0]), preserve_aspect_ratio: .Some(.None), ref_x: .Some(.Number(1.0)), ref_y: .Some(.Number(1.0)) }) { _ => } } }
+    assert case13 is .Ok(v) && v.read().contains("<symbol id=\"i\" class=\"c\" viewBox=\"0 0 1 1\" preserveAspectRatio=\"none\" refX=\"1\" refY=\"1\">")
+    let case15 = html_dsl.fragment { h => h.svg { s => s.link(.{ attrs: [.Id("i"), .Class("c"), .SystemLanguage("en")], href: "a" }) { _ => } } }
+    assert case15 is .Ok(v) && v.read().contains("<a id=\"i\" class=\"c\" systemLanguage=\"en\" href=\"#a\">")
+    let case17 = html_dsl.fragment { h => h.svg { s => s.use_element(.{ attrs: [.Id("i"), .Class("c"), .SystemLanguage("en")], href: "a" }) } }
+    assert case17 is .Ok(v) && v.read().contains("<use id=\"i\" class=\"c\" systemLanguage=\"en\" href=\"#a\">")
+    let case19 = html_dsl.fragment { h => h.svg { s => s.metadata("x", .{ attrs: [.Id("i"), .Class("c")] }) } }
+    assert case19 is .Ok(v) && v.read().contains("<metadata id=\"i\" class=\"c\">")
+    let case21 = html_dsl.fragment { h => h.svg { s => s.title("x", .{ attrs: [.Id("i"), .Class("c")] }) } }
+    assert case21 is .Ok(v) && v.read().contains("<title id=\"i\" class=\"c\">")
+    let case23 = html_dsl.fragment { h => h.svg { s => s.desc("x", .{ attrs: [.Id("i"), .Class("c")] }) } }
+    assert case23 is .Ok(v) && v.read().contains("<desc id=\"i\" class=\"c\">")
+    let case25 = html_dsl.fragment { h => h.svg { s => s.path(.{ attrs: [.Id("i"), .Class("c"), .SystemLanguage("en")], d: .Data("M0 0"), path_length: .Some(1.0) }) } }
+    assert case25 is .Ok(v) && v.read().contains("<path id=\"i\" class=\"c\" systemLanguage=\"en\" d=\"M0 0\" pathLength=\"1\">")
+    let case27 = html_dsl.fragment { h => h.svg { s => s.rect(.{ attrs: [.Id("i"), .Class("c"), .SystemLanguage("en")], width: .Number(1.0), height: .Number(1.0) }) } }
+    assert case27 is .Ok(v) && v.read().contains("<rect id=\"i\" class=\"c\" systemLanguage=\"en\" width=\"1\" height=\"1\">")
+    let case29 = html_dsl.fragment { h => h.svg { s => s.circle(.{ attrs: [.Id("i"), .Class("c"), .SystemLanguage("en")], r: .Number(1.0) }) } }
+    assert case29 is .Ok(v) && v.read().contains("<circle id=\"i\" class=\"c\" systemLanguage=\"en\" r=\"1\">")
+    let case31 = html_dsl.fragment { h => h.svg { s => s.ellipse(.{ attrs: [.Id("i"), .Class("c"), .SystemLanguage("en")], rx: .Number(1.0), ry: .Number(1.0) }) } }
+    assert case31 is .Ok(v) && v.read().contains("<ellipse id=\"i\" class=\"c\" systemLanguage=\"en\" rx=\"1\" ry=\"1\">")
+    let case33 = html_dsl.fragment { h => h.svg { s => s.line(.{ attrs: [.Id("i"), .Class("c"), .SystemLanguage("en")], x1: .Some(.Number(1.0)), y1: .Some(.Number(1.0)), x2: .Number(1.0), y2: .Number(1.0) }) } }
+    assert case33 is .Ok(v) && v.read().contains("<line id=\"i\" class=\"c\" systemLanguage=\"en\" x1=\"1\" y1=\"1\" x2=\"1\" y2=\"1\">")
+    let case35 = html_dsl.fragment { h => h.svg { s => s.polyline(.{ attrs: [.Id("i"), .Class("c"), .SystemLanguage("en")], points: [[0.0,0.0],[1.0,1.0]] }) } }
+    assert case35 is .Ok(v) && v.read().contains("<polyline id=\"i\" class=\"c\" systemLanguage=\"en\" points=\"0,0 1,1\">")
+    let case37 = html_dsl.fragment { h => h.svg { s => s.polygon(.{ attrs: [.Id("i"), .Class("c"), .SystemLanguage("en")], points: [[0.0,0.0],[1.0,1.0],[0.0,1.0]] }) } }
+    assert case37 is .Ok(v) && v.read().contains("<polygon id=\"i\" class=\"c\" systemLanguage=\"en\" points=\"0,0 1,1 0,1\">")
+    let case39 = html_dsl.fragment { h => h.svg { s => s.text(.{ attrs: [.Id("i"), .Class("c"), .SystemLanguage("en")], x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), dx: .Some(.Number(1.0)), dy: .Some(.Number(1.0)), rotate: .Some([1.0]), text_length: .Some(.Number(1.0)), length_adjust: .Some(.Spacing) }) { _ => } } }
+    assert case39 is .Ok(v) && v.read().contains("<text id=\"i\" class=\"c\" systemLanguage=\"en\" x=\"1\" y=\"1\" dx=\"1\" dy=\"1\" rotate=\"1\" textLength=\"1\" lengthAdjust=\"spacing\">")
+    let case41 = html_dsl.fragment { h => h.svg { s => s.text { s => s.tspan(.{ attrs: [.Id("i"), .Class("c"), .SystemLanguage("en")], x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), dx: .Some(.Number(1.0)), dy: .Some(.Number(1.0)), rotate: .Some([1.0]), text_length: .Some(.Number(1.0)), length_adjust: .Some(.Spacing) }) { _ => } } } }
+    assert case41 is .Ok(v) && v.read().contains("<tspan id=\"i\" class=\"c\" systemLanguage=\"en\" x=\"1\" y=\"1\" dx=\"1\" dy=\"1\" rotate=\"1\" textLength=\"1\" lengthAdjust=\"spacing\">")
+    let case43 = html_dsl.fragment { h => h.svg { s => s.text { s => s.text_path(.{ attrs: [.Id("i"), .Class("c"), .SystemLanguage("en")], href: "a", start_offset: .Some(.Number(1.0)), text_length: .Some(.Number(1.0)), length_adjust: .Some(.Spacing) }) { _ => } } } }
+    assert case43 is .Ok(v) && v.read().contains("<textPath id=\"i\" class=\"c\" systemLanguage=\"en\" href=\"#a\" startOffset=\"1\" textLength=\"1\" lengthAdjust=\"spacing\">")
+    let case45 = html_dsl.fragment { h => h.svg { s => s.linear_gradient(.{ attrs: [.Id("i"), .Class("c")], x1: .Some(.Number(1.0)), y1: .Some(.Number(1.0)), x2: .Some(.Number(1.0)), y2: .Some(.Number(1.0)), gradient_units: .Some(.ObjectBoundingBox), gradient_transform: .Some([.Scale([2.0])]), spread_method: .Some(.Pad), href: .Some("a") }) { _ => } } }
+    assert case45 is .Ok(v) && v.read().contains("<linearGradient id=\"i\" class=\"c\" x1=\"1\" y1=\"1\" x2=\"1\" y2=\"1\" gradientUnits=\"objectBoundingBox\" gradientTransform=\"scale(2)\" spreadMethod=\"pad\" href=\"#a\">")
+    let case47 = html_dsl.fragment { h => h.svg { s => s.radial_gradient(.{ attrs: [.Id("i"), .Class("c")], cx: .Some(.Number(1.0)), cy: .Some(.Number(1.0)), r: .Some(.Number(1.0)), fx: .Some(.Number(1.0)), fy: .Some(.Number(1.0)), fr: .Some(.Number(1.0)), gradient_units: .Some(.ObjectBoundingBox), gradient_transform: .Some([.Scale([2.0])]), spread_method: .Some(.Pad), href: .Some("a") }) { _ => } } }
+    assert case47 is .Ok(v) && v.read().contains("<radialGradient id=\"i\" class=\"c\" cx=\"1\" cy=\"1\" r=\"1\" fx=\"1\" fy=\"1\" fr=\"1\" gradientUnits=\"objectBoundingBox\" gradientTransform=\"scale(2)\" spreadMethod=\"pad\" href=\"#a\">")
+    let case49 = html_dsl.fragment { h => h.svg { s => s.linear_gradient { s => s.stop(.{ attrs: [.Id("i"), .Class("c")], offset: .Number(1.0) }) } } }
+    assert case49 is .Ok(v) && v.read().contains("<stop id=\"i\" class=\"c\" offset=\"1\">")
+    let case51 = html_dsl.fragment { h => h.svg { s => s.pattern(.{ attrs: [.Id("i"), .Class("c")], x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), width: .Some(.Number(1.0)), height: .Some(.Number(1.0)), view_box: .Some([0.0,0.0,1.0,1.0]), preserve_aspect_ratio: .Some(.None), pattern_units: .Some(.ObjectBoundingBox), pattern_content_units: .Some(.ObjectBoundingBox), pattern_transform: .Some([.Scale([2.0])]), href: .Some("a") }) { _ => } } }
+    assert case51 is .Ok(v) && v.read().contains("<pattern id=\"i\" class=\"c\" x=\"1\" y=\"1\" width=\"1\" height=\"1\" viewBox=\"0 0 1 1\" preserveAspectRatio=\"none\" patternUnits=\"objectBoundingBox\" patternContentUnits=\"objectBoundingBox\" patternTransform=\"scale(2)\" href=\"#a\">")
+    let case53 = html_dsl.fragment { h => h.svg { s => s.clip_path(.{ attrs: [.Id("i"), .Class("c"), .SystemLanguage("en")], clip_path_units: .Some(.ObjectBoundingBox) }) { _ => } } }
+    assert case53 is .Ok(v) && v.read().contains("<clipPath id=\"i\" class=\"c\" systemLanguage=\"en\" clipPathUnits=\"objectBoundingBox\">")
+    let case55 = html_dsl.fragment { h => h.svg { s => s.mask(.{ attrs: [.Id("i"), .Class("c"), .SystemLanguage("en")], x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), width: .Some(.Number(1.0)), height: .Some(.Number(1.0)), mask_units: .Some(.ObjectBoundingBox), mask_content_units: .Some(.ObjectBoundingBox) }) { _ => } } }
+    assert case55 is .Ok(v) && v.read().contains("<mask id=\"i\" class=\"c\" systemLanguage=\"en\" x=\"1\" y=\"1\" width=\"1\" height=\"1\" maskUnits=\"objectBoundingBox\" maskContentUnits=\"objectBoundingBox\">")
+    let case57 = html_dsl.fragment { h => h.svg { s => s.marker(.{ attrs: [.Id("i"), .Class("c")], view_box: .Some([0.0,0.0,1.0,1.0]), preserve_aspect_ratio: .Some(.None), marker_width: .Some(.Number(1.0)), marker_height: .Some(.Number(1.0)), ref_x: .Some(.Number(1.0)), ref_y: .Some(.Number(1.0)), orient: .Some(.Auto), marker_units: .Some(.StrokeWidth) }) { _ => } } }
+    assert case57 is .Ok(v) && v.read().contains("<marker id=\"i\" class=\"c\" viewBox=\"0 0 1 1\" preserveAspectRatio=\"none\" markerWidth=\"1\" markerHeight=\"1\" refX=\"1\" refY=\"1\" orient=\"auto\" markerUnits=\"strokeWidth\">")
+    let case59 = html_dsl.fragment { h => h.svg { s => s.filter(.{ attrs: [.Id("i"), .Class("c")], x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), width: .Some(.Number(1.0)), height: .Some(.Number(1.0)), filter_units: .Some(.ObjectBoundingBox), primitive_units: .Some(.ObjectBoundingBox) }) { _ => } } }
+    assert case59 is .Ok(v) && v.read().contains("<filter id=\"i\" class=\"c\" x=\"1\" y=\"1\" width=\"1\" height=\"1\" filterUnits=\"objectBoundingBox\" primitiveUnits=\"objectBoundingBox\">")
+    let case61 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_blend(.{ attrs: [.Id("i"), .Class("c")], input: .Some(.SourceGraphic), input2: .SourceGraphic, mode: .Some(.Normal), x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), width: .Some(.Number(1.0)), height: .Some(.Number(1.0)), result: .Some("r") }) } } }
+    assert case61 is .Ok(v) && v.read().contains("<feBlend id=\"i\" class=\"c\" in=\"SourceGraphic\" in2=\"SourceGraphic\" mode=\"normal\" x=\"1\" y=\"1\" width=\"1\" height=\"1\" result=\"r\">")
+    let case63 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_composite(.{ attrs: [.Id("i"), .Class("c")], input: .Some(.SourceGraphic), input2: .SourceGraphic, operation: .Some(.Arithmetic), k1: .Some(1.0), k2: .Some(1.0), k3: .Some(1.0), k4: .Some(1.0), x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), width: .Some(.Number(1.0)), height: .Some(.Number(1.0)), result: .Some("r") }) } } }
+    assert case63 is .Ok(v) && v.read().contains("<feComposite id=\"i\" class=\"c\" in=\"SourceGraphic\" in2=\"SourceGraphic\" operator=\"arithmetic\" k1=\"1\" k2=\"1\" k3=\"1\" k4=\"1\" x=\"1\" y=\"1\" width=\"1\" height=\"1\" result=\"r\">")
+    let case65 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_merge(.{ attrs: [.Id("i"), .Class("c")], x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), width: .Some(.Number(1.0)), height: .Some(.Number(1.0)), result: .Some("r") }) { m => m.fe_merge_node(.{ input: .SourceAlpha }) } } } }
+    assert case65 is .Ok(v) && v.read().contains("<feMerge id=\"i\" class=\"c\" x=\"1\" y=\"1\" width=\"1\" height=\"1\" result=\"r\">")
+    let case67 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_merge { s => s.fe_merge_node(.{ attrs: [.Id("i"), .Class("c")], input: .SourceGraphic }) } } } }
+    assert case67 is .Ok(v) && v.read().contains("<feMergeNode id=\"i\" class=\"c\" in=\"SourceGraphic\">")
+    let case69 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_color_matrix(.{ attrs: [.Id("i"), .Class("c")], input: .Some(.SourceGraphic), kind: .Saturate, values: .Some([1.0]), x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), width: .Some(.Number(1.0)), height: .Some(.Number(1.0)), result: .Some("r") }) } } }
+    assert case69 is .Ok(v) && v.read().contains("<feColorMatrix id=\"i\" class=\"c\" in=\"SourceGraphic\" type=\"saturate\" values=\"1\" x=\"1\" y=\"1\" width=\"1\" height=\"1\" result=\"r\">")
+    let case71 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_component_transfer(.{ attrs: [.Id("i"), .Class("c")], input: .Some(.SourceGraphic), x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), width: .Some(.Number(1.0)), height: .Some(.Number(1.0)), result: .Some("r") }) { _ => } } } }
+    assert case71 is .Ok(v) && v.read().contains("<feComponentTransfer id=\"i\" class=\"c\" in=\"SourceGraphic\" x=\"1\" y=\"1\" width=\"1\" height=\"1\" result=\"r\">")
+    let case73 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_component_transfer { s => s.fe_func_r(.{ attrs: [.Id("i"), .Class("c")], kind: .Table, table_values: .Some([1.0]) }) } } } }
+    assert case73 is .Ok(v) && v.read().contains("<feFuncR id=\"i\" class=\"c\" type=\"table\" tableValues=\"1\">")
+    let case75 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_component_transfer { s => s.fe_func_r(.{ attrs: [.Id("i"), .Class("c")], kind: .Linear, slope: .Some(1.0), intercept: .Some(1.0) }) } } } }
+    assert case75 is .Ok(v) && v.read().contains("<feFuncR id=\"i\" class=\"c\" type=\"linear\" slope=\"1\" intercept=\"1\">")
+    let case77 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_component_transfer { s => s.fe_func_r(.{ attrs: [.Id("i"), .Class("c")], kind: .Gamma, amplitude: .Some(1.0), exponent: .Some(1.0), offset: .Some(1.0) }) } } } }
+    assert case77 is .Ok(v) && v.read().contains("<feFuncR id=\"i\" class=\"c\" type=\"gamma\" amplitude=\"1\" exponent=\"1\" offset=\"1\">")
+    let case79 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_component_transfer { s => s.fe_func_g(.{ attrs: [.Id("i"), .Class("c")], kind: .Table, table_values: .Some([1.0]) }) } } } }
+    assert case79 is .Ok(v) && v.read().contains("<feFuncG id=\"i\" class=\"c\" type=\"table\" tableValues=\"1\">")
+    let case81 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_component_transfer { s => s.fe_func_g(.{ attrs: [.Id("i"), .Class("c")], kind: .Linear, slope: .Some(1.0), intercept: .Some(1.0) }) } } } }
+    assert case81 is .Ok(v) && v.read().contains("<feFuncG id=\"i\" class=\"c\" type=\"linear\" slope=\"1\" intercept=\"1\">")
+    let case83 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_component_transfer { s => s.fe_func_g(.{ attrs: [.Id("i"), .Class("c")], kind: .Gamma, amplitude: .Some(1.0), exponent: .Some(1.0), offset: .Some(1.0) }) } } } }
+    assert case83 is .Ok(v) && v.read().contains("<feFuncG id=\"i\" class=\"c\" type=\"gamma\" amplitude=\"1\" exponent=\"1\" offset=\"1\">")
+    let case85 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_component_transfer { s => s.fe_func_b(.{ attrs: [.Id("i"), .Class("c")], kind: .Table, table_values: .Some([1.0]) }) } } } }
+    assert case85 is .Ok(v) && v.read().contains("<feFuncB id=\"i\" class=\"c\" type=\"table\" tableValues=\"1\">")
+    let case87 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_component_transfer { s => s.fe_func_b(.{ attrs: [.Id("i"), .Class("c")], kind: .Linear, slope: .Some(1.0), intercept: .Some(1.0) }) } } } }
+    assert case87 is .Ok(v) && v.read().contains("<feFuncB id=\"i\" class=\"c\" type=\"linear\" slope=\"1\" intercept=\"1\">")
+    let case89 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_component_transfer { s => s.fe_func_b(.{ attrs: [.Id("i"), .Class("c")], kind: .Gamma, amplitude: .Some(1.0), exponent: .Some(1.0), offset: .Some(1.0) }) } } } }
+    assert case89 is .Ok(v) && v.read().contains("<feFuncB id=\"i\" class=\"c\" type=\"gamma\" amplitude=\"1\" exponent=\"1\" offset=\"1\">")
+    let case91 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_component_transfer { s => s.fe_func_a(.{ attrs: [.Id("i"), .Class("c")], kind: .Table, table_values: .Some([1.0]) }) } } } }
+    assert case91 is .Ok(v) && v.read().contains("<feFuncA id=\"i\" class=\"c\" type=\"table\" tableValues=\"1\">")
+    let case93 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_component_transfer { s => s.fe_func_a(.{ attrs: [.Id("i"), .Class("c")], kind: .Linear, slope: .Some(1.0), intercept: .Some(1.0) }) } } } }
+    assert case93 is .Ok(v) && v.read().contains("<feFuncA id=\"i\" class=\"c\" type=\"linear\" slope=\"1\" intercept=\"1\">")
+    let case95 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_component_transfer { s => s.fe_func_a(.{ attrs: [.Id("i"), .Class("c")], kind: .Gamma, amplitude: .Some(1.0), exponent: .Some(1.0), offset: .Some(1.0) }) } } } }
+    assert case95 is .Ok(v) && v.read().contains("<feFuncA id=\"i\" class=\"c\" type=\"gamma\" amplitude=\"1\" exponent=\"1\" offset=\"1\">")
+    let case97 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_gaussian_blur(.{ attrs: [.Id("i"), .Class("c")], input: .Some(.SourceGraphic), std_deviation: [1.0], edge_mode: .Some(.Duplicate), x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), width: .Some(.Number(1.0)), height: .Some(.Number(1.0)), result: .Some("r") }) } } }
+    assert case97 is .Ok(v) && v.read().contains("<feGaussianBlur id=\"i\" class=\"c\" in=\"SourceGraphic\" stdDeviation=\"1\" edgeMode=\"duplicate\" x=\"1\" y=\"1\" width=\"1\" height=\"1\" result=\"r\">")
+    let case99 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_drop_shadow(.{ attrs: [.Id("i"), .Class("c")], input: .Some(.SourceGraphic), dx: .Some(1.0), dy: .Some(1.0), std_deviation: .Some([1.0]), x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), width: .Some(.Number(1.0)), height: .Some(.Number(1.0)), result: .Some("r") }) } } }
+    assert case99 is .Ok(v) && v.read().contains("<feDropShadow id=\"i\" class=\"c\" in=\"SourceGraphic\" dx=\"1\" dy=\"1\" stdDeviation=\"1\" x=\"1\" y=\"1\" width=\"1\" height=\"1\" result=\"r\">")
+    let case101 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_offset(.{ attrs: [.Id("i"), .Class("c")], input: .Some(.SourceGraphic), dx: .Some(1.0), dy: .Some(1.0), x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), width: .Some(.Number(1.0)), height: .Some(.Number(1.0)), result: .Some("r") }) } } }
+    assert case101 is .Ok(v) && v.read().contains("<feOffset id=\"i\" class=\"c\" in=\"SourceGraphic\" dx=\"1\" dy=\"1\" x=\"1\" y=\"1\" width=\"1\" height=\"1\" result=\"r\">")
+    let case103 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_morphology(.{ attrs: [.Id("i"), .Class("c")], input: .Some(.SourceGraphic), operation: .Some(.Erode), radius: [1.0], x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), width: .Some(.Number(1.0)), height: .Some(.Number(1.0)), result: .Some("r") }) } } }
+    assert case103 is .Ok(v) && v.read().contains("<feMorphology id=\"i\" class=\"c\" in=\"SourceGraphic\" operator=\"erode\" radius=\"1\" x=\"1\" y=\"1\" width=\"1\" height=\"1\" result=\"r\">")
+    let case105 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_displacement_map(.{ attrs: [.Id("i"), .Class("c")], input: .Some(.SourceGraphic), input2: .SourceGraphic, scale: .Some(1.0), x_channel_selector: .Some(.R), y_channel_selector: .Some(.R), x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), width: .Some(.Number(1.0)), height: .Some(.Number(1.0)), result: .Some("r") }) } } }
+    assert case105 is .Ok(v) && v.read().contains("<feDisplacementMap id=\"i\" class=\"c\" in=\"SourceGraphic\" in2=\"SourceGraphic\" scale=\"1\" xChannelSelector=\"R\" yChannelSelector=\"R\" x=\"1\" y=\"1\" width=\"1\" height=\"1\" result=\"r\">")
+    let case107 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_tile(.{ attrs: [.Id("i"), .Class("c")], input: .Some(.SourceGraphic), x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), width: .Some(.Number(1.0)), height: .Some(.Number(1.0)), result: .Some("r") }) } } }
+    assert case107 is .Ok(v) && v.read().contains("<feTile id=\"i\" class=\"c\" in=\"SourceGraphic\" x=\"1\" y=\"1\" width=\"1\" height=\"1\" result=\"r\">")
+    let case109 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_flood(.{ attrs: [.Id("i"), .Class("c")], x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), width: .Some(.Number(1.0)), height: .Some(.Number(1.0)), result: .Some("r") }) } } }
+    assert case109 is .Ok(v) && v.read().contains("<feFlood id=\"i\" class=\"c\" x=\"1\" y=\"1\" width=\"1\" height=\"1\" result=\"r\">")
+    let case111 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_turbulence(.{ attrs: [.Id("i"), .Class("c")], kind: .Some(.FractalNoise), base_frequency: [1.0], num_octaves: .Some(1), seed: .Some(1.0), stitch_tiles: .Some(.Stitch), x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), width: .Some(.Number(1.0)), height: .Some(.Number(1.0)), result: .Some("r") }) } } }
+    assert case111 is .Ok(v) && v.read().contains("<feTurbulence id=\"i\" class=\"c\" type=\"fractalNoise\" baseFrequency=\"1\" numOctaves=\"1\" seed=\"1\" stitchTiles=\"stitch\" x=\"1\" y=\"1\" width=\"1\" height=\"1\" result=\"r\">")
+    let case113 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_convolve_matrix(.{ attrs: [.Id("i"), .Class("c")], input: .Some(.SourceGraphic), order: [1,1], kernel_matrix: [1.0], divisor: .Some(1.0), bias: .Some(1.0), target_x: .Some(0), target_y: .Some(0), edge_mode: .Some(.Duplicate), preserve_alpha: .Some(true), x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), width: .Some(.Number(1.0)), height: .Some(.Number(1.0)), result: .Some("r") }) } } }
+    assert case113 is .Ok(v) && v.read().contains("<feConvolveMatrix id=\"i\" class=\"c\" in=\"SourceGraphic\" order=\"1 1\" kernelMatrix=\"1\" divisor=\"1\" bias=\"1\" targetX=\"0\" targetY=\"0\" edgeMode=\"duplicate\" preserveAlpha=\"true\" x=\"1\" y=\"1\" width=\"1\" height=\"1\" result=\"r\">")
+    let case115 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_diffuse_lighting(.{ attrs: [.Id("i"), .Class("c")], input: .Some(.SourceGraphic), surface_scale: .Some(1.0), diffuse_constant: .Some(1.0), x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), width: .Some(.Number(1.0)), height: .Some(.Number(1.0)), result: .Some("r") }) { l => l.fe_point_light() } } } }
+    assert case115 is .Ok(v) && v.read().contains("<feDiffuseLighting id=\"i\" class=\"c\" in=\"SourceGraphic\" surfaceScale=\"1\" diffuseConstant=\"1\" x=\"1\" y=\"1\" width=\"1\" height=\"1\" result=\"r\">")
+    let case117 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_specular_lighting(.{ attrs: [.Id("i"), .Class("c")], input: .Some(.SourceGraphic), surface_scale: .Some(1.0), specular_constant: .Some(1.0), specular_exponent: .Some(1.0), x: .Some(.Number(1.0)), y: .Some(.Number(1.0)), width: .Some(.Number(1.0)), height: .Some(.Number(1.0)), result: .Some("r") }) { l => l.fe_point_light() } } } }
+    assert case117 is .Ok(v) && v.read().contains("<feSpecularLighting id=\"i\" class=\"c\" in=\"SourceGraphic\" surfaceScale=\"1\" specularConstant=\"1\" specularExponent=\"1\" x=\"1\" y=\"1\" width=\"1\" height=\"1\" result=\"r\">")
+    let case119 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_diffuse_lighting { s => s.fe_distant_light(.{ attrs: [.Id("i"), .Class("c")], azimuth: .Some(1.0), elevation: .Some(1.0) }) } } } }
+    assert case119 is .Ok(v) && v.read().contains("<feDistantLight id=\"i\" class=\"c\" azimuth=\"1\" elevation=\"1\">")
+    let case121 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_diffuse_lighting { s => s.fe_point_light(.{ attrs: [.Id("i"), .Class("c")], x: .Some(1.0), y: .Some(1.0), z: .Some(1.0) }) } } } }
+    assert case121 is .Ok(v) && v.read().contains("<fePointLight id=\"i\" class=\"c\" x=\"1\" y=\"1\" z=\"1\">")
+    let case123 = html_dsl.fragment { h => h.svg { s => s.filter { s => s.fe_diffuse_lighting { s => s.fe_spot_light(.{ attrs: [.Id("i"), .Class("c")], x: .Some(1.0), y: .Some(1.0), z: .Some(1.0), points_at_x: .Some(1.0), points_at_y: .Some(1.0), points_at_z: .Some(1.0), specular_exponent: .Some(1.0), limiting_cone_angle: .Some(1.0) }) } } } }
+    assert case123 is .Ok(v) && v.read().contains("<feSpotLight id=\"i\" class=\"c\" x=\"1\" y=\"1\" z=\"1\" pointsAtX=\"1\" pointsAtY=\"1\" pointsAtZ=\"1\" specularExponent=\"1\" limitingConeAngle=\"1\">")
+    let case125 = html_dsl.fragment { h => h.svg(.{ access: .Decorative }) { _ => } }
+    assert case125 is .Ok(v) && v.read().contains("<svg aria-hidden=\"true\" focusable=\"false\">")
+    let case127 = html_dsl.fragment { h => h.svg(.{ access: .Informative(.Label("x")) }) { _ => } }
+    assert case127 is .Ok(v) && v.read().contains("<svg role=\"img\" aria-label=\"x\">")
+    let case129 = html_dsl.fragment { h => h.svg(.{ access: .Described { name: .LabelledBy(["x"]), descriptions: ["y"] } }) { _ => } }
+    assert case129 is .Ok(v) && v.read().contains("<svg role=\"img\" aria-labelledby=\"x\" aria-describedby=\"y\">")
+}

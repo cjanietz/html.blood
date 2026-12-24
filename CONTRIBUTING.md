@@ -16,3 +16,7 @@ For element changes, follow the [catalog workflow](docs/development.md#element-m
 Include the catalog, regenerated Blood and reference outputs in the same
 change. Author the expected HTML independently. Use Python 3.9+ for the
 offline inventory check. Keep generators out of the client build.
+
+For runtime changes, review the [limits](docs/limits.md), [fixture evidence](docs/conformance.md)
+and [replay procedure](docs/fuzzing.md). Follow [candidate qualification](docs/readiness.md)
+before release. Keep machine reports under the ignored build directory.

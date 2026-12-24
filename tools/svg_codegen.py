@@ -67,7 +67,7 @@ def code():
             v = "opts."+field(n)
             value = v if required else "v"
             fn = "svg_kernel_order" if kind == "order" else f"svg_{snake(kind)}"
-            expr = f"{fn}({value})" if kind != "path" else f"svg_path(mut a, {value})"
+            expr = f"{fn}({value})" if kind != "path" else f"svg_path(mut s, mut a, {value})"
             line = f'svg_put(mut a, "{n}", {expr})'
             if kind == "path":
                 line = f'let path = {expr}\n    svg_put(mut a, "d", move path)'

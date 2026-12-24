@@ -4,6 +4,21 @@ namespace client
 fn probe_view(path: str) -> Result<html_dsl.Html, html_dsl.RenderError> {
     match path {
         // EXAMPLES
+        "/example/dom-row" => html_dsl.fragment { h => h.tr { h => h.td("B & C") } }
+        "/example/dom" => html_dsl.document { h => h.body { h =>
+            h.table { h => h.tr { h => h.td("A") } }
+            h.template { h => h.span("A&B") }
+            h.form(.{ attrs: html_dsl.Attrs.new().hx_post("/save") }) { h =>
+                h.textarea("\nA&B</textarea>")
+                h.input("draft", .Text, .{ disabled: true, value: .Some("\"><img src=/unexpected>") })
+            }
+            h.custom("user-card", .{ groups: [.{ host: "user-card", fields: [
+                .{ name: "caption", value: .Literal("A&\"B") }
+            ] }] }) { h =>
+                h.svg(.{ view_box: .Some([0.0,0.0,2.0,2.0]) }) { s => s.title("A&B") }
+                h.p("after")
+            }
+        } }
         "/example/controls" => html_dsl.fragment { h =>
             h.div(html_dsl.Attrs.id("selector").hx_target(.Css("[title=\"A&B\"]"))) { _ => }
             h.button("Plain", .{ attrs: html_dsl.Attrs.new().hx_get("/text").hx_swap(.TextContent) })

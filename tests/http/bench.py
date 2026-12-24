@@ -43,9 +43,9 @@ test "http preflight {name}" {{
 '''
     for mode in ("native", "adapter"):
         prepare = ""
-        create = f'let .Ok(item) = {render} else {{ return 0 }}'
+        create = f'let .Ok(item) = {render} else {{ assert false; return 0 }}'
         if name in ("convert", "response", "wire"):
-            prepare = f'let .Ok(seed) = {render} else {{ return 0 }}'
+            prepare = f'let .Ok(seed) = {render} else {{ assert false; return 0 }}'
             create = 'let item = seed.clone()'
         native = "http.SafeHtml.raw_trusted(item.take())"
         safe = native if mode == "native" else "html_dsl_http.into_safe_html(move item)"
@@ -71,13 +71,37 @@ pub fn bench_http_{name}_{mode}_{size}(mut b: std.perf.Bencher) -> u64 {{
     return code
 
 
+def native_render():
+    for mode, body in [
+        ("htmlbuf", 'let h = http.HtmlBuf.new()\n    for _ in 0..1000 { h.elem("p", [], "A&B") }\n    h.finish().into_str()'),
+        ("dsl", '''let r = html_dsl.fragment { h => for _ in 0..1000 { h.p("A&B") } }
+    let .Ok(v) = r else { assert false; return "" }
+    v.take()'''),
+    ]:
+        yield f'''
+priv fn render_{mode}() -> str {{
+    {body}
+}}
+test "http preflight render {mode}" {{
+    let expected = ""
+    for _ in 0..1000 {{ expected.push("<p>A&amp;B</p>") }}
+    assert render_{mode}() == expected
+}}
+pub fn bench_http_render_{mode}_14000(mut b: std.perf.Bencher) -> u64 {{
+    let total = 0u64
+    while b.step() {{ total = total.wrapping_add(render_{mode}().len()) }}
+    total
+}}
+'''
+
+
 rows = list(cases())
-Path("client/bench.blood").write_text("namespace client\n" + "".join(workload(*row) for row in rows))
+Path("client/bench.blood").write_text("namespace client\n" + "".join(workload(*row) for row in rows) + "".join(native_render()))
 result = subprocess.run(["blood", "test", "--release", "-k", "http preflight"],
                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 print(result.stdout, flush=True)
 result.check_returncode()
-if f"passed={len(rows)} failed=0 skipped=0 refused=0" not in result.stdout:
+if f"passed={len(rows) + 2} failed=0 skipped=0 refused=0" not in result.stdout:
     raise SystemExit("missing HTTP benchmark preflight")
 bench = subprocess.run(["blood", "bench", "-k", "http_", "--samples", "7",
                         "--warmup-ms", "50", "--min-ms", "50"],
@@ -89,3 +113,6 @@ for name, _, expected in rows:
         label = f"bench_http_{name}_{mode}_{len(expected.encode())}"
         if bench.stdout.count(label) != 1:
             raise SystemExit(f"expected exactly one result for {label}")
+for mode in ("htmlbuf", "dsl"):
+    if bench.stdout.count(f"bench_http_render_{mode}_14000") != 1:
+        raise SystemExit(f"missing native comparison {mode}")

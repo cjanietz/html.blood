@@ -44,9 +44,12 @@ sh tests/svg-consumer.sh
 sh tests/svg-rejections.sh
 sh tests/extensions-consumer.sh
 sh tests/extensions-rejections.sh
+sh tests/limits-consumer.sh
+sh tests/limits-rejections.sh
+python3 -B tests/seeds.py 256
 ```
 
-Expect 104 package tests in each build, one version client test, results for
+Expect 115 package tests in each build, one version client test, results for
 E01 through E24, five rendering client passes and six rendering rejections.
 The DSL adds eight named client examples, a separate passing control
 and 19 compiler rejections. The additional element suite runs six examples,
@@ -200,7 +203,7 @@ sh tests/http-rejections.sh
 ```
 
 Fetch requires access to the pinned Blood packages. The other commands
-use the prepared cache and a disposable workspace. Expect ten selected
+use the prepared cache and a disposable workspace. Expect eleven selected
 adapter tests in each of debug and release, then a loopback check and ten
 compiler or permission rejections. An empty test filter, missing case,
 unrelated compiler error or changed lock fails verification. If the cache
@@ -284,3 +287,40 @@ plus 24 SVG and eight extension diagnostic cases. Separate disposable checks
 caught a missing fixture, changed output, an unresolved filter input, a wrong
 diagnostic expectation and stale generated code. The optional HTTP rejection
 suite passed all ten cases. No dependency or grant was added to the core.
+
+## M11 compatibility baseline
+
+M10 commit b0f3af976e9d0eecc13873c19882055f101d2430 has clean tree
+01bc97c12801aa3f2c12a04dbdd4a3d4e3a77ebd. The baseline uses Blood
+0.0.20 (9858feae, store c0ae8ad1), Apple Clang 21.0.0 and macOS 27.2.1
+on Apple M4 Max. The public signature listing includes Builder.svg and
+Builder.custom. Both have independent consumer and rejection suites in
+the offline verifier. Export that revision to reproduce the original
+catalogs and generated sources before comparing a later checkout.
+
+The prepared M10 integration run passed ten HTTP adapter checks and eight
+HTMX checks per build, the permission and rejection controls, loopback and
+teardown, asset integrity, and both browser interaction modes. The fixture
+locks matched the exported tree.
+
+The exported offline verifier passed 104 package tests in each build,
+106 lines ending in "passed" and 161 rejection log lines across its runners.
+No pre-existing failure was observed. SHA-256 of the baseline
+`blood map --sig html_dsl` output was
+`1bfea8d793f600870580f3d69f8fc8abb5f5fd8184734b49f807fbcf2a255ba6`.
+The original catalogs and generated code are in that tree. The baseline
+manifest from `shasum -a 256 tools/*.{json,tsv} *.blood` had SHA-256
+`0041f74848365fb83add4dc9532cbe4f50379cc2b4835979092c2dbef5bb6d09`.
+
+## Runtime stress and generated inputs
+
+Follow [seed replay](fuzzing.md) for deterministic ranges. Run
+`blood test --asan` and `blood test --ubsan` separately. Append `-k stress`
+for one stress test alternating 1 MiB success and a one-byte-short failure.
+Use independent owners for concurrent requests. These interleaved checks
+exercise isolation without asserting thread safety for shared builders.
+The benchmark suite uses finite generated calls for 100 levels of nesting
+because recursive callback linking is unavailable on the target compiler.
+
+The [qualification guide](readiness.md) lists the CI tiers, commands,
+case counts, prerequisites, cleanup, reports and review process.

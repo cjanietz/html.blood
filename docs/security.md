@@ -105,3 +105,12 @@ custom element can execute client code. Use Resource for a field that will
 load a URL. Never reinterpret an escaped literal as a script, template or
 URL without the corresponding downstream checks. Check any framework that
 reads normal data attributes. The legacy div extension list is unchanged.
+
+## Runtime controls
+
+The [regression index](../tests/security.json) lists the controls for each
+rendering boundary. The [conformance report](conformance.md) checks those
+cases alongside isolated compiler diagnostics. The [web preset](limits.md)
+is opt-in. Set separate bounds on request bodies, collections, expensive
+callbacks and browser workloads. See [HTTP errors](http-errors.md) for a
+bounded-render fallback.

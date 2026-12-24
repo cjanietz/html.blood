@@ -1,6 +1,15 @@
 namespace html_dsl
 
 test "seeded rendering" (seed: u64) {
+    rendering_case(seed)
+}
+
+test "batch rendering" (seed: u64) {
+    let first = (seed % 184467440737095516) * 100
+    for i in 0..100 { rendering_case(first + i) }
+}
+
+priv fn rendering_case(seed: u64) needs { std.test.Asserts } {
     let chunks = ["a", "Ω", "🙂", "\t", "\n", "'", "<", ">", "\"", "&", "&amp;", ""]
     let escaped = ["a", "Ω", "🙂", "\t", "\n", "&#39;", "&lt;", "&gt;", "&quot;", "&amp;", "&amp;amp;", ""]
     let state = seed % 2147483647
@@ -14,21 +23,32 @@ test "seeded rendering" (seed: u64) {
         h.text(chunks[i])
         expected.push(escaped[i])
     }
-    assert h.finish() is .Ok(v) && v.read() == expected
+    if h.finish() is .Ok(v) { check_bytes(v, expected) }
+    else { std.test.fail_msg("expected ${expected} actual split render error") }
     let single = fragment { h => h.text(input) }
-    assert single is .Ok(v) && v.read() == expected
+    if single is .Ok(v) { check_bytes(v, expected) }
+    else { std.test.fail_msg("expected ${expected} actual contiguous render error") }
+    let split = fragment_limited(.web()) { h => h.text(input); h.text(input) }
+    let both = "${expected}${expected}"
+    if split is .Ok(v) { check_bytes(v, both) }
+    else { std.test.fail_msg("expected ${both} actual limited render error") }
+    let joined = "${input}${input}"
+    if (fragment_limited(.web()) { h => h.text(joined) }) is .Ok(v) { check_bytes(v, both) }
+    else { std.test.fail_msg("expected ${both} actual joined render error") }
     let attrs = serialized("p", [.Title(input.clone())])
     let quoted = " title=\""
     quoted.push(expected)
     quoted.push("\"")
-    assert attrs is .Ok(v) && v.read() == quoted
+    if attrs is .Ok(v) { check_bytes(v, quoted) }
+    else { std.test.fail_msg("expected quoted attribute, actual render error") }
     let bad = [" ", "\"", "\x00", "/", ">", "="]
     let name = "data-id"
     name.push(bad[state % bad.len()])
-    assert serialized("div", [.Extension { name: move name, value: "" }]) is .Err(.InvalidAttributeName)
+    let invalid = serialized("div", [.Extension { name: move name, value: "" }])
+    if !(invalid is .Err(.InvalidAttributeName)) { std.test.fail_msg("expected InvalidAttributeName, got another outcome") }
     let schemes = ["javascript:", "DaTa:", "other:", "http:/", "//", "java\tscript:"]
     let url = schemes[state % schemes.len()].clone()
     url.push("example.org")
-    assert !allowed_url(url, true)
-    assert allowed_url("/route?q=a%20b&next=x:y", false)
+    if allowed_url(url, true) { std.test.fail_msg("expected rejected URL, actual accepted") }
+    if !allowed_url("/route?q=a%20b&next=x:y", false) { std.test.fail_msg("expected accepted URL, actual rejected") }
 }

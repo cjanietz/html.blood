@@ -3,6 +3,7 @@ name: Blood checks
 on:
   schedule:
     - cron: "17 3 * * 1"
+  workflow_dispatch:
   pull_request:
   push:
     branches: [main]
@@ -17,10 +18,13 @@ jobs:
       matrix:
         suite: [core, http, browser]
     runs-on: macos-15
+    env:
+      EVENT: ${{ github.event_name }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Install Blood 0.0.20 for Apple silicon
         env:
           SHA256: 37dc883a2d77a5331526331da3afc10ed796ebaae739c5d676e05614f3cd4d92
@@ -33,43 +37,44 @@ jobs:
           test -f toolchain/std-store/sysroot.k2
           echo "$RUNNER_TEMP/toolchain" >> "$GITHUB_PATH"
       - run: blood -V
-      - name: Verify package and client
+      - name: Check offline clients and evidence rules
         if: matrix.suite == 'core'
-        run: sh tests/verify.sh
+        run: |
+          python3 -B tests/test_readiness.py
+          python3 -B tests/readiness.py run core --event "$EVENT"
+      - name: Check installation, API, pinned references and stress
+        if: matrix.suite == 'core' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        run: python3 -B tests/readiness.py run install api references stress --event "$EVENT"
       - name: Address sanitizer
-        if: matrix.suite == 'core' && github.event_name == 'schedule'
-        run: blood test --asan
+        if: matrix.suite == 'core' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        run: python3 -B tests/readiness.py run asan --event "$EVENT"
       - name: Undefined behavior sanitizer
-        if: matrix.suite == 'core' && github.event_name == 'schedule' && !cancelled()
-        run: blood test --ubsan
+        if: "!cancelled() && matrix.suite == 'core' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')"
+        run: python3 -B tests/readiness.py run ubsan --event "$EVENT"
+      - name: Compare release workloads
+        if: matrix.suite == 'core' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        run: python3 -B tests/readiness.py run performance --event "$EVENT"
       - name: Fetch pinned HTTP packages
         if: matrix.suite != 'core'
         run: sh tests/http.sh fetch
-      - name: Check HTMX adapter, task application and teardown
+      - name: HTTP clients, permissions, HTMX and teardown
         if: matrix.suite == 'http'
-        run: sh tests/htmx-http.sh
+        run: python3 -B tests/readiness.py run http refusals htmx --event "$EVENT"
+      - name: Record response measurements
+        if: matrix.suite == 'http' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        run: python3 -B tests/readiness.py run http-bench htmx-bench --event "$EVENT"
       - name: Prepare local HTMX and pinned Chromium
         if: matrix.suite == 'browser'
         run: sh tests/htmx-browser.sh fetch
       - name: Exercise enhanced and native interactions
         if: matrix.suite == 'browser'
         timeout-minutes: 5
-        run: sh tests/htmx-browser.sh test
-      - name: Check HTTP consumers and loopback
-        if: matrix.suite == 'http'
-        run: sh tests/http.sh test
-      - name: Check compiler and permission rejections
-        if: matrix.suite == 'http'
-        run: sh tests/http-rejections.sh
-      - name: Record HTTP release measurements
-        if: matrix.suite == 'http' && github.event_name == 'schedule'
-        run: |
-          set -eo pipefail
-          sh tests/http.sh bench | tee http-benchmarks.log
-          sh tests/htmx-http.sh bench | tee -a http-benchmarks.log
+        run: python3 -B tests/readiness.py run browser --event "$EVENT"
       - uses: actions/upload-artifact@v4
-        if: matrix.suite == 'http' && github.event_name == 'schedule'
+        if: always()
         with:
-          name: http-benchmarks
-          path: http-benchmarks.log
+          name: evidence-${{ matrix.suite }}
+          path: |
+            build/conformance.json
+            build/qualification
           if-no-files-found: error

@@ -105,3 +105,23 @@ test "component denial handled after nested rejection" {
     assert h.finish() is .Err(.UnsafeUrl)
     assert fragment { h => h.p("ok") } is .Ok(v) && v.read() == "<p>ok</p>"
 }
+
+priv fn limited_denial(propagate: bool) -> Result<Html, LimitedError> fails { AppError } {
+    let owner = LimitedBuilder.new(.{ max_output_bytes: 0 })
+    owner.render { h => h.text("private") }
+    if propagate { fail AppError.Denied }
+    let handled = false
+    try { fail AppError.Denied } catch { AppError.Denied => handled = true }
+    assert handled
+    owner.finish()
+}
+
+test "limit application precedence" {
+    let caught = false
+    try {
+        assert limited_denial(false)? is .Err(.Limit(.OutputBytes))
+        let _ = limited_denial(true)?
+        assert false
+    } catch { AppError.Denied => caught = true }
+    assert caught
+}

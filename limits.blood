@@ -1,0 +1,176 @@
+namespace html_dsl
+
+@derive(Eq)
+pub struct RenderLimits {
+    max_output_bytes: u64 = 8388608
+    max_depth: u64 = 128
+    max_elements: u64 = 100000
+    max_attributes: u64 = 128
+    max_attribute_bytes: u64 = 65536
+    max_text_bytes: u64 = 1048576
+    max_fragment_bytes: u64 = 4194304
+    max_path_commands: u64 = 10000
+    max_filter_primitives: u64 = 128
+}
+
+pub fn RenderLimits.web() -> RenderLimits { RenderLimits {} }
+
+@derive(Copy, Eq)
+pub enum LimitKind {
+    OutputBytes
+    Depth
+    Elements
+    Attributes
+    AttributeBytes
+    TextBytes
+    FragmentBytes
+    PathCommands
+    FilterPrimitives
+}
+
+@derive(Copy, Eq)
+pub enum LimitedError { Render(RenderError), Limit(LimitKind) }
+
+// Private variant payload prevents reading or taking the inner writer.
+priv enum LimitedState { Active { priv writer: Builder } }
+
+pub struct LimitedBuilder { priv state: LimitedState }
+
+pub fn LimitedBuilder.new(limits: RenderLimits, capacity: u64 = 0) -> LimitedBuilder {
+    let h = Builder.with_capacity(if capacity < limits.max_output_bytes { capacity } else { limits.max_output_bytes })
+    h.limits = .Some(limits.clone())
+    LimitedBuilder { state: .Active(move h) }
+}
+
+pub fn LimitedBuilder.render(mut owner: LimitedBuilder, body: (mut Builder) -> ()) {
+    let old = std.mem.replace(mut owner.state, LimitedState.Active(Builder.new()))
+    let h = match old { .Active(writer) => move writer }
+    render_scope(mut h, body)
+    owner.state = .Active(move h)
+}
+
+priv fn checked_finish(move h: Builder) -> Result<Html, LimitedError> {
+    if h.exhausted is .Some(kind) { return .Err(.Limit(kind)) }
+    match h.finish() {
+        .Ok(value) => .Ok(move value)
+        .Err(reason) => .Err(.Render(reason))
+    }
+}
+
+pub fn LimitedBuilder.finish(move owner: LimitedBuilder) -> Result<Html, LimitedError> {
+    match owner.state { .Active(h) => checked_finish(move h) }
+}
+
+pub fn fragment_limited(limits: RenderLimits, body: (mut Builder) -> ()) -> Result<Html, LimitedError> {
+    let h = Builder.new()
+    h.limits = .Some(limits.clone())
+    render_scope(mut h, body)
+    checked_finish(move h)
+}
+
+pub fn document_limited(limits: RenderLimits, body: (mut Builder) -> ()) -> Result<Html, LimitedError> {
+    document_with_limited(limits, Attrs.new(), body)
+}
+
+pub fn document_with_limited(limits: RenderLimits, attrs: Attrs, body: (mut Builder) -> ()) -> Result<Html, LimitedError> {
+    let h = Builder.new()
+    h.limits = .Some(limits.clone())
+    render_document(mut h, attrs, body)
+    checked_finish(move h)
+}
+
+@derive(Copy)
+priv struct Summary {
+    depth: u64 = 0
+    elements: u64 = 0
+    attributes: u64 = 0
+    attribute_bytes: u64 = 0
+    text_bytes: u64 = 0
+    fragment_bytes: u64 = 0
+    commands: u64 = 0
+    primitives: u64 = 0
+}
+
+priv fn exceeds(used: u64, amount: u64, maximum: u64) -> bool {
+    used > maximum || amount > maximum - used
+}
+
+priv fn peak(mut high: u64, n: u64) {
+    if n > high { high = n }
+}
+
+priv fn exhaust(mut h: Builder, kind: LimitKind) {
+    if h.error is .None {
+        h.exhausted = .Some(kind)
+        // The legacy writer uses this slot to suppress every later write.
+        h.error = .Some(.InvalidContext)
+    }
+}
+
+priv fn enter_tag(mut h: Builder) {
+    if h.error is .Some(_) { return }
+    if h.limits is .Some(l) {
+        if h.level >= l.max_depth { exhaust(mut h, .Depth); return }
+        if h.usage.elements >= l.max_elements { exhaust(mut h, .Elements); return }
+    }
+    h.level += 1
+    h.usage.elements += 1
+    peak(mut h.usage.depth, h.level)
+}
+
+priv fn leave_tag(mut h: Builder) {
+    if h.level > 0 { h.level -= 1 }
+}
+
+priv fn check_count(mut h: Builder, count: u64) {
+    peak(mut h.usage.attributes, count)
+    if h.limits is .Some(l) && count > l.max_attributes { exhaust(mut h, .Attributes) }
+}
+
+priv fn count_names(attrs: [Attribute]) -> u64 {
+    let count = 0u64
+    let classes = false
+    for a in attrs {
+        if !attr_present(a) { continue }
+        if a is .Class { .. } {
+            if classes { continue }
+            classes = true
+        }
+        count += 1
+    }
+    count
+}
+
+priv fn insert_usage(mut h: Builder, child: Html) {
+    let u = child.usage
+    let size = child.len()
+    // A text-only fragment cannot carry tags, attributes or SVG work.
+    if u.elements == 0 {
+        if h.limits is .Some(l) {
+            if size > l.max_fragment_bytes { exhaust(mut h, .FragmentBytes); return }
+            if u.text_bytes > l.max_text_bytes { exhaust(mut h, .TextBytes); return }
+        }
+        peak(mut h.usage.fragment_bytes, size)
+        peak(mut h.usage.text_bytes, u.text_bytes)
+        return
+    }
+    if h.limits is .Some(l) {
+        if size > l.max_fragment_bytes || u.fragment_bytes > l.max_fragment_bytes { exhaust(mut h, .FragmentBytes); return }
+        if u.attributes > l.max_attributes { exhaust(mut h, .Attributes); return }
+        if u.attribute_bytes > l.max_attribute_bytes { exhaust(mut h, .AttributeBytes); return }
+        if u.text_bytes > l.max_text_bytes { exhaust(mut h, .TextBytes); return }
+        if exceeds(h.usage.elements, u.elements, l.max_elements) { exhaust(mut h, .Elements); return }
+        if exceeds(h.usage.commands, u.commands, l.max_path_commands) { exhaust(mut h, .PathCommands); return }
+        if exceeds(h.usage.primitives, u.primitives, l.max_filter_primitives) { exhaust(mut h, .FilterPrimitives); return }
+        if exceeds(h.level, u.depth, l.max_depth) { exhaust(mut h, .Depth); return }
+    }
+    h.usage.elements += u.elements
+    h.usage.commands += u.commands
+    h.usage.primitives += u.primitives
+    peak(mut h.usage.depth, h.level + u.depth)
+    peak(mut h.usage.fragment_bytes, size)
+    peak(mut h.usage.fragment_bytes, u.fragment_bytes)
+    peak(mut h.usage.attributes, u.attributes)
+    peak(mut h.usage.attribute_bytes, u.attribute_bytes)
+    peak(mut h.usage.text_bytes, u.text_bytes)
+}

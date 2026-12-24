@@ -43,3 +43,24 @@ test "adapter failures" {
     let next = with_error_view(html_dsl.fragment { h => h.p("ok") }, "unused")
     assert next.status == 200 && next.body == http.Body.Text("<p>ok</p>")
 }
+
+fn bounded_reply(limit: u64) -> http.Response {
+    let policy = html_dsl.RenderLimits { max_output_bytes: limit }
+    let page = html_dsl.fragment_limited(policy) { h => h.p("private"); h.p("more") }
+    if page is .Ok(v) { return html_dsl_http.ok(move v) }
+    let fallback = html_dsl.fragment_limited(policy) { h => h.p("private error diagnostic") }
+    if fallback is .Ok(v) { return html_dsl_http.response(500, move v) }
+    plain_failure()
+}
+
+test "adapter limited isolation" {
+    let failed = bounded_reply(14)
+    assert failed.status == 500 && failed.body == http.Body.Text("Internal server error")
+    let tx = std.bytes.Bytes.new()
+    http.write_response(mut tx, move failed, [], false, .Full)
+    let wire = tx.into_str_lossy()
+    assert !wire.contains("private") && !wire.contains("diagnostic") && !wire.contains("OutputBytes")
+    assert wire.split("Internal server error").len() == 2
+    let ok = bounded_reply(32)
+    assert ok.status == 200 && ok.body == http.Body.Text("<p>private</p><p>more</p>")
+}

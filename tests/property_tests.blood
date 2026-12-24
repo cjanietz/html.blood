@@ -1,0 +1,164 @@
+namespace html_dsl
+
+priv fn tree(mut h: Builder, n: u64, value: str, child: Html, typed: bool) {
+    h.div(.id("a")) { h =>
+        for _ in 0..n { h.insert(child) }
+        h.input("q", .Text, .{ attrs: Attrs.new().hx_get("/go"), value: .Some(value.clone()) })
+        h.svg { s =>
+            if typed { s.path(.{ d: .Commands([.M([0.0,0.0]), .L([1.0,1.0])]) }) }
+            else { s.path(.{ d: .Data("M0 0 1 1") }) }
+            s.filter { f => f.fe_offset() }
+        }
+    }
+}
+
+priv fn limit_label(k: LimitKind) -> str {
+    match k {
+        .OutputBytes => "output", .Depth => "depth", .Elements => "elements",
+        .Attributes => "attributes", .AttributeBytes => "attribute bytes",
+        .TextBytes => "text bytes", .FragmentBytes => "fragment bytes",
+        .PathCommands => "commands", .FilterPrimitives => "primitives"
+    }
+}
+
+priv fn check_bytes(v: Html, expected: str) needs { std.test.Asserts } {
+    if v.read() != expected {
+        let actual = v.read()
+        for i in 0..expected.len() {
+            if i >= actual.len() { break }
+            let a = expected.byte(i)
+            let b = actual.byte(i)
+            if a != b { std.test.fail_msg("byte ${i} expected ${a} actual ${b}"); return }
+        }
+        let a = expected.len()
+        let b = actual.len()
+        std.test.fail_msg("length expected ${a} actual ${b}")
+    }
+}
+
+test "seeded budget trees" (seed: u64) {
+    budget_case(seed)
+}
+
+test "batch budget trees" (seed: u64) {
+    let first = (seed % 184467440737095516) * 100
+    for i in 0..100 { budget_case(first + i) }
+}
+
+priv fn budget_case(seed: u64) needs { std.test.Asserts } {
+    let chunks = ["a","Ω","🙂","&","<","\""]
+    let encoded = ["a","Ω","🙂","&amp;","&lt;","&quot;"]
+    let idx = seed % 6
+    let n = 1 + (seed / 6) % 5
+    let input = chunks[idx].clone()
+    let literal = encoded[idx].clone()
+    for i in 0..((seed / 30) % 12) {
+        let j = ((seed / 360) + i) % 6
+        input.push(chunks[j])
+        literal.push(encoded[j])
+    }
+    let longest = if literal.len() > 9 { literal.len() } else { 9u64 }
+    let .Ok(child) = fragment { h => h.p(input) } else { assert false; return }
+    let expected = "<div id=\"a\">"
+    for _ in 0..n { expected.push("<p>${literal}</p>") }
+    expected.push("<input id=\"q\" hx-get=\"/go\" type=\"text\" value=\"${literal}\">")
+    expected.push("<svg><path d=\"M0 0 L1 1\"></path><filter><feOffset></feOffset></filter></svg></div>")
+    let h = Builder.with_capacity(seed % 256)
+    tree(mut h, n, input, child, true)
+    if h.finish() is .Ok(v) { check_bytes(v, expected) }
+    else { std.test.fail_msg("expected ${expected} actual render error") }
+    let exact = RenderLimits {
+        max_depth: 4, max_elements: 6 + n, max_attributes: 4, max_attribute_bytes: longest,
+        max_text_bytes: input.len(), max_fragment_bytes: 7 + literal.len(),
+        max_output_bytes: expected.len(), max_path_commands: 2, max_filter_primitives: 1
+    }
+    let ok = fragment_limited(exact) { h => tree(mut h, n, input, child, false) }
+    if ok is .Ok(v) { check_bytes(v, expected) }
+    else { std.test.fail_msg("expected ${expected} actual limited render error") }
+    let kinds = [LimitKind.OutputBytes, .Depth, .Elements, .Attributes, .AttributeBytes, .TextBytes, .FragmentBytes, .PathCommands, .FilterPrimitives]
+    let sizes = [expected.len(), 4, 6 + n, 4, longest, input.len(), 7 + literal.len(), 2, 1]
+    for i in 0..kinds.len() {
+        let l = restrict(kinds[i], sizes[i] - 1)
+        let bad = fragment_limited(l) { h =>
+            tree(mut h, n, input, child, seed % 2 == 0)
+            h.text("\x00")
+        }
+        let want = limit_label(kinds[i])
+        if bad is .Err(.Limit(k)) {
+            if k != kinds[i] {
+                let actual = limit_label(k)
+                std.test.fail_msg("expected ${want} actual ${actual}")
+            }
+        } else if bad is .Ok(v) {
+            let actual = v.read()
+            std.test.fail_msg("expected ${want} actual ${actual}")
+        } else { std.test.fail_msg("expected ${want} actual validation error") }
+    }
+    assert fragment_limited(exact) { h => h.text("a") } is .Ok(v) && v.read() == "a"
+}
+
+test "stress independent limited renders" {
+    let .Ok(first) = fragment { h => h.svg { s => s.title("ok") } } else { assert false; return }
+    let nested = first.clone()
+    for _ in 0..126 {
+        let .Ok(next) = fragment_limited(.web()) { h => h.div { h => h.insert(nested) } } else { assert false; return }
+        nested = move next
+    }
+    assert fragment_limited(.web()) { h => h.div { h => h.insert(nested) } } is .Err(.Limit(.Depth))
+    let data = ""
+    for _ in 0..1024 { data.push("0123456789abcdef") }
+    // Exercise independent preset boundaries with real serialized input.
+    let web = RenderLimits.web()
+    let unit = ""
+    for _ in 0..64 { unit.push(data) }
+    assert fragment_limited(web) { h => h.text(unit) } is .Ok(v) && v.len() == 1048576
+    unit.push("x")
+    assert fragment_limited(web) { h => h.text(unit) } is .Err(.Limit(.TextBytes))
+    let value = ""
+    for _ in 0..4 { value.push(data) }
+    assert fragment_limited(web) { h => h.br(.id(value)) } is .Ok(_)
+    value.push("x")
+    assert fragment_limited(web) { h => h.br(.id(value)) } is .Err(.Limit(.AttributeBytes))
+    let attrs = Attrs.new()
+    for i in 0..128 {
+        let name = "k"
+        std.text.push_u64(mut name, i)
+        attrs = attrs.data(name, "v")
+    }
+    assert fragment_limited(web) { h => h.br(attrs) } is .Ok(_)
+    attrs = attrs.data("last", "v")
+    assert fragment_limited(web) { h => h.br(attrs) } is .Err(.Limit(.Attributes))
+    let path = "M0 0"
+    for _ in 0..9999 { path.push(" 1 1") }
+    assert fragment_limited(web) { h => h.svg { s => s.path(.{ d: .Data(path.clone()) }) } } is .Ok(_)
+    path.push("Z")
+    assert fragment_limited(web) { h => h.svg { s => s.path(.{ d: .Data(path.clone()) }) } } is .Err(.Limit(.PathCommands))
+    for n in [128u64, 129] {
+        let r = fragment_limited(web) { h => h.svg { s => s.filter { f => for _ in 0..n { f.fe_offset() } } } }
+        if n == 128 { assert r is .Ok(_) } else { assert r is .Err(.Limit(.FilterPrimitives)) }
+    }
+    let .Ok(many) = fragment_limited(web) { h => for _ in 0..100000 { h.br() } } else { assert false; return }
+    assert fragment_limited(web) { h => h.insert(many); h.br() } is .Err(.Limit(.Elements))
+    let .Ok(part) = fragment { h => h.text(data) } else { assert false; return }
+    let .Ok(large) = fragment { h => for _ in 0..256 { h.insert(part) } } else { assert false; return }
+    assert fragment_limited(.web()) { h => h.insert(large); h.insert(large) } is .Ok(v) && v.len() == 8388608
+    assert fragment_limited(.web()) { h => h.insert(large); h.insert(large); h.text("x") } is .Err(.Limit(.OutputBytes))
+    let legacy = Builder.with_capacity(1)
+    legacy.insert(large)
+    legacy.insert(large)
+    legacy.text("x")
+    assert legacy.finish() is .Ok(v) && v.len() == 8388609
+    let .Ok(over) = fragment { h => h.insert(large); h.text("x") } else { assert false; return }
+    assert fragment_limited(.web()) { h => h.insert(over) } is .Err(.Limit(.FragmentBytes))
+    for _ in 0..16 {
+        let good = LimitedBuilder.new(.web())
+        let bad = LimitedBuilder.new(.{ max_output_bytes: 1048575 })
+        for _ in 0..64 {
+            good.render { h => h.insert(part) }
+            bad.render { h => h.insert(part) }
+        }
+        assert bad.finish() is .Err(.Limit(.OutputBytes))
+        let .Ok(v) = good.finish() else { assert false; return }
+        assert v.take().len() == 1048576
+    }
+}

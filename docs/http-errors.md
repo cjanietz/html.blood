@@ -23,3 +23,9 @@ application and the extra helper out of the public interface.
 
 After [HTTP preparation](http.md), run `sh tests/http.sh test` to exercise
 both branches and the failed error view.
+
+The [limited reply test](../tests/http/errors.blood.example) exhausts a
+14-byte allowance after a private paragraph. An independent error page
+also exceeds its allowance, so the handler writes one fixed plain response.
+The next request succeeds with a larger allowance. Keep limit kinds, error
+details and partial bytes out of both responses.

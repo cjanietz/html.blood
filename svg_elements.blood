@@ -521,7 +521,7 @@ pub struct SvgPathOptions {
 
 pub fn SvgBuilder.path(mut s: SvgBuilder, opts: SvgPathOptions) {
     let a = svg_common("path", opts.attrs)
-    let path = svg_path(mut a, opts.d)
+    let path = svg_path(mut s, mut a, opts.d)
     svg_put(mut a, "d", move path)
     if opts.path_length is .Some(v) { svg_put(mut a, "pathLength", svg_positive(v)) }
     svg_element(mut s, "path", "leaf", a) { _ => }

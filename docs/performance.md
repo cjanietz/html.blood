@@ -220,3 +220,70 @@ document structure for the full page. They isolate rendering costs and
 omit transport, compression, DOM work, JavaScript and application data
 access. Machine load and compiler optimization affect results. Scheduled CI
 records timings without an elapsed-time threshold.
+
+## M11 comparison baseline
+
+The [M10 snapshot](development.md#m11-compatibility-baseline) ran the default,
+component, form, HTTP and HTMX groups with respectively 50, 16, 8, 8 and
+9 successful release preflights. The HTTP pairs produced 16 timed cases.
+One seven-sample run gave these medians in ns/iteration on the recorded host.
+
+| Workload | Median |
+| --- | ---: |
+| 1,000 public rows | 145874 |
+| Component badge | 95.87 |
+| Dense form control | 1105.6 |
+| Adapter conversion | 5.35 |
+| HTMX button | 230.0 |
+
+Use repeated paired runs for regression decisions. These samples establish
+the original workloads and their scale.
+
+## Runtime workloads
+
+Run `python3 -B tests/bench.py --runtime` for paired fragment calls with
+identical bodies and independent byte checks, plus early and late element
+exhaustion. The default group covers reservation and data attributes with
+a duplicate in the last position. Compare 5, 10, 25, 50 and 100 keys to
+distinguish validation cost from output growth. The runtime pairs include
+merged and omitted classes, integer output, escaping, deep callbacks, HTML
+collections, repeated fragments, form controls and mixed custom and SVG
+output. A failure workload has no successful output throughput.
+
+`sh tests/http.sh bench` adds two native rendering preflights and timings
+to the eight response preflights and sixteen response timings. Both
+renderers escape 1,000 paragraphs into exactly 14,000 bytes. Only this
+pair measures independent http.HtmlBuf rendering. The response comparisons
+start with the same DSL content. Invalid dynamic attributes, checked
+errors, budgets, typed SVG and custom fields have no equivalent contract
+in HtmlBuf. They are excluded from native comparisons.
+
+## Reviewing performance
+
+On a clean checkout run `python3 -B tests/measure.py build/qualification/perf`.
+The driver exports M10 locally, uses the same host and Blood toolchain and
+records three independent runs per group at -O3 with seven samples, 50 ms
+warmup and a 50 ms minimum. Each row gives the median of run medians and
+their minimum and maximum. Throughput uses successful UTF-8 output bytes.
+Peak process RSS includes the runtime. Per-operation allocations are
+unavailable. The raw logs retain p95. Different hardware, compiler,
+settings or workload sizes invalidate comparisons.
+
+Compare the default, component and form groups with M10. Compare each web
+case with its paired original callback. The initial targets are at most
+5% slowdown for original callers and 10% overhead for opted-in callers.
+Flag larger medians for observation. Treat a slowdown as sustained when
+even the fastest candidate run exceeds the slowest reference run. Above
+10% sustained, investigate and record the reason. Above 20% sustained,
+correct it or obtain explicit maintainer acceptance. Recheck overlapping,
+noisy runs before drawing conclusions. Timing alone never fails routine CI.
+
+Local probes showed that scanning every limited input twice increased
+the cost of 1 MB of plain text from roughly 0.45 ms to 1.52 ms. Checking
+whether the worst-case six bytes per byte already fit restored the single
+scan for this case. Near a limit, check each escape width before growing
+the output. Fast paths also cover fitting decimal integers, empty output
+and text-only insertion. Private fragment summaries still travel with
+the completed value. Compare the reuse workload and process RSS before
+changing that representation. The web values were retained after testing
+the representative workloads and [independent boundaries](limits.md#choosing-a-route-policy).

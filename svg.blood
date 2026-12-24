@@ -129,6 +129,10 @@ priv fn svg_element(mut s: SvgBuilder, tag: str, kind: str, a: SvgFields, body: 
         if item.name == "result" && svg_known(s.results, item.value) { valid = false }
     }
     let h = svg_take(mut s)
+    if s.frame.kind == "effects" && valid {
+        if h.limits is .Some(l) && h.usage.primitives >= l.max_filter_primitives { exhaust(mut h, .FilterPrimitives) }
+        if h.error is .None { h.usage.primitives += 1 }
+    }
     svg_open(mut h, tag, a, valid)
     s.state = .Active(move h)
     s.frame.count += 1

@@ -141,3 +141,12 @@ from the attribute reference. The data-* pattern is enforced by prefix.
 Run with `--write` to refresh [the generated list](../custom_reference.blood)
 after reviewing reference changes. The [host policy](../custom_elements.blood)
 adds event and framework families and checks values before output.
+
+## Evidence and refresh
+
+Run `sh tests/references.sh` to check the five reviewed snapshots and
+catalogs offline. After deliberately reviewing a refresh, regenerate
+`tools/references.sha256` using
+`shasum -a 256 tools/html-names.txt tools/*-reference.* > tools/references.sha256`.
+See [conformance](../docs/conformance.md) for licenses, applicability,
+consumer evidence and separate prepared checks.

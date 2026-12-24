@@ -51,11 +51,11 @@ test "svg geometry" {
     assert svg_transform([.Rotate([1.0, 2.0, 3.0]), .SkewX(1.0), .SkewY(2.0), .Matrix([1.0, 0.0, 0.0, 1.0, 0.0, 0.0])]) == "rotate(1 2 3) skewX(1) skewY(2) matrix(1 0 0 1 0 0)"
 }
 test "svg path scanner" {
-    assert path_data("M0,0 4,0 4,4z") == "M0 0 L4 0 L4 4 z"
-    assert path_data("m.5-.5.2.3a3 2 0 0110-1Z M1e2,+2.5e-1") == "m0.5 -0.5 l0.2 0.3 a3 2 0 0 1 10 -1 Z M100 0.25"
-    assert path_data("M1. 2.\nH3 4v5 6") == "M1 2 H3 H4 v5 v6"
+    assert parsed_path("M0,0 4,0 4,4z") == "M0 0 L4 0 L4 4 z"
+    assert parsed_path("m.5-.5.2.3a3 2 0 0110-1Z M1e2,+2.5e-1") == "m0.5 -0.5 l0.2 0.3 a3 2 0 0 1 10 -1 Z M100 0.25"
+    assert parsed_path("M1. 2.\nH3 4v5 6") == "M1 2 H3 H4 v5 v6"
     let families = "M0 1 L2 3 H1 V2 C1 2 3 4 5 6 S1 2 3 4 Q1 2 3 4 T5 6 A3 2 0 1 0 4 5 Z m0 1 l2 3 h1 v2 c1 2 3 4 5 6 s1 2 3 4 q1 2 3 4 t5 6 a3 2 0 1 0 4 5 z"
-    assert path_data(families) == families
+    assert parsed_path(families) == families
     let parts = families.split(" ")
     for part in parts {
         if std.text.is_ascii_alpha(part.byte(0)) {
@@ -63,13 +63,13 @@ test "svg path scanner" {
             let prefix = "M0 1 "
             std.text.push_byte(mut prefix, cmd & 127)
             for i in 0..path_arity(cmd) {
-                assert path_data(prefix) == ""
+                assert parsed_path(prefix) == ""
                 prefix.push(if i == 0 { "1" } else { " 1" })
             }
         }
     }
     for bad in ["", " ", "L1 2", "M,0 0", "M1,,2", "M0 0,","M0 0, L1 2", "M0 0z1", "M0 0X", "M0 0<", "M0 1e+", "M0 1e9999", "M0 1C1 2", "M0 0A-1 1 0 0 0 1 2", "M0 0A1 1 0 2 0 1 2", "M. ."] {
-        assert path_data(bad) == ""
+        assert parsed_path(bad) == ""
     }
     svg_error(.InvalidText) { s => s.path(.{ d: .Data("?\x00") }) }
     svg_error(.InvalidContext) { s => s.path(.{ d: .Commands([]) }) }
@@ -173,4 +173,9 @@ test "svg path reuse and first failure" {
         }
     }
     assert bad is .Err(.InvalidContext) && calls == 1
+}
+
+priv fn parsed_path(value: str) -> str {
+    let h = Builder.new()
+    path_data(mut h, value)
 }

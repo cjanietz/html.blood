@@ -1,0 +1,171 @@
+namespace html_dsl
+
+priv fn restrict(kind: LimitKind, n: u64) -> RenderLimits {
+    let l = RenderLimits.web()
+    match kind {
+        .OutputBytes => l.max_output_bytes = n
+        .Depth => l.max_depth = n
+        .Elements => l.max_elements = n
+        .Attributes => l.max_attributes = n
+        .AttributeBytes => l.max_attribute_bytes = n
+        .TextBytes => l.max_text_bytes = n
+        .FragmentBytes => l.max_fragment_bytes = n
+        .PathCommands => l.max_path_commands = n
+        .FilterPrimitives => l.max_filter_primitives = n
+    }
+    l
+}
+
+priv fn boundary(kind: LimitKind, n: u64, body: (mut Builder) -> ()) {
+    let original = RenderLimits.web()
+    let .Ok(expected) = fragment(body) else { assert false; return }
+    for cap in [0u64, n - 1, n, n + 1] {
+        let limits = restrict(kind, cap)
+        let actual = fragment_limited(limits, body)
+        if cap < n {
+            assert actual is .Err(.Limit(k)) && k == kind
+        } else {
+            assert actual is .Ok(v) && v.read() == expected.read()
+        }
+        assert fragment_limited(original, body) is .Ok(v) && v.read() == expected.read()
+    }
+    assert original == RenderLimits.web()
+}
+
+test "limit boundary matrix" {
+    boundary(.OutputBytes, 7) { h => h.text("é&") }
+    boundary(.Depth, 2) { h => h.div { h => h.br() } }
+    boundary(.Elements, 3) { h => h.title("x"); h.br(); h.external_script(.{ src: "/a" }) }
+    boundary(.Attributes, 2) { h => h.input("id", .Text) }
+    boundary(.AttributeBytes, 3) { h => h.div(Attrs.class("A").class_if(false, "long").add_class("B")) { _ => } }
+    boundary(.TextBytes, 4) { h => h.text("🙂"); h.text("123") }
+    let .Ok(child) = fragment { h => h.text("é&") } else { assert false; return }
+    boundary(.FragmentBytes, 7) { h => h.insert(child); h.insert(child) }
+    boundary(.PathCommands, 6) { h =>
+        h.svg { s => s.path(.{ d: .Data("M0 0 1 1Z") }) }
+        h.svg { s => s.path(.{ d: .Commands([.M([0.0,0.0]), .L([1.0,1.0]), .Z]) }) }
+    }
+    boundary(.FilterPrimitives, 3) { h =>
+        h.svg { s =>
+            s.filter { f => f.fe_merge { m =>
+                m.fe_merge_node(.{ input: .SourceGraphic })
+                m.fe_merge_node(.{ input: .SourceAlpha })
+            } }
+            s.filter { f =>
+                f.fe_component_transfer { c => c.fe_func_r(.{ kind: .Table, table_values: .Some([0.0,1.0]) }) }
+                f.fe_diffuse_lighting { l => l.fe_distant_light(.{ elevation: .Some(30.0) }) }
+            }
+        }
+    }
+}
+
+test "limit overflow and output edges" {
+    let max = 18446744073709551615u64
+    assert exceeds(max, 1, max) && !exceeds(max - 1, 1, max)
+    assert exceeds(2, 0, 1) && !exceeds(0, 0, 0)
+    let empty = LimitedBuilder.new(.{ max_output_bytes: 0 }, max)
+    assert empty.finish() is .Ok(v) && v.is_empty()
+    let size = "<!doctype html><html></html>".len()
+    assert document_limited(.{ max_output_bytes: size - 1 }) { _ => } is .Err(.Limit(.OutputBytes))
+    assert document_limited(.{ max_output_bytes: size }) { _ => } is .Ok(v) && v.len() == size
+    assert document_limited(.{ max_depth: 0 }) { _ => } is .Err(.Limit(.Depth))
+    boundary(.OutputBytes, 40) { h => h.i64(-9223372036854775808); h.u64(max) }
+    boundary(.OutputBytes, 19) { h => h.text("\"'<>") }
+    boundary(.AttributeBytes, 5) { h => h.br(.id("&")) }
+    assert fragment_limited(.{ max_text_bytes: 0 }) { h => h.br(.id("x")) } is .Ok(_)
+    assert fragment_limited(.{ max_depth: 0, max_elements: 0 }) { h => h.br() } is .Err(.Limit(.Depth))
+    assert fragment_limited(.{ max_text_bytes: 1 }) { h => h.text("x\x00") } is .Err(.Limit(.TextBytes))
+    assert fragment_limited(.{ max_text_bytes: 1 }) { h => h.text("x"); h.text("y") } is .Ok(_)
+}
+
+test "limit nested fragment summaries" {
+    let .Ok(child) = fragment { h => h.p("a") } else { assert false; return }
+    boundary(.Elements, 3) { h => h.div { h => h.insert(child); h.insert(child) } }
+    boundary(.OutputBytes, 16) { h => h.insert(child); h.insert(child) }
+    let .Ok(inner) = fragment { h => h.svg { s => s.path(.{ d: .Data("M0 0 1 1") }) } } else { assert false; return }
+    let .Ok(outer) = fragment_limited(.web()) { h => h.insert(inner) } else { assert false; return }
+    boundary(.PathCommands, 4) { h => h.insert(outer); h.insert(outer) }
+    boundary(.Depth, 3) { h => h.custom("user-card") { h => h.insert(outer) } }
+    boundary(.AttributeBytes, 9) { h => h.insert(outer) }
+    boundary(.Attributes, 2) { h =>
+        h.custom("user-card", .{ attrs: .id("a"), groups: [.{ host: "user-card", fields: [
+            .{ name: "flagged", value: .Flag(true) }
+        ] }] }) { _ => }
+    }
+    let .Ok(doc) = document { _ => } else { assert false; return }
+    assert fragment_limited(.{ max_fragment_bytes: 0 }) { h => h.insert(doc) } is .Err(.Render(.InvalidContext))
+    assert child.take() == "<p>a</p>"
+}
+
+test "limit ordering and isolation" {
+    let calls = 0u64
+    for first in [true, false] {
+        let r = fragment_limited(.{ max_text_bytes: 1 }) { h =>
+            if first { h.text("bad") }
+            h.link(.{ href: "javascript:x" }, "!")
+            let stop = written(h)
+            h.text("bad")
+            h.div { h => calls += 1; h.text("ignored") }
+            assert written(h) == stop
+        }
+        if first { assert r is .Err(.Limit(.TextBytes)) }
+        else { assert r is .Err(.Render(.UnsafeUrl)) }
+    }
+    assert calls == 2
+    assert fragment_limited(.web()) { h => h.text("ok") } is .Ok(v) && v.read() == "ok"
+}
+
+test "limit mixed markup" {
+    let repeated = Attrs.id("a").with_id("b")
+    assert fragment_limited(.{ max_attributes: 1 }) { h => h.br(repeated) } is .Err(.Limit(.Attributes))
+    assert fragment_limited(.{ max_attributes: 2 }) { h => h.br(repeated) } is .Err(.Render(.DuplicateAttribute))
+    let flags = Attrs { items: [.Class { value: "A", enabled: true },
+        .Class { value: "ignored", enabled: false }, .Hidden(false), .Class { value: "B", enabled: true }] }
+    let merged = fragment_limited(.{ max_attributes: 1, max_attribute_bytes: 3, max_text_bytes: 0 }) { h => h.div(flags) { _ => } }
+    assert merged is .Ok(v) && v.read() == "<div class=\"A B\"></div>"
+    boundary(.AttributeBytes, 3) { h => h.div(flags) { _ => } }
+    boundary(.Elements, 2) { h => h.svg { s => s.title("x") } }
+    let child = fragment { h => h.svg { s => s.filter { f => f.fe_offset() } } }
+    let .Ok(filter) = child else { assert false; return }
+    boundary(.FilterPrimitives, 2) { h => h.insert(filter); h.insert(filter) }
+    boundary(.Attributes, 3) { h => h.input("id", .Text, .{ attrs: Attrs.new().hx_get("/go") }) }
+    boundary(.AttributeBytes, 5) { h => h.div(Attrs.new().aria_label("&")) { _ => } }
+    boundary(.AttributeBytes, 2) { h => h.td("x", .{ colspan: .Some(10) }) }
+    assert document_with_limited(.{ max_attributes: 0 }, .id("a")) { _ => } is .Err(.Limit(.Attributes))
+    boundary(.Depth, 3) { h =>
+        h.custom("user-card") { h => h.svg(.{ view_box: .Some([0.0,0.0,2.0,2.0]) }) { s => s.title("A&B") } }
+        h.br()
+    }
+    boundary(.TextBytes, 3) { h => h.svg { s => s.title("A&B") } }
+    let r = fragment_limited(.{ max_path_commands: 0 }) { h =>
+        h.svg { s => s.path(.{ d: .Data("M0 0") }) }
+        h.text("\x00")
+    }
+    assert r is .Err(.Limit(.PathCommands))
+    let .Ok(x) = fragment { h => h.br(.id("&")) } else { assert false; return }
+    boundary(.AttributeBytes, 5) { h => h.insert(x) }
+    boundary(.Attributes, 1) { h => h.insert(x) }
+    let .Ok(t) = fragment { h => h.text("é") } else { assert false; return }
+    boundary(.TextBytes, 2) { h => h.insert(t) }
+    let .Ok(e) = fragment { _ => } else { assert false; return }
+    assert fragment_limited(.{ max_fragment_bytes: 0 }) { h => h.insert(e) } is .Ok(v) && v.is_empty()
+    let h = Builder.new()
+    h.limits = .Some(.{ max_elements: 18446744073709551615 })
+    h.usage.elements = 18446744073709551615
+    h.insert(x)
+    assert h.exhausted is .Some(.Elements) && written(h) == 0
+}
+
+test "mixed safe fragment" {
+    let .Ok(card) = fragment { h =>
+        h.form(.{ attrs: Attrs.new().hx_post("/save") }) { h =>
+            h.input("draft", .Text, .{ value: .Some("\"><img>") })
+            h.custom("user-card", .{ groups: [.{ host: "user-card", fields: [
+                .{ name: "caption", value: .Literal("A&B") }
+            ] }] }) { h => h.svg { s => s.title("</title>") } }
+        }
+    } else { assert false; return }
+    let one = "<form hx-post=\"/save\"><input id=\"draft\" type=\"text\" value=\"&quot;&gt;&lt;img&gt;\"><user-card caption=\"A&amp;B\"><svg><title>&lt;/title&gt;</title></svg></user-card></form>"
+    let result = fragment_limited(.web()) { h => h.insert(card); h.insert(card) }
+    assert result is .Ok(v) && v.read() == "${one}${one}"
+}

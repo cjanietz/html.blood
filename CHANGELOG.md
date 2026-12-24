@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Opt-in rendering limits
+
+- Added [RenderLimits.web()](docs/limits.md), LimitedBuilder, limited
+  fragment and document functions, LimitKind and LimitedError. Existing
+  rendering APIs stay unlimited and keep the original RenderError cases.
+- Added [conformance reporting](docs/conformance.md), deterministic
+  [seed replay](docs/fuzzing.md) and [candidate qualification](docs/readiness.md).
+  The core retains empty grants and package version 0.1.0.
+
 ### Inline SVG and custom elements
 
 - Added [53 static SVG elements](docs/svg-coverage.md), typed geometry and

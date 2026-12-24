@@ -260,11 +260,39 @@ def examples(page, base):
     expect(page.get_by_text("Keep")).to_have_count(1)
 
 
+def parsed_output(page, base):
+    urls = []
+    page.on("request", lambda request: urls.append(request.url))
+    page.goto(base + "/example/dom")
+    assert page.locator("table > tbody > tr > td").all_text_contents() == ["A"], "dom/table"
+    assert page.locator("template").evaluate("t => t.content.firstElementChild.textContent") == "A&B", "dom/template"
+    assert page.locator("textarea").input_value() == "A&B</textarea>", "dom/textarea"
+    assert page.locator("#draft").is_disabled() and page.locator("#draft").input_value() == '"><img src=/unexpected>', "dom/form"
+    assert page.locator("form").get_attribute("hx-post") == "/save"
+    assert page.locator("user-card").get_attribute("caption") == 'A&"B'
+    assert page.locator("user-card > *").evaluate_all(
+        'nodes => nodes.map(n => [n.localName,n.namespaceURI,n.textContent])') == [
+        ["svg", "http://www.w3.org/2000/svg", "A&B"], ["p", "http://www.w3.org/1999/xhtml", "after"]], "dom/foreign"
+    assert page.locator("svg").evaluate('s => s.getAttributeNames()') == ["viewBox"]
+    assert page.locator("img,script").count() == 0
+    page.evaluate("""async () => {
+        const response = await fetch('/example/dom-row')
+        if (!response.ok) throw Error('dom-row')
+        document.querySelector('tbody').insertAdjacentHTML('beforeend', await response.text())
+    }""")
+    assert page.locator("tbody > tr > td").all_text_contents() == ["A", "B & C"], "dom/row"
+    assert urls == [base + "/example/dom", base + "/example/dom-row"], urls
+    print("DOM checks passed: document, tbody fragment, controls, template, SVG and custom host")
+
+
 def verify(port):
     base = f"http://127.0.0.1:{port}"
     with sync_playwright() as pw:
         browser = pw.chromium.launch(timeout=15000)
         try:
+            print("Chromium", browser.version)
+            with session(browser, base) as page:
+                parsed_output(page, base)
             with session(browser, base) as page:
                 integrity(page, base)
             print("Integrity mismatch blocked", flush=True)
