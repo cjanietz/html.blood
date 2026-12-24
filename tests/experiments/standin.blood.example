@@ -1,0 +1,2 @@
+namespace html
+pub fn version() -> str { "stand-in" }

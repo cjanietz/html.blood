@@ -1,0 +1,9 @@
+namespace client
+test "E12 reserved names" {
+    let h = html_dsl.Builder.new()
+    h.div(.class("row")) { h =>
+        h.label("contact", "Email")
+        h.input("contact", .Email)
+    }
+    assert h.trace() == "+div@class=row+label@for=contactT(Email)-label!input@id=contact@type=email-div"
+}

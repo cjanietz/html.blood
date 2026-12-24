@@ -1,0 +1,33 @@
+namespace client
+enum AppError { Denied }
+fn dispatch(mut h: html_dsl.Builder, body: (mut html_dsl.Builder) -> () fails E) fails E {
+    body(mut h)?
+}
+fn blocked() -> Result<html_dsl.Html, str> fails { AppError } {
+    let h = html_dsl.Builder.new()
+    dispatch(mut h) { h =>
+        h.text("partial")
+        fail AppError.Denied
+    }?
+    h.text("unreachable")
+    h.finish()
+}
+test "E18 failures" {
+    let h = html_dsl.Builder.new()
+    let stop = 0u64
+    h.div { h =>
+        h.text("before")
+        h.p("invalid", html_dsl.Attrs.id("a").with_id("b"))
+        stop = h.written()
+        h.link(.{ href: "javascript:bad" }, "also invalid")
+    }
+    h.p("sibling")
+    assert stop > 0 && h.written() == stop
+    assert h.finish() is .Err(reason) && reason == "duplicate id"
+    try {
+        let _ = blocked()?
+        assert false
+    } catch { AppError.Denied => {} }
+    let fresh = html_dsl.fragment { h => h.text("ok") }
+    assert fresh is .Ok(v) && v.read() == "T(ok)"
+}

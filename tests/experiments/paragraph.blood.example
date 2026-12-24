@@ -1,0 +1,23 @@
+namespace client
+enum Content { Text(str) }
+struct Paragraph { value: str, attrs: html_dsl.Attrs = html_dsl.Attrs.new() }
+fn typed(mut h: html_dsl.Builder, c: Content) {
+    match c { .Text(s) => h.p(s) }
+}
+fn record(mut h: html_dsl.Builder, p: Paragraph) { h.p(p.value, p.attrs) }
+test "E08 paragraph" {
+    let h = html_dsl.Builder.new()
+    let a = html_dsl.Attrs.class("lead")
+    h.p("a")
+    h.p("b", a)
+    h.p_block { h => h.text("a") }
+    h.p_block(a) { h =>
+        h.text("x")
+        h.br()
+        h.text("y")
+    }
+    typed(mut h, .Text("a"))
+    record(mut h, Paragraph { value: "b", attrs: move a })
+    h.title("hello")
+    assert h.trace() == "+pT(a)-p+p@class=leadT(b)-p+pT(a)-p+p@class=leadT(x)!brT(y)-p+pT(a)-p+p@class=leadT(b)-p+titleT(hello)-title"
+}

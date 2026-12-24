@@ -1,0 +1,12 @@
+namespace client
+fn slots(mut h: html_dsl.Builder, header: (mut html_dsl.Builder) -> (), body: (mut html_dsl.Builder) -> ()) {
+    header(mut h)
+    h.div { h => body(mut h) }
+}
+fn heading(mut h: html_dsl.Builder) { h.title("hello") }
+test "E17 slots" {
+    let h = html_dsl.Builder.new()
+    slots(mut h, heading) { h => h.text("body") }
+    slots(mut h, { _ => }) { h => h.text("only") }
+    assert h.trace() == "+titleT(hello)-title+divT(body)-div+divT(only)-div"
+}

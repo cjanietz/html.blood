@@ -1,0 +1,28 @@
+namespace client
+test "E04 five levels" {
+    let a = html_dsl.Builder.new()
+    a.div { b =>
+        b.div { c =>
+            c.div { d =>
+                d.div { e =>
+                    e.div { f => f.text("x") }
+                    e.div { f => f.text("y") }
+                }
+            }
+        }
+    }
+    let g = html_dsl.Builder.new()
+    html_dsl.div(mut g) { b =>
+        html_dsl.div(mut b) { c =>
+            html_dsl.div(mut c) { d =>
+                html_dsl.div(mut d) { e =>
+                    html_dsl.div(mut e) { f => f.text("x") }
+                    html_dsl.div(mut e) { f => f.text("y") }
+                }
+            }
+        }
+    }
+    let expected = "+div+div+div+div+divT(x)-div+divT(y)-div-div-div-div-div"
+    assert a.trace() == expected
+    assert g.trace() == expected
+}

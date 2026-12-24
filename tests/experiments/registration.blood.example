@@ -1,0 +1,17 @@
+namespace client
+fn registration(invalid: bool) -> Result<html_dsl.Html, str> {
+    html_dsl.document { h =>
+        h.form { h =>
+            h.label("contact", "Email")
+            h.input("contact", .Email)
+            if invalid { h.p("Required") }
+            h.button("Join", .{ disabled: invalid })
+        }
+    }
+}
+test "E24 registration" {
+    let bad = registration(true)
+    assert bad is .Ok(a) && a.read() == "+doc+form+label@for=contactT(Email)-label!input@id=contact@type=email+pT(Required)-p+button@disabledT(Join)-button-form-doc"
+    let good = registration(false)
+    assert good is .Ok(b) && b.read() == "+doc+form+label@for=contactT(Email)-label!input@id=contact@type=email+buttonT(Join)-button-form-doc"
+}

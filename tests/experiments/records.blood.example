@@ -1,0 +1,9 @@
+namespace client
+test "E14 records" {
+    let h = html_dsl.Builder.new()
+    h.link(.{ href: "/go" }, "go")
+    h.image(.{ src: "/photo", alt: "" })
+    h.button("no", .{ disabled: false, expanded: .Some(false) })
+    h.button("yes", .{ disabled: true })
+    assert h.trace() == "+a@href=/goT(go)-a!img@src=/photo@alt=+button@aria-expanded=falseT(no)-button+button@disabledT(yes)-button"
+}

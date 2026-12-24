@@ -1,0 +1,6 @@
+namespace client
+test "E20 consumed builder" {
+    let h = html_dsl.Builder.new()
+    let _ = h.finish()
+    h.text("later")
+}

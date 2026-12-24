@@ -1,0 +1,7 @@
+namespace client
+test "E05 mutable binders" {
+    let a = html_dsl.Builder.new()
+    a.div { h => h.text("a") }
+    a.div { mut h => h.text("a") }
+    assert a.trace() == "+divT(a)-div+divT(a)-div"
+}

@@ -1,0 +1,24 @@
+E01 namespace collision:duplicate_definition
+E02 http
+E03 bytes
+E04 nesting
+E05 inferred
+E06 shadow
+E07 capture
+E08 paragraph overload:duplicate_definition voidchild:argument_arity_mismatch titlechild:closure
+E09 defaults
+E10 chain
+E11 shorthand dotchain:dot_call
+E12 names rawfor:syntax_error rawtype
+E13 collection
+E14 records nohref:missing_struct_field noalt:missing_struct_field
+E15 generic
+E16 forward
+E17 slots stored:closure
+E18 errors
+E19 trust forge:privacy_violation
+E20 ownership spent:use_after_move taken:use_after_move
+E21 reuse
+E22 entry
+E23 extensions
+E24 profile dashboard registration fragment layout

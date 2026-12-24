@@ -1,0 +1,15 @@
+namespace client
+struct User { name: str, bio: str }
+fn profile(user: User) -> Result<html_dsl.Html, str> {
+    html_dsl.document { h =>
+        h.title("Profile")
+        h.div(.class("card")) { h =>
+            h.h2(user.name)
+            h.p(user.bio)
+        }
+    }
+}
+test "E24 profile" {
+    let page = profile(User { name: "Ada", bio: "A&B" })
+    assert page is .Ok(v) && v.read() == "+doc+titleT(Profile)-title+div@class=card+h2T(Ada)-h2+pT(A&B)-p-div-doc"
+}

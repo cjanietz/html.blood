@@ -1,0 +1,6 @@
+namespace client
+test "E17 stored closure" {
+    let h = html_dsl.Builder.new()
+    let body = { mut child: html_dsl.Builder => child.text("body") }
+    html_dsl.div(mut h, body)
+}

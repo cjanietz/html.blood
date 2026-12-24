@@ -1,0 +1,19 @@
+namespace client
+fn panel(mut h: html_dsl.Builder, body: (mut html_dsl.Builder) -> ()) {
+    html_dsl.div(mut h, body)
+}
+fn layout(mut h: html_dsl.Builder, body: (mut html_dsl.Builder) -> ()) {
+    h.text("header")
+    panel(mut h, body)
+    h.text("footer")
+}
+test "E16 callback forwarding" {
+    let h = html_dsl.Builder.new()
+    let count = 0u64
+    layout(mut h) { h =>
+        count += 1
+        h.p("content")
+    }
+    assert count == 1
+    assert h.trace() == "T(header)+div+pT(content)-p-divT(footer)"
+}

@@ -1,0 +1,5 @@
+namespace client
+test "E08 void" {
+    let h = html_dsl.Builder.new()
+    h.br { h => h.text("x") }
+}

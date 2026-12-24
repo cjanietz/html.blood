@@ -1,0 +1,8 @@
+namespace client
+test "E09 defaults" {
+    let h = html_dsl.Builder.new()
+    h.div { h => h.p("a") }
+    h.div(html_dsl.Attrs.new()) { h => h.p("a", html_dsl.Attrs.new()) }
+    h.div(html_dsl.Attrs.class("card")) { h => h.p("b", html_dsl.Attrs.id("p")) }
+    assert h.trace() == "+div+pT(a)-p-div+div+pT(a)-p-div+div@class=card+p@id=pT(b)-p-div"
+}

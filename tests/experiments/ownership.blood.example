@@ -1,0 +1,10 @@
+namespace client
+test "E20 ownership" {
+    let h = html_dsl.Builder.new()
+    h.text("sample")
+    let .Ok(v) = h.finish() else { assert false
+        return }
+    assert v.read() == "T(sample)"
+    let owned = v.take()
+    assert owned == "T(sample)"
+}

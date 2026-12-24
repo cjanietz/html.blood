@@ -15,3 +15,4 @@ check_package_tests() {
 check_package_tests
 check_package_tests --release
 sh tests/consumer.sh
+sh tests/experiments.sh

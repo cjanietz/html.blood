@@ -1,0 +1,35 @@
+# M1 backend comparison
+
+The root remains `html_dsl` on Blood 0.0.20. E01 resolves a local package
+named `html` alongside it. Exporting another `html.version` failed with
+`duplicate_definition`. This checks qualified names against a stand-in.
+The installed package guide and signature inventory lack standalone HTML.
+No upstream revision has been verified for coexistence. When a supported
+store includes it, rerun `blood guide packages`, replace the stand-in in a
+disposable E01 workspace with that dependency and call a real exported
+symbol. Record the compiler and package revisions before claiming support.
+
+E02 uses the [locked Blood packages](../tests/experiments/package.lock)
+from Blood v0.0.20. The offline resolver refuses the schedule edge without
+Clock and the test loader refuses the direct HTTP edge for Clock. The
+[granted control](../tests/experiments/granted.blood.example) passed using
+Clock, Fs, Net, Process, Random and Scheduler directly, plus Clock for
+schedule, Fs for tls and Fs and Net for tls.io. It produced
+`<p id="sample">A&amp;B</p>` in memory. Those grants disqualify the HTTP
+package even for a client that never opens a socket.
+
+E03 used `std.bytes.Bytes` with no dependency or grant. Both capacity
+choices preserved the order of the opening, attribute, text, fragment
+and closing operations. This is the eligible candidate for the ownership
+and failure probes. It leaves context-aware escaping to the library.
+
+## M2 choice
+
+Use the independent byte buffer behind a private completed value.
+E18–E21 verify checked completion, access restrictions, move semantics
+and fragment reuse in a grant-free client. Keep one builder per render.
+The [rendering contract](rendering-contract.md) lists the security work
+this choice entails. Before replacing the buffer with a future native
+HTML package, rerun these cases, compare its refusal and escaping
+behavior, and verify offline use without grants. Keep the application
+call sites independent of that choice.

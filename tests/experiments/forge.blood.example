@@ -1,0 +1,5 @@
+namespace client
+test "E19 private storage" {
+    let fake = html_dsl.Html { value: "unchecked" }
+    assert fake.read() == "unchecked"
+}

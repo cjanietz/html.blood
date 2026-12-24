@@ -1,0 +1,13 @@
+namespace client
+struct Row { name: str, selected: bool }
+test "E24 dashboard" {
+    let rows = [Row { name: "Ada", selected: true }, Row { name: "Jo", selected: false }]
+    let page = html_dsl.document { h =>
+        for row in rows {
+            h.div(html_dsl.Attrs.class("row").class_if(row.selected, "active")) { h =>
+                h.text(row.name)
+            }
+        }
+    }
+    assert page is .Ok(v) && v.read() == "+doc+div@class=row activeT(Ada)-div+div@class=rowT(Jo)-div-doc"
+}

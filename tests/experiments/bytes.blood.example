@@ -1,0 +1,18 @@
+namespace client
+
+fn sample(move b: std.bytes.Bytes) -> str {
+    b.push_str("open")
+    b.push_str("|id=card")
+    b.push_str("|text:hello")
+    let child = "fragment:child"
+    b.push_str("|")
+    b.push_str(child)
+    b.push_str("|close")
+    b.into_str() ?? "invalid"
+}
+
+test "E03 independent bytes" {
+    let expected = "open|id=card|text:hello|fragment:child|close"
+    assert sample(std.bytes.Bytes.new()) == expected
+    assert sample(std.bytes.Bytes.with_capacity(128)) == expected
+}

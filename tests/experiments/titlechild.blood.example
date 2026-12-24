@@ -1,0 +1,5 @@
+namespace client
+test "E08 title" {
+    let h = html_dsl.Builder.new()
+    h.title { h => h.br() }
+}

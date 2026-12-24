@@ -1,0 +1,11 @@
+namespace client
+test "E21 fragment reuse" {
+    let .Ok(child) = html_dsl.fragment { h => h.p("A&B") } else { assert false
+        return }
+    assert child.read() == "+pT(A&B)-p"
+    let h = html_dsl.Builder.new()
+    h.insert(child)
+    h.insert(child)
+    assert h.trace() == "F(+pT(A&B)-p)F(+pT(A&B)-p)"
+    assert child.take() == "+pT(A&B)-p"
+}

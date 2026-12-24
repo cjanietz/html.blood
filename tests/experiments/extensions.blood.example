@@ -1,0 +1,15 @@
+namespace client
+test "E23 extension policy" {
+    let good = html_dsl.fragment { h =>
+        h.extension("data-id", "42") { h =>
+            h.extension("aria-label", "list") { h =>
+                h.extension("hx-get", "/users") { h => h.text("users") }
+            }
+        }
+    }
+    assert good is .Ok(v) && v.read() == "+div@data-id=42+div@aria-label=list+div@hx-get=/usersT(users)-div-div-div"
+    let event = html_dsl.fragment { h => h.extension("onclick", "bad") { _ => } }
+    assert event is .Err(a) && a == "extension"
+    let unsafe_url = html_dsl.fragment { h => h.extension("hx-get", "javascript:bad") { _ => } }
+    assert unsafe_url is .Err(b) && b == "url"
+}

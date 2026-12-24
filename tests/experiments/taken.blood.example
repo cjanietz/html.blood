@@ -1,0 +1,7 @@
+namespace client
+test "E20 taken value" {
+    let .Ok(v) = html_dsl.fragment { h => h.text("sample") } else { assert false
+        return }
+    let _ = v.take()
+    assert v.read() == "T(sample)"
+}

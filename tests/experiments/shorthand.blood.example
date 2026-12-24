@@ -1,0 +1,8 @@
+namespace client
+test "E11 shorthand" {
+    let h = html_dsl.Builder.new()
+    h.div(.class("card")) { h => h.text("one") }
+    h.div(html_dsl.Attrs.class("card")) { h => h.text("one") }
+    h.p("two", html_dsl.Attrs.class("card").class_if(true, "hot"))
+    assert h.trace() == "+div@class=cardT(one)-div+div@class=cardT(one)-div+p@class=card hotT(two)-p"
+}

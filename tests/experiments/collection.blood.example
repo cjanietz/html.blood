@@ -1,0 +1,29 @@
+namespace client
+enum Attribute { Id(str), Class(str) }
+fn options(items: [Attribute]) -> html_dsl.Attrs {
+    let a = html_dsl.Attrs.new()
+    for item in items {
+        match item {
+            .Id(s) => { a = a.with_id(s) }
+            .Class(s) => { a = a.add_class(s) }
+        }
+    }
+    move a
+}
+fn optional(s: Option<str>) -> html_dsl.Attrs {
+    if s is .Some(value) { return html_dsl.Attrs.class(value) }
+    html_dsl.Attrs.new()
+}
+test "E13 collection" {
+    let name = "hot"
+    let items = [Attribute.Class(name.clone()), Attribute.Id("i"), Attribute.Class("red")]
+    let h = html_dsl.Builder.new()
+    h.p("", options([]))
+    h.p("", optional(.None))
+    h.p("", optional(.Some(name.clone())))
+    h.p("", options(items))
+    h.p("", html_dsl.Attrs.id("i").add_class(name).add_class("red"))
+    assert h.trace() == "+pT()-p+pT()-p+p@class=hotT()-p+p@id=i@class=hot redT()-p+p@id=i@class=hot redT()-p"
+    assert name == "hot"
+    assert items[0] is .Class(s) && s == "hot"
+}

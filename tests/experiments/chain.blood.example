@@ -1,0 +1,11 @@
+namespace client
+test "E10 chaining" {
+    let a = html_dsl.Attrs.id("i").add_class("a").add_class("a").class_if(true, "yes").class_if(false, "no")
+    let h = html_dsl.Builder.new()
+    h.p("a", a)
+    h.p("b", a)
+    assert h.trace() == "+p@id=i@class=a a yesT(a)-p+p@id=i@class=a a yesT(b)-p"
+    let bad = html_dsl.Builder.new()
+    bad.p("x", a.with_id("j"))
+    assert bad.trace() == "error:duplicate id"
+}

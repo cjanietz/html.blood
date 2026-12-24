@@ -1,0 +1,5 @@
+namespace client
+test "E14 missing alt" {
+    let h = html_dsl.Builder.new()
+    h.image(html_dsl.Image { src: "/photo" })
+}

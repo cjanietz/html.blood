@@ -1,0 +1,7 @@
+namespace client
+test "E22 entry points" {
+    let doc = html_dsl.document { h => h.p("hello") }
+    let part = html_dsl.fragment { h => h.p("hello") }
+    assert doc is .Ok(d) && d.read() == "+doc+pT(hello)-p-doc"
+    assert part is .Ok(p) && p.read() == "+pT(hello)-p"
+}

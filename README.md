@@ -1,7 +1,7 @@
 # html.blood
 
 A Blood library for building HTML with functions and trailing closures.
-The project is at milestone M0. The only public function today is
+The only public function today is
 `html_dsl.version()`, which returns `"0.1.0"`. This is a development version.
 HTML rendering, escaping and element helpers are planned.
 
@@ -32,6 +32,14 @@ dependencies. See the [development guide](docs/development.md) for checkout setu
 
 ## Development
 
-Run `sh tests/verify.sh` to check the package and client together.
+Run `sh tests/verify.sh` to check the package, client and M1 experiments offline.
+
+## M1 design experiments
+
+The [experimental API](docs/api-design.md) uses an operation recorder in
+temporary packages. It does not generate safe HTML. Try the five client
+examples with `sh tests/experiments.sh E24`. See the [compiler results](docs/compiler-experiments.md),
+[backend comparison](docs/architecture.md) and [rendering contract](docs/rendering-contract.md)
+for the decisions guiding M2 and M3.
 
 [Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Changelog](CHANGELOG.md)

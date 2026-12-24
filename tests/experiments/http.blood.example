@@ -1,0 +1,10 @@
+namespace client
+test "E02 HTTP without a server" {
+    let child = http.HtmlBuf.new()
+    child.text("A&B")
+    let b = http.HtmlBuf.new()
+    b.open("p", [("id", "sample")])
+    b.safe(child.finish())
+    b.close("p")
+    assert b.finish().as_str() == "<p id=\"sample\">A&amp;B</p>"
+}

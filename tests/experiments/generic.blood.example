@@ -1,0 +1,23 @@
+namespace client
+
+struct User { name: str, active: bool }
+fn card(mut h: html_dsl.Builder, user: User) {
+    h.div { h =>
+        h.text(user.name)
+        if user.active { h.text("online") }
+    }
+}
+fn each<T>(mut h: html_dsl.Builder, rows: [T], child: (mut html_dsl.Builder, T) -> ()) {
+    for row in rows { child(mut h, row) }
+}
+test "E15 generic component" {
+    let rows = [User { name: "Ada", active: true }, User { name: "Jo", active: false }]
+    let h = html_dsl.Builder.new()
+    for row in rows { card(mut h, row) }
+    let g = html_dsl.Builder.new()
+    each(mut g, rows, card)
+    let expected = "+divT(Ada)T(online)-div+divT(Jo)-div"
+    assert h.trace() == expected
+    assert g.trace() == expected
+    assert rows[1].name == "Jo"
+}

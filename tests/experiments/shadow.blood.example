@@ -1,0 +1,14 @@
+namespace client
+test "E06 shadow" {
+    let h = html_dsl.Builder.new()
+    h.div { h =>
+        h.div { h => h.text("x") }
+        h.text("y")
+    }
+    h.div { a =>
+        a.div { b => b.text("x") }
+        a.text("y")
+    }
+    h.text("z")
+    assert h.trace() == "+div+divT(x)-divT(y)-div+div+divT(x)-divT(y)-divT(z)"
+}

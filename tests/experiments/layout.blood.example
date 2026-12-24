@@ -1,0 +1,14 @@
+namespace client
+fn shell(mut h: html_dsl.Builder, badge: html_dsl.Html, body: (mut html_dsl.Builder) -> ()) {
+    h.insert(badge)
+    h.div(.class("main")) { h => body(mut h) }
+    h.insert(badge)
+}
+test "E24 layout" {
+    let .Ok(badge) = html_dsl.fragment { h => h.text("new") } else { assert false
+        return }
+    let page = html_dsl.document { h =>
+        shell(mut h, badge) { h => h.p("content") }
+    }
+    assert page is .Ok(v) && v.read() == "+docF(T(new))+div@class=main+pT(content)-p-divF(T(new))-doc"
+}

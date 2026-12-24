@@ -1,0 +1,20 @@
+namespace client
+struct User { name: str, active: bool }
+fn users(mut h: html_dsl.Builder, rows: [User]) {
+    let count = 0u64
+    for row in rows {
+        h.div { h =>
+            if !row.active { return }
+            h.text(row.name)
+            count += 1
+        }
+    }
+    assert count == 2
+}
+test "E07 borrowed input" {
+    let rows = [User { name: "Ada", active: true }, User { name: "Max", active: false }, User { name: "Ann", active: true }]
+    let h = html_dsl.Builder.new()
+    users(mut h, rows)
+    assert h.trace() == "+divT(Ada)-div+div-div+divT(Ann)-div"
+    assert rows[0].name == "Ada"
+}

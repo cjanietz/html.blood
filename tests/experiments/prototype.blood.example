@@ -1,0 +1,166 @@
+// Test-only event stream. No HTML escaping or serialization.
+namespace html_dsl
+
+pub struct Builder { priv buf: std.bytes.Bytes, priv error: str = "" }
+pub struct Html { priv value: str }
+pub fn Html.read(v: Html) -> view str { v.value }
+pub fn Html.take(move v: Html) -> str { v.value }
+pub fn Builder.new() -> Builder { Builder { buf: std.bytes.Bytes.new() } }
+
+pub fn Builder.finish(move h: Builder) -> Result<Html, str> {
+    if h.error != "" { return .Err(h.error) }
+    try { .Ok(Html { value: h.buf.into_str()? }) }
+    catch { std.Malformed { .. } => .Err("invalid UTF-8") }
+}
+pub fn Builder.trace(move h: Builder) -> str {
+    match h.finish() { .Ok(v) => v.take(), .Err(e) => "error:${e}" }
+}
+priv fn Builder.emit(mut h: Builder, value: str) {
+    if h.error == "" { h.buf.push_str(value) }
+}
+pub fn Builder.text(mut h: Builder, s: str) {
+    h.emit("T(")
+    h.emit(s)
+    h.emit(")")
+}
+pub fn Builder.div(mut h: Builder, a: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    h.emit("+div")
+    h.attrs(a)
+    body(mut h)
+    h.emit("-div")
+}
+pub fn div(mut h: Builder, body: (mut Builder) -> ()) {
+    h.div { child => body(mut child) }
+}
+
+pub struct Attrs {
+    priv classes: str = ""
+    priv ident: str = ""
+    priv duplicate: bool = false
+}
+pub fn Attrs.class(s: str) -> Attrs { Attrs { classes: s.clone() } }
+pub fn Attrs.id(s: str) -> Attrs { Attrs { ident: s.clone() } }
+pub fn Attrs.with_id(move a: Attrs, s: str) -> Attrs {
+    if a.ident != "" { a.duplicate = true }
+    a.ident = s.clone()
+    move a
+}
+pub fn Attrs.add_class(move a: Attrs, s: str) -> Attrs {
+    if a.classes != "" { a.classes.push(" ") }
+    a.classes.push(s)
+    move a
+}
+pub fn Attrs.class_if(move a: Attrs, yes: bool, s: str) -> Attrs {
+    if yes { return a.add_class(s) }
+    move a
+}
+priv fn Builder.reject(mut h: Builder, reason: str) {
+    if h.error == "" { h.error = reason.clone() }
+}
+priv fn Builder.attr(mut h: Builder, name: str, value: str) {
+    h.emit("@")
+    h.emit(name)
+    h.emit("=")
+    h.emit(value)
+}
+priv fn Builder.attrs(mut h: Builder, a: Attrs) {
+    if a.duplicate { h.reject("duplicate id") }
+    if a.ident != "" { h.attr("id", a.ident) }
+    if a.classes != "" { h.attr("class", a.classes) }
+}
+pub fn Builder.p(mut h: Builder, text: str, a: Attrs = Attrs {}) {
+    h.p_block(a) { h => h.text(text) }
+}
+pub fn Builder.p_block(mut h: Builder, a: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    h.emit("+p")
+    h.attrs(a)
+    body(mut h)
+    h.emit("-p")
+}
+pub fn Builder.br(mut h: Builder) { h.emit("!br") }
+pub fn Builder.title(mut h: Builder, s: str) {
+    h.emit("+title")
+    h.text(s)
+    h.emit("-title")
+}
+pub fn Attrs.new() -> Attrs { Attrs {} }
+
+pub struct Link { href: str }
+pub struct Image { src: str, alt: str }
+pub struct Button { disabled: bool = false, expanded: Option<bool> = .None }
+pub fn Builder.link(mut h: Builder, link: Link, label: str) {
+    h.emit("+a")
+    h.url("href", link.href)
+    h.text(label)
+    h.emit("-a")
+}
+priv fn Builder.url(mut h: Builder, name: str, s: str) {
+    // M1 fixtures exercise only local paths.
+    if s.starts_with("/") && !s.starts_with("//") { h.attr(name, s) }
+    else { h.reject("url") }
+}
+pub fn Builder.image(mut h: Builder, image: Image) {
+    h.emit("!img")
+    h.url("src", image.src)
+    h.attr("alt", image.alt)
+}
+pub fn Builder.button(mut h: Builder, label: str, b: Button = Button {}) {
+    h.emit("+button")
+    if b.disabled { h.emit("@disabled") }
+    if b.expanded is .Some(value) {
+        h.attr("aria-expanded", if value { "true" } else { "false" })
+    }
+    h.text(label)
+    h.emit("-button")
+}
+pub fn Builder.label(mut h: Builder, r#for: str, s: str) {
+    h.emit("+label")
+    h.attr("for", r#for)
+    h.text(s)
+    h.emit("-label")
+}
+pub enum InputKind { Email, Text }
+pub fn Builder.input(mut h: Builder, id: str, type: InputKind) {
+    h.emit("!input")
+    h.attr("id", id)
+    h.attr("type", match type { .Email => "email", .Text => "text" })
+}
+
+pub fn Builder.insert(mut h: Builder, child: Html) {
+    h.emit("F(")
+    h.emit(child.read())
+    h.emit(")")
+}
+pub fn Builder.written(h: Builder) -> u64 { h.buf.len() }
+pub fn fragment(body: (mut Builder) -> ()) -> Result<Html, str> {
+    let h = Builder.new()
+    body(mut h)
+    h.finish()
+}
+pub fn document(body: (mut Builder) -> ()) -> Result<Html, str> {
+    let h = Builder.new()
+    h.emit("+doc")
+    body(mut h)
+    h.emit("-doc")
+    h.finish()
+}
+
+pub fn Builder.h2(mut h: Builder, s: str) {
+    h.emit("+h2")
+    h.text(s)
+    h.emit("-h2")
+}
+pub fn Builder.form(mut h: Builder, body: (mut Builder) -> ()) {
+    h.emit("+form")
+    body(mut h)
+    h.emit("-form")
+}
+pub fn Builder.extension(mut h: Builder, name: str, value: str, body: (mut Builder) -> ()) {
+    h.emit("+div")
+    if name == "hx-get" { h.url(name, value) }
+    else if name == "data-id" || name == "aria-label" || name == "hx-target" {
+        h.attr(name, value)
+    } else { h.reject("extension") }
+    body(mut h)
+    h.emit("-div")
+}

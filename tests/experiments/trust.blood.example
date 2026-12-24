@@ -1,0 +1,12 @@
+namespace client
+test "E19 trust boundary" {
+    let .Ok(child) = html_dsl.fragment { h => h.text("sample") } else { assert false
+        return }
+    let h = html_dsl.Builder.new()
+    h.text("<b>")
+    h.p("x", .id("a\"b"))
+    h.insert(child)
+    assert h.trace() == "T(<b>)+p@id=a\"bT(x)-pF(T(sample))"
+    let bad = html_dsl.fragment { h => h.link(.{ href: "javascript:bad" }, "bad") }
+    assert bad is .Err(reason) && reason == "url"
+}

@@ -20,9 +20,12 @@ blood lint
 blood test
 blood test --release
 sh tests/consumer.sh
+sh tests/experiments.sh
 ```
 
-Expect one passing package test in each build and one passing client test.
+Expect one passing package test in each build, one version client test
+and results for E01 through E24. Expected rejections count as successful
+checks only when the matching compiler diagnostic is present.
 A cached result can report `executed=0` with `passed=1`. The client script
 copies the library into a temporary workspace beside a client with `caps: []`
 and runs the [version example](../examples/basic.blood.example).
@@ -62,3 +65,16 @@ RULES
 Run `git check-ignore -v openspec/config.yaml` to confirm that the local
 exclude file supplies the rule. Check `git status --short` before committing.
 Exclusions do not remove files already in the index.
+
+## M1 compiler experiments
+
+Run `sh tests/experiments.sh` for the offline suite or pass one experiment
+ID. For example, `sh tests/experiments.sh E01` runs the namespace control
+and the matching expected rejection. Each invocation prints the compiler
+and store versions. A missing case, unexpected diagnostic or zero matches
+fails verification. See the [experiment register](compiler-experiments.md).
+
+Only the optional `sh tests/experiments.sh http-granted` command fetches
+the four locked Blood dependencies into a temporary workspace. It tests
+the HTTP buffer with explicit grants and needs no running server. The
+offline E02 check exercises the refusals using the lock alone.

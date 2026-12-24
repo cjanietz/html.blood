@@ -1,0 +1,4 @@
+namespace client
+fn p(s: str) {}
+fn p(s: str, a: html_dsl.Attrs) {}
+test "E08 overload" { p("text") }

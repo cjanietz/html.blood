@@ -1,0 +1,12 @@
+namespace client
+fn results(path: str, label: str) -> Result<html_dsl.Html, str> {
+    html_dsl.fragment { h =>
+        h.extension("hx-get", path) { h =>
+            h.extension("hx-target", "#results") { h => h.text(label) }
+        }
+    }
+}
+test "E24 fragment" {
+    let part = results("/users", "More")
+    assert part is .Ok(v) && v.read() == "+div@hx-get=/users+div@hx-target=#resultsT(More)-div-div"
+}
