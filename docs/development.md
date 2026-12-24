@@ -33,13 +33,15 @@ sh tests/attributes-consumer.sh
 sh tests/attributes-rejections.sh
 sh tests/components-consumer.sh
 sh tests/components-rejections.sh
+sh tests/forms-consumer.sh
+sh tests/forms-rejections.sh
 ```
 
-Expect 66 package tests in each build, one version client test, results for
+Expect 86 package tests in each build, one version client test, results for
 E01 through E24, five rendering client passes and six rendering rejections.
 The DSL adds eight named client examples, a separate passing control
 and 19 compiler rejections. The additional element suite runs six examples,
-a fixture covering all 150 call forms and 36 rejection checks. Expected rejections count as successful
+a fixture covering all 157 call forms and 36 rejection checks. Expected rejections count as successful
 checks only when the matching compiler diagnostic is present.
 A cached result can report `executed=0` with `passed=1`. The client script
 copies the library into a temporary workspace beside a client with `caps: []`
@@ -155,7 +157,7 @@ argument to run them all. Run `sh tests/attributes-rejections.sh` to check
 the passing control and client diagnostics. Run `python3 -B tools/attributes.py`
 to compare [coverage](attribute-coverage.md) with the pinned catalogs and
 assertions. After editing a catalog use `python3 tools/attributes.py --write`
-to refresh the guide and repeat the check. See [reference refresh](../tools/README.md).
+to refresh the guide and form matrix test and repeat the check. See [reference refresh](../tools/README.md).
 
 ## Component checks
 
@@ -169,3 +171,11 @@ diagnostic checks. Both scripts are part of `sh tests/verify.sh`.
 
 Run `python3 -B tests/bench.py --components` separately to reproduce the
 [component measurements](performance.md#m6-component-comparisons).
+
+## Form checks
+
+Run `sh tests/forms-consumer.sh vocabulary` for the public form options,
+or substitute an example name. Run `sh tests/forms-rejections.sh` to
+check unsupported calls in an independent client.
+The full runner covers twelve examples and a separate vocabulary client.
+The rejection runner checks eleven diagnostics. Reproduce the [form benchmarks](performance.md#m7-form-workloads) with `python3 -B tests/bench.py --forms`.

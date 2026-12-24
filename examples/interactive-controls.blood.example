@@ -1,0 +1,13 @@
+namespace client
+
+test "forms interactive-controls" {
+    let result = html_dsl.fragment { h =>
+        h.button("Edit", .{ command: .Some(.ShowModal), commandfor: .Some("editor") })
+        h.dialog(.{ attrs: .id("editor") }) { h =>
+            h.button("Close", .{ command: .Some(.Close), commandfor: .Some("editor") })
+        }
+        h.button("Help", .{ kind: .Some(.Button), popovertarget: .Some("help") })
+        h.div(html_dsl.Attrs.id("help").popover(.Auto)) { h => h.text("Details") }
+    }
+    assert result is .Ok(v) && v.read() == "<button command=\"show-modal\" commandfor=\"editor\">Edit</button><dialog id=\"editor\"><button command=\"close\" commandfor=\"editor\">Close</button></dialog><button type=\"button\" popovertarget=\"help\">Help</button><div id=\"help\" popover=\"auto\">Details</div>"
+}

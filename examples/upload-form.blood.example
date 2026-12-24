@@ -1,0 +1,13 @@
+namespace client
+
+test "forms upload-form" {
+    let result = html_dsl.fragment { h =>
+        h.form(.{ method: .Some(.Post), action: .Some("/upload"), enctype: .Some(.MultipartFormData) }) { h =>
+            h.label("files", "Attachments")
+            h.input("files", .File, .{ name: .Some("files"), multiple: true, required: true,
+                accept: .Some([.Image, .Mime("application/pdf"), .Extension(".txt")]) })
+            h.button("Upload")
+        }
+    }
+    assert result is .Ok(v) && v.read() == "<form method=\"post\" action=\"/upload\" enctype=\"multipart/form-data\"><label for=\"files\">Attachments</label><input id=\"files\" type=\"file\" name=\"files\" multiple required accept=\"image/*,application/pdf,.txt\"><button>Upload</button></form>"
+}

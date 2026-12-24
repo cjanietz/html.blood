@@ -59,3 +59,19 @@ c0fea16fc747779569ab754d2d25bca3e2b7e8a673b8ef5362aeb9ebc73a4849  aria
 1847031ddfcc7fe5dca79dbd55169676330ad6e8bb20c13a328cd274e6a70b17  next
 b80a2a4ae66bdb95910f44682e2f2d0874affb77b39ab8ed5de956f2159b7ee2  htmlaria
 ```
+
+## Forms
+
+[Form reference](form-reference.json) freezes the 71 original advanced-form
+keys followed by option label and three meter keys. The input lists give
+permitted specialized fields. Missing fields are forbidden. All inputs also
+take id, type and the existing shared attributes subject to local ARIA checks.
+
+On 24 December 2026 the [input state table](https://html.spec.whatwg.org/multipage/input.html)
+had source SHA-256 199247cd3f26fffd0fee33df1e16ff7f4923d300c1aa0ada1390b468c4ee212d.
+To refresh, expand grouped columns into individual input types, transcribe
+Yes cells through width, add name, disabled and form to each and omit value
+on file and image. The DSL limits popover invokers to plain buttons. Review
+changes against the pinned HTML keys, update the reviewed digest in
+attributes.py and run python3 -B tools/attributes.py. Keep the historical
+keys independent of the current status of each option.

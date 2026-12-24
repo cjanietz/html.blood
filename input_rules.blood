@@ -1,0 +1,114 @@
+namespace html_dsl
+
+pub enum Step { Any, Amount(str) }
+
+priv fn unsigned_field(mut items: Vec<Attribute>, name: str, n: u64) {
+    let value = ""
+    std.text.push_u64(mut value, n)
+    field(mut items, name, move value)
+}
+
+priv fn text_states(mut items: Vec<Attribute>, required: bool, readonly: bool, placeholder: Option<str>) {
+    if required { items.push(.Flag("required")) }
+    if readonly { items.push(.Flag("readonly")) }
+    if placeholder is .Some(s) { field(mut items, "placeholder", s.clone()) }
+}
+
+priv fn lengths(mut items: Vec<Attribute>, low: Option<u64>, high: Option<u64>) {
+    if low is .Some(n) { unsigned_field(mut items, "minlength", n) }
+    if high is .Some(n) { unsigned_field(mut items, "maxlength", n) }
+    if low is .Some(a) && high is .Some(b) && a > b { items.push(.Invalid(.InvalidContext)) }
+}
+
+priv fn direction_name(mut items: Vec<Attribute>, name: Option<str>) {
+    if name is .Some(s) {
+        if s.len() == 0 { items.push(.Invalid(.InvalidText)) }
+        else { field(mut items, "dirname", s.clone()) }
+    }
+}
+
+priv fn applies(k: InputKind, name: str) -> bool {
+    let text = k == .Text || k == .Search || k == .Email || k == .Url || k == .Tel || k == .Password
+    let time = k == .Date || k == .Time || k == .Month || k == .Week || k == .DateTimeLocal
+    let numeric = time || k == .Number
+    match name {
+        "value" => k != .Image && k != .File
+        "src" | "alt" | "width" | "height" => k == .Image
+        "checked" => k == .Checkbox || k == .Radio
+        "switch" => k == .Checkbox
+        "multiple" => k == .Email || k == .File
+        "required" => text || numeric || k == .Checkbox || k == .Radio || k == .File
+        "readonly" => text || numeric
+        "placeholder" => text || k == .Number
+        "size" | "minlength" | "maxlength" | "pattern" => text
+        "dirname" => text || k == .Hidden || k == .Submit
+        "min" | "max" | "step" => numeric || k == .Range
+        "autocomplete" => text || numeric || k == .Hidden || k == .Range || k == .Color
+        "list" => (text && k != .Password) || numeric || k == .Range || k == .Color
+        "accept" => k == .File
+        "alpha" | "colorspace" => k == .Color
+        "formaction" | "formmethod" | "formenctype" | "formtarget" | "formnovalidate" => k == .Submit || k == .Image
+        "popovertarget" | "popovertargetaction" => k == .Button
+        _ => true
+    }
+}
+
+priv fn input_error(attrs: [Attribute]) -> Option<RenderError> {
+    let kind = InputKind.Text
+    for a in attrs {
+        if a is .InputType(k) { kind = k }
+    }
+    let source = false
+    let alt = false
+    let required = false
+    let readonly = false
+    let low: Option<Bound> = .None
+    let high: Option<Bound> = .None
+    for a in attrs {
+        if !attr_present(a) { continue }
+        if !applies(kind, attr_name(a)) { return .Some(.UnsupportedAttribute) }
+        match a {
+            .Src(_) => source = true
+            .Alt(text) => {
+                if text.len() == 0 { return .Some(.InvalidText) }
+                alt = true
+            }
+            .Flag(s) if s == "required" => required = true
+            .Flag(s) if s == "readonly" => readonly = true
+            .Size(n) if n == 0 => return .Some(.InvalidContext)
+            .Field { name, value } if kind == .Hidden && name == "autocomplete" && (value == "on" || value == "off") => return .Some(.InvalidContext)
+            .Field { name, value } if name == "min" || name == "max" => {
+                let .Some(b) = parse_bound(kind, value) else { return .Some(.InvalidContext) }
+                if name == "min" { low = .Some(b.clone()) } else { high = .Some(b.clone()) }
+            }
+            .Field { name, value } if name == "step" && value != "any" => {
+                let .Some(b) = number_bound(value) else { return .Some(.InvalidContext) }
+                if b.sign <= 0 { return .Some(.InvalidContext) }
+            }
+            _ => {}
+        }
+    }
+    if kind == .Image && (!source || !alt) { return .Some(.InvalidContext) }
+    if readonly && required { return .Some(.InvalidContext) }
+    if kind != .Time && low is .Some(l) && high is .Some(r) && above(l, r) { return .Some(.InvalidContext) }
+    .None
+}
+
+priv fn button_error(attrs: [Attribute]) -> Option<RenderError> {
+    let kind = ""
+    let command = false
+    let popover = false
+    let overrides = false
+    for a in attrs {
+        let name = attr_name(a)
+        if a is .Field { value, .. } && name == "type" { kind = value.clone() }
+        if name == "command" { command = true }
+        if name == "popovertarget" { popover = true }
+        if name.starts_with("form") && name != "form" { overrides = true }
+    }
+    if command && (overrides || popover) { return .Some(.InvalidContext) }
+    if command && kind != "" && kind != "button" { return .Some(.UnsupportedAttribute) }
+    if popover && kind != "button" { return .Some(.UnsupportedAttribute) }
+    if overrides && kind != "" && kind != "submit" { return .Some(.UnsupportedAttribute) }
+    .None
+}

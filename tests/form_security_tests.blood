@@ -1,0 +1,44 @@
+namespace html_dsl
+
+test "redisplay literal text and CSRF tokens" {
+    let literal = "é<>&amp;\"'"
+    let r = fragment { h =>
+        h.input("csrf", .Hidden, .{ name: .Some("_csrf"), value: .Some("a&\"b") })
+        h.input("user", .Text, .{ value: .Some(literal.clone()), pattern: .Some(literal.clone()) })
+        h.textarea_with(literal, .{})
+        h.p(literal)
+    }
+    assert r is .Ok(s) && s.read() == "<input id=\"csrf\" type=\"hidden\" name=\"_csrf\" value=\"a&amp;&quot;b\"><input id=\"user\" type=\"text\" value=\"é&lt;&gt;&amp;amp;&quot;&#39;\" pattern=\"é&lt;&gt;&amp;amp;&quot;&#39;\"><textarea>é&lt;&gt;&amp;amp;&quot;&#39;</textarea><p>é&lt;&gt;&amp;amp;&quot;&#39;</p>"
+    assert fragment { h => h.input("x", .Text, .{ pattern: .Some("bad\x00") }) } is .Err(.InvalidText)
+    assert fragment { h => h.input("csrf", .Hidden, .{ value: .Some("\x00") }) } is .Err(.InvalidText)
+    assert fragment { h => h.p("error\x00") } is .Err(.InvalidText)
+}
+
+priv fn invalid_field(mut h: Builder) {
+    h.input("x", .Email, .{ attrs: .id("y") })
+}
+
+@derive(Copy) priv enum SubmitError { Denied }
+
+priv fn denied_form() -> Result<Html, RenderError> fails { SubmitError } {
+    let h = Builder.new()
+    h.form(.{ action: .Some("javascript:x") }) { _ => }
+    fail SubmitError.Denied
+}
+
+test "form failure isolation and application denial" {
+    for wrapped in [true, false] {
+        let h = Builder.new()
+        h.p("prefix")
+        let start = written(h)
+        if wrapped { invalid_field(mut h) } else { h.input("x", .Email, .{ attrs: .id("y") }) }
+        let count = 0u64
+        h.form(.{ action: .Some("javascript:x") }) { h => count += 1; h.text("secret") }
+        assert count == 1 && written(h) == start
+        assert h.finish() is .Err(.DuplicateAttribute)
+    }
+    let denied = false
+    try { let _ = denied_form()? } catch { SubmitError.Denied => denied = true }
+    assert denied
+    assert fragment { h => h.text("ok") } is .Ok(s) && s.read() == "ok"
+}

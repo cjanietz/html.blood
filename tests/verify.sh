@@ -28,3 +28,5 @@ sh tests/attributes-consumer.sh
 sh tests/attributes-rejections.sh
 sh tests/components-consumer.sh
 sh tests/components-rejections.sh
+sh tests/forms-consumer.sh
+sh tests/forms-rejections.sh

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Forms for the 0.5.0 candidate
+
+- Render all 22 input types, submission overrides, autofill, file hints,
+  typed constraints, selection controls, commands and calculated outputs.
+- Check control-specific ARIA states and preserve escaped field errors.
+- Existing calls retain their default markup. Exhaustive matches over
+  InputKind and FormMethod need [new arms](docs/input-types.md).
+
 ### Components and layouts for the 0.4.0 candidate
 
 - Added nine [component examples](docs/component-patterns.md) covering

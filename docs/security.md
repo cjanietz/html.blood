@@ -57,3 +57,6 @@ href, image and playback src and video poster keep the resource policy.
 Choose trusted resource origins and appropriate referrer, opener and
 cross-origin policies. The renderer quotes integrity, media and type as
 literal text. It does not verify resource contents or integrity metadata.
+
+See [form security](form-security.md) for submitter overrides, safe redisplay,
+CSRF fields and upload handling.

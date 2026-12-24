@@ -1,18 +1,63 @@
 namespace html_dsl
 
 @derive(Copy)
-pub enum FormMethod { Get, Post }
+pub enum FormMethod { Get, Post, Dialog }
+
+@derive(Copy)
+pub enum FormEncoding { UrlEncoded, MultipartFormData, PlainText }
+
+@derive(Copy)
+pub enum FormCharset { Utf8 }
+
+priv fn method_name(m: FormMethod) -> str {
+    match m { .Get => "get", .Post => "post", .Dialog => "dialog" }
+}
+
+priv fn encoding_name(e: FormEncoding) -> str {
+    match e {
+        .UrlEncoded => "application/x-www-form-urlencoded"
+        .MultipartFormData => "multipart/form-data"
+        .PlainText => "text/plain"
+    }
+}
+
+priv fn target_name(t: Target) -> str {
+    match t {
+        .Current => "_self"
+        .Blank => "_blank"
+        .Parent => "_parent"
+        .Top => "_top"
+    }
+}
+
+priv fn field(mut items: Vec<Attribute>, name: str, move value: str) {
+    items.push(.Field { name: name.clone(), value: move value })
+}
 
 pub struct Form {
     attrs: Attrs = Attrs {}
     method: Option<FormMethod> = .None
     action: Option<str> = .None
+    enctype: Option<FormEncoding> = .None
+    accept_charset: Option<FormCharset> = .None
+    name: Option<str> = .None
+    novalidate: bool = false
+    target: Option<Target> = .None
+    autocomplete: Option<FormAutocomplete> = .None
 }
 
 pub fn Builder.form(mut h: Builder, options: Form = Form {}, body: (mut Builder) -> ()) {
     let items = options.attrs.items.clone()
     if options.method is .Some(m) { items.push(.Method(m)) }
     if options.action is .Some(url) { items.push(.Action(url.clone())) }
+    if options.enctype is .Some(e) { field(mut items, "enctype", encoding_name(e)) }
+    if options.accept_charset is .Some(.Utf8) { field(mut items, "accept-charset", "UTF-8") }
+    if options.name is .Some(name) { items.push(.Name(name.clone())) }
+    if options.novalidate { items.push(.Flag("novalidate")) }
+    if options.target is .Some(t) { field(mut items, "target", target_name(t)) }
+    if options.autocomplete is .Some(mode) {
+        field(mut items, "autocomplete", match mode { .On => "on", .Off => "off" })
+    }
     element(mut h, "form", items, body)
 }
 
@@ -22,14 +67,87 @@ pub fn Builder.label(mut h: Builder, r#for: str, value: str, attrs: Attrs = Attr
     element(mut h, "label", items) { h => h.text(value) }
 }
 
-@derive(Copy)
-pub enum InputKind { Text, Email, Password, Hidden, Submit }
+@derive(Copy, Eq)
+pub enum InputKind { Hidden, Text, Search, Tel, Url, Email, Password, Date, Month, Week, Time, DateTimeLocal, Number, Range, Color, Checkbox, Radio, File, Submit, Image, Reset, Button }
+
+priv fn input_type(kind: InputKind) -> str {
+    match kind {
+        .Hidden => "hidden"
+        .Text => "text"
+        .Search => "search"
+        .Tel => "tel"
+        .Url => "url"
+        .Email => "email"
+        .Password => "password"
+        .Date => "date"
+        .Month => "month"
+        .Week => "week"
+        .Time => "time"
+        .DateTimeLocal => "datetime-local"
+        .Number => "number"
+        .Range => "range"
+        .Color => "color"
+        .Checkbox => "checkbox"
+        .Radio => "radio"
+        .File => "file"
+        .Submit => "submit"
+        .Image => "image"
+        .Reset => "reset"
+        .Button => "button"
+    }
+}
+
+pub struct SubmitOverrides {
+    formaction: Option<str> = .None
+    formmethod: Option<FormMethod> = .None
+    formenctype: Option<FormEncoding> = .None
+    formtarget: Option<Target> = .None
+    formnovalidate: bool = false
+}
+
+priv fn submit_options(mut items: Vec<Attribute>, overrides: SubmitOverrides) {
+    if overrides.formaction is .Some(url) { items.push(.FormAction(url.clone())) }
+    if overrides.formmethod is .Some(m) { field(mut items, "formmethod", method_name(m)) }
+    if overrides.formenctype is .Some(e) { field(mut items, "formenctype", encoding_name(e)) }
+    if overrides.formtarget is .Some(t) { field(mut items, "formtarget", target_name(t)) }
+    if overrides.formnovalidate { items.push(.Flag("formnovalidate")) }
+}
+
+@derive(Copy, Eq)
+pub enum ColorSpace { LimitedSrgb, DisplayP3 }
 
 pub struct Input {
     attrs: Attrs = Attrs {}
     name: Option<str> = .None
     value: Option<str> = .None
     disabled: bool = false
+    form: Option<str> = .None
+    checked: bool = false
+    r#switch: bool = false
+    multiple: bool = false
+    required: bool = false
+    readonly: bool = false
+    placeholder: Option<str> = .None
+    size: Option<u64> = .None
+    minlength: Option<u64> = .None
+    maxlength: Option<u64> = .None
+    pattern: Option<str> = .None
+    dirname: Option<str> = .None
+    list: Option<str> = .None
+    min: Option<str> = .None
+    max: Option<str> = .None
+    step: Option<Step> = .None
+    autocomplete: Option<Autocomplete> = .None
+    accept: Option<Vec<Accept>> = .None
+    src: Option<str> = .None
+    alt: Option<str> = .None
+    width: Option<u64> = .None
+    height: Option<u64> = .None
+    alpha: bool = false
+    colorspace: Option<ColorSpace> = .None
+    overrides: SubmitOverrides = SubmitOverrides {}
+    popovertarget: Option<str> = .None
+    popovertargetaction: Option<PopoverAction> = .None
 }
 
 pub fn Builder.input(mut h: Builder, id: str, kind: InputKind, options: Input = Input {}) {
@@ -39,6 +157,37 @@ pub fn Builder.input(mut h: Builder, id: str, kind: InputKind, options: Input = 
     if options.name is .Some(name) { items.push(.Name(name.clone())) }
     if options.value is .Some(value) { items.push(.Value(value.clone())) }
     items.push(.Disabled(options.disabled))
+    id_field(mut items, "form", options.form)
+    if options.checked { items.push(.Flag("checked")) }
+    if options.r#switch { items.push(.Flag("switch")) }
+    if options.multiple { items.push(.Multiple(true)) }
+    text_states(mut items, options.required, options.readonly, options.placeholder)
+    if options.size is .Some(n) { items.push(.Size(n)) }
+    lengths(mut items, options.minlength, options.maxlength)
+    if options.pattern is .Some(p) { field(mut items, "pattern", p.clone()) }
+    direction_name(mut items, options.dirname)
+    id_field(mut items, "list", options.list)
+    if options.min is .Some(v) { field(mut items, "min", v.clone()) }
+    if options.max is .Some(v) { field(mut items, "max", v.clone()) }
+    if options.step is .Some(v) {
+        field(mut items, "step", match v { .Any => "any", .Amount(n) => n.clone() })
+        if v is .Amount(n) && n == "any" { items.push(.Invalid(.InvalidContext)) }
+    }
+    autocomplete(mut items, options.autocomplete)
+    if options.accept is .Some(values) {
+        if accept_list(values) is .Some(s) { field(mut items, "accept", s.clone()) }
+        else { items.push(.Invalid(.InvalidText)) }
+    }
+    if options.src is .Some(url) { items.push(.Src(url.clone())) }
+    if options.alt is .Some(alt) { items.push(.Alt(alt.clone())) }
+    if options.width is .Some(n) { items.push(.Width(n)) }
+    if options.height is .Some(n) { items.push(.Height(n)) }
+    if options.alpha { items.push(.Flag("alpha")) }
+    if options.colorspace is .Some(c) {
+        field(mut items, "colorspace", match c { .LimitedSrgb => "limited-srgb", .DisplayP3 => "display-p3" })
+    }
+    submit_options(mut items, options.overrides)
+    popover_options(mut items, options.popovertarget, options.popovertargetaction)
     void_element(mut h, "input", items)
 }
 
@@ -50,6 +199,14 @@ pub struct Button {
     disabled: bool = false
     expanded: Option<bool> = .None
     kind: Option<ButtonKind> = .None
+    name: Option<str> = .None
+    value: Option<str> = .None
+    form: Option<str> = .None
+    overrides: SubmitOverrides = SubmitOverrides {}
+    command: Option<Command> = .None
+    commandfor: Option<str> = .None
+    popovertarget: Option<str> = .None
+    popovertargetaction: Option<PopoverAction> = .None
 }
 
 pub fn Builder.button(mut h: Builder, label: str, options: Button = Button {}) {
@@ -63,12 +220,20 @@ pub fn Builder.button(mut h: Builder, label: str, options: Button = Button {}) {
             .Reset => "reset"
         } })
     }
+    if options.name is .Some(s) { items.push(.Name(s.clone())) }
+    if options.value is .Some(s) { items.push(.Value(s.clone())) }
+    id_field(mut items, "form", options.form)
+    submit_options(mut items, options.overrides)
+    command_options(mut items, options.command, options.commandfor)
+    popover_options(mut items, options.popovertarget, options.popovertargetaction)
     element(mut h, "button", items) { h => h.text(label) }
 }
 
 pub struct Fieldset {
     attrs: Attrs = Attrs {}
     disabled: bool = false
+    name: Option<str> = .None
+    form: Option<str> = .None
 }
 
 pub struct Select {
@@ -76,6 +241,10 @@ pub struct Select {
     name: Option<str> = .None
     multiple: bool = false
     disabled: bool = false
+    required: bool = false
+    size: Option<u64> = .None
+    form: Option<str> = .None
+    autocomplete: Option<Autocomplete> = .None
 }
 
 pub struct OptGroup {
@@ -89,11 +258,14 @@ pub struct Choice {
     value: Option<str> = .None
     selected: bool = false
     disabled: bool = false
+    label: Option<str> = .None
 }
 
 pub fn Builder.fieldset(mut h: Builder, options: Fieldset = Fieldset {}, body: (mut Builder) -> ()) {
     let items = options.attrs.items.clone()
     items.push(.Disabled(options.disabled))
+    if options.name is .Some(s) { items.push(.Name(s.clone())) }
+    id_field(mut items, "form", options.form)
     element(mut h, "fieldset", items, body)
 }
 
@@ -102,6 +274,13 @@ pub fn Builder.select(mut h: Builder, options: Select = Select {}, body: (mut Bu
     if options.name is .Some(name) { items.push(.Name(name.clone())) }
     items.push(.Multiple(options.multiple))
     items.push(.Disabled(options.disabled))
+    if options.required { items.push(.Flag("required")) }
+    if options.size is .Some(n) {
+        if n == 0 { items.push(.Invalid(.InvalidContext)) }
+        items.push(.Size(n))
+    }
+    id_field(mut items, "form", options.form)
+    autocomplete(mut items, options.autocomplete)
     element(mut h, "select", items, body)
 }
 
@@ -117,5 +296,33 @@ pub fn Builder.option(mut h: Builder, label: str, options: Choice = Choice {}) {
     if options.value is .Some(value) { items.push(.Value(value.clone())) }
     items.push(.Selected(options.selected))
     items.push(.Disabled(options.disabled))
+    if options.label is .Some(s) { items.push(.CaptionLabel(s.clone())) }
     text_element(mut h, "option", items, label)
+}
+
+pub struct Output {
+    attrs: Attrs = Attrs {}
+    name: Option<str> = .None
+    form: Option<str> = .None
+    r#for: Option<Vec<str>> = .None
+}
+
+pub fn Builder.output_with(mut h: Builder, value: str, options: Output) {
+    h.output_block_with(options) { h => h.text(value) }
+}
+
+pub fn Builder.output_block_with(mut h: Builder, options: Output, body: (mut Builder) -> ()) {
+    let items = options.attrs.items.clone()
+    if options.name is .Some(s) { items.push(.Name(s.clone())) }
+    id_field(mut items, "form", options.form)
+    if options.r#for is .Some(ids) {
+        for i in 0..ids.len() {
+            for j in 0..i {
+                if ids[i] == ids[j] { items.push(.Invalid(.InvalidText)) }
+            }
+        }
+        if token_list(ids, false) is .Some(s) { field(mut items, "for", s.clone()) }
+        else { items.push(.Invalid(.InvalidText)) }
+    }
+    element(mut h, "output", items, body)
 }

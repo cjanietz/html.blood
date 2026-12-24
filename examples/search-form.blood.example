@@ -1,0 +1,12 @@
+namespace client
+
+test "forms search-form" {
+    let result = html_dsl.fragment { h =>
+        h.form(.{ method: .Some(.Get), action: .Some("/find?a=1&b=2") }) { h =>
+            h.label("q", "Search")
+            h.input("q", .Search, .{ name: .Some("q"), list: .Some("cities") })
+            h.datalist(.id("cities")) { h => h.option("Berlin") }
+        }
+    }
+    assert result is .Ok(v) && v.read() == "<form method=\"get\" action=\"/find?a=1&amp;b=2\"><label for=\"q\">Search</label><input id=\"q\" type=\"search\" name=\"q\" list=\"cities\"><datalist id=\"cities\"><option>Berlin</option></datalist></form>"
+}

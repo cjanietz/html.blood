@@ -135,3 +135,25 @@ one sixth of the time on this input. The rows comparison changed order
 between runs. These are local baselines without a timing gate. Peak
 process memory does not measure per-render allocations, which remain
 unmeasured.
+
+## M7 form workloads
+
+Run `python3 -B tests/bench.py --forms`. On 24 December 2026 an Apple M4
+Max running macOS 27.2.1, Apple Clang 21.0.0 and Blood 0.0.20 (9858feae,
+store c0ae8ad1) passed eight release preflights. The runner compared full
+bytes or the expected UnsupportedAttribute failure before timing. Each
+median covers seven samples at -O3 with 50 ms warmup and 50 ms minimum
+measurement. One iteration builds and finishes one result. Field IDs and
+the registration email are prepared before timing. No timing threshold
+applies to CI. Allocation counts were unavailable.
+
+| Workload | Output bytes | Median ns per render |
+| --- | ---: | ---: |
+| Login | 286 | 1,477.7 |
+| Registration | 321 | 1,745.0 |
+| 50 required fields | 2,040 | 12,453 |
+| 500 required fields | 20,890 | 122,257 |
+| Select with 1,000 options | 18,017 | 94,689 |
+| Select with 10,000 options | 180,017 | 935,974 |
+| Text input with ten attributes | 152 | 1,066.2 |
+| 500 buttons then a rejected file value | No result | 52,702 |

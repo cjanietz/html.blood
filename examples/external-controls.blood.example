@@ -1,0 +1,13 @@
+namespace client
+
+test "forms external-controls" {
+    let result = html_dsl.fragment { h =>
+        h.form(.{ attrs: .id("cart") }) { h =>
+            h.label("qty", "Quantity")
+            h.input("qty", .Number, .{ name: .Some("qty"), value: .Some("2") })
+        }
+        h.output_with("42", .{ name: .Some("total"), form: .Some("cart"), r#for: .Some(["qty"]) })
+        h.button("Pay", .{ form: .Some("cart") })
+    }
+    assert result is .Ok(v) && v.read() == "<form id=\"cart\"><label for=\"qty\">Quantity</label><input id=\"qty\" type=\"number\" name=\"qty\" value=\"2\"></form><output name=\"total\" form=\"cart\" for=\"qty\">42</output><button form=\"cart\">Pay</button>"
+}

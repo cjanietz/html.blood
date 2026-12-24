@@ -42,6 +42,10 @@ priv fn html_role_error(tag: str, attrs: [Attribute]) -> Option<RenderError> {
     let explicit = ""
     let named = false
     let decorative = false
+    let suggestions = false
+    let listbox = false
+    let switch_control = false
+    let pressed = false
     let has_role = false
     for a in attrs {
         match a {
@@ -52,21 +56,30 @@ priv fn html_role_error(tag: str, attrs: [Attribute]) -> Option<RenderError> {
                     if known_role(token) { explicit = token.clone(); break }
                 }
             }
-            .InputType(kind) => context = match kind {
-                .Text => "input-text"
-                .Email => "input-email"
-                .Password => "input-password"
-                .Submit => "input-submit"
-                .Hidden => "input-hidden"
+            .InputType(kind) => {
+                context = "input-"
+                context.push(input_type(kind))
             }
-            .Multiple(true) => context = "select-multiple-or-size-greater-1"
+            .Multiple(true) => listbox = true
+            .Size(n) if n > 1 => listbox = true
+            .Field { name, .. } if name == "list" => suggestions = true
+            .Flag(s) if s == "switch" => switch_control = true
+            .Aria { name, .. } if name == "aria-pressed" => pressed = true
             .Alt(s) => decorative = s.len() == 0
             .Label(s) | .Title(s) if s.len() > 0 => named = true
             .Aria { name, .. } if name == "aria-labelledby" => named = true
             _ => {}
         }
     }
-    if decorative && !named { context = "img-no-name" }
+    if tag == "select" && listbox { context = "select-multiple-or-size-greater-1" }
+    if suggestions {
+        match context {
+            "input-text" | "input-search" | "input-tel" | "input-url" | "input-email" => context = "input-text-list"
+            _ => {}
+        }
+    }
+    if context == "input-checkbox" && explicit == "button" && !pressed { return .Some(.InvalidContext) }
+    if tag == "img" && decorative && !named { context = "img-no-name" }
     if tag.len() == 2 && tag.byte(0) == 'h' && tag.byte(1) >= '1' && tag.byte(1) <= '6' {
         context = "h1-h6"
     }
@@ -79,13 +92,27 @@ priv fn html_role_error(tag: str, attrs: [Attribute]) -> Option<RenderError> {
     if explicit != "" && !permits(choices, explicit) { return .Some(.InvalidContext) }
     let role = if has_role { explicit.clone() } else { implicit_role(context) }
     if !has_role && tag == "section" && named { role = "region" }
-    if !has_role && context == "input-password" { role = "textbox" }
+    if !has_role {
+        match context {
+            "input-password" | "input-date" | "input-datetime-local" | "input-month" | "input-week" | "input-time" => role = "textbox"
+            "input-checkbox" if switch_control => role = "switch"
+            _ => {}
+        }
+    }
     if !has_role && context == "img-no-name" { role = "presentation" }
     let position = 0i64
     let size = -1i64
     for a in attrs {
         let name = attr_name(a)
         if !name.starts_with("aria-") { continue }
+        if (context == "input-radio" || context == "input-checkbox") && name == "aria-checked" {
+            return .Some(.UnsupportedAttribute)
+        }
+        if (context == "input-file" || context == "input-color") && property_roles(name) != "*"
+            && name != "aria-label" && name != "aria-labelledby" && name != "aria-roledescription"
+            && !(context == "input-file" && name == "aria-required") {
+            return .Some(.UnsupportedAttribute)
+        }
         if context == "datalist" || context == "img-no-name" { return .Some(.UnsupportedAttribute) }
         if (tag == "br" || tag == "wbr") && name != "aria-hidden" { return .Some(.UnsupportedAttribute) }
         if role != "" && !permits(property_roles(name), role) { return .Some(.InvalidContext) }

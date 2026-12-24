@@ -1,0 +1,38 @@
+namespace html_dsl
+
+pub enum Command { ShowModal, Close, RequestClose, ShowPopover, HidePopover, TogglePopover, Custom(str) }
+
+@derive(Copy)
+pub enum PopoverAction { Show, Hide, Toggle }
+
+priv fn command_options(mut items: Vec<Attribute>, cmd: Option<Command>, target: Option<str>) {
+    if cmd is .Some(c) {
+        let value = match c {
+            .ShowModal => "show-modal"
+            .Close => "close"
+            .RequestClose => "request-close"
+            .ShowPopover => "show-popover"
+            .HidePopover => "hide-popover"
+            .TogglePopover => "toggle-popover"
+            .Custom(s) => {
+                if !s.starts_with("--") || s.len() <= 2 || !token_valid(s) { items.push(.Invalid(.InvalidText)) }
+                s.clone()
+            }
+        }
+        field(mut items, "command", move value)
+    }
+    id_field(mut items, "commandfor", target)
+    if (cmd is .None) != (target is .None) { items.push(.Invalid(.InvalidContext)) }
+}
+
+priv fn popover_options(mut items: Vec<Attribute>, target: Option<str>, action: Option<PopoverAction>) {
+    id_field(mut items, "popovertarget", target)
+    if action is .Some(a) {
+        if target is .None { items.push(.Invalid(.InvalidContext)) }
+        field(mut items, "popovertargetaction", match a {
+            .Show => "show"
+            .Hide => "hide"
+            .Toggle => "toggle"
+        })
+    }
+}

@@ -1,7 +1,7 @@
 # Attribute coverage
 
 HTML covers 237 distinct names across 386 contexts.
-Of these, 72 names are supported in 122 contexts.
+Of these, 107 names are supported in 197 contexts.
 The API also supports 47 ARIA attributes and 81 role values.
 
 See [sources and counting](../tools/README.md), [options](attributes.md) and [security](security.md).
@@ -9,28 +9,29 @@ Each HTML row is one name and context. A star covers calls accepting shared opti
 The document root accepts a subset. The role and aria contexts cover typed choices.
 Custom denotes form-associated custom elements. The legacy div extensions are counted separately
 and consist of data-id, aria-label, hx-get and hx-target.
-Evidence keys refer to [external assertions](../tests/attribute-forms.blood.example).
+See the [attribute assertions](../tests/attribute-forms.blood.example) and
+[form assertions](../tests/form-attributes.blood.example) for evidence keys.
 
 | Context | Name | Status | Call | Value | Presence | Policy or reason | Evidence |
 |---|---|---|---|---|---|---|---|
 | `th` | `abbr` | `supported` | `abbr` | `text` | `omit if absent` | `escape, reject null` | `th/abbr` |
-| `input` | `accept` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `form` | `accept-charset` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `input` | `accept` | `supported` | `accept` | `Accept` | `omit if absent` | `nonempty distinct list` | `input/accept` |
+| `form` | `accept-charset` | `supported` | `accept_charset` | `FormCharset` | `omit if absent` | `UTF-8 only` | `form/accept-charset` |
 | `*` | `accesskey` | `supported` | `accesskey` | `tokens` | `omit if absent` | `validate members` | `html/accesskey` |
 | `form` | `action` | `supported` | `action` | `resource URL` | `omit if absent` | `resource URL` | `form/action` |
 | `iframe` | `allow` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `iframe` | `allowfullscreen` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
-| `input` | `alpha` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `input` | `alpha` | `supported` | `alpha` | `presence` | `omit false` | `color only` | `input/alpha` |
 | `area` | `alt` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `img` | `alt` | `supported` | `alt` | `text` | `required on variant` | `escape, reject null` | `img/alt` |
-| `input` | `alt` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `input` | `alt` | `supported` | `alt` | `text` | `omit if absent` | `image only, nonempty and required` | `input/alt` |
 | `link` | `as` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `script` | `async` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `*` | `autocapitalize` | `supported` | `autocapitalize` | `Capitalization` | `omit if absent` | `declared tokens` | `html/autocapitalize` |
-| `form` | `autocomplete` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `input` | `autocomplete` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `select` | `autocomplete` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `textarea` | `autocomplete` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `form` | `autocomplete` | `supported` | `autocomplete` | `FormAutocomplete` | `omit if absent` | `on or off` | `form/autocomplete` |
+| `input` | `autocomplete` | `supported` | `autocomplete` | `Autocomplete` | `omit if absent` | `applicable states, details only on hidden` | `input/autocomplete` |
+| `select` | `autocomplete` | `supported` | `autocomplete` | `Autocomplete` | `omit if absent` | `checked tokens` | `select/autocomplete` |
+| `textarea` | `autocomplete` | `supported` | `autocomplete` | `Autocomplete` | `omit if absent` | `checked tokens` | `textarea/autocomplete` |
 | `*` | `autocorrect` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `*` | `autofocus` | `supported` | `autofocus` | `presence` | `omit false` | `bare name` | `html/autofocus` |
 | `audio` | `autoplay` | `supported` | `autoplay` | `presence` | `omit false` | `bare name` | `audio/autoplay` |
@@ -39,7 +40,7 @@ Evidence keys refer to [external assertions](../tests/attribute-forms.blood.exam
 | `script` | `blocking` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `style` | `blocking` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `meta` | `charset` | `supported` | `meta_charset` | `text` | `required on variant` | `UTF-8 only` | `meta/charset` |
-| `input` | `checked` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `input` | `checked` | `supported` | `checked` | `presence` | `omit false` | `applicable input states only` | `input/checked` |
 | `blockquote` | `cite` | `supported` | `cite` | `resource URL` | `omit if absent` | `resource URL` | `blockquote/cite` |
 | `del` | `cite` | `supported` | `cite` | `resource URL` | `omit if absent` | `resource URL` | `del/cite` |
 | `ins` | `cite` | `supported` | `cite` | `resource URL` | `omit if absent` | `resource URL` | `ins/cite` |
@@ -47,12 +48,12 @@ Evidence keys refer to [external assertions](../tests/attribute-forms.blood.exam
 | `*` | `class` | `supported` | `add_class` | `text` | `omit if absent` | `escape, reject null` | `html/class` |
 | `dialog` | `closedby` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `link` | `color` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
-| `input` | `colorspace` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `textarea` | `cols` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `input` | `colorspace` | `supported` | `colorspace` | `ColorSpace` | `omit if absent` | `color only` | `input/colorspace` |
+| `textarea` | `cols` | `supported` | `cols` | `unsigned` | `omit if absent` | `positive` | `textarea/cols` |
 | `td` | `colspan` | `supported` | `colspan` | `unsigned` | `omit if absent` | `1 through 1000` | `td/colspan` |
 | `th` | `colspan` | `supported` | `colspan` | `unsigned` | `omit if absent` | `1 through 1000` | `th/colspan` |
-| `button` | `command` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `button` | `commandfor` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `button` | `command` | `supported` | `command` | `Command` | `omit if absent` | `paired target, no overrides` | `button/command` |
+| `button` | `commandfor` | `supported` | `commandfor` | `ID` | `omit if absent` | `paired command` | `button/commandfor` |
 | `meta` | `content` | `supported` | `content` | `text` | `required on variant` | `escape, reject null` | `meta/content` |
 | `*` | `contenteditable` | `supported` | `contenteditable` | `Editing` | `omit if absent` | `declared tokens` | `html/contenteditable` |
 | `audio` | `controls` | `supported` | `controls` | `presence` | `omit false` | `bare name` | `audio/controls` |
@@ -75,8 +76,8 @@ Evidence keys refer to [external assertions](../tests/attribute-forms.blood.exam
 | `script` | `defer` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `*` | `dir` | `supported` | `dir` | `TextDirection` | `omit if absent` | `declared tokens` | `html/dir` |
 | `bdo` | `dir` | `supported` | `direction` | `Direction` | `required on variant` | `declared tokens` | `bdo/dir` |
-| `input` | `dirname` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `textarea` | `dirname` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `input` | `dirname` | `supported` | `dirname` | `text` | `omit if absent` | `nonempty` | `input/dirname` |
+| `textarea` | `dirname` | `supported` | `dirname` | `text` | `omit if absent` | `nonempty` | `textarea/dirname` |
 | `button` | `disabled` | `supported` | `disabled` | `presence` | `omit false` | `bare name` | `button/disabled` |
 | `custom` | `disabled` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `fieldset` | `disabled` | `supported` | `disabled` | `presence` | `omit false` | `bare name` | `fieldset/disabled` |
@@ -85,36 +86,36 @@ Evidence keys refer to [external assertions](../tests/attribute-forms.blood.exam
 | `optgroup` | `disabled` | `supported` | `disabled` | `presence` | `omit false` | `bare name` | `optgroup/disabled` |
 | `option` | `disabled` | `supported` | `disabled` | `presence` | `omit false` | `bare name` | `option/disabled` |
 | `select` | `disabled` | `supported` | `disabled` | `presence` | `omit false` | `bare name` | `select/disabled` |
-| `textarea` | `disabled` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `textarea` | `disabled` | `supported` | `disabled` | `presence` | `omit false` | `bare name` | `textarea/disabled` |
 | `a` | `download` | `supported` | `download` | `Download` | `omit, bare or quoted` | `escape filename, reject null` | `a/download` |
 | `area` | `download` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `*` | `draggable` | `supported` | `draggable` | `bool` | `omit if absent` | `true or false` | `html/draggable` |
-| `form` | `enctype` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `form` | `enctype` | `supported` | `enctype` | `FormEncoding` | `omit if absent` | `declared tokens` | `form/enctype` |
 | `*` | `enterkeyhint` | `supported` | `enterkeyhint` | `EnterKeyHint` | `omit if absent` | `declared tokens` | `html/enterkeyhint` |
 | `img` | `fetchpriority` | `supported` | `fetchpriority` | `FetchPriority` | `omit if absent` | `declared tokens` | `img/fetchpriority` |
 | `link` | `fetchpriority` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `script` | `fetchpriority` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `label` | `for` | `supported` | `label` | `text` | `required on variant` | `escape, reject null` | `label/for` |
-| `output` | `for` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `output` | `for` | `supported` | `for` | `IDs` | `omit if absent` | `ordered distinct references` | `output/for` |
 | `template` | `for` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
-| `button` | `form` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `button` | `form` | `supported` | `form` | `ID` | `omit if absent` | `single owner ID` | `button/form` |
 | `custom` | `form` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
-| `fieldset` | `form` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `input` | `form` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `fieldset` | `form` | `supported` | `form` | `ID` | `omit if absent` | `single owner ID` | `fieldset/form` |
+| `input` | `form` | `supported` | `form` | `ID` | `omit if absent` | `single owner ID` | `input/form` |
 | `object` | `form` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
-| `output` | `form` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `select` | `form` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `textarea` | `form` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `button` | `formaction` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `input` | `formaction` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `button` | `formenctype` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `input` | `formenctype` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `button` | `formmethod` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `input` | `formmethod` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `button` | `formnovalidate` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `input` | `formnovalidate` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `button` | `formtarget` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `input` | `formtarget` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `output` | `form` | `supported` | `form` | `ID` | `omit if absent` | `single owner ID` | `output/form` |
+| `select` | `form` | `supported` | `form` | `ID` | `omit if absent` | `single owner ID` | `select/form` |
+| `textarea` | `form` | `supported` | `form` | `ID` | `omit if absent` | `single owner ID` | `textarea/form` |
+| `button` | `formaction` | `supported` | `formaction` | `resource URL` | `omit if absent` | `submitter only` | `button/formaction` |
+| `input` | `formaction` | `supported` | `formaction` | `resource URL` | `omit if absent` | `submitter only` | `input/formaction` |
+| `button` | `formenctype` | `supported` | `formenctype` | `FormEncoding` | `omit if absent` | `submitter only` | `button/formenctype` |
+| `input` | `formenctype` | `supported` | `formenctype` | `FormEncoding` | `omit if absent` | `submitter only` | `input/formenctype` |
+| `button` | `formmethod` | `supported` | `formmethod` | `FormMethod` | `omit if absent` | `submitter only` | `button/formmethod` |
+| `input` | `formmethod` | `supported` | `formmethod` | `FormMethod` | `omit if absent` | `submitter only` | `input/formmethod` |
+| `button` | `formnovalidate` | `supported` | `formnovalidate` | `presence` | `omit false` | `submitter only` | `button/formnovalidate` |
+| `input` | `formnovalidate` | `supported` | `formnovalidate` | `presence` | `omit false` | `submitter only` | `input/formnovalidate` |
+| `button` | `formtarget` | `supported` | `formtarget` | `Target` | `omit if absent` | `submitter only` | `button/formtarget` |
+| `input` | `formtarget` | `supported` | `formtarget` | `Target` | `omit if absent` | `submitter only` | `input/formtarget` |
 | `td` | `headers` | `supported` | `headers` | `ordered tokens` | `omit if absent` | `nonempty list, no blank members, whitespace or nulls` | `td/headers` |
 | `th` | `headers` | `supported` | `headers` | `ordered tokens` | `omit if absent` | `nonempty list, no blank members, whitespace or nulls` | `th/headers` |
 | `*` | `headingoffset` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
@@ -123,12 +124,12 @@ Evidence keys refer to [external assertions](../tests/attribute-forms.blood.exam
 | `embed` | `height` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `iframe` | `height` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `img` | `height` | `supported` | `height` | `unsigned` | `omit if absent` | `unsigned` | `img/height` |
-| `input` | `height` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `input` | `height` | `supported` | `height` | `unsigned` | `omit if absent` | `image only` | `input/height` |
 | `object` | `height` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `source` | `height` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `video` | `height` | `supported` | `height` | `unsigned` | `omit if absent` | `unsigned` | `video/height` |
 | `*` | `hidden` | `supported` | `hidden` | `flag or until-found` | `omit false` | `bare or until-found` | `html/hidden` |
-| `meter` | `high` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
+| `meter` | `high` | `supported` | `high` | `signed` | `omit if absent` | `within meter bounds, low at most high` | `meter/high` |
 | `a` | `href` | `supported` | `href` | `navigation URL` | `required on variant` | `navigation URL` | `a/href` |
 | `area` | `href` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `base` | `href` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
@@ -152,52 +153,52 @@ Evidence keys refer to [external assertions](../tests/attribute-forms.blood.exam
 | `*` | `itemtype` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `track` | `kind` | `supported` | `kind` | `TrackKind` | `required on variant` | `declared tokens` | `track/kind` |
 | `optgroup` | `label` | `supported` | `label` | `text` | `required on variant` | `nonempty, escape, reject null` | `optgroup/label` |
-| `option` | `label` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
+| `option` | `label` | `supported` | `label` | `text` | `omit if absent` | `nonempty` | `option/label` |
 | `track` | `label` | `supported` | `label` | `text` | `omit if absent` | `nonempty, escape, reject null` | `track/label` |
 | `*` | `lang` | `supported` | `lang` | `text` | `omit if absent` | `escape, reject null` | `html/lang` |
-| `input` | `list` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `input` | `list` | `supported` | `list` | `ID` | `omit if absent` | `single ID, eligible input` | `input/list` |
 | `audio` | `loading` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `iframe` | `loading` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `img` | `loading` | `supported` | `loading` | `Loading` | `omit if absent` | `declared tokens` | `img/loading` |
 | `video` | `loading` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `audio` | `loop` | `supported` | `r#loop` | `presence` | `omit false` | `bare name` | `audio/loop` |
 | `video` | `loop` | `supported` | `r#loop` | `presence` | `omit false` | `bare name` | `video/loop` |
-| `meter` | `low` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
-| `input` | `max` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `meter` | `low` | `supported` | `low` | `signed` | `omit if absent` | `within meter bounds, low at most high` | `meter/low` |
+| `input` | `max` | `supported` | `max` | `bound` | `omit if absent` | `numeric or temporal` | `input/max` |
 | `meter` | `max` | `supported` | `max` | `signed` | `omit if absent` | `signed` | `meter/max` |
 | `progress` | `max` | `supported` | `max` | `unsigned` | `omit if absent` | `unsigned` | `progress/max` |
-| `input` | `maxlength` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `textarea` | `maxlength` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `input` | `maxlength` | `supported` | `maxlength` | `unsigned` | `omit if absent` | `at least minlength` | `input/maxlength` |
+| `textarea` | `maxlength` | `supported` | `maxlength` | `unsigned` | `omit if absent` | `at least minlength` | `textarea/maxlength` |
 | `link` | `media` | `supported` | `media` | `text` | `omit if absent` | `escape, reject null` | `link/media` |
 | `meta` | `media` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `source` | `media` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `style` | `media` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `form` | `method` | `supported` | `method` | `FormMethod` | `omit if absent` | `declared tokens` | `form/method` |
-| `input` | `min` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `input` | `min` | `supported` | `min` | `bound` | `omit if absent` | `numeric or temporal` | `input/min` |
 | `meter` | `min` | `supported` | `min` | `signed` | `omit if absent` | `signed` | `meter/min` |
-| `input` | `minlength` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `textarea` | `minlength` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `input` | `multiple` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `input` | `minlength` | `supported` | `minlength` | `unsigned` | `omit if absent` | `at most maxlength` | `input/minlength` |
+| `textarea` | `minlength` | `supported` | `minlength` | `unsigned` | `omit if absent` | `at most maxlength` | `textarea/minlength` |
+| `input` | `multiple` | `supported` | `multiple` | `presence` | `omit false` | `applicable input states only` | `input/multiple` |
 | `select` | `multiple` | `supported` | `multiple` | `presence` | `omit false` | `bare name` | `select/multiple` |
 | `audio` | `muted` | `supported` | `muted` | `presence` | `omit false` | `bare name` | `audio/muted` |
 | `video` | `muted` | `supported` | `muted` | `presence` | `omit false` | `bare name` | `video/muted` |
-| `button` | `name` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `button` | `name` | `supported` | `name` | `text` | `omit if absent` | `escape, reject null` | `button/name` |
 | `custom` | `name` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `details` | `name` | `supported` | `name` | `text` | `omit if absent` | `nonempty, escape, reject null` | `details/name` |
-| `fieldset` | `name` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `form` | `name` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `fieldset` | `name` | `supported` | `name` | `text` | `omit if absent` | `escape, reject null` | `fieldset/name` |
+| `form` | `name` | `supported` | `name` | `text` | `omit if absent` | `nonempty` | `form/name` |
 | `iframe` | `name` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `input` | `name` | `supported` | `name` | `text` | `omit if absent` | `escape, reject null` | `input/name` |
 | `map` | `name` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `meta` | `name` | `supported` | `name` | `text` | `required on variant` | `escape, reject null` | `meta/name` |
 | `object` | `name` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
-| `output` | `name` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `output` | `name` | `supported` | `name` | `text` | `omit if absent` | `escape, reject null` | `output/name` |
 | `select` | `name` | `supported` | `name` | `text` | `omit if absent` | `escape, reject null` | `select/name` |
 | `slot` | `name` | `supported` | `name` | `text` | `omit if absent` | `escape, reject null` | `slot/name` |
-| `textarea` | `name` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `textarea` | `name` | `supported` | `name` | `text` | `omit if absent` | `escape, reject null` | `textarea/name` |
 | `script` | `nomodule` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `*` | `nonce` | `restricted` | `-` | `-` | `-` | `Executable or privileged context` | `-` |
-| `form` | `novalidate` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `form` | `novalidate` | `supported` | `novalidate` | `presence` | `omit false` | `bare name` | `form/novalidate` |
 | `body` | `onafterprint` | `restricted` | `-` | `-` | `-` | `Executable or privileged context` | `-` |
 | `*` | `onauxclick` | `restricted` | `-` | `-` | `-` | `Executable or privileged context` | `-` |
 | `*` | `onbeforeinput` | `restricted` | `-` | `-` | `-` | `Executable or privileged context` | `-` |
@@ -289,24 +290,24 @@ Evidence keys refer to [external assertions](../tests/attribute-forms.blood.exam
 | `*` | `onwheel` | `restricted` | `-` | `-` | `-` | `Executable or privileged context` | `-` |
 | `details` | `open` | `supported` | `open` | `presence` | `omit false` | `bare name` | `details/open` |
 | `dialog` | `open` | `supported` | `open` | `presence` | `omit false` | `bare name` | `dialog/open` |
-| `meter` | `optimum` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
-| `input` | `pattern` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `meter` | `optimum` | `supported` | `optimum` | `signed` | `omit if absent` | `within meter bounds, low at most high` | `meter/optimum` |
+| `input` | `pattern` | `supported` | `pattern` | `text` | `omit if absent` | `escaped, not executed` | `input/pattern` |
 | `a` | `ping` | `restricted` | `-` | `-` | `-` | `Needs URL list validation` | `-` |
 | `area` | `ping` | `restricted` | `-` | `-` | `-` | `Needs URL list validation` | `-` |
-| `input` | `placeholder` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `textarea` | `placeholder` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `input` | `placeholder` | `supported` | `placeholder` | `text` | `omit if absent` | `escaped hint` | `input/placeholder` |
+| `textarea` | `placeholder` | `supported` | `placeholder` | `text` | `omit if absent` | `escape, reject null` | `textarea/placeholder` |
 | `video` | `playsinline` | `supported` | `playsinline` | `presence` | `omit false` | `bare name` | `video/playsinline` |
 | `*` | `popover` | `supported` | `popover` | `Popover` | `omit if absent` | `declared tokens` | `html/popover` |
-| `button` | `popovertarget` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `input` | `popovertarget` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `button` | `popovertargetaction` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `input` | `popovertargetaction` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `button` | `popovertarget` | `supported` | `popovertarget` | `ID` | `omit if absent` | `plain button only` | `button/popovertarget` |
+| `input` | `popovertarget` | `supported` | `popovertarget` | `ID` | `omit if absent` | `plain button only` | `input/popovertarget` |
+| `button` | `popovertargetaction` | `supported` | `popovertargetaction` | `PopoverAction` | `omit if absent` | `requires target` | `button/popovertargetaction` |
+| `input` | `popovertargetaction` | `supported` | `popovertargetaction` | `PopoverAction` | `omit if absent` | `requires target` | `input/popovertargetaction` |
 | `video` | `poster` | `supported` | `poster` | `resource URL` | `omit if absent` | `resource URL` | `video/poster` |
 | `audio` | `preload` | `supported` | `preload` | `Preload` | `omit if absent` | `declared tokens` | `audio/preload` |
 | `video` | `preload` | `supported` | `preload` | `Preload` | `omit if absent` | `declared tokens` | `video/preload` |
 | `custom` | `readonly` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
-| `input` | `readonly` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `textarea` | `readonly` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `input` | `readonly` | `supported` | `readonly` | `presence` | `omit false` | `applicable input states only` | `input/readonly` |
+| `textarea` | `readonly` | `supported` | `readonly` | `presence` | `omit false` | `conflicts with required` | `textarea/readonly` |
 | `a` | `referrerpolicy` | `supported` | `referrerpolicy` | `ReferrerPolicy` | `omit if absent` | `declared tokens` | `a/referrerpolicy` |
 | `area` | `referrerpolicy` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `iframe` | `referrerpolicy` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
@@ -316,12 +317,12 @@ Evidence keys refer to [external assertions](../tests/attribute-forms.blood.exam
 | `a` | `rel` | `supported` | `rel` | `ordered tokens` | `omit if absent` | `nonempty list, no blank members, whitespace or nulls` | `a/rel` |
 | `area` | `rel` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `link` | `rel` | `supported` | `rel` | `text` | `required on variant` | `escape, reject null` | `link/rel` |
-| `input` | `required` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `select` | `required` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `textarea` | `required` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `input` | `required` | `supported` | `required` | `presence` | `omit false` | `applicable input states only` | `input/required` |
+| `select` | `required` | `supported` | `required` | `presence` | `omit false` | `bare name` | `select/required` |
+| `textarea` | `required` | `supported` | `required` | `presence` | `omit false` | `conflicts with readonly` | `textarea/required` |
 | `ol` | `reversed` | `supported` | `reversed` | `presence` | `omit false` | `bare name` | `ol/reversed` |
 | `*` | `role` | `supported` | `with_role` | `Role or legacy text` | `omit if absent` | `local checks for typed options` | `html/role` |
-| `textarea` | `rows` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `textarea` | `rows` | `supported` | `rows` | `unsigned` | `omit if absent` | `positive` | `textarea/rows` |
 | `td` | `rowspan` | `supported` | `rowspan` | `unsigned` | `omit if absent` | `0 through 65534` | `td/rowspan` |
 | `th` | `rowspan` | `supported` | `rowspan` | `unsigned` | `omit if absent` | `0 through 65534` | `th/rowspan` |
 | `iframe` | `sandbox` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
@@ -334,8 +335,8 @@ Evidence keys refer to [external assertions](../tests/attribute-forms.blood.exam
 | `template` | `shadowrootserializable` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `template` | `shadowrootslotassignment` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `area` | `shape` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
-| `input` | `size` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
-| `select` | `size` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `input` | `size` | `supported` | `size` | `unsigned` | `omit if absent` | `positive` | `input/size` |
+| `select` | `size` | `supported` | `size` | `unsigned` | `omit if absent` | `positive` | `select/size` |
 | `img` | `sizes` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `link` | `sizes` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `source` | `sizes` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
@@ -347,7 +348,7 @@ Evidence keys refer to [external assertions](../tests/attribute-forms.blood.exam
 | `embed` | `src` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `iframe` | `src` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `img` | `src` | `supported` | `src` | `resource URL` | `required on variant` | `resource URL` | `img/src` |
-| `input` | `src` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `input` | `src` | `supported` | `src` | `resource URL` | `omit if absent` | `image only, required` | `input/src` |
 | `script` | `src` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `source` | `src` | `supported` | `src` | `resource URL` | `required on variant` | `resource URL` | `source/src` |
 | `track` | `src` | `supported` | `src` | `resource URL` | `required on variant` | `resource URL` | `track/src` |
@@ -357,14 +358,14 @@ Evidence keys refer to [external assertions](../tests/attribute-forms.blood.exam
 | `img` | `srcset` | `restricted` | `-` | `-` | `-` | `Needs URL list validation` | `-` |
 | `source` | `srcset` | `restricted` | `-` | `-` | `-` | `Needs URL list validation` | `-` |
 | `ol` | `start` | `supported` | `start` | `signed` | `omit if absent` | `signed` | `ol/start` |
-| `input` | `step` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `input` | `step` | `supported` | `step` | `Step` | `omit if absent` | `positive decimal or any` | `input/step` |
 | `*` | `style` | `restricted` | `-` | `-` | `-` | `Executable or privileged context` | `-` |
-| `input` | `switch` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `input` | `switch` | `supported` | `switch` | `presence` | `omit false` | `checkbox only` | `input/switch` |
 | `*` | `tabindex` | `supported` | `tabindex` | `signed` | `omit if absent` | `signed` | `html/tabindex` |
 | `a` | `target` | `supported` | `target` | `Target` | `omit if absent` | `declared tokens` | `a/target` |
 | `area` | `target` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `base` | `target` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
-| `form` | `target` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `form` | `target` | `supported` | `target` | `Target` | `omit if absent` | `declared tokens` | `form/target` |
 | `*` | `title` | `supported` | `title` | `text` | `omit if absent` | `escape, reject null` | `html/title` |
 | `abbr` | `title` | `supported` | `title` | `text` | `omit if absent` | `escape, reject null` | `abbr/title` |
 | `dfn` | `title` | `supported` | `title` | `text` | `omit if absent` | `escape, reject null` | `dfn/title` |
@@ -382,7 +383,7 @@ Evidence keys refer to [external assertions](../tests/attribute-forms.blood.exam
 | `script` | `type` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `source` | `type` | `supported` | `type` | `text` | `omit if absent` | `escape, reject null` | `source/type` |
 | `img` | `usemap` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
-| `button` | `value` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `button` | `value` | `supported` | `value` | `text` | `omit if absent` | `preserve empty` | `button/value` |
 | `data` | `value` | `supported` | `data` | `text` | `required on variant` | `escape, reject null` | `data/value` |
 | `input` | `value` | `supported` | `value` | `text` | `omit if absent` | `escape, reject null` | `input/value` |
 | `li` | `value` | `supported` | `value` | `signed` | `omit if absent` | `signed` | `li/value` |
@@ -393,11 +394,11 @@ Evidence keys refer to [external assertions](../tests/attribute-forms.blood.exam
 | `embed` | `width` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `iframe` | `width` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `img` | `width` | `supported` | `width` | `unsigned` | `omit if absent` | `unsigned` | `img/width` |
-| `input` | `width` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `input` | `width` | `supported` | `width` | `unsigned` | `omit if absent` | `image only` | `input/width` |
 | `object` | `width` | `restricted` | `-` | `-` | `-` | `Restricted element` | `-` |
 | `source` | `width` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `video` | `width` | `supported` | `width` | `unsigned` | `omit if absent` | `unsigned` | `video/width` |
-| `textarea` | `wrap` | `deferred` | `-` | `-` | `-` | `Advanced forms (M7)` | `-` |
+| `textarea` | `wrap` | `supported` | `wrap` | `Wrap` | `omit if absent` | `hard requires cols` | `textarea/wrap` |
 | `*` | `writingsuggestions` | `deferred` | `-` | `-` | `-` | `Needs a dedicated option and context checks` | `-` |
 | `aria` | `aria-activedescendant` | `supported` | `aria_activedescendant` | `ID reference` | `omit if absent` | `local role and state checks` | `aria/aria-activedescendant` |
 | `aria` | `aria-atomic` | `supported` | `aria_atomic` | `true/false` | `omit if absent` | `local role and state checks` | `aria/aria-atomic` |

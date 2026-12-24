@@ -101,13 +101,13 @@ test "elements forms" {
     check("track", "<track src=\"/en.vtt\" kind=\"subtitles\" srclang=\"en\" label=\"News &amp; sport\" default>") { h => h.track(.{ src: "/en.vtt", kind: .Subtitles, srclang: .Some("en"), label: .Some("News & sport"), default: true }) }
     check("canvas", "<canvas width=\"320\" height=\"180\">&lt;chart&gt;</canvas><canvas width=\"0\"></canvas>") { h => h.canvas(.{ width: .Some(320), height: .Some(180) }) { h => h.text("<chart>") }; h.canvas(.{ width: .Some(0) }) { _ => } }
     check("legend", "<legend>&amp;</legend><legend><br></legend>") { h => h.legend("&"); h.legend_block { h => h.br() } }
-    check("output", "<output>&amp;</output><output><br></output>") { h => h.output("&"); h.output_block { h => h.br() } }
+    check("output", "<output>&amp;</output><output><br></output><output>X</output><output>Y</output>") { h => h.output("&"); h.output_block { h => h.br() }; h.output_with("X", .{}); h.output_block_with(.{}) { h => h.text("Y") } }
     check("fieldset", "<fieldset></fieldset>") { h => h.fieldset { _ => } }
     check("select", "<select></select>") { h => h.select { _ => } }
     check("datalist", "<datalist></datalist>") { h => h.datalist { _ => } }
     check("optgroup", "<optgroup label=\"A&amp;B\"></optgroup>") { h => h.optgroup(.{ label: "A&B" }) { _ => } }
     check("option", "<option selected disabled>&amp;</option>") { h => h.option("&", .{ selected: true, disabled: true }) }
-    check("textarea", "<textarea>\n&lt;/textarea&gt;&lt;b&gt;&amp;</textarea>") { h => h.textarea("\n</textarea><b>&") }
+    check("textarea", "<textarea>\n&lt;/textarea&gt;&lt;b&gt;&amp;</textarea><textarea>ok</textarea>") { h => h.textarea("\n</textarea><b>&"); h.textarea_with("ok", .{}) }
     check("progress", "<progress></progress><progress value=\"0\" max=\"10\"></progress>") { h => h.progress(); h.progress(.{ value: .Some(0), max: .Some(10) }) }
     check("meter", "<meter value=\"1\"></meter>") { h => h.meter(.{ value: 1 }) }
 }

@@ -67,10 +67,10 @@ resource hints and dimensions.
 
 | HTML | Builder calls |
 | --- | --- |
-| form | `form { h => ... }` or supply a record first with optional `method: .Some(.Get)` or `.Some(.Post)` and `action: .Some("/join")`. |
+| form | `form { h => ... }` omits all defaults. A [form record](forms.md) can supply Get, Post or Dialog, an action and submission options. |
 | label | `label("contact", "Email")` sets for to the input ID. Optional attributes come last. |
-| input | `input("contact", .Email)` takes an ID and `.Text`, `.Email`, `.Password`, `.Hidden` or `.Submit`. The last optional record takes name and value as optional strings and disabled as a boolean. No children. |
-| button | `button("Join")` accepts an optional second record with disabled, expanded and kind. |
+| input | `input("contact", .Email)` takes an ID, one of [22 input types](input-types.md) and an optional record. It takes no children. |
+| button | `button("Join")` accepts an optional second record for states, type, [submission overrides](forms.md#submission-controls) or [interactions](forms.md#declarative-interactions). |
 
 Form, input and button records accept `attrs` for common options. Supply an
 input ID only once. Use a separate name for the submitted field. HTML
@@ -130,9 +130,10 @@ See [media](media.md) for audio, video, source, track and canvas.
 Run `sh tests/elements-consumer.sh preferences` for the
 [selection example](../examples/preferences.blood.example).
 Fieldset, select, optgroup and option accept disabled. Select also has
-optional name and multiple. Optgroup requires a nonempty label. Option takes
-literal text and an optional Choice with value, selected and disabled.
-An empty value emits `value=""`. Omit value to use the label. Use legend
+optional name, multiple, required, size, form and autocomplete. Optgroup
+requires a nonempty label. Option takes literal text and an optional Choice
+with value, label, selected and disabled. An empty value emits `value=""`.
+Omit value to derive it from the option text. Use legend
 and output with text or their block variants with children. Datalist takes
 a callback. Application binding and validation remain the caller's job.
 
@@ -149,3 +150,7 @@ max, which default to 0 and 1. This API requires min below max. Both
 helpers accept optional escaped fallback text and include endpoints.
 Invalid bounds or out-of-range values return InvalidContext. No fractional
 measurements are available in this version.
+
+Use the [form options](forms.md) for selections, named textareas and
+associated outputs. Meter also accepts signed low, high and optimum within
+the effective bounds. Low cannot exceed high.

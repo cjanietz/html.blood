@@ -1,0 +1,33 @@
+namespace html_dsl
+
+test "multi-value inputs are not select lists" {
+    for k in [InputKind.Email, InputKind.File] {
+        assert fragment { h => h.input("a", k, .{ multiple: true, attrs: Attrs.new().aria_required(true) }) } is .Ok(_)
+        assert html_role_error("input", [.Multiple(true), .Aria { name: "aria-required", value: "true" }, .InputType(k)]) is .None
+        assert html_role_error("input", [.InputType(k), .Multiple(true), .TypedRole("listbox")]) is .Some(_)
+    }
+    let list = Attrs.new().with_role(.Listbox)
+    assert fragment { h => h.select(.{ multiple: true, attrs: list.clone() }) { _ => } } is .Ok(_)
+    assert fragment { h => h.select(.{ size: .Some(2), attrs: list.clone() }) { _ => } } is .Ok(_)
+    assert fragment { h => h.select(.{ size: .Some(1), attrs: list.clone() }) { _ => } } is .Err(.InvalidContext)
+    assert html_role_error("select", [.Size(2), .TypedRole("listbox")]) is .None
+    assert html_role_error("select", [.TypedRole("combobox"), .Size(1)]) is .None
+}
+
+test "input contexts and accessible state" {
+    for k in [InputKind.Text, InputKind.Search, InputKind.Url, InputKind.Email, InputKind.Tel] {
+        assert html_role_error("input", [.Field { name: "list", value: "x" }, .TypedRole("combobox"), .InputType(k)]) is .None
+        assert html_role_error("input", [.InputType(k), .TypedRole("textbox"), .Field { name: "list", value: "x" }]) is .Some(.InvalidContext)
+    }
+    for k in [InputKind.Number, InputKind.Range, InputKind.Color, InputKind.Date, InputKind.Week, InputKind.Month, InputKind.Time, InputKind.DateTimeLocal, InputKind.Password, InputKind.Submit, InputKind.Reset, InputKind.Button, InputKind.Image] {
+        assert html_role_error("input", [.Aria { name: "aria-busy", value: "true" }, .InputType(k)]) is .None
+    }
+    for k in [InputKind.Radio, InputKind.Checkbox] {
+        assert fragment { h => h.input("x", k, .{ attrs: Attrs.new().aria_checked(.True) }) } is .Err(.UnsupportedAttribute)
+    }
+    assert fragment { h => h.input("x", .Range, .{ attrs: Attrs.new().with_role(.Textbox) }) } is .Err(.InvalidContext)
+    assert fragment { h => h.input("x", .Hidden, .{ attrs: Attrs.new().with_role(.Textbox) }) } is .Err(.UnsupportedAttribute)
+    assert fragment { h => h.input("x", .Hidden, .{ attrs: Attrs.new().role("note") }) } is .Ok(_)
+    assert fragment { h => h.input("x", .Checkbox, .{ attrs: Attrs.new().with_role(.Button) }) } is .Err(.InvalidContext)
+    assert fragment { h => h.input("x", .Checkbox, .{ attrs: Attrs.new().aria_pressed(.True).with_role(.Button) }) } is .Ok(_)
+}

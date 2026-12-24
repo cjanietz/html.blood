@@ -1,0 +1,16 @@
+namespace client
+
+test "forms checkout-form" {
+    let result = html_dsl.fragment { h =>
+        h.form(.{ method: .Some(.Post), action: .Some("/checkout") }) { h =>
+            h.fieldset(.{ name: .Some("shipping") }) { h =>
+                h.legend("Shipping")
+                h.label("city", "City")
+                h.input("city", .Text, .{ name: .Some("city"), required: true })
+            }
+            h.button("Review", .{ overrides: .{ formaction: .Some("/review") } })
+            h.button("Pay", .{ kind: .Some(.Submit) })
+        }
+    }
+    assert result is .Ok(v) && v.read() == "<form method=\"post\" action=\"/checkout\"><fieldset name=\"shipping\"><legend>Shipping</legend><label for=\"city\">City</label><input id=\"city\" type=\"text\" name=\"city\" required></fieldset><button formaction=\"/review\">Review</button><button type=\"submit\">Pay</button></form>"
+}

@@ -1,0 +1,11 @@
+namespace html_dsl
+
+test "autocomplete scope and composition" {
+    for mode in [Autocomplete.On, Autocomplete.Off] {
+        assert fragment { h => h.input("x", .Hidden, .{ autocomplete: .Some(mode.clone()) }) } is .Err(.InvalidContext)
+    }
+    assert fragment { h => h.input("x", .Hidden, .{ autocomplete: .Some(.Field(.Email)) }) } is .Ok(_)
+    assert fragment { h => h.input("x", .Radio, .{ autocomplete: .Some(.On) }) } is .Err(.UnsupportedAttribute)
+    assert fragment { h => h.input("x", .Text, .{ autocomplete: .Some(.Details(.{ field: .CcNumber, contact: .Some(.Home) })) }) } is .Err(.InvalidContext)
+    assert fragment { h => h.input("x", .Text, .{ autocomplete: .Some(.Details(.{ field: .Name, section: .Some("x y") })) }) } is .Err(.InvalidText)
+}

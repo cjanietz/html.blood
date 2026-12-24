@@ -1,0 +1,22 @@
+namespace client
+
+fn email_field(mut h: html_dsl.Builder, error: Option<str>) {
+    let attrs = html_dsl.Attrs.new()
+    if error is .Some(_) {
+        h.link(.{ href: "#email" }, "Correct the email address")
+        attrs = attrs.aria_invalid(.True).aria_describedby(["hint", "error"])
+    } else {
+        attrs = attrs.aria_describedby(["hint"])
+    }
+    h.label("email", "Email")
+    h.input("email", .Email, .{ attrs: move attrs, required: true })
+    h.p("Work address", .id("hint"))
+    if error is .Some(message) { h.p(message, .id("error")) }
+}
+
+test "forms validation-errors" {
+    let bad = html_dsl.fragment { h => email_field(mut h, .Some("A&B <bad>")) }
+    assert bad is .Ok(v) && v.read() == "<a href=\"#email\">Correct the email address</a><label for=\"email\">Email</label><input id=\"email\" aria-invalid=\"true\" aria-describedby=\"hint error\" type=\"email\" required><p id=\"hint\">Work address</p><p id=\"error\">A&amp;B &lt;bad&gt;</p>"
+    let good = html_dsl.fragment { h => email_field(mut h, .None) }
+    assert good is .Ok(w) && w.read() == "<label for=\"email\">Email</label><input id=\"email\" aria-describedby=\"hint\" type=\"email\" required><p id=\"hint\">Work address</p>"
+}

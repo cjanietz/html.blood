@@ -2,7 +2,7 @@
 
 The [pinned inventory](../tools/README.md) contains 113 HTML names. The original 40 include the automatic root. M4 adds 62 names. Four are deferred and seven are restricted.
 
-Supported names: 102. Public call forms: 154. These counts measure API coverage, not source coverage.
+Supported names: 102. Public call forms: 157. These counts measure API coverage, not source coverage.
 
 See [call conventions](elements.md), [attribute order](attributes.md) and [security](security.md). Each supported row has a case keyed by tag in [the external fixture](../tests/element-forms.blood.example).
 
@@ -79,7 +79,7 @@ See [call conventions](elements.md), [attribute order](attributes.md) and [secur
 | ol | supported | `ol`, `ol_with` | callback | Attrs or OrderedList | - |
 | optgroup | supported | `optgroup` | callback | OptGroup | label |
 | option | supported | `option` | literal | Choice | - |
-| output | supported | `output`, `output_block` | text or callback | Attrs | - |
+| output | supported | `output`, `output_block`, `output_with`, `output_block_with` | text or callback | Attrs or Output | - |
 | p | supported | `p`, `p_block` | text or callback | Attrs | - |
 | picture | deferred | Needs responsive source list validation | - | - | - |
 | pre | supported | `pre`, `pre_block` | text or callback | Attrs | - |
@@ -108,7 +108,7 @@ See [call conventions](elements.md), [attribute order](attributes.md) and [secur
 | tbody | supported | `tbody` | callback | Attrs | - |
 | td | supported | `td`, `td_block` | text or callback | Cell | - |
 | template | supported | `template` | callback | Attrs | - |
-| textarea | supported | `textarea` | literal | Attrs | - |
+| textarea | supported | `textarea`, `textarea_with` | literal | Attrs or Textarea | - |
 | tfoot | supported | `tfoot` | callback | Attrs | - |
 | th | supported | `th`, `th_block` | text or callback | HeaderCell | - |
 | thead | supported | `thead` | callback | Attrs | - |

@@ -1,0 +1,127 @@
+namespace html_dsl
+
+// Keep decimal digits for comparison. The original literal is used for output.
+priv struct Bound { sign: i64, magnitude: i64, digits: str }
+
+priv fn above(a: Bound, b: Bound) -> bool {
+    if a.sign != b.sign { return a.sign > b.sign }
+    if a.magnitude != b.magnitude { return (a.magnitude > b.magnitude) == (a.sign > 0) }
+    let i = 0u64
+    while i < a.digits.len() || i < b.digits.len() {
+        let l = if i < a.digits.len() { a.digits.byte(i) } else { '0' }
+        let r = if i < b.digits.len() { b.digits.byte(i) } else { '0' }
+        if l != r { return (l > r) == (a.sign > 0) }
+        i += 1
+    }
+    false
+}
+
+priv fn number_bound(s: str) -> Option<Bound> {
+    let sign = if s.starts_with("-") { -1i64 } else { 1i64 }
+    let i = if sign < 0 { 1u64 } else { 0u64 }
+    let point = false
+    let fraction = 0i64
+    let digits = ""
+    let seen = false
+    while i < s.len() {
+        let c = s.byte(i)
+        if c == '.' && !point {
+            point = true
+        } else if std.text.is_ascii_digit(c) {
+            seen = true
+            if point { fraction += 1 }
+            if c != '0' || digits.len() > 0 { std.text.push_byte(mut digits, c & 127) }
+        } else { break }
+        i += 1
+    }
+    if !seen || (point && fraction == 0) { return .None }
+    let exponent = 0i64
+    if i < s.len() {
+        if s.byte(i) != 'e' && s.byte(i) != 'E' { return .None }
+        i += 1
+        let negative = i < s.len() && s.byte(i) == '-'
+        if negative || (i < s.len() && s.byte(i) == '+') { i += 1 }
+        if i == s.len() { return .None }
+        while i < s.len() {
+            let c = s.byte(i)
+            if !std.text.is_ascii_digit(c) || exponent > 1000000000 { return .None }
+            exponent = exponent * 10 + (c - '0').to_u64().to_i64()
+            i += 1
+        }
+        if negative { exponent = -exponent }
+    }
+    try {
+        let n = std.num.parse_f64(s)?
+        if !std.f64.is_finite(n) || (n == 0.0 && digits.len() > 0) { return .None }
+    } catch { std.Malformed { .. } => return .None }
+    if digits.len() == 0 { return .Some(Bound { sign: 0, magnitude: 0, digits: "" }) }
+    .Some(Bound { sign, magnitude: digits.len().to_i64() + exponent - fraction, digits: move digits })
+}
+
+priv fn pair(s: str, i: u64) -> u64 {
+    if i + 2 > s.len() { return 100 }
+    let a = s.byte(i)
+    let b = s.byte(i + 1)
+    if !std.text.is_ascii_digit(a) || !std.text.is_ascii_digit(b) { return 100 }
+    (a - '0').to_u64() * 10 + (b - '0').to_u64()
+}
+
+priv fn valid_clock(s: str, i: u64) -> bool {
+    if i + 5 > s.len() || pair(s, i) > 23 || s.byte(i + 2) != ':' || pair(s, i + 3) > 59 { return false }
+    if i + 5 == s.len() { return true }
+    if s.byte(i + 5) != ':' || pair(s, i + 6) > 59 { return false }
+    if i + 8 == s.len() { return true }
+    if s.len() < i + 10 || s.len() > i + 12 || s.byte(i + 8) != '.' { return false }
+    for j in (i + 9)..s.len() {
+        if !std.text.is_ascii_digit(s.byte(j)) { return false }
+    }
+    true
+}
+
+priv fn calendar(kind: InputKind, s: str, i: u64, year: u64) -> bool {
+    if i < 4 || i >= s.len() || s.byte(i) != '-' { return false }
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+    if kind == .Week {
+        if s.len() != i + 4 || s.byte(i + 1) != 'W' { return false }
+        let w = pair(s, i + 2)
+        let y = year - 1
+        let jan = (y + y / 4 - y / 100 + y / 400) % 7
+        return (w > 0 && w <= 52) || (w == 53 && (jan == 3 || (leap && jan == 2)))
+    }
+    let m = pair(s, i + 1)
+    if m == 0 || m > 12 { return false }
+    if kind == .Month { return s.len() == i + 3 }
+    if i + 6 > s.len() || s.byte(i + 3) != '-' { return false }
+    let d = pair(s, i + 4)
+    if d == 0 || d > 31 { return false }
+    if m == 2 && (d > 29 || (!leap && d == 29)) { return false }
+    if d == 31 && (m == 4 || m == 6 || m == 9 || m == 11) { return false }
+    if kind == .Date { return s.len() == i + 6 }
+    i + 6 < s.len() && (s.byte(i + 6) == 'T' || s.byte(i + 6) == ' ') && valid_clock(s, i + 7)
+}
+
+priv fn parse_bound(kind: InputKind, s: str) -> Option<Bound> {
+    if kind == .Number || kind == .Range { return number_bound(s) }
+    let digits = ""
+    if kind == .Time {
+        if !valid_clock(s, 0) { return .None }
+    }
+    let i = 0u64
+    if kind != .Time {
+        // Gregorian dates repeat every 400 years. Retain the full year for ordering.
+        let year = 0u64
+        while i < s.len() && std.text.is_ascii_digit(s.byte(i)) {
+            let c = s.byte(i)
+            year = (year * 10 + (c - '0').to_u64()) % 400
+            if c != '0' || digits.len() > 0 { std.text.push_byte(mut digits, c & 127) }
+            i += 1
+        }
+        if digits.len() == 0 || !calendar(kind, s, i, 400 + year) { return .None }
+    }
+    let magnitude = digits.len().to_i64()
+    for j in i..s.len() {
+        let c = s.byte(j)
+        if std.text.is_ascii_digit(c) { std.text.push_byte(mut digits, c & 127) }
+    }
+    .Some(Bound { sign: 1, magnitude, digits: move digits })
+}

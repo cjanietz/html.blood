@@ -1,0 +1,15 @@
+namespace client
+
+test "forms registration-form" {
+    let result = html_dsl.fragment { h =>
+        let email = "a&b@example.org"
+        h.form(.{ method: .Some(.Post), action: .Some("/join") }) { h =>
+            h.label("email", "Email")
+            h.input("email", .Email, .{ name: .Some("email"), value: .Some(email.clone()), required: true, autocomplete: .Some(.Field(.Email)) })
+            h.label("pw", "Password")
+            h.input("pw", .Password, .{ name: .Some("pw"), required: true, minlength: .Some(8), autocomplete: .Some(.Field(.NewPassword)) })
+            h.button("Join")
+        }
+    }
+    assert result is .Ok(v) && v.read() == "<form method=\"post\" action=\"/join\"><label for=\"email\">Email</label><input id=\"email\" type=\"email\" name=\"email\" value=\"a&amp;b@example.org\" required autocomplete=\"email\"><label for=\"pw\">Password</label><input id=\"pw\" type=\"password\" name=\"pw\" required minlength=\"8\" autocomplete=\"new-password\"><button>Join</button></form>"
+}

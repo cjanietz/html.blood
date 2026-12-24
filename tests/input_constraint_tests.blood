@@ -1,0 +1,40 @@
+namespace html_dsl
+
+test "field states and literal redisplay" {
+    assert fragment { h => h.input("x", .Text, .{ checked: true }) } is .Err(.UnsupportedAttribute)
+    assert fragment { h => h.input("x", .Hidden, .{ required: true }) } is .Err(.UnsupportedAttribute)
+    assert fragment { h => h.input("x", .Number, .{ multiple: true }) } is .Err(.UnsupportedAttribute)
+    assert fragment { h => h.input("x", .Text, .{ required: true, readonly: true }) } is .Err(.InvalidContext)
+    assert fragment { h => h.input("x", .Text, .{ size: .Some(0) }) } is .Err(.InvalidContext)
+    assert fragment { h => h.input("x", .Tel, .{ dirname: .Some("") }) } is .Err(.InvalidText)
+    assert fragment { h => h.input("x", .Text, .{ minlength: .Some(4), maxlength: .Some(3) }) } is .Err(.InvalidContext)
+    let r = fragment { h =>
+        h.input("x", .Text, .{ value: .Some("x"), minlength: .Some(2), maxlength: .Some(6), pattern: .Some("[A-Z]+") })
+        h.input("y", .Text, .{ checked: false, minlength: .Some(0), maxlength: .Some(0) })
+    }
+    assert r is .Ok(v) && v.read() == "<input id=\"x\" type=\"text\" value=\"x\" minlength=\"2\" maxlength=\"6\" pattern=\"[A-Z]+\"><input id=\"y\" type=\"text\" minlength=\"0\" maxlength=\"0\">"
+}
+
+test "decimal comparison preserves spelling and precision" {
+    for s in ["0", "-1", "any", "1e9999", "NaN", ".", "1.", "+1", "1e"] {
+        assert fragment { h => h.input("x", .Range, .{ step: .Some(.Amount(s.clone())) }) } is .Err(.InvalidContext)
+    }
+    assert fragment { h => h.input("x", .Number, .{ min: .Some("1.00000000000000001"), max: .Some("1") }) } is .Err(.InvalidContext)
+    assert fragment { h => h.input("x", .Number, .{ min: .Some("-1"), max: .Some("-2") }) } is .Err(.InvalidContext)
+    let r = fragment { h => h.input("x", .Number, .{ value: .Some("-1"), min: .Some("0.12"), max: .Some("12e-2"), step: .Some(.Amount("0.01")) }) }
+    assert r is .Ok(v) && v.read() == "<input id=\"x\" type=\"number\" value=\"-1\" min=\"0.12\" max=\"12e-2\" step=\"0.01\">"
+}
+
+test "temporal domains" {
+    assert parse_bound(.Date, "2000-02-29") is .Some(_)
+    assert parse_bound(.Date, "1900-02-29") is .None
+    assert parse_bound(.Month, "2024-13") is .None
+    assert parse_bound(.Week, "2020-W53") is .Some(_)
+    assert parse_bound(.Week, "2021-W53") is .None
+    assert parse_bound(.DateTimeLocal, "2026-03-01T04:05:06.007") is .Some(_)
+    assert parse_bound(.DateTimeLocal, "2026-03-01T04:05Z") is .None
+    assert parse_bound(.Time, "24:00") is .None
+    assert parse_bound(.Time, "12:01:02.3456") is .None
+    assert fragment { h => h.input("x", .Date, .{ min: .Some("07:00") }) } is .Err(.InvalidContext)
+    assert fragment { h => h.input("x", .Month, .{ min: .Some("2026-01"), max: .Some("2025-12") }) } is .Err(.InvalidContext)
+}

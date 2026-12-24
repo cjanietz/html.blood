@@ -1,0 +1,18 @@
+namespace html_dsl
+
+test "command pairs and popover exclusions" {
+    for s in ["--", "--two words", "bad", "--a\x00"] {
+        assert fragment { h => h.button("x", .{ command: .Some(.Custom(s.clone())), commandfor: .Some("x") }) } is .Err(.InvalidText)
+    }
+    assert fragment { h => h.button("x", .{ command: .Some(.Close) }) } is .Err(.InvalidContext)
+    assert fragment { h => h.button("x", .{ commandfor: .Some("x") }) } is .Err(.InvalidContext)
+    assert fragment { h => h.button("x", .{ command: .Some(.Close), commandfor: .Some("a b") }) } is .Err(.InvalidText)
+    assert fragment { h => h.button("x", .{ kind: .Some(.Button), command: .Some(.Close), commandfor: .Some("a") }) } is .Ok(_)
+    for k in [ButtonKind.Submit, ButtonKind.Reset] {
+        assert fragment { h => h.button("x", .{ kind: .Some(k), command: .Some(.Close), commandfor: .Some("a") }) } is .Err(.UnsupportedAttribute)
+    }
+    assert fragment { h => h.button("x", .{ command: .Some(.Close), commandfor: .Some("a"), overrides: .{ formaction: .Some("/") } }) } is .Err(.InvalidContext)
+    assert fragment { h => h.button("x", .{ command: .Some(.Close), commandfor: .Some("a"), popovertarget: .Some("x") }) } is .Err(.InvalidContext)
+    assert fragment { h => h.input("x", .Button, .{ popovertargetaction: .Some(.Hide) }) } is .Err(.InvalidContext)
+    assert fragment { h => h.input("x", .Submit, .{ popovertarget: .Some("a") }) } is .Err(.UnsupportedAttribute)
+}

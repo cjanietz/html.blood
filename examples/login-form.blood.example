@@ -1,0 +1,14 @@
+namespace client
+
+test "forms login-form" {
+    let result = html_dsl.fragment { h =>
+        h.form(.{ method: .Some(.Post), action: .Some("/login") }) { h =>
+            h.label("user", "User")
+            h.input("user", .Text, .{ name: .Some("user"), autocomplete: .Some(.Details(.{ field: .Username, webauthn: true })) })
+            h.label("pass", "Password")
+            h.input("pass", .Password, .{ name: .Some("password"), autocomplete: .Some(.Field(.CurrentPassword)) })
+            h.button("Sign in")
+        }
+    }
+    assert result is .Ok(v) && v.read() == "<form method=\"post\" action=\"/login\"><label for=\"user\">User</label><input id=\"user\" type=\"text\" name=\"user\" autocomplete=\"username webauthn\"><label for=\"pass\">Password</label><input id=\"pass\" type=\"password\" name=\"password\" autocomplete=\"current-password\"><button>Sign in</button></form>"
+}

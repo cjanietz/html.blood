@@ -61,12 +61,7 @@ pub fn Builder.link_block(mut h: Builder, link: Link, body: (mut Builder) -> ())
     let items = link.attrs.items.clone()
     items.push(.Href(link.href.clone()))
     if link.target is .Some(target) {
-        items.push(.Field { name: "target", value: match target {
-            .Current => "_self"
-            .Blank => "_blank"
-            .Parent => "_parent"
-            .Top => "_top"
-        } })
+        items.push(.Field { name: "target", value: target_name(target) })
     }
     if link.rel is .Some(tokens) {
         if token_list(tokens, false) is .Some(s) { items.push(.Rel(s.clone())) }

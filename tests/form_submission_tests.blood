@@ -1,0 +1,38 @@
+namespace html_dsl
+
+test "submitter keeps owner and button defaults" {
+    let r = fragment { h =>
+        h.form(.{ action: .Some("/base") }) { h =>
+            h.button("A&B", .{ value: .Some(""), overrides: .{ formaction: .Some("/save") } })
+            h.button("Other", .{ disabled: true, expanded: .Some(false), kind: .Some(.Button) })
+        }
+    }
+    assert r is .Ok(v) && v.read() == "<form action=\"/base\"><button value=\"\" formaction=\"/save\">A&amp;B</button><button disabled aria-expanded=\"false\" type=\"button\">Other</button></form>"
+    assert fragment { h => h.button("R", .{ kind: .Some(.Reset), overrides: .{ formnovalidate: true } }) } is .Err(.UnsupportedAttribute)
+    for k in [InputKind.Button, InputKind.Email, InputKind.Reset] {
+        assert fragment { h => h.input("s", k, .{ overrides: .{ formnovalidate: true } }) } is .Err(.UnsupportedAttribute)
+    }
+}
+
+priv fn form_url(i: u64, url: str) -> Result<Html, RenderError> {
+    let overrides = SubmitOverrides { formaction: .Some(url.clone()) }
+    fragment { h =>
+        match i {
+            0 => h.form(.{ action: .Some(url.clone()) }) { _ => }
+            1 => h.button("Go", .{ overrides: overrides.clone() })
+            2 => h.input("i", .Submit, .{ overrides: overrides.clone() })
+            3 => h.input("i", .Image, .{ src: .Some("/a"), alt: .Some("Go"), overrides: overrides.clone() })
+            _ => h.input("i", .Image, .{ src: .Some(url.clone()), alt: .Some("Go") })
+        }
+    }
+}
+
+test "form destination matrix" {
+    for i in 0..5 {
+        for url in ["JaVaScRiPt:x", "//host/path", "", "java\tscript:x", "data:text/html,x", "mailto:a@b", "tel:+12", "/\\bad", "/\x00"] {
+            assert form_url(i, url) is .Err(.UnsafeUrl)
+        }
+        let r = form_url(i, "/p?a=1&b=2")
+        assert r is .Ok(v) && v.read().contains("\"/p?a=1&amp;b=2\"")
+    }
+}

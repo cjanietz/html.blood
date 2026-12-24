@@ -1,0 +1,28 @@
+namespace html_dsl
+
+test "select and suggestions" {
+    assert fragment { h => h.select(.{ size: .Some(0) }) { _ => } } is .Err(.InvalidContext)
+    assert fragment { h => h.option("a", .{ label: .Some("") }) } is .Err(.InvalidText)
+    assert fragment { h => h.input("p", .Password, .{ list: .Some("x") }) } is .Err(.UnsupportedAttribute)
+    assert fragment { h => h.input("p", .Search, .{ list: .Some("a b") }) } is .Err(.InvalidText)
+    let r = fragment { h =>
+        h.select(.{ multiple: true }) { h =>
+            h.optgroup(.{ label: "Cities", disabled: true }) { h =>
+                h.option("A", .{ value: .Some(""), selected: true })
+                h.option("B", .{ selected: true })
+            }
+        }
+    }
+    assert r is .Ok(s) && s.read() == "<select multiple><optgroup label=\"Cities\" disabled><option value=\"\" selected>A</option><option selected>B</option></optgroup></select>"
+}
+
+test "multiline constraints and literal text" {
+    let r = fragment { h => h.textarea_with("\n</textarea>&", .{ cols: .Some(40), wrap: .Some(.Hard) }) }
+    assert r is .Ok(s) && s.read() == "<textarea cols=\"40\" wrap=\"hard\">\n&lt;/textarea&gt;&amp;</textarea>"
+    assert fragment { h => h.textarea_with("a\x00", .{}) } is .Err(.InvalidText)
+    assert fragment { h => h.textarea_with("", .{ rows: .Some(0) }) } is .Err(.InvalidContext)
+    assert fragment { h => h.textarea_with("", .{ cols: .Some(0) }) } is .Err(.InvalidContext)
+    assert fragment { h => h.textarea_with("", .{ readonly: true, required: true }) } is .Err(.InvalidContext)
+    assert fragment { h => h.textarea_with("", .{ wrap: .Some(.Hard) }) } is .Err(.InvalidContext)
+    assert fragment { h => h.textarea_with("", .{ minlength: .Some(3), maxlength: .Some(2) }) } is .Err(.InvalidContext)
+}

@@ -1,0 +1,32 @@
+namespace html_dsl
+
+test "form submission options" {
+    let v = fragment { h =>
+        h.form { _ => }
+        h.form(.{ method: .Some(.Get) }) { _ => }
+        h.form(.{ method: .Some(.Dialog) }) { _ => }
+        h.form(.{ method: .Some(.Post), action: .Some("/avatar"), enctype: .Some(.MultipartFormData), accept_charset: .Some(.Utf8), name: .Some("upload"), novalidate: true, target: .Some(.Current) }) { _ => }
+    }
+    assert v is .Ok(s) && s.read() == "<form></form><form method=\"get\"></form><form method=\"dialog\"></form><form method=\"post\" action=\"/avatar\" enctype=\"multipart/form-data\" accept-charset=\"UTF-8\" name=\"upload\" novalidate target=\"_self\"></form>"
+    assert fragment { h => h.form(.{ name: .Some("") }) { _ => } } is .Err(.InvalidText)
+    assert fragment { h => h.form(.{ action: .Some("tel:x"), novalidate: true }) { _ => } } is .Err(.UnsafeUrl)
+}
+
+test "associated outputs" {
+    let opts = Output { name: .Some("total"), r#for: .Some(["price", "quantity"]) }
+    let a = fragment { h => h.output_with("A&B", opts) }
+    let b = fragment { h => h.output_block_with(opts) { h => h.text("A&B") } }
+    assert a is .Ok(x) && b is .Ok(y) && x.read() == y.read() && x.read() == "<output name=\"total\" for=\"price quantity\">A&amp;B</output>"
+    assert fragment { h => h.output_with("", .{ r#for: .Some([]) }) } is .Err(.InvalidText)
+    assert fragment { h => h.output_with("", .{ r#for: .Some(["a", "a"]) }) } is .Err(.InvalidText)
+    for id in ["", "a b", "a\x00", "x\ty"] {
+        assert fragment { h => h.output_with("", .{ r#for: .Some([id.clone()]) }) } is .Err(.InvalidText)
+        assert fragment { h => h.button("a", .{ form: .Some(id.clone()) }) } is .Err(.InvalidText)
+    }
+}
+
+test "meter thresholds" {
+    assert fragment { h => h.meter(.{ value: 0, low: .Some(0), high: .Some(1), optimum: .Some(0) }) } is .Ok(_)
+    assert fragment { h => h.meter(.{ value: 1, low: .Some(1), high: .Some(0) }) } is .Err(.InvalidContext)
+    assert fragment { h => h.meter(.{ value: 1, optimum: .Some(2) }) } is .Err(.InvalidContext)
+}

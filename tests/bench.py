@@ -188,11 +188,60 @@ def component_cases(selected):
             yield generate(f"{name}_{mode}", setup, body, expected, count, False)
 
 
+def form_cases():
+    # Keep expected bytes independent of the Blood implementation.
+    for name in ("login", "registration"):
+        src = (ROOT / f"examples/{name}-form.blood.example").read_text()
+        body, expected = src.split("let result = html_dsl.fragment { h =>\n")[1].split(
+            "\n    }\n    assert result is .Ok(v) && v.read() == ")
+        setup = 'let email = "a&b@example.org"' if name == "registration" else ""
+        yield generate(name, setup, body, json.loads(expected.splitlines()[0]), 1, False)
+    for count in (50, 500):
+        setup = f"""let ids: Vec<str> = []
+    for i in 0..{count} {{
+        let id = "field"
+        std.text.push_u64(mut id, i)
+        ids.push(move id)
+    }}"""
+        body = 'for id in ids { h.input(id, .Text, .{ required: true }) }'
+        expected = ''.join(f'<input id="field{i}" type="text" required>' for i in range(count))
+        yield generate(f"fields{count}", setup, body, expected, 1, False)
+    for count in (1000, 10000):
+        body = 'h.select { h => for _ in 0..%d { h.option("X") } }' % count
+        expected = '<select>' + '<option>X</option>' * count + '</select>'
+        yield generate(f"select{count}", "", body, expected, 1, False)
+    yield generate("dense", "", 'h.input("x", .Text, .{ name: .Some("q"), value: .Some("A&B"), '
+                   'required: true, placeholder: .Some("Search"), size: .Some(20), minlength: .Some(1), '
+                   'maxlength: .Some(50), pattern: .Some(".+"), autocomplete: .Some(.Off) })',
+                   '<input id="x" type="text" name="q" value="A&amp;B" required placeholder="Search" '
+                   'size="20" minlength="1" maxlength="50" pattern=".+" autocomplete="off">', 1, False)
+    yield """
+priv fn late_failure() -> Result<Html, RenderError> {
+    fragment { h =>
+        for _ in 0..500 { h.button("OK") }
+        h.input("file", .File, .{ value: .Some("invalid") })
+    }
+}
+test "preflight late_failure" {
+    assert late_failure() is .Err(.UnsupportedAttribute)
+}
+pub fn bench_late_failure(mut b: std.perf.Bencher) -> u64 {
+    let count = 0u64
+    while b.step() {
+        if late_failure() is .Err(.UnsupportedAttribute) { count += 1 }
+    }
+    count
+}
+"""
+
+
 with tempfile.TemporaryDirectory() as work:
     for source in ROOT.glob("*.blood"):
         if source.is_file():
             shutil.copy(source, work)
-    if sys.argv[1:2] == ["--components"]:
+    if sys.argv[1:] == ["--forms"]:
+        cases = list(form_cases())
+    elif sys.argv[1:2] == ["--components"]:
         if len(sys.argv) > 3:
             raise SystemExit("Pass at most one component pair")
         HELPERS += component_helpers()

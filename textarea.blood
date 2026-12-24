@@ -1,0 +1,48 @@
+namespace html_dsl
+
+priv fn id_field(mut items: Vec<Attribute>, name: str, ref_id: Option<str>) {
+    if ref_id is .Some(s) {
+        if token_valid(s) { field(mut items, name, s.clone()) }
+        else { items.push(.Invalid(.InvalidText)) }
+    }
+}
+
+@derive(Copy)
+pub enum Wrap { Soft, Hard }
+
+pub struct Textarea {
+    attrs: Attrs = Attrs {}
+    name: Option<str> = .None
+    form: Option<str> = .None
+    rows: Option<u64> = .None
+    cols: Option<u64> = .None
+    dirname: Option<str> = .None
+    disabled: bool = false
+    readonly: bool = false
+    required: bool = false
+    placeholder: Option<str> = .None
+    minlength: Option<u64> = .None
+    maxlength: Option<u64> = .None
+    autocomplete: Option<Autocomplete> = .None
+    wrap: Option<Wrap> = .None
+}
+
+pub fn Builder.textarea_with(mut h: Builder, value: str, options: Textarea) {
+    let items = options.attrs.items.clone()
+    if options.name is .Some(name) { items.push(.Name(name.clone())) }
+    id_field(mut items, "form", options.form)
+    if options.rows is .Some(n) { unsigned_field(mut items, "rows", n) }
+    if options.cols is .Some(n) { unsigned_field(mut items, "cols", n) }
+    direction_name(mut items, options.dirname)
+    items.push(.Disabled(options.disabled))
+    if options.readonly { items.push(.Flag("readonly")) }
+    text_states(mut items, options.required, false, options.placeholder)
+    lengths(mut items, options.minlength, options.maxlength)
+    autocomplete(mut items, options.autocomplete)
+    if options.wrap is .Some(w) { field(mut items, "wrap", match w { .Soft => "soft", .Hard => "hard" }) }
+    if (options.rows is .Some(0)) || (options.cols is .Some(0)) || (options.required && options.readonly)
+        || (options.wrap is .Some(.Hard) && options.cols is .None) {
+        items.push(.Invalid(.InvalidContext))
+    }
+    text_element(mut h, "textarea", items, value)
+}

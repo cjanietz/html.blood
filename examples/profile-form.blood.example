@@ -1,0 +1,15 @@
+namespace client
+
+test "forms profile-form" {
+    let result = html_dsl.fragment { h =>
+        h.label("lang", "Language")
+        h.select(.{ attrs: .id("lang"), name: .Some("lang"), required: true }) { h =>
+            for language in ["en", "de"] {
+                h.option(language, .{ selected: language == "de" })
+            }
+        }
+        h.label("bio", "Bio")
+        h.textarea_with("A&B", .{ attrs: .id("bio"), name: .Some("bio"), rows: .Some(5), maxlength: .Some(500) })
+    }
+    assert result is .Ok(v) && v.read() == "<label for=\"lang\">Language</label><select id=\"lang\" name=\"lang\" required><option>en</option><option selected>de</option></select><label for=\"bio\">Bio</label><textarea id=\"bio\" name=\"bio\" rows=\"5\" maxlength=\"500\">A&amp;B</textarea>"
+}

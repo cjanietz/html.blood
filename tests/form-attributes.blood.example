@@ -1,0 +1,153 @@
+namespace client
+
+priv fn verify(key: str, expected: str, body: (mut html_dsl.Builder) -> ()) {
+    assert key.len() > 0
+    let result = html_dsl.fragment(body)
+    assert result is .Ok(v) && v.read() == expected
+}
+
+test "forms vocabulary" {
+    verify("input/type", "<input id=\"x\" type=\"text\">") { h => h.input("x", .Text) }
+    verify("input/type", "<input id=\"x\" type=\"hidden\">") { h => h.input("x", .Hidden) }
+    verify("input/type", "<input id=\"x\" type=\"search\">") { h => h.input("x", .Search) }
+    verify("input/type", "<input id=\"x\" type=\"tel\">") { h => h.input("x", .Tel) }
+    verify("input/type", "<input id=\"x\" type=\"url\">") { h => h.input("x", .Url) }
+    verify("input/type", "<input id=\"x\" type=\"email\">") { h => h.input("x", .Email) }
+    verify("input/type", "<input id=\"x\" type=\"password\">") { h => h.input("x", .Password) }
+    verify("input/type", "<input id=\"x\" type=\"date\">") { h => h.input("x", .Date) }
+    verify("input/type", "<input id=\"x\" type=\"month\">") { h => h.input("x", .Month) }
+    verify("input/type", "<input id=\"x\" type=\"week\">") { h => h.input("x", .Week) }
+    verify("input/type", "<input id=\"x\" type=\"time\">") { h => h.input("x", .Time) }
+    verify("input/type", "<input id=\"x\" type=\"datetime-local\">") { h => h.input("x", .DateTimeLocal) }
+    verify("input/type", "<input id=\"x\" type=\"number\">") { h => h.input("x", .Number) }
+    verify("input/type", "<input id=\"x\" type=\"range\">") { h => h.input("x", .Range) }
+    verify("input/type", "<input id=\"x\" type=\"color\">") { h => h.input("x", .Color) }
+    verify("input/type", "<input id=\"x\" type=\"checkbox\">") { h => h.input("x", .Checkbox) }
+    verify("input/type", "<input id=\"x\" type=\"radio\">") { h => h.input("x", .Radio) }
+    verify("input/type", "<input id=\"x\" type=\"file\">") { h => h.input("x", .File) }
+    verify("input/type", "<input id=\"x\" type=\"submit\">") { h => h.input("x", .Submit) }
+    verify("input/type input/src input/alt", "<input id=\"x\" type=\"image\" src=\"/go\" alt=\"Go\">") { h => h.input("x", .Image, .{ src: .Some("/go"), alt: .Some("Go") }) }
+    verify("input/type", "<input id=\"x\" type=\"reset\">") { h => h.input("x", .Reset) }
+    verify("input/type", "<input id=\"x\" type=\"button\">") { h => h.input("x", .Button) }
+    verify("form/method form/enctype form/accept-charset form/name form/novalidate form/target", "<form method=\"dialog\" enctype=\"text/plain\" accept-charset=\"UTF-8\" name=\"test\" novalidate target=\"_self\"></form>") { h => h.form(.{ method: .Some(.Dialog), enctype: .Some(.PlainText), accept_charset: .Some(.Utf8), name: .Some("test"), novalidate: true, target: .Some(.Current) }) { _ => } }
+    verify("form/enctype form/target", "<form enctype=\"application/x-www-form-urlencoded\" target=\"_blank\"></form>") { h => h.form(.{ enctype: .Some(.UrlEncoded), target: .Some(.Blank) }) { _ => } }
+    verify("form/enctype form/target", "<form enctype=\"multipart/form-data\" target=\"_top\"></form>") { h => h.form(.{ enctype: .Some(.MultipartFormData), target: .Some(.Top) }) { _ => } }
+    verify("form/enctype form/target", "<form enctype=\"text/plain\" target=\"_parent\"></form>") { h => h.form(.{ enctype: .Some(.PlainText), target: .Some(.Parent) }) { _ => } }
+    verify("input/checked input/required", "<input id=\"n\" type=\"checkbox\" checked required>") { h => h.input("n", .Checkbox, .{ checked: true, required: true }) }
+    verify("input/multiple", "<input id=\"m\" type=\"email\" multiple>") { h => h.input("m", .Email, .{ multiple: true }) }
+    verify("input/readonly input/placeholder input/size input/minlength input/maxlength input/pattern input/dirname", "<input id=\"n\" type=\"text\" readonly placeholder=\"A&amp;B\" size=\"2\" minlength=\"0\" maxlength=\"5\" pattern=\"x+\" dirname=\"dir\">") { h => h.input("n", .Text, .{ readonly: true, placeholder: .Some("A&B"), size: .Some(2), minlength: .Some(0), maxlength: .Some(5), pattern: .Some("x+"), dirname: .Some("dir") }) }
+    verify("input/min input/max input/step", "<input id=\"n\" type=\"number\" min=\"-1.25\" max=\"2.50\" step=\"0.05\">") { h => h.input("n", .Number, .{ min: .Some("-1.25"), max: .Some("2.50"), step: .Some(.Amount("0.05")) }) }
+    verify("input/step", "<input id=\"n\" type=\"time\" min=\"22:00\" max=\"06:00\" step=\"any\">") { h => h.input("n", .Time, .{ min: .Some("22:00"), max: .Some("06:00"), step: .Some(.Any) }) }
+    verify("form/autocomplete", "<form autocomplete=\"on\"></form>") { h => h.form(.{ autocomplete: .Some(.On) }) { _ => } }
+    verify("form/autocomplete", "<form autocomplete=\"off\"></form>") { h => h.form(.{ autocomplete: .Some(.Off) }) { _ => } }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"on\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.On) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"off\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Off) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"name\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.Name)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"honorific-prefix\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.HonorificPrefix)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"given-name\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.GivenName)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"additional-name\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.AdditionalName)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"family-name\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.FamilyName)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"honorific-suffix\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.HonorificSuffix)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"nickname\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.Nickname)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"organization-title\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.OrganizationTitle)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"username\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.Username)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"new-password\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.NewPassword)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"current-password\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.CurrentPassword)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"one-time-code\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.OneTimeCode)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"organization\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.Organization)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"street-address\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.StreetAddress)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"address-line1\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.AddressLine1)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"address-line2\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.AddressLine2)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"address-line3\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.AddressLine3)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"address-level4\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.AddressLevel4)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"address-level3\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.AddressLevel3)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"address-level2\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.AddressLevel2)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"address-level1\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.AddressLevel1)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"country\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.Country)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"country-name\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.CountryName)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"postal-code\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.PostalCode)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"cc-name\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.CcName)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"cc-given-name\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.CcGivenName)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"cc-additional-name\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.CcAdditionalName)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"cc-family-name\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.CcFamilyName)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"cc-number\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.CcNumber)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"cc-exp\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.CcExp)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"cc-exp-month\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.CcExpMonth)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"cc-exp-year\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.CcExpYear)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"cc-csc\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.CcCsc)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"cc-type\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.CcType)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"transaction-currency\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.TransactionCurrency)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"transaction-amount\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.TransactionAmount)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"language\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.Language)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"bday\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.Bday)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"bday-day\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.BdayDay)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"bday-month\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.BdayMonth)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"bday-year\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.BdayYear)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"sex\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.Sex)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"url\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.Url)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"photo\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.Photo)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"tel\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.Tel)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"tel-country-code\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.TelCountryCode)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"tel-national\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.TelNational)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"tel-area-code\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.TelAreaCode)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"tel-local\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.TelLocal)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"tel-local-prefix\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.TelLocalPrefix)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"tel-local-suffix\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.TelLocalSuffix)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"tel-extension\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.TelExtension)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"email\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.Email)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"impp\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Field(.Impp)) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"home tel\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Details(.{ field: .Tel, contact: .Some(.Home) })) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"work tel\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Details(.{ field: .Tel, contact: .Some(.Work) })) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"mobile tel\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Details(.{ field: .Tel, contact: .Some(.Mobile) })) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"fax tel\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Details(.{ field: .Tel, contact: .Some(.Fax) })) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"pager tel\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Details(.{ field: .Tel, contact: .Some(.Pager) })) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"section-checkout shipping street-address\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Details(.{ field: .StreetAddress, section: .Some("checkout"), group: .Some(.Shipping) })) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"billing postal-code\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Details(.{ field: .PostalCode, group: .Some(.Billing) })) }) }
+    verify("input/autocomplete", "<input id=\"a\" type=\"text\" autocomplete=\"username webauthn\">") { h => h.input("a", .Text, .{ autocomplete: .Some(.Details(.{ field: .Username, webauthn: true })) }) }
+    verify("select/required select/size option/label", "<select required size=\"3\"><option value=\"\" selected label=\"A&amp;B\">Alpha</option></select>") { h => h.select(.{ required: true, size: .Some(3) }) { h => h.option("Alpha", .{ value: .Some(""), selected: true, label: .Some("A&B") }) } }
+    verify("input/list", "<input id=\"q\" type=\"search\" list=\"cities\">") { h => h.input("q", .Search, .{ list: .Some("cities") }) }
+    verify("select/autocomplete", "<select autocomplete=\"on\"></select>") { h => h.select(.{ autocomplete: .Some(.On) }) { _ => } }
+    verify("select/autocomplete", "<select autocomplete=\"off\"></select>") { h => h.select(.{ autocomplete: .Some(.Off) }) { _ => } }
+    verify("select/autocomplete", "<select autocomplete=\"name\"></select>") { h => h.select(.{ autocomplete: .Some(.Field(.Name)) }) { _ => } }
+    verify("select/autocomplete", "<select autocomplete=\"billing name\"></select>") { h => h.select(.{ autocomplete: .Some(.Details(.{ field: .Name, group: .Some(.Billing) })) }) { _ => } }
+    verify("textarea/autocomplete", "<textarea autocomplete=\"on\"></textarea>") { h => h.textarea_with("", .{ autocomplete: .Some(.On) }) }
+    verify("textarea/autocomplete", "<textarea autocomplete=\"off\"></textarea>") { h => h.textarea_with("", .{ autocomplete: .Some(.Off) }) }
+    verify("textarea/autocomplete", "<textarea autocomplete=\"name\"></textarea>") { h => h.textarea_with("", .{ autocomplete: .Some(.Field(.Name)) }) }
+    verify("textarea/autocomplete", "<textarea autocomplete=\"billing name\"></textarea>") { h => h.textarea_with("", .{ autocomplete: .Some(.Details(.{ field: .Name, group: .Some(.Billing) })) }) }
+    verify("textarea/name textarea/rows textarea/cols textarea/dirname textarea/disabled textarea/readonly textarea/placeholder textarea/minlength textarea/maxlength textarea/wrap", "<textarea name=\"bio\" rows=\"2\" cols=\"40\" dirname=\"d\" disabled readonly placeholder=\"About\" minlength=\"0\" maxlength=\"40\" wrap=\"hard\">A&amp;B</textarea>") { h => h.textarea_with("A&B", .{ name: .Some("bio"), rows: .Some(2), cols: .Some(40), dirname: .Some("d"), disabled: true, readonly: true, placeholder: .Some("About"), minlength: .Some(0), maxlength: .Some(40), wrap: .Some(.Hard) }) }
+    verify("textarea/required textarea/wrap", "<textarea required wrap=\"soft\"></textarea>") { h => h.textarea_with("", .{ required: true, wrap: .Some(.Soft) }) }
+    verify("button/name button/value", "<button name=\"x\" value=\"\">Go</button>") { h => h.button("Go", .{ name: .Some("x"), value: .Some("") }) }
+    verify("input/formaction input/formmethod input/formenctype input/formtarget input/formnovalidate", "<input id=\"i\" type=\"submit\" formaction=\"/save?a=1&amp;b=2\" formmethod=\"post\" formenctype=\"multipart/form-data\" formtarget=\"_self\" formnovalidate>") { h => h.input("i", .Submit, .{ overrides: .{ formaction: .Some("/save?a=1&b=2"), formmethod: .Some(.Post), formenctype: .Some(.MultipartFormData), formtarget: .Some(.Current), formnovalidate: true } }) }
+    verify("input/formaction input/formmethod input/formenctype input/formtarget input/formnovalidate", "<input id=\"i\" type=\"submit\" formaction=\"/save?a=1&amp;b=2\" formmethod=\"get\" formenctype=\"application/x-www-form-urlencoded\" formtarget=\"_blank\" formnovalidate>") { h => h.input("i", .Submit, .{ overrides: .{ formaction: .Some("/save?a=1&b=2"), formmethod: .Some(.Get), formenctype: .Some(.UrlEncoded), formtarget: .Some(.Blank), formnovalidate: true } }) }
+    verify("input/formaction input/formmethod input/formenctype input/formtarget input/formnovalidate", "<input id=\"i\" type=\"submit\" formaction=\"/save?a=1&amp;b=2\" formmethod=\"dialog\" formenctype=\"text/plain\" formtarget=\"_top\" formnovalidate>") { h => h.input("i", .Submit, .{ overrides: .{ formaction: .Some("/save?a=1&b=2"), formmethod: .Some(.Dialog), formenctype: .Some(.PlainText), formtarget: .Some(.Top), formnovalidate: true } }) }
+    verify("input/formaction input/formmethod input/formenctype input/formtarget input/formnovalidate", "<input id=\"i\" type=\"submit\" formaction=\"/save?a=1&amp;b=2\" formmethod=\"post\" formenctype=\"text/plain\" formtarget=\"_parent\" formnovalidate>") { h => h.input("i", .Submit, .{ overrides: .{ formaction: .Some("/save?a=1&b=2"), formmethod: .Some(.Post), formenctype: .Some(.PlainText), formtarget: .Some(.Parent), formnovalidate: true } }) }
+    verify("button/formaction button/formmethod button/formenctype button/formtarget button/formnovalidate", "<button type=\"submit\" formaction=\"/save?a=1&amp;b=2\" formmethod=\"post\" formenctype=\"multipart/form-data\" formtarget=\"_self\" formnovalidate>Go</button>") { h => h.button("Go", .{ kind: .Some(.Submit), overrides: .{ formaction: .Some("/save?a=1&b=2"), formmethod: .Some(.Post), formenctype: .Some(.MultipartFormData), formtarget: .Some(.Current), formnovalidate: true } }) }
+    verify("button/formaction button/formmethod button/formenctype button/formtarget button/formnovalidate", "<button type=\"submit\" formaction=\"/save?a=1&amp;b=2\" formmethod=\"get\" formenctype=\"application/x-www-form-urlencoded\" formtarget=\"_blank\" formnovalidate>Go</button>") { h => h.button("Go", .{ kind: .Some(.Submit), overrides: .{ formaction: .Some("/save?a=1&b=2"), formmethod: .Some(.Get), formenctype: .Some(.UrlEncoded), formtarget: .Some(.Blank), formnovalidate: true } }) }
+    verify("button/formaction button/formmethod button/formenctype button/formtarget button/formnovalidate", "<button type=\"submit\" formaction=\"/save?a=1&amp;b=2\" formmethod=\"dialog\" formenctype=\"text/plain\" formtarget=\"_top\" formnovalidate>Go</button>") { h => h.button("Go", .{ kind: .Some(.Submit), overrides: .{ formaction: .Some("/save?a=1&b=2"), formmethod: .Some(.Dialog), formenctype: .Some(.PlainText), formtarget: .Some(.Top), formnovalidate: true } }) }
+    verify("button/formaction button/formmethod button/formenctype button/formtarget button/formnovalidate", "<button type=\"submit\" formaction=\"/save?a=1&amp;b=2\" formmethod=\"post\" formenctype=\"text/plain\" formtarget=\"_parent\" formnovalidate>Go</button>") { h => h.button("Go", .{ kind: .Some(.Submit), overrides: .{ formaction: .Some("/save?a=1&b=2"), formmethod: .Some(.Post), formenctype: .Some(.PlainText), formtarget: .Some(.Parent), formnovalidate: true } }) }
+    verify("input/accept", "<input id=\"f\" type=\"file\" accept=\"image/*,application/pdf,.txt,audio/*,video/*\">") { h => h.input("f", .File, .{ accept: .Some([.Image, .Mime("application/pdf"), .Extension(".txt"), .Audio, .Video]) }) }
+    verify("input/width input/height", "<input id=\"x\" type=\"image\" src=\"/send\" alt=\"A&amp;B\" width=\"0\" height=\"32\">") { h => h.input("x", .Image, .{ src: .Some("/send"), alt: .Some("A&B"), width: .Some(0), height: .Some(32) }) }
+    verify("input/switch", "<input id=\"x\" type=\"checkbox\" checked switch>") { h => h.input("x", .Checkbox, .{ checked: true, r#switch: true }) }
+    verify("input/alpha input/colorspace", "<input id=\"x\" type=\"color\" alpha colorspace=\"display-p3\">") { h => h.input("x", .Color, .{ alpha: true, colorspace: .Some(.DisplayP3) }) }
+    verify("input/colorspace", "<input id=\"x\" type=\"color\" colorspace=\"limited-srgb\">") { h => h.input("x", .Color, .{ colorspace: .Some(.LimitedSrgb) }) }
+    verify("input/form", "<input id=\"a\" type=\"text\" form=\"cart\">") { h => h.input("a", .Text, .{ form: .Some("cart") }) }
+    verify("button/form", "<button form=\"cart\">Pay</button>") { h => h.button("Pay", .{ form: .Some("cart") }) }
+    verify("fieldset/name fieldset/form", "<fieldset disabled name=\"address\" form=\"checkout\"><legend>Address</legend></fieldset>") { h => h.fieldset(.{ disabled: true, name: .Some("address"), form: .Some("checkout") }) { h => h.legend("Address") } }
+    verify("select/form", "<select form=\"cart\"></select>") { h => h.select(.{ form: .Some("cart") }) { _ => } }
+    verify("textarea/form", "<textarea form=\"cart\"></textarea>") { h => h.textarea_with("", .{ form: .Some("cart") }) }
+    verify("output/name output/form output/for", "<output name=\"total\" form=\"cart\" for=\"price quantity\">42</output>") { h => h.output_with("42", .{ name: .Some("total"), form: .Some("cart"), r#for: .Some(["price", "quantity"]) }) }
+    verify("meter/low meter/high meter/optimum", "<meter value=\"7\" min=\"0\" max=\"10\" low=\"2\" high=\"8\" optimum=\"10\"></meter>") { h => h.meter(.{ value: 7, min: .Some(0), max: .Some(10), low: .Some(2), high: .Some(8), optimum: .Some(10) }) }
+    verify("input/popovertarget input/popovertargetaction", "<input id=\"i\" type=\"button\" popovertarget=\"info\" popovertargetaction=\"show\">") { h => h.input("i", .Button, .{ popovertarget: .Some("info"), popovertargetaction: .Some(.Show) }) }
+    verify("input/popovertarget input/popovertargetaction", "<input id=\"i\" type=\"button\" popovertarget=\"info\" popovertargetaction=\"hide\">") { h => h.input("i", .Button, .{ popovertarget: .Some("info"), popovertargetaction: .Some(.Hide) }) }
+    verify("input/popovertarget input/popovertargetaction", "<input id=\"i\" type=\"button\" popovertarget=\"info\" popovertargetaction=\"toggle\">") { h => h.input("i", .Button, .{ popovertarget: .Some("info"), popovertargetaction: .Some(.Toggle) }) }
+    verify("button/popovertarget button/popovertargetaction", "<button type=\"button\" popovertarget=\"info\" popovertargetaction=\"show\">Go</button>") { h => h.button("Go", .{ kind: .Some(.Button), popovertarget: .Some("info"), popovertargetaction: .Some(.Show) }) }
+    verify("button/popovertarget button/popovertargetaction", "<button type=\"button\" popovertarget=\"info\" popovertargetaction=\"hide\">Go</button>") { h => h.button("Go", .{ kind: .Some(.Button), popovertarget: .Some("info"), popovertargetaction: .Some(.Hide) }) }
+    verify("button/popovertarget button/popovertargetaction", "<button type=\"button\" popovertarget=\"info\" popovertargetaction=\"toggle\">Go</button>") { h => h.button("Go", .{ kind: .Some(.Button), popovertarget: .Some("info"), popovertargetaction: .Some(.Toggle) }) }
+    verify("button/command button/commandfor", "<button command=\"show-modal\" commandfor=\"editor\">Edit</button>") { h => h.button("Edit", .{ command: .Some(.ShowModal), commandfor: .Some("editor") }) }
+    verify("button/command button/commandfor", "<button command=\"close\" commandfor=\"editor\">Edit</button>") { h => h.button("Edit", .{ command: .Some(.Close), commandfor: .Some("editor") }) }
+    verify("button/command button/commandfor", "<button command=\"request-close\" commandfor=\"editor\">Edit</button>") { h => h.button("Edit", .{ command: .Some(.RequestClose), commandfor: .Some("editor") }) }
+    verify("button/command button/commandfor", "<button command=\"show-popover\" commandfor=\"editor\">Edit</button>") { h => h.button("Edit", .{ command: .Some(.ShowPopover), commandfor: .Some("editor") }) }
+    verify("button/command button/commandfor", "<button command=\"hide-popover\" commandfor=\"editor\">Edit</button>") { h => h.button("Edit", .{ command: .Some(.HidePopover), commandfor: .Some("editor") }) }
+    verify("button/command button/commandfor", "<button command=\"toggle-popover\" commandfor=\"editor\">Edit</button>") { h => h.button("Edit", .{ command: .Some(.TogglePopover), commandfor: .Some("editor") }) }
+    verify("button/command button/commandfor", "<button command=\"--add-item\" commandfor=\"editor\">Edit</button>") { h => h.button("Edit", .{ command: .Some(.Custom("--add-item")), commandfor: .Some("editor") }) }
+}

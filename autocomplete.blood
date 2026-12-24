@@ -1,0 +1,175 @@
+namespace html_dsl
+
+@derive(Copy)
+pub enum FormAutocomplete { On, Off }
+
+@derive(Copy)
+pub enum AddressGroup { Shipping, Billing }
+
+@derive(Copy)
+pub enum ContactHint { Home, Work, Mobile, Fax, Pager }
+
+@derive(Copy)
+pub enum AutofillField {
+    Name
+    HonorificPrefix
+    GivenName
+    AdditionalName
+    FamilyName
+    HonorificSuffix
+    Nickname
+    OrganizationTitle
+    Username
+    NewPassword
+    CurrentPassword
+    OneTimeCode
+    Organization
+    StreetAddress
+    AddressLine1
+    AddressLine2
+    AddressLine3
+    AddressLevel4
+    AddressLevel3
+    AddressLevel2
+    AddressLevel1
+    Country
+    CountryName
+    PostalCode
+    CcName
+    CcGivenName
+    CcAdditionalName
+    CcFamilyName
+    CcNumber
+    CcExp
+    CcExpMonth
+    CcExpYear
+    CcCsc
+    CcType
+    TransactionCurrency
+    TransactionAmount
+    Language
+    Bday
+    BdayDay
+    BdayMonth
+    BdayYear
+    Sex
+    Url
+    Photo
+    Tel
+    TelCountryCode
+    TelNational
+    TelAreaCode
+    TelLocal
+    TelLocalPrefix
+    TelLocalSuffix
+    TelExtension
+    Email
+    Impp
+}
+
+pub struct Autofill {
+    field: AutofillField
+    section: Option<str> = .None
+    group: Option<AddressGroup> = .None
+    contact: Option<ContactHint> = .None
+    webauthn: bool = false
+}
+
+pub enum Autocomplete { On, Off, Field(AutofillField), Details(Autofill) }
+
+priv fn autofill_name(f: AutofillField) -> str {
+    match f {
+        .Name => "name"
+        .HonorificPrefix => "honorific-prefix"
+        .GivenName => "given-name"
+        .AdditionalName => "additional-name"
+        .FamilyName => "family-name"
+        .HonorificSuffix => "honorific-suffix"
+        .Nickname => "nickname"
+        .OrganizationTitle => "organization-title"
+        .Username => "username"
+        .NewPassword => "new-password"
+        .CurrentPassword => "current-password"
+        .OneTimeCode => "one-time-code"
+        .Organization => "organization"
+        .StreetAddress => "street-address"
+        .AddressLine1 => "address-line1"
+        .AddressLine2 => "address-line2"
+        .AddressLine3 => "address-line3"
+        .AddressLevel4 => "address-level4"
+        .AddressLevel3 => "address-level3"
+        .AddressLevel2 => "address-level2"
+        .AddressLevel1 => "address-level1"
+        .Country => "country"
+        .CountryName => "country-name"
+        .PostalCode => "postal-code"
+        .CcName => "cc-name"
+        .CcGivenName => "cc-given-name"
+        .CcAdditionalName => "cc-additional-name"
+        .CcFamilyName => "cc-family-name"
+        .CcNumber => "cc-number"
+        .CcExp => "cc-exp"
+        .CcExpMonth => "cc-exp-month"
+        .CcExpYear => "cc-exp-year"
+        .CcCsc => "cc-csc"
+        .CcType => "cc-type"
+        .TransactionCurrency => "transaction-currency"
+        .TransactionAmount => "transaction-amount"
+        .Language => "language"
+        .Bday => "bday"
+        .BdayDay => "bday-day"
+        .BdayMonth => "bday-month"
+        .BdayYear => "bday-year"
+        .Sex => "sex"
+        .Url => "url"
+        .Photo => "photo"
+        .Tel => "tel"
+        .TelCountryCode => "tel-country-code"
+        .TelNational => "tel-national"
+        .TelAreaCode => "tel-area-code"
+        .TelLocal => "tel-local"
+        .TelLocalPrefix => "tel-local-prefix"
+        .TelLocalSuffix => "tel-local-suffix"
+        .TelExtension => "tel-extension"
+        .Email => "email"
+        .Impp => "impp"
+    }
+}
+
+priv fn autocomplete(mut items: Vec<Attribute>, option: Option<Autocomplete>) {
+    let .Some(choice) = option else { return }
+    match choice {
+        .On => field(mut items, "autocomplete", "on")
+        .Off => field(mut items, "autocomplete", "off")
+        .Field(f) => field(mut items, "autocomplete", autofill_name(f))
+        .Details(info) => {
+            let text = ""
+            if info.section is .Some(s) {
+                if !token_valid(s) { items.push(.Invalid(.InvalidText)); return }
+                text.push("section-")
+                text.push(s)
+                text.push(" ")
+            }
+            if info.group is .Some(g) {
+                text.push(match g { .Shipping => "shipping ", .Billing => "billing " })
+            }
+            let name = autofill_name(info.field)
+            if info.contact is .Some(c) {
+                if !name.starts_with("tel") && name != "email" && name != "impp" {
+                    items.push(.Invalid(.InvalidContext))
+                    return
+                }
+                text.push(match c {
+                    .Home => "home "
+                    .Work => "work "
+                    .Mobile => "mobile "
+                    .Fax => "fax "
+                    .Pager => "pager "
+                })
+            }
+            text.push(name)
+            if info.webauthn { text.push(" webauthn") }
+            field(mut items, "autocomplete", move text)
+        }
+    }
+}

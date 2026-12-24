@@ -1,0 +1,21 @@
+namespace html_dsl
+
+test "file token validation" {
+    assert accept_list([]) is .None
+    assert accept_list([.Extension(".jpg"), .Extension(".JPG")]) is .None
+    for bad in ["png", ".", ".a,.b", ".a b", ".a\x00"] {
+        assert fragment { h => h.input("f", .File, .{ accept: .Some([.Extension(bad.clone())]) }) } is .Err(.InvalidText)
+    }
+    for bad in ["image", "text/plain;charset=utf8", "a/b/c", "*/x", "text/", "/pdf", "x/y z"] {
+        assert accept_list([.Mime(bad.clone())]) is .None
+    }
+    assert fragment { h => h.input("f", .File, .{ accept: .Some([]) }) } is .Err(.InvalidText)
+}
+
+test "restricted input options" {
+    assert fragment { h => h.input("x", .Radio, .{ r#switch: true }) } is .Err(.UnsupportedAttribute)
+    assert fragment { h => h.input("x", .Text, .{ alpha: true }) } is .Err(.UnsupportedAttribute)
+    assert fragment { h => h.input("x", .File, .{ height: .Some(1) }) } is .Err(.UnsupportedAttribute)
+    assert fragment { h => h.input("x", .Image, .{ src: .Some("/send") }) } is .Err(.InvalidContext)
+    assert fragment { h => h.input("x", .Checkbox, .{ r#switch: true, attrs: Attrs.new().with_role(.Switch) }) } is .Ok(_)
+}

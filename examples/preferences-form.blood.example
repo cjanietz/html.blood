@@ -1,0 +1,16 @@
+namespace client
+
+test "forms preferences-form" {
+    let result = html_dsl.fragment { h =>
+        h.fieldset { h =>
+            h.legend("Updates")
+            h.input("daily", .Radio, .{ name: .Some("frequency"), value: .Some("day"), checked: true })
+            h.label("daily", "Daily")
+            h.input("weekly", .Radio, .{ name: .Some("frequency"), value: .Some("week") })
+            h.label("weekly", "Weekly")
+            h.input("news", .Checkbox, .{ name: .Some("news"), checked: true })
+            h.label("news", "Subscribe")
+        }
+    }
+    assert result is .Ok(v) && v.read() == "<fieldset><legend>Updates</legend><input id=\"daily\" type=\"radio\" name=\"frequency\" value=\"day\" checked><label for=\"daily\">Daily</label><input id=\"weekly\" type=\"radio\" name=\"frequency\" value=\"week\"><label for=\"weekly\">Weekly</label><input id=\"news\" type=\"checkbox\" name=\"news\" checked><label for=\"news\">Subscribe</label></fieldset>"
+}

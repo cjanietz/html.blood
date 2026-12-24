@@ -1,0 +1,13 @@
+namespace html_dsl
+
+test "input state rejects inadmissible values" {
+    assert fragment { h => h.input("x", .Image) } is .Err(.InvalidContext)
+    assert fragment { h => h.input("x", .Image, .{ src: .Some("/a"), alt: .Some("") }) } is .Err(.InvalidText)
+    assert fragment { h => h.input("x", .Image, .{ src: .Some("//a"), alt: .Some("A") }) } is .Err(.UnsafeUrl)
+    assert fragment { h => h.input("x", .Text, .{ src: .Some("/a") }) } is .Err(.UnsupportedAttribute)
+    for k in [InputKind.File, InputKind.Image] {
+        assert fragment { h => h.input("x", k, .{ value: .Some("") }) } is .Err(.UnsupportedAttribute)
+        assert fragment { h => h.input("x", k, .{ value: .Some("path") }) } is .Err(.UnsupportedAttribute)
+        assert fragment { h => h.input("x", k, .{ attrs: .id("y"), value: .Some("") }) } is .Err(.DuplicateAttribute)
+    }
+}

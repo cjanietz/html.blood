@@ -39,7 +39,7 @@ test "dsl example homepage" {
 See [Getting started](docs/getting-started.md), [elements](docs/elements.md),
 [attributes](docs/attributes.md) and [components](docs/composition.md).
 The [inventory](docs/element-coverage.md) covers 102 supported HTML names
-through 150 call forms, including the automatic root. Four names are
+through 157 call forms, including the automatic root. Four names are
 deferred and seven are restricted. Use `main_block`
 for `<main>` because Blood reserves `main` for an application entry point.
 
@@ -55,6 +55,19 @@ and [security policy for input](docs/security.md) before embedding results.
 - [Render text and integers](examples/rendering.blood.example)
 - [Reuse completed fragments](examples/fragments.blood.example)
 - [Handle errors](examples/errors.blood.example)
+
+## Render a form
+
+Start with [form submission and controls](docs/forms.md) or run the
+[registration example](examples/registration-form.blood.example) with
+`sh tests/forms-consumer.sh registration-form`. The library covers all
+22 [input types](docs/input-types.md), [native constraints](docs/form-constraints.md),
+[autofill](docs/autocomplete.md), [accessible errors](docs/form-accessibility.md)
+and [safe redisplay](docs/form-security.md). The application handles requests.
+
+Browse [all twelve examples](docs/forms.md#runnable-examples), including
+[file uploads](examples/upload-form.blood.example), [validation errors](examples/validation-errors.blood.example)
+and [multiple submit actions](examples/form-actions.blood.example).
 
 ## Build a page from components
 

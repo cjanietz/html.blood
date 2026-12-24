@@ -158,7 +158,21 @@ priv fn allowed(tag: str, a: Attribute, name: str) -> bool {
             _ => false
         }
         .Field { .. } => match name {
-            "target" | "download" | "hreflang" => tag == "a"
+            "command" | "commandfor" => tag == "button"
+            "popovertarget" | "popovertargetaction" => tag == "button" || tag == "input"
+            "low" | "high" | "optimum" => tag == "meter"
+            "for" => tag == "output"
+            "form" => tag == "input" || tag == "button" || tag == "fieldset" || tag == "select" || tag == "textarea" || tag == "output"
+            "accept" | "colorspace" => tag == "input"
+            "formmethod" | "formenctype" | "formtarget" => tag == "input" || tag == "button"
+            "rows" | "cols" | "wrap" => tag == "textarea"
+            "list" => tag == "input"
+            "autocomplete" => tag == "form" || tag == "input" || tag == "select" || tag == "textarea"
+            "placeholder" | "minlength" | "maxlength" | "dirname" => tag == "input" || tag == "textarea"
+            "pattern" | "min" | "max" | "step" => tag == "input"
+            "accept-charset" | "enctype" => tag == "form"
+            "target" => tag == "a" || tag == "form"
+            "download" | "hreflang" => tag == "a"
             "referrerpolicy" => tag == "a" || tag == "link"
             "media" | "crossorigin" | "integrity" => tag == "link"
             "loading" | "decoding" | "fetchpriority" => tag == "img"
@@ -171,6 +185,12 @@ priv fn allowed(tag: str, a: Attribute, name: str) -> bool {
             _ => false
         }
         .Flag(_) => match name {
+            "switch" | "alpha" => tag == "input"
+            "formnovalidate" => tag == "input" || tag == "button"
+            "required" => tag == "input" || tag == "textarea" || tag == "select"
+            "readonly" => tag == "input" || tag == "textarea"
+            "checked" => tag == "input"
+            "novalidate" => tag == "form"
             "inert" | "autofocus" => true
             "download" => tag == "a"
             "muted" | "loop" | "autoplay" => tag == "audio" || tag == "video"
@@ -191,10 +211,10 @@ priv fn allowed(tag: str, a: Attribute, name: str) -> bool {
         .MediaType(_) => tag == "source" || tag == "link"
         .Kind(_) => tag == "track"
         .SourceLang(_) => tag == "track"
-        .CaptionLabel(_) => tag == "track" || tag == "optgroup"
+        .CaptionLabel(_) => tag == "option" || tag == "track" || tag == "optgroup"
         .Default(_) => tag == "track"
-        .Width(_) | .Height(_) => tag == "canvas" || tag == "img" || tag == "video"
-        .Multiple(_) => tag == "select"
+        .Width(_) | .Height(_) => tag == "input" || tag == "canvas" || tag == "img" || tag == "video"
+        .Multiple(_) => tag == "select" || tag == "input"
         .Selected(_) => tag == "option"
         .ProgressValue(_) => tag == "progress"
         .ProgressMax(_) => tag == "progress"
@@ -202,18 +222,19 @@ priv fn allowed(tag: str, a: Attribute, name: str) -> bool {
         .MeterMin(_) => tag == "meter"
         .MeterMax(_) => tag == "meter"
         .Charset(_) | .Content(_) => tag == "meta"
-        .Name(_) => tag == "meta" || tag == "input" || tag == "details" || tag == "slot" || tag == "select"
+        .Name(_) => tag == "output" || tag == "fieldset" || tag == "button" || tag == "textarea" || tag == "form" || tag == "meta" || tag == "input" || tag == "details" || tag == "slot" || tag == "select"
         .Rel(_) => tag == "link" || tag == "a"
         .Cite(_) => tag == "blockquote" || tag == "q" || tag == "ins" || tag == "del"
         .Href(_) => tag == "a" || tag == "link"
-        .Src(_) => tag == "img" || tag == "audio" || tag == "video" || tag == "source" || tag == "track"
+        .Src(_) => tag == "input" || tag == "img" || tag == "audio" || tag == "video" || tag == "source" || tag == "track"
         .For(_) => tag == "label"
         .Method(_) | .Action(_) => tag == "form"
         .FormAction(_) => tag == "button" || tag == "input"
-        .Alt(_) => tag == "img"
-        .InputType(_) | .Size(_) => tag == "input"
-        .Value(_) => tag == "input" || tag == "data" || tag == "option"
-        .Disabled(_) => tag == "button" || tag == "input" || tag == "fieldset"
+        .Alt(_) => tag == "input" || tag == "img"
+        .InputType(_) => tag == "input"
+        .Size(_) => tag == "input" || tag == "select"
+        .Value(_) => tag == "button" || tag == "input" || tag == "data" || tag == "option"
+        .Disabled(_) => tag == "textarea" || tag == "button" || tag == "input" || tag == "fieldset"
             || tag == "select" || tag == "optgroup" || tag == "option"
         .Expanded(_) => tag == "button"
         .Extension { .. } => tag == "div" && (name == "data-id" || name == "aria-label" || name == "hx-target" || name == "hx-get")
@@ -260,7 +281,7 @@ priv fn validate_attrs(tag: str, attrs: [Attribute]) -> Option<RenderError> {
             _ => false
         }
         if invalid { return .Some(.InvalidText) }
-        if a is .Name(s) && tag == "details" && s.len() == 0 { return .Some(.InvalidText) }
+        if a is .Name(s) && (tag == "details" || tag == "form") && s.len() == 0 { return .Some(.InvalidText) }
         if a is .Charset(s) && std.text.ascii_lower_str(s) != "utf-8" { return .Some(.UnsupportedAttribute) }
         if name != "class" {
             for j in 0..i {
@@ -275,6 +296,12 @@ priv fn validate_attrs(tag: str, attrs: [Attribute]) -> Option<RenderError> {
 priv fn combination_error(tag: str, attrs: [Attribute], missing_language: bool) -> Option<RenderError> {
     if tag == "meter" || tag == "progress" {
         if measurement_error(tag, attrs) is .Some(reason) { return .Some(reason) }
+    }
+    if tag == "button" {
+        if button_error(attrs) is .Some(reason) { return .Some(reason) }
+    }
+    if tag == "input" {
+        if input_error(attrs) is .Some(reason) { return .Some(reason) }
     }
     if aria_error(tag, attrs) is .Some(reason) { return .Some(reason) }
     if missing_language { return .Some(.InvalidContext) }

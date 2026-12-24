@@ -220,19 +220,13 @@ priv fn attributes(mut h: Builder, attrs: [Attribute]) {
             .Hidden(_) => h.emit(" hidden")
             .Disabled(_) => h.emit(" disabled")
             .Expanded(on) => h.quoted("aria-expanded", if on { "true" } else { "false" })
-            .InputType(kind) => h.quoted("type", match kind {
-                .Text => "text"
-                .Email => "email"
-                .Password => "password"
-                .Hidden => "hidden"
-                .Submit => "submit"
-            })
+            .InputType(kind) => h.quoted("type", input_type(kind))
             .Size(n) => {
                 h.emit(" size=\"")
                 h.u64(n)
                 h.emit("\"")
             }
-            .Method(m) => h.quoted("method", match m { .Get => "get", .Post => "post" })
+            .Method(m) => h.quoted("method", method_name(m))
             .Value(s) | .For(s) | .Rel(s) | .Charset(s) | .Name(s) | .Content(s) => h.quoted(attr_name(a), s)
             .Cite(s) | .Href(s) | .Src(s) | .Action(s) | .FormAction(s) => h.quoted(attr_name(a), s)
             .Title(s) | .Alt(s) | .Label(s) | .Lang(s) | .Role(s) => h.quoted(attr_name(a), s)

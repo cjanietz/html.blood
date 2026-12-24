@@ -1,0 +1,11 @@
+namespace client
+
+test "forms form-actions" {
+    let result = html_dsl.fragment { h =>
+        h.form(.{ method: .Some(.Post), action: .Some("/posts") }) { h =>
+            h.button("Save draft", .{ kind: .Some(.Submit), name: .Some("intent"), value: .Some("draft"), overrides: .{ formnovalidate: true } })
+            h.button("Publish", .{ kind: .Some(.Submit), name: .Some("intent"), value: .Some("publish") })
+        }
+    }
+    assert result is .Ok(v) && v.read() == "<form method=\"post\" action=\"/posts\"><button type=\"submit\" name=\"intent\" value=\"draft\" formnovalidate>Save draft</button><button type=\"submit\" name=\"intent\" value=\"publish\">Publish</button></form>"
+}

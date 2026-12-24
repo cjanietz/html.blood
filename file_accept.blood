@@ -1,0 +1,53 @@
+namespace html_dsl
+
+pub enum Accept { Audio, Video, Image, Mime(str), Extension(str) }
+
+priv fn mime_token(c: u8) -> bool {
+    if std.text.is_ascii_alnum(c) { return true }
+    let punctuation = "!#$%&'*+-.^_`|~"
+    for i in 0..punctuation.len() {
+        if punctuation.byte(i) == c { return true }
+    }
+    false
+}
+
+priv fn valid_mime(s: str) -> bool {
+    let slash = false
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if c == '/' {
+            if slash || i == 0 || i + 1 == s.len() { return false }
+            slash = true
+        } else if !mime_token(c) || c == '*' { return false }
+    }
+    slash
+}
+
+priv fn accept_list(values: [Accept]) -> Option<str> {
+    if values.len() == 0 { return .None }
+    let out = ""
+    let seen: Vec<str> = []
+    for value in values {
+        let token = match value {
+            .Audio => "audio/*"
+            .Video => "video/*"
+            .Image => "image/*"
+            .Mime(s) => {
+                if !valid_mime(s) { return .None }
+                s.clone()
+            }
+            .Extension(s) => {
+                if !s.starts_with(".") || s.len() < 2 || !token_valid(s) || s.contains(",") { return .None }
+                s.clone()
+            }
+        }
+        let folded = std.text.ascii_lower_str(token)
+        for previous in seen {
+            if previous == folded { return .None }
+        }
+        seen.push(move folded)
+        if out.len() > 0 { out.push(",") }
+        out.push(token)
+    }
+    .Some(move out)
+}
