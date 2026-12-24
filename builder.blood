@@ -36,6 +36,7 @@ pub struct Builder {
     priv error: Option<RenderError> = .None
     priv is_document: bool = false
     priv depth: u64 = 0
+    priv scope: u64 = 0
 }
 
 pub fn Builder.new() -> Builder {
@@ -137,9 +138,12 @@ pub fn Builder.i64(mut h: Builder, value: i64) {
 priv fn Builder.children(mut h: Builder, body: (mut Builder) -> ()) {
     let parent = h.depth
     let doc = h.is_document
+    let guard = std.sync.next_unique_id()
+    let previous = std.mem.replace(mut h.scope, guard)
     h.depth += 1
     body(mut h)
-    if h.depth != parent + 1 || h.is_document != doc { h.reject(.InvalidContext) }
+    if h.scope != guard || h.depth != parent + 1 || h.is_document != doc { h.reject(.InvalidContext) }
+    h.scope = previous
     h.depth = parent
 }
 
@@ -326,4 +330,41 @@ pub fn Builder.external_script(mut h: Builder, script: ExternalScript) {
     if script.asynchronous { items.push(.Flag("async")) }
     h.open("script", .ExternalScript, items)
     h.close("script")
+}
+
+// The scoped SVG writer shares the HTML buffer and escaping boundary.
+priv fn svg_open(mut h: Builder, tag: str, a: SvgFields, valid: bool) {
+    if !valid { h.reject(.InvalidContext) }
+    if a.error is .Some(reason) { h.reject(reason) }
+    h.emit("<")
+    h.emit(tag)
+    for item in a.items { if item.name == "id" { h.quoted("id", item.value) } }
+    let started = false
+    for item in a.items {
+        if item.name == "class" {
+            h.emit(if started { " " } else { " class=\"" })
+            h.text(item.value)
+            started = true
+        }
+    }
+    if started { h.emit("\"") }
+    for item in a.items {
+        if item.name != "id" && item.name != "class" { h.quoted(item.name, item.value) }
+    }
+    h.emit(">")
+}
+
+priv fn svg_close(mut h: Builder, tag: str) { h.close(tag) }
+pub fn Builder.custom(mut h: Builder, name: str, opts: CustomOptions = CustomOptions {}, body: (mut Builder) -> ()) {
+    let fields: Vec<Attribute> = []
+    if custom_error(name, opts, mut fields) is .Some(reason) { h.reject(reason) }
+    if h.error is .None {
+        h.emit("<")
+        h.emit(name)
+        attributes(mut h, opts.attrs.items)
+        attributes(mut h, fields)
+        h.emit(">")
+    }
+    h.children(body)
+    h.close(name)
 }

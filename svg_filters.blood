@@ -1,0 +1,71 @@
+namespace html_dsl
+
+pub enum SvgInput { SourceGraphic, SourceAlpha, Result(str) }
+
+priv fn svg_result(v: str) -> str {
+    if v == "SourceGraphic" || v == "SourceAlpha" || v == "BackgroundImage" || v == "BackgroundAlpha" || v == "FillPaint" || v == "StrokePaint" { return "" }
+    svg_id(v)
+}
+
+priv fn svg_input(v: SvgInput) -> str {
+    match v {
+        .SourceGraphic => "SourceGraphic"
+        .SourceAlpha => "SourceAlpha"
+        .Result(s) => svg_result(s)
+    }
+}
+
+priv fn svg_known(results: [str], name: str) -> bool {
+    if name == "SourceGraphic" || name == "SourceAlpha" { return true }
+    for result in results { if result == name { return true } }
+    false
+}
+
+priv fn check_fe_composite(mut a: SvgFields, opts: SvgFeCompositeOptions) {
+    if opts.operation is .Some(.Arithmetic) { return }
+    if opts.k1 is .Some(_) || opts.k2 is .Some(_) || opts.k3 is .Some(_) || opts.k4 is .Some(_) { svg_fail(mut a, .InvalidContext) }
+}
+
+priv fn check_fe_color_matrix(mut a: SvgFields, opts: SvgFeColorMatrixOptions) {
+    let count = if opts.values is .Some(v) { v.len() } else { 0u64 }
+    let valid = match opts.kind {
+        .Matrix => count == 20
+        .Saturate => count == 1 && opts.values is .Some(v) && v[0] >= 0.0 && v[0] <= 1.0
+        .HueRotate => count == 1
+        .LuminanceToAlpha => count == 0
+    }
+    if !valid { svg_fail(mut a, .InvalidContext) }
+}
+
+priv fn check_channel(mut a: SvgFields, opts: SvgChannelOptions) {
+    let table = opts.table_values is .Some(_)
+    let slope = opts.slope is .Some(_)
+    let intercept = opts.intercept is .Some(_)
+    let amplitude = opts.amplitude is .Some(_)
+    let exponent = opts.exponent is .Some(_)
+    let offset = opts.offset is .Some(_)
+    let linear = opts.kind is .Linear
+    let gamma = opts.kind is .Gamma
+    if table != (opts.kind is .Table || opts.kind is .Discrete) || slope != linear || intercept != linear || amplitude != gamma || exponent != gamma || offset != gamma {
+        svg_fail(mut a, .InvalidContext)
+    }
+}
+
+priv fn svg_kernel_order(ns: [u64; 2]) -> str {
+    if ns[0] == 0 || ns[1] == 0 { return "" }
+    "${ns[0]} ${ns[1]}"
+}
+
+priv fn check_fe_convolve_matrix(mut a: SvgFields, opts: SvgFeConvolveMatrixOptions) {
+    let w = opts.order[0]
+    let h = opts.order[1]
+    let n = opts.kernel_matrix.len()
+    // Compare by division. Never allocate or multiply by an unchecked order.
+    if w == 0 || h == 0 || n / w != h || n % w != 0 { svg_fail(mut a, .InvalidContext) }
+    if opts.target_x is .Some(x) && x >= w { svg_fail(mut a, .InvalidContext) }
+    if opts.target_y is .Some(y) && y >= h { svg_fail(mut a, .InvalidContext) }
+}
+
+priv fn check_fe_turbulence(mut a: SvgFields, opts: SvgFeTurbulenceOptions) {
+    if opts.num_octaves is .Some(0) { svg_fail(mut a, .InvalidContext) }
+}

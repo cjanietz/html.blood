@@ -1,0 +1,24 @@
+namespace client
+
+fn icon(mut s: html_dsl.SvgBuilder) {
+    s.g { g => g.use_element(.{ href: "a" }) }
+}
+
+test "svg control" {
+    let v = html_dsl.fragment { h => h.svg(.{}, icon) }
+    assert v is .Ok(x) && x.read() == "<svg><g><use href=\"#a\"></use></g></svg>"
+    let a = html_dsl.Builder.new()
+    let b = html_dsl.Builder.new()
+    a.svg { s => b.svg { t => std.mem.swap(mut s, mut t) } }
+    assert a.finish() is .Err(.InvalidContext)
+    assert b.finish() is .Err(.InvalidContext)
+    let spare = html_dsl.Builder.new()
+    let y = html_dsl.fragment { h => h.svg(.{}, icon); std.mem.swap(mut h, mut spare) }
+    assert y is .Err(.InvalidContext)
+    assert spare.finish() is .Err(.InvalidContext)
+    let left = html_dsl.Builder.new()
+    let right = html_dsl.Builder.new()
+    left.div { l => right.div { r => std.mem.swap(mut l, mut r) } }
+    assert left.finish() is .Err(.InvalidContext)
+    assert right.finish() is .Err(.InvalidContext)
+}

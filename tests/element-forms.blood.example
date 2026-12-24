@@ -33,7 +33,7 @@ test "elements forms" {
     check("form", "<form></form>") { h => h.form { _ => } }
     check("label", "<label for=\"a\">A</label>") { h => h.label("a", "A") }
     check("input", "<input id=\"a\" type=\"text\">") { h => h.input("a", .Text) }
-    check("button", "<button>A</button>") { h => h.button("A") }
+    check("button", "<button>A</button><button><svg></svg></button>") { h => h.button("A"); h.button_block { b => b.svg { _ => } } }
     check("h1", "<h1>&amp;</h1><h1><br></h1>") { h => h.h1("&"); h.h1_block { h => h.br() } }
     check("h2", "<h2>&amp;</h2><h2><br></h2>") { h => h.h2("&"); h.h2_block { h => h.br() } }
     check("h3", "<h3>&amp;</h3><h3><br></h3>") { h => h.h3("&"); h.h3_block { h => h.br() } }

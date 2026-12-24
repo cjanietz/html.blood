@@ -99,9 +99,30 @@ def helpers(rows):
     return "\n".join(lines) + "\n"
 
 
+def public_methods(source, receiver):
+    pattern = rf"^\s*pub\s+fn\s+{receiver}\s*\.\s*(\w+)\s*\("
+    signatures = {}
+    for match in re.finditer(pattern, source, re.M):
+        name = match[1]
+        require(name not in signatures, f"Duplicate {receiver}.{name}")
+        depth = 1
+        for end in range(match.end(), len(source)):
+            depth += (source[end] == "(") - (source[end] == ")")
+            if depth == 0:
+                break
+        require(depth == 0, f"Unclosed signature {name}")
+        signatures[name] = " ".join(source[match.end():end].split())
+    return signatures
+
+
 def coverage(rows):
     source = "\n".join(p.read_text() for p in ROOT.glob("*.blood") if p.is_file())
-    signatures = dict(re.findall(r"^pub fn Builder\.(\w+)\((.*)\) \{", source, re.M))
+    signatures = public_methods(source, "Builder")
+    require("svg" in signatures and "SvgBuilder" in signatures.pop("svg"), "Missing scoped SVG entry")
+    require("custom" in signatures and "CustomOptions" in signatures.pop("custom"), "Missing custom host entry")
+    from svg_catalog import FIELDS, method
+    svg = public_methods(source, "SvgBuilder")
+    require(set(svg) == {method(t) for t in FIELDS} | {"run"}, "Unaccounted SVG calls")
     exports = set(signatures)
     exports -= {"new", "with_capacity", "finish", "text", "u64", "i64", "insert"}
     fixture = (ROOT / "tests/element-forms.blood.example").read_text()

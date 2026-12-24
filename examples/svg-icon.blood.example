@@ -1,0 +1,11 @@
+namespace client
+
+test "svg icon" {
+    let result0 = html_dsl.fragment { h =>
+        h.svg(.{ access: .Decorative, attrs: [.Fill(.None), .Stroke(.CurrentColor), .StrokeWidth(.Number(2.0)), .StrokeLinecap(.Round), .StrokeDasharray([3.0,1.0]), .Opacity(0.0)] }) { s =>
+            s.path(.{ d: .Data("M0,0 4,0 4,4z") })
+        }
+        h.text("Done")
+    }
+    assert result0 is .Ok(v) && v.read() == "<svg fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-dasharray=\"3 1\" opacity=\"0\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M0 0 L4 0 L4 4 z\"></path></svg>Done"
+}

@@ -1,0 +1,18 @@
+namespace client
+
+test "extensions slots" {
+    let result0 = html_dsl.fragment { h =>
+        h.custom("app-dialog") { d =>
+            d.span("A&B", html_dsl.Attrs.new().slot("title"))
+            d.p("Body")
+        }
+    }
+    assert result0 is .Ok(v) && v.read() == "<app-dialog><span slot=\"title\">A&amp;B</span><p>Body</p></app-dialog>"
+    let result1 = html_dsl.fragment { h =>
+        h.template { t =>
+            t.slot(.{ name: .Some("title") }) { fallback => fallback.text("Untitled") }
+            t.slot { fallback => fallback.p("No details") }
+        }
+    }
+    assert result1 is .Ok(v) && v.read() == "<template><slot name=\"title\">Untitled</slot><slot><p>No details</p></slot></template>"
+}

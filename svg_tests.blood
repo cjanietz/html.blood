@@ -1,0 +1,176 @@
+namespace html_dsl
+
+priv fn svg_error(reason: RenderError, body: (mut SvgBuilder) -> ()) {
+    let v = fragment { h => h.svg(.{}, body) }
+    assert v is .Err(e) && e == reason
+}
+
+test "svg scope" {
+    let v = fragment { h =>
+        h.text("A")
+        h.svg(.{ view_box: .Some([0.0, 0.0, 24.0, 24.0]) }) { s =>
+            s.g { g => g.path(.{ d: .Data("M0 0") }) }
+        }
+        h.p("B")
+    }
+    let .Ok(x) = v else { assert false; return }
+    let bytes = "A<svg viewBox=\"0 0 24 24\"><g><path d=\"M0 0\"></path></g></svg><p>B</p>"
+    assert x.read() == bytes
+    let doc = document { h => h.insert(x); h.insert(x) }
+    assert doc is .Ok(d) && d.read() == "<!doctype html><html>${bytes}${bytes}</html>"
+    let calls = 0u64
+    let bad = fragment { h =>
+        h.svg(.{ attrs: [.Id("a"), .Id("b")] }) { s => s.circle(.{ r: .Number(-1.0) }) }
+        h.div { d => calls += 1; d.text("ignored") }
+    }
+    assert calls == 1 && bad is .Err(.DuplicateAttribute)
+    svg_error(.InvalidText) { s => s.metadata("a\x00") }
+    svg_error(.InvalidText) { s => s.g(.{ attrs: [.Class("\x00")] }) { _ => } }
+    svg_error(.InvalidContext) { s => s.run("x") }
+    svg_error(.InvalidContext) { s => s.text { t => t.g { _ => } } }
+    let fresh = fragment { h => h.svg { s => s.metadata("A&B<é>\"'") } }
+    assert fresh is .Ok(f) && f.read() == "<svg><metadata>A&amp;B&lt;é&gt;&quot;&#39;</metadata></svg>"
+}
+
+test "svg geometry" {
+    assert svg_num(-0.0) == "0"
+    assert svg_num(0.125) == "0.125"
+    assert svg_num(1.0e30) == "1e30"
+    assert svg_num(std.f64.INFINITY) == "" && svg_num(std.f64.NAN) == ""
+    assert svg_box([-5.0, 0.0, 20.0, 10.0]) == "-5 0 20 10"
+    assert svg_box([0.0, 0.0, 1.0, 0.0]) == ""
+    assert svg_size(.Px(-0.0)) == "0px" && svg_size(.Rem(-1.0)) == ""
+    assert svg_orient(.Degrees(-2.5)) == "-2.5deg"
+    assert svg_polygon([[0.0, 1.0], [1.0, 2.0]]) == ""
+    assert svg_polyline([[0.0, 1.0]]) == ""
+    svg_error(.InvalidContext) { s => s.rect(.{ width: .Number(0.0), height: .Number(4.0), rx: .Some(.Px(-1.0)) }) }
+    svg_error(.InvalidContext) { s => s.ellipse(.{ rx: .Number(-1.0), ry: .Number(0.0) }) }
+    assert svg_transform([.Rotate([1.0, 2.0])]) == ""
+    assert svg_transform([.Translate([])]) == ""
+    assert svg_transform([.SkewX(std.f64.NAN)]) == ""
+    assert svg_transform([.Rotate([1.0, 2.0, 3.0]), .SkewX(1.0), .SkewY(2.0), .Matrix([1.0, 0.0, 0.0, 1.0, 0.0, 0.0])]) == "rotate(1 2 3) skewX(1) skewY(2) matrix(1 0 0 1 0 0)"
+}
+test "svg path scanner" {
+    assert path_data("M0,0 4,0 4,4z") == "M0 0 L4 0 L4 4 z"
+    assert path_data("m.5-.5.2.3a3 2 0 0110-1Z M1e2,+2.5e-1") == "m0.5 -0.5 l0.2 0.3 a3 2 0 0 1 10 -1 Z M100 0.25"
+    assert path_data("M1. 2.\nH3 4v5 6") == "M1 2 H3 H4 v5 v6"
+    let families = "M0 1 L2 3 H1 V2 C1 2 3 4 5 6 S1 2 3 4 Q1 2 3 4 T5 6 A3 2 0 1 0 4 5 Z m0 1 l2 3 h1 v2 c1 2 3 4 5 6 s1 2 3 4 q1 2 3 4 t5 6 a3 2 0 1 0 4 5 z"
+    assert path_data(families) == families
+    let parts = families.split(" ")
+    for part in parts {
+        if std.text.is_ascii_alpha(part.byte(0)) {
+            let cmd = part.byte(0)
+            let prefix = "M0 1 "
+            std.text.push_byte(mut prefix, cmd & 127)
+            for i in 0..path_arity(cmd) {
+                assert path_data(prefix) == ""
+                prefix.push(if i == 0 { "1" } else { " 1" })
+            }
+        }
+    }
+    for bad in ["", " ", "L1 2", "M,0 0", "M1,,2", "M0 0,","M0 0, L1 2", "M0 0z1", "M0 0X", "M0 0<", "M0 1e+", "M0 1e9999", "M0 1C1 2", "M0 0A-1 1 0 0 0 1 2", "M0 0A1 1 0 2 0 1 2", "M. ."] {
+        assert path_data(bad) == ""
+    }
+    svg_error(.InvalidText) { s => s.path(.{ d: .Data("?\x00") }) }
+    svg_error(.InvalidContext) { s => s.path(.{ d: .Commands([]) }) }
+    svg_error(.InvalidContext) { s => s.path(.{ d: .Commands([.M([0.0, 0.0]), .A([1.0, 1.0, 0.0, 1.5, 1.0, 2.0, 2.0])]) }) }
+}
+
+test "svg paint references and access" {
+    for name in ["", "#id", "3id", "a.b", "a/b", "x:y", "javascript:x", "a b", "a%20", "a\x00", "a\nb", "'x'", "url(#x)", "a)", "xlink:href"] {
+        svg_error(.UnsafeUrl) { s => s.use_element(.{ href: name.clone() }) }
+        svg_error(.UnsafeUrl) { s => s.g(.{ attrs: [.Fill(.Local(name.clone()))] }) { _ => } }
+        svg_error(.UnsafeUrl) { s => s.g(.{ attrs: [.Filter(name.clone())] }) { _ => } }
+    }
+    assert svg_href("_a-B0") == "#_a-B0" && svg_ref("_a-B0") == "url(#_a-B0)"
+    assert svg_color(.Hex("ff0000")) == "#ff0000" && svg_color(.Hex("000;")) == ""
+    assert svg_color(.Rgb([255, 0, 1])) == "rgb(255,0,1)"
+    assert svg_color(.Rgba { rgb: [0, 1, 2], alpha: 0.5 }) == "rgba(0,1,2,0.5)"
+    assert svg_color(.Rgba { rgb: [1, 2, 3], alpha: 2.0 }) == ""
+    assert svg_dash([0.0]) == "" && svg_dash([-1.0]) == ""
+    assert svg_miter(0.9) == "" && svg_miter(1.0) == "1"
+    assert svg_ratio(-0.1) == "" && svg_ratio(1.1) == ""
+    assert svg_offset(.Number(1.0)) == "1" && svg_offset(.Percent(101.0)) == ""
+    svg_error(.InvalidContext) { s => s.stop(.{ offset: .Number(0.0) }) }
+    svg_error(.InvalidContext) { s => s.linear_gradient { g => g.stop(.{ offset: .Px(1.0) }) } }
+    svg_error(.InvalidContext) { s => s.marker(.{ marker_width: .Some(.Number(-1.0)) }) { _ => } }
+    svg_error(.InvalidContext) { s => s.g(.{ attrs: [.StrokeWidth(.Px(-1.0))] }) { _ => } }
+    svg_error(.InvalidContext) { s => s.g(.{ attrs: [.Id("bad id")] }) { _ => } }
+    svg_error(.UnsupportedAttribute) { s => s.title("x", .{ attrs: [.Fill(.None)] }) }
+    svg_error(.InvalidContext) { s => s.link(.{ href: "a" }) { inner => inner.link(.{ href: "b" }) { _ => } } }
+    svg_error(.InvalidContext) { s => s.tspan { _ => } }
+    svg_error(.InvalidContext) { s => s.svg(.{ access: .Decorative }) { inner => inner.g { g => g.link(.{ href: "x" }) { _ => } } } }
+    svg_error(.InvalidContext) { s => s.svg(.{ access: .Informative(.Label(" \n")) }) { _ => } }
+    svg_error(.InvalidContext) { s => s.svg(.{ access: .Informative(.LabelledBy(["x", "x"])) }) { _ => } }
+    svg_error(.InvalidContext) { s => s.svg(.{ access: .Described { name: .Label("x"), descriptions: [] } }) { _ => } }
+}
+priv fn invalid_filter(body: (mut SvgBuilder) -> ()) {
+    svg_error(.InvalidContext) { s => s.filter(.{}, body) }
+}
+
+test "svg filter dependencies" {
+    invalid_filter { f => f.fe_tile(.{ input: .Some(.Result("unknown")) }) }
+    invalid_filter { f => f.fe_tile(.{ input: .Some(.Result("x")), result: .Some("x") }) }
+    invalid_filter { f => f.fe_tile(.{ input: .Some(.Result("x")) }); f.fe_flood(.{ result: .Some("x") }) }
+    invalid_filter { f => f.fe_flood(.{ result: .Some("x") }); f.fe_tile(.{ result: .Some("x") }) }
+    for reserved in ["SourceGraphic", "SourceAlpha", "BackgroundImage", "BackgroundAlpha", "FillPaint", "StrokePaint", "bad id"] {
+        invalid_filter { f => f.fe_flood(.{ result: .Some(reserved.clone()) }) }
+    }
+    svg_error(.InvalidContext) { s =>
+        s.filter { f => f.fe_flood(.{ result: .Some("x") }) }
+        s.filter { f => f.fe_tile(.{ input: .Some(.Result("x")) }) }
+    }
+    invalid_filter { f => f.fe_merge { _ => } }
+    invalid_filter { f => f.fe_merge(.{ result: .Some("self") }) { m => m.fe_merge_node(.{ input: .Result("self") }) } }
+    invalid_filter { f => f.fe_merge_node(.{ input: .SourceAlpha }) }
+    invalid_filter { f => f.fe_composite(.{ input2: .SourceAlpha, k1: .Some(1.0) }) }
+    invalid_filter { f => f.fe_blend(.{ input2: .Result("future") }) }
+    svg_error(.InvalidContext) { s => s.fe_tile() }
+}
+
+test "svg filter domains" {
+    invalid_filter { f => f.fe_color_matrix(.{ kind: .Matrix, values: .Some([1.0,0.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0,0.0, 0.0,0.0,1.0,0.0,0.0, 0.0,0.0,0.0,1.0]) }) }
+    invalid_filter { f => f.fe_color_matrix(.{ kind: .Saturate, values: .Some([1.1]) }) }
+    invalid_filter { f => f.fe_color_matrix(.{ kind: .HueRotate }) }
+    invalid_filter { f => f.fe_color_matrix(.{ kind: .LuminanceToAlpha, values: .Some([1.0]) }) }
+    invalid_filter { f => f.fe_component_transfer { c => c.fe_func_r(.{ kind: .Identity }); c.fe_func_r(.{ kind: .Table, table_values: .Some([1.0]) }) } }
+    invalid_filter { f => f.fe_func_g(.{ kind: .Identity }) }
+    invalid_filter { f => f.fe_component_transfer { c => c.fe_func_g(.{ kind: .Identity, slope: .Some(1.0) }) } }
+    invalid_filter { f => f.fe_component_transfer { c => c.fe_func_g(.{ kind: .Linear, slope: .Some(1.0) }) } }
+    invalid_filter { f => f.fe_component_transfer { c => c.fe_func_a(.{ kind: .Gamma }) } }
+    invalid_filter { f => f.fe_component_transfer { c => c.fe_func_b(.{ kind: .Discrete }) } }
+    invalid_filter { f => f.fe_component_transfer { c => c.fe_func_r(.{ kind: .Table, table_values: .Some([]) }) } }
+    invalid_filter { f => f.fe_gaussian_blur(.{ std_deviation: [-1.0] }) }
+    invalid_filter { f => f.fe_drop_shadow(.{ std_deviation: .Some([1.0, 2.0, 3.0]) }) }
+    invalid_filter { f => f.fe_offset(.{ dx: .Some(std.f64.INFINITY) }) }
+    invalid_filter { f => f.fe_morphology(.{ radius: [] }) }
+    invalid_filter { f => f.fe_displacement_map(.{ input2: .SourceAlpha, scale: .Some(std.f64.NAN) }) }
+    invalid_filter { f => f.fe_turbulence(.{ base_frequency: [-1.0] }) }
+    invalid_filter { f => f.fe_turbulence(.{ base_frequency: [1.0], num_octaves: .Some(0) }) }
+    invalid_filter { f => f.fe_flood(.{ flood_color: .Some(.Hex("xyy")) }) }
+    invalid_filter { f => f.fe_convolve_matrix(.{ order: [0,1], kernel_matrix: [1.0] }) }
+    invalid_filter { f => f.fe_convolve_matrix(.{ order: [9223372036854775808u64,2], kernel_matrix: [1.0] }) }
+    invalid_filter { f => f.fe_convolve_matrix(.{ order: [2,2], kernel_matrix: [1.0] }) }
+    invalid_filter { f => f.fe_convolve_matrix(.{ order: [1,1], kernel_matrix: [1.0], target_x: .Some(1) }) }
+    invalid_filter { f => f.fe_convolve_matrix(.{ order: [1,1], kernel_matrix: [1.0], divisor: .Some(0.0) }) }
+    invalid_filter { f => f.fe_point_light() }
+    invalid_filter { f => f.fe_diffuse_lighting { _ => } }
+    invalid_filter { f => f.fe_diffuse_lighting { l => l.fe_point_light(); l.fe_distant_light() } }
+    invalid_filter { f => f.fe_specular_lighting(.{ specular_exponent: .Some(129.0) }) { l => l.fe_spot_light() } }
+    invalid_filter { f => f.fe_diffuse_lighting(.{ diffuse_constant: .Some(-1.0) }) { l => l.fe_distant_light() } }
+}
+test "svg path reuse and first failure" {
+    let opts = SvgPathOptions { d: .Commands([.M([0.0,0.0]), .L([4.0,0.0]), .L([4.0,4.0]), .RelZ]) }
+    for i in 0..2 {
+        let v = fragment { h => h.svg { s => s.path(opts) } }
+        assert v is .Ok(x) && x.read() == "<svg><path d=\"M0 0 L4 0 L4 4 z\"></path></svg>"
+    }
+    let calls = 0u64
+    let bad = fragment { h =>
+        h.svg { s =>
+            s.path(.{ d: .Data("M0 0?") })
+            s.g { g => calls += 1; g.use_element(.{ href: "bad id" }) }
+        }
+    }
+    assert bad is .Err(.InvalidContext) && calls == 1
+}

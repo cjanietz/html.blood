@@ -2,7 +2,7 @@
 
 The [pinned inventory](../tools/README.md) contains 113 HTML names. The original 40 include the automatic root. M4 adds 62 names. M9 adds external script only. Four are deferred and six are restricted.
 
-Supported names: 103. Public call forms: 158. These counts measure API coverage, not source coverage.
+Supported names: 103. Public call forms: 159. These counts measure API coverage, not source coverage.
 
 See [call conventions](elements.md), [attribute order](attributes.md) and [security](security.md). Each supported row has a case keyed by tag in [the external fixture](../tests/element-forms.blood.example).
 
@@ -22,7 +22,7 @@ See [call conventions](elements.md), [attribute order](attributes.md) and [secur
 | blockquote | supported | `blockquote` | callback | Quotation | - |
 | body | supported | `body` | callback | Attrs | - |
 | br | supported | `br` | none | Attrs | - |
-| button | supported | `button` | literal | Button | - |
+| button | supported | `button`, `button_block` | text or callback | Button | - |
 | canvas | supported | `canvas` | callback | Canvas | - |
 | caption | supported | `caption`, `caption_block` | text or callback | Attrs | - |
 | cite | supported | `cite`, `cite_block` | text or callback | Attrs | - |

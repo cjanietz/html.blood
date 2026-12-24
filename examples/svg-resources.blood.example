@@ -1,0 +1,16 @@
+namespace client
+
+test "svg resources" {
+    let result0 = html_dsl.fragment { h =>
+        h.svg { s =>
+            s.defs { d =>
+                d.pattern(.{ attrs: [.Id("dots")], width: .Some(.Number(0.1)), height: .Some(.Number(0.1)) }) { p => p.circle(.{ r: .Number(1.0) }) }
+                d.clip_path(.{ attrs: [.Id("clip")] }) { c => c.circle(.{ r: .Number(8.0) }) }
+                d.mask(.{ attrs: [.Id("fade")] }) { m => m.rect(.{ attrs: [.Fill(.Color(.Hex("fff")))], width: .Number(8.0), height: .Number(8.0) }) }
+                d.marker(.{ attrs: [.Id("end")], orient: .Some(.Auto) }) { m => m.circle(.{ r: .Number(1.0) }) }
+            }
+            s.path(.{ attrs: [.Fill(.Local("dots")), .ClipPath("clip"), .Mask("fade"), .MarkerEnd("end")], d: .Data("M0 0L8 4 2 6z") })
+        }
+    }
+    assert result0 is .Ok(v) && v.read() == "<svg><defs><pattern id=\"dots\" width=\"0.1\" height=\"0.1\"><circle r=\"1\"></circle></pattern><clipPath id=\"clip\"><circle r=\"8\"></circle></clipPath><mask id=\"fade\"><rect fill=\"#fff\" width=\"8\" height=\"8\"></rect></mask><marker id=\"end\" orient=\"auto\"><circle r=\"1\"></circle></marker></defs><path fill=\"url(#dots)\" clip-path=\"url(#clip)\" mask=\"url(#fade)\" marker-end=\"url(#end)\" d=\"M0 0 L8 4 L2 6 z\"></path></svg>"
+}

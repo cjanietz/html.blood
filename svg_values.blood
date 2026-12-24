@@ -1,0 +1,226 @@
+namespace html_dsl
+
+// Empty output is invalid for every typed SVG field.
+priv fn svg_num(n: f64) -> str {
+    if !std.f64.is_finite(n) { return "" }
+    if n == 0.0 { return "0" }
+    let out = ""
+    std.text.push_f64_shortest_compact(mut out, n)
+    out
+}
+
+priv fn svg_uint(n: u64) -> str {
+    let out = ""
+    std.text.push_u64(mut out, n)
+    out
+}
+
+priv fn svg_bool(v: bool) -> str { if v { "true" } else { "false" } }
+priv fn svg_nonzero(n: f64) -> str { if n != 0.0 { svg_num(n) } else { "" } }
+priv fn svg_positive(n: f64) -> str { if n > 0.0 { svg_num(n) } else { "" } }
+priv fn svg_nonnegative(n: f64) -> str { if n >= 0.0 { svg_num(n) } else { "" } }
+priv fn svg_miter(n: f64) -> str { if n >= 1.0 { svg_num(n) } else { "" } }
+priv fn svg_ratio(n: f64) -> str { if n >= 0.0 && n <= 1.0 { svg_num(n) } else { "" } }
+priv fn svg_specular(n: f64) -> str { if n >= 1.0 && n <= 128.0 { svg_num(n) } else { "" } }
+
+@derive(Copy)
+pub enum SvgLength { Number(f64), Percent(f64), Px(f64), Em(f64), Rem(f64), Cm(f64), Mm(f64), Inch(f64), Pt(f64), Pc(f64) }
+
+priv fn svg_unit(n: f64, unit: str) -> str {
+    let out = svg_num(n)
+    if out.len() > 0 { out.push(unit) }
+    out
+}
+
+priv fn svg_length(v: SvgLength) -> str {
+    match v {
+        .Number(n) => svg_num(n)
+        .Percent(n) => svg_unit(n, "%")
+        .Px(n) => svg_unit(n, "px")
+        .Em(n) => svg_unit(n, "em")
+        .Rem(n) => svg_unit(n, "rem")
+        .Cm(n) => svg_unit(n, "cm")
+        .Mm(n) => svg_unit(n, "mm")
+        .Inch(n) => svg_unit(n, "in")
+        .Pt(n) => svg_unit(n, "pt")
+        .Pc(n) => svg_unit(n, "pc")
+    }
+}
+
+priv fn svg_size(v: SvgLength) -> str {
+    let out = svg_length(v)
+    if out.starts_with("-") { return "" }
+    out
+}
+
+priv fn svg_offset(v: SvgLength) -> str {
+    match v {
+        .Number(n) => svg_ratio(n)
+        .Percent(n) if n >= 0.0 && n <= 100.0 => svg_unit(n, "%")
+        _ => ""
+    }
+}
+
+priv fn svg_list(ns: [f64]) -> str {
+    let out = ""
+    for n in ns {
+        if !std.f64.is_finite(n) { return "" }
+        if out.len() != 0 { out.push(" ") }
+        out.push(svg_num(n))
+    }
+    out
+}
+
+priv fn svg_box(ns: [f64; 4]) -> str {
+    if ns[2] <= 0.0 || ns[3] <= 0.0 { return "" }
+    svg_list(ns)
+}
+
+priv fn svg_pair(ns: [f64]) -> str {
+    if ns.len() > 2 { return "" }
+    for n in ns { if n < 0.0 { return "" } }
+    svg_list(ns)
+}
+
+priv fn svg_dash(ns: [f64]) -> str {
+    let positive = false
+    for n in ns {
+        if n < 0.0 { return "" }
+        if n > 0.0 { positive = true }
+    }
+    if positive { svg_list(ns) } else { "" }
+}
+
+priv fn svg_polyline(points: [[f64; 2]]) -> str {
+    if points.len() < 2 { return "" }
+    let out = ""
+    for p in points {
+        if !std.f64.is_finite(p[0]) || !std.f64.is_finite(p[1]) { return "" }
+        if out.len() > 0 { out.push(" ") }
+        out.push(svg_num(p[0]))
+        out.push(",")
+        out.push(svg_num(p[1]))
+    }
+    out
+}
+
+priv fn svg_polygon(points: [[f64; 2]]) -> str {
+    if points.len() < 3 { return "" }
+    svg_polyline(points)
+}
+
+pub enum SvgTransform { Translate(Vec<f64>), Scale(Vec<f64>), Rotate(Vec<f64>), SkewX(f64), SkewY(f64), Matrix([f64; 6]) }
+
+priv fn svg_operation(name: str, values: str) -> str {
+    if values.len() == 0 { return "" }
+    "${name}(${values})"
+}
+
+priv fn svg_transform(steps: [SvgTransform]) -> str {
+    let out = ""
+    for step in steps {
+        let op = match step {
+            .Translate(v) if v.len() <= 2 => svg_operation("translate", svg_list(v))
+            .Scale(v) if v.len() <= 2 => svg_operation("scale", svg_list(v))
+            .Rotate(v) if v.len() == 1 || v.len() == 3 => svg_operation("rotate", svg_list(v))
+            .SkewX(n) => svg_operation("skewX", svg_num(n))
+            .SkewY(n) => svg_operation("skewY", svg_num(n))
+            .Matrix(v) => svg_operation("matrix", svg_list(v))
+            _ => return ""
+        }
+        if op.len() == 0 { return "" }
+        if out.len() > 0 { out.push(" ") }
+        out.push(op)
+    }
+    out
+}
+
+@derive(Copy)
+pub enum SvgAlign { MinMin, MidMin, MaxMin, MinMid, MidMid, MaxMid, MinMax, MidMax, MaxMax }
+@derive(Copy)
+pub enum SvgAspect { None, Meet(SvgAlign), Slice(SvgAlign) }
+priv fn svg_align(v: SvgAlign) -> str {
+    match v {
+        .MinMin => "xMinYMin"
+        .MidMin => "xMidYMin"
+        .MaxMin => "xMaxYMin"
+        .MinMid => "xMinYMid"
+        .MidMid => "xMidYMid"
+        .MaxMid => "xMaxYMid"
+        .MinMax => "xMinYMax"
+        .MidMax => "xMidYMax"
+        .MaxMax => "xMaxYMax"
+    }
+}
+
+priv fn svg_aspect(v: SvgAspect) -> str {
+    match v {
+        .None => "none"
+        .Meet(a) => "${svg_align(a)} meet"
+        .Slice(a) => "${svg_align(a)} slice"
+    }
+}
+
+@derive(Copy)
+pub enum SvgMarkerUnits { StrokeWidth, UserSpaceOnUse }
+priv fn svg_marker(v: SvgMarkerUnits) -> str {
+    match v { .StrokeWidth => "strokeWidth", .UserSpaceOnUse => "userSpaceOnUse" }
+}
+
+@derive(Copy)
+pub enum SvgOrient { Auto, AutoStartReverse, Degrees(f64), Radians(f64), Gradians(f64), Turns(f64) }
+priv fn svg_orient(v: SvgOrient) -> str {
+    match v {
+        .Auto => "auto"
+        .AutoStartReverse => "auto-start-reverse"
+        .Degrees(n) => svg_unit(n, "deg")
+        .Radians(n) => svg_unit(n, "rad")
+        .Gradians(n) => svg_unit(n, "grad")
+        .Turns(n) => svg_unit(n, "turn")
+    }
+}
+
+priv fn svg_id(v: str) -> str { if hx_ident(v) { v.clone() } else { "" } }
+priv fn svg_class(v: str) -> str { v.clone() }
+priv fn svg_href(v: str) -> str { if hx_ident(v) { "#${v}" } else { "" } }
+priv fn svg_ref(v: str) -> str { if hx_ident(v) { "url(#${v})" } else { "" } }
+
+priv fn svg_language(v: str) -> str {
+    if v.len() == 0 || !std.text.is_ascii_alpha(v.byte(0)) || v.ends_with("-") || v.contains("--") { return "" }
+    for i in 0..v.len() {
+        let b = v.byte(i)
+        if b != '-' && !std.text.is_ascii_alpha(b) && !std.text.is_ascii_digit(b) { return "" }
+    }
+    v.clone()
+}
+
+pub enum SvgColor { Hex(str), Rgb([u8; 3]), Rgba { rgb: [u8; 3], alpha: f64 } }
+pub enum SvgPaint { None, CurrentColor, Color(SvgColor), Local(str) }
+
+priv fn svg_color(c: SvgColor) -> str {
+    match c {
+        .Hex(s) => {
+            if s.len() != 3 && s.len() != 4 && s.len() != 6 && s.len() != 8 { return "" }
+            for i in 0..s.len() { if !std.text.is_ascii_hexdigit(s.byte(i)) { return "" } }
+            "#${s}"
+        }
+        .Rgb(v) => "rgb(${v[0]},${v[1]},${v[2]})"
+        .Rgba { rgb, alpha } => {
+            let a = svg_ratio(alpha)
+            if a.len() == 0 { return "" }
+            "rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})"
+        }
+    }
+}
+
+priv fn svg_paint(mut a: SvgFields, p: SvgPaint) -> str {
+    match p {
+        .None => "none"
+        .CurrentColor => "currentColor"
+        .Color(c) => svg_color(c)
+        .Local(s) => {
+            if !hx_ident(s) { svg_fail(mut a, .UnsafeUrl) }
+            svg_ref(s)
+        }
+    }
+}

@@ -90,3 +90,54 @@ online to reproduce the snapshot. For a new release review the tag and
 distribution, change the revision, version and review date in the extractor,
 write its output to a temporary file and review the diff before replacing
 the snapshot and updating the coverage policy. Routine checks remain offline.
+
+## Inline SVG reference
+
+The 24 December 2026 review pins the source bytes below. The SVG 2
+element and attribute indexes supply the reference keys. The other
+documents govern foreign-content parsing, clipping, masks and filters.
+The digests identify the exact revisions even for living documents.
+
+```sh
+work=$(mktemp -d)
+curl -fsSL https://www.w3.org/TR/SVG2/eltindex.html -o "$work/eltindex.html"
+curl -fsSL https://www.w3.org/TR/SVG2/attindex.html -o "$work/attindex.html"
+curl -fsSL https://www.w3.org/TR/css-masking-1/ -o "$work/css-masking-1"
+curl -fsSL https://www.w3.org/TR/filter-effects-1/ -o "$work/filter-effects-1"
+curl -fsSL https://html.spec.whatwg.org/multipage/parsing.html -o "$work/parsing.html"
+shasum -a 256 "$work"/*
+python3 -B tools/svg_reference.py "$work" > "$work/keys"
+cmp "$work/keys" tools/svg-reference.tsv
+```
+
+```
+0d8ecc8a00bc9cafa43a963d125a6be4b9f504cf2bff9ba8f8c1e583f593198a  eltindex.html
+69b601ee24d67e57eaf86776936b88b4536459b56d35278b1af1041a0034ad42  attindex.html
+79ff953b47472ae5bc1eace14c0c470d7bd75d128e933806c97c50b640194671  css-masking-1
+b73408da406802d4aa405c8ab1c0591732ff1403bae74f7267d53dc74b0dfb3d  filter-effects-1
+5ca478dcef46d6733fb0056846f2b50498e1c71084de7154e716c928b52b8eba  parsing.html
+```
+
+Only refreshes need Beautiful Soup and lxml. Count the 63 case-sensitive
+element names once. Expand each regular attribute row to distinct
+(name, element) pairs. Preserve the 11 event rows without a listed target
+under the sentinel `-`. Count the 61 presentation properties independently
+of the 3,938 regular pairs. Sort each group by Unicode code point and
+write LF-terminated TSV. Additional supported contexts from the companion
+specifications are listed separately in the coverage report. They never
+change the reference denominator. Review any source drift before updating
+the pinned reference and checker together.
+Run `python3 -B tools/svg.py` offline to compare the catalog, generated
+records, method ownership and exact-output fixtures. Use `--write` after
+reviewing changes to [the catalog](svg_catalog.py) or [generator](svg_codegen.py).
+The [optional parser comparison](svg-namespaces.mjs) needs parse5 on the
+Node resolution path. See [parser evidence](../docs/svg.md#parser-evidence).
+
+## Custom fields
+
+`python3 -B tools/extensions.py` checks the pinned HTML and SVG name lists,
+reserved custom names and all 237 distinct HTML field names and patterns
+from the attribute reference. The data-* pattern is enforced by prefix.
+Run with `--write` to refresh [the generated list](../custom_reference.blood)
+after reviewing reference changes. The [host policy](../custom_elements.blood)
+adds event and framework families and checks values before output.

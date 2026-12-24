@@ -1,0 +1,24 @@
+namespace client
+
+fn badge(mut h: html_dsl.Builder, prefix: str, shape: html_dsl.SvgPath) {
+    h.svg { s =>
+        s.defs { d =>
+            d.linear_gradient(.{ attrs: [.Id("${prefix}-ink")] }) { g =>
+                g.stop(.{ offset: .Number(0.0), stop_color: .Some(.Hex("163")) })
+            }
+            d.symbol(.{ attrs: [.Id("${prefix}-badge")] }) { b =>
+                b.path(.{ attrs: [.Fill(.Local("${prefix}-ink"))], d: shape.clone() })
+            }
+        }
+        s.use_element(.{ href: "${prefix}-badge" })
+    }
+}
+
+test "svg icon-library" {
+    let result0 = html_dsl.fragment { h =>
+        let shape = html_dsl.SvgPath.Commands([.M([0.0,0.0]), .L([4.0,0.0]), .L([4.0,4.0]), .RelZ])
+        badge(mut h, "left", shape)
+        badge(mut h, "right", shape)
+    }
+    assert result0 is .Ok(v) && v.read() == "<svg><defs><linearGradient id=\"left-ink\"><stop offset=\"0\" stop-color=\"#163\"></stop></linearGradient><symbol id=\"left-badge\"><path fill=\"url(#left-ink)\" d=\"M0 0 L4 0 L4 4 z\"></path></symbol></defs><use href=\"#left-badge\"></use></svg><svg><defs><linearGradient id=\"right-ink\"><stop offset=\"0\" stop-color=\"#163\"></stop></linearGradient><symbol id=\"right-badge\"><path fill=\"url(#right-ink)\" d=\"M0 0 L4 0 L4 4 z\"></path></symbol></defs><use href=\"#right-badge\"></use></svg>"
+}

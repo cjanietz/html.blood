@@ -56,3 +56,17 @@ test "adapter framing" {
         } else { assert !msg.contains("Content-Length:") }
     }
 }
+test "adapter mixed markup" {
+    let .Ok(page) = html_dsl.fragment { h =>
+        h.custom("user-card") { c =>
+            c.svg(.{ access: .Decorative }) { s => s.circle(.{ r: .Number(2.0) }) }
+            c.span("A&B é")
+        }
+    } else { assert false; return }
+    let bytes = page.read().to_owned()
+    assert bytes == "<user-card><svg aria-hidden=\"true\" focusable=\"false\"><circle r=\"2\"></circle></svg><span>A&amp;B é</span></user-card>"
+    let response = html_dsl_http.response(201, move page)
+    assert response.status == 201 && response.content_type == "text/html; charset=utf-8"
+    assert response.body == http.Body.Text(bytes.clone())
+    assert wire(move response).ends_with("\r\n\r\n${bytes}")
+}

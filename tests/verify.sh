@@ -33,3 +33,9 @@ sh tests/forms-rejections.sh
 python3 -B tools/htmx.py
 sh tests/htmx-consumer.sh
 sh tests/htmx-rejections.sh
+python3 -B tools/svg.py
+python3 -B tools/extensions.py
+sh tests/svg-consumer.sh
+sh tests/svg-rejections.sh
+sh tests/extensions-consumer.sh
+sh tests/extensions-rejections.sh

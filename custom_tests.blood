@@ -1,0 +1,72 @@
+namespace html_dsl
+
+priv fn host_bad(name: str, reason: RenderError, opts: CustomOptions = CustomOptions {}) {
+    let calls = 0u64
+    let bad = fragment { h =>
+        h.custom(name, opts) { c => calls += 1; c.text("\x00") }
+        h.p_block { p => calls += 1; p.text("ignored") }
+    }
+    assert calls == 2 && bad is .Err(e) && e == reason
+}
+
+test "custom names and options" {
+    for name in ["div", "script", "svg", "path", "linearGradient", "foreignObject", "annotation-xml", "color-profile", "font-face", "font-face-src", "font-face-uri", "font-face-format", "font-face-name", "missing-glyph"] {
+        host_bad(name, .UnsupportedElement, .{ attrs: Attrs.new().hx_get("/x") })
+    }
+    for name in ["", "other", "x-", "a--b", "foo-bar-", "X-name", "a-B", "1-c", "-x", "é-card", "a-_", "x-.a", "a-\x00", "x-y\n", "a-b c", "a:b-c", "a-b/", "a-b>", "a-b\""] {
+        host_bad(name, .InvalidElementName)
+    }
+    for name in ["a-0", "x1-12-a"] { assert host_error(name) is .None }
+    host_bad("my-card", .UnsupportedAttribute, .{ attrs: Attrs.new().hx_get("/x") })
+    host_bad("my-card", .UnsupportedAttribute, .{ attrs: Attrs.new().data("hx-post","/") })
+    host_bad("my-card", .UnsupportedAttribute, .{ attrs: Attrs.new().tabindex(0) })
+    host_bad("my-card", .DuplicateAttribute, .{ attrs: Attrs.id("a").with_id("b") })
+    host_bad("my-card", .DuplicateAttribute, .{ attrs: Attrs.new().aria_label("a").aria_label("b") })
+    for name in ["DATA-ID", "ARIA-LABEL", "HX-TARGET", "HX-GET", "is"] {
+        host_bad("my-card", .UnsupportedAttribute, .{ attrs: Attrs.new().extension(name, "/") })
+    }
+    let .Ok(page) = document { _ => } else { assert false; return }
+    let rejected = fragment { h => h.custom("my-card") { c => c.insert(page) } }
+    assert rejected is .Err(.InvalidContext)
+}
+
+priv fn field_bad(name: str, value: CustomValue, reason: RenderError) {
+    host_bad("my-card", reason, .{ groups: [.{ host: "my-card", fields: [.{ name: name.clone(), value: value.clone() }] }] })
+}
+
+test "custom field policy" {
+    for name in ["", "0-x", "Bad", "x:y", "a--b", "-x", "x-", "@click", "bad name", "bad\x00", "hé"] {
+        field_bad(name, .Flag(false), .InvalidAttributeName)
+    }
+    for name in ["id", "class", "is", "href", "srcdoc", "src", "slot", "style", "role", "aria-label", "onfoo", "onclick", "hx-post", "x-init", "xmlns", "data-id", "data-hx-get", "data-turbo-frame", "data-on-click", "alpine-init", "datastar-on", "turbo-frame", "formaction", "autofocus", "inert"] {
+        field_bad(name, .Flag(false), .UnsupportedAttribute)
+    }
+    field_bad("badge", .Tokens(["a b"]), .InvalidContext)
+    field_bad("badge", .Tokens([]), .InvalidContext)
+    field_bad("badge", .Identifier("2x"), .InvalidContext)
+    field_bad("badge", .Choice { value: "c", allowed: ["a","b"] }, .InvalidContext)
+    field_bad("badge", .Literal("a\x00"), .InvalidText)
+    for url in ["javascript:x", "mailto:a@b", "tel:123", "//other", "data:text/html,x"] {
+        field_bad("avatar", .Resource(url.clone()), .UnsafeUrl)
+    }
+    let shared = CustomFields { host: "my-card", fields: [.{ name: "badge", value: .Literal("") }] }
+    host_bad("your-card", .UnsupportedAttribute, .{ groups: [shared.clone()] })
+    host_bad("my-card", .DuplicateAttribute, .{ groups: [shared.clone(), shared.clone()] })
+    let opts = CustomOptions { attrs: Attrs.class("one").add_class("two"), groups: [
+        .{ host: "my-card", fields: [.{ name: "badge", value: .Flag(false) }] }, shared.clone()
+    ] }
+    for i in 0..2 {
+        let v = fragment { h => h.custom("my-card", opts) { _ => } }
+        assert v is .Ok(x) && x.read() == "<my-card class=\"one two\" badge=\"\"></my-card>"
+    }
+}
+
+test "custom legacy controls" {
+    let a = Attrs.new().extension("DATA-ID","a").extension("ARIA-LABEL","A").extension("HX-TARGET","#a").extension("HX-GET","/a")
+    let v = fragment { h => h.div(a) { _ => } }
+    assert v is .Ok(x) && x.read() == "<div data-id=\"a\" aria-label=\"A\" hx-target=\"#a\" hx-get=\"/a\"></div>"
+    let duplicate = fragment { h => h.div(Attrs.new().merge(a).hx_get("/a")) { _ => } }
+    assert duplicate is .Err(.DuplicateAttribute)
+    let unsafe = fragment { h => h.div(Attrs.new().extension("HX-GET","javascript:x")) { _ => } }
+    assert unsafe is .Err(.UnsafeUrl)
+}

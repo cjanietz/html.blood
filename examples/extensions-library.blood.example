@@ -1,0 +1,19 @@
+namespace client
+
+fn person(mut h: html_dsl.Builder, options: html_dsl.CustomOptions, name: str) {
+    h.custom("user-card", options) { c =>
+        c.svg(.{ access: .Decorative }) { s => s.circle(.{ r: .Number(2.0) }) }
+        c.span(name, html_dsl.Attrs.new().slot("title"))
+    }
+}
+
+test "extensions library" {
+    let opts = html_dsl.CustomOptions { groups: [.{ host: "user-card", fields: [
+        .{ name: "featured", value: .Flag(true) }
+    ] }] }
+    let .Ok(card) = html_dsl.fragment { h => person(mut h, opts, "A&B") } else { assert false; return }
+    let v = html_dsl.fragment { h =>
+        h.custom("app-list") { list => list.insert(card); list.insert(card) }
+    }
+    assert v is .Ok(x) && x.read() == "<app-list><user-card featured><svg aria-hidden=\"true\" focusable=\"false\"><circle r=\"2\"></circle></svg><span slot=\"title\">A&amp;B</span></user-card><user-card featured><svg aria-hidden=\"true\" focusable=\"false\"><circle r=\"2\"></circle></svg><span slot=\"title\">A&amp;B</span></user-card></app-list>"
+}

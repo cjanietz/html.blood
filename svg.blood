@@ -1,0 +1,159 @@
+namespace html_dsl
+
+priv enum SvgScope { Active { priv doc: Builder } }
+priv struct SvgFrame {
+    kind: str = "root"
+    count: u64 = 0
+    channels: Vec<str> = []
+    decorative: bool = false
+    linked: bool = false
+    on_path: bool = false
+}
+
+pub struct SvgBuilder {
+    priv state: SvgScope
+    priv token: u64
+    priv frame: SvgFrame = SvgFrame {}
+    priv results: Vec<str> = []
+}
+
+priv struct SvgField { name: str, value: str }
+priv struct SvgFields {
+    items: Vec<SvgField> = []
+    error: Option<RenderError> = .None
+}
+
+priv fn svg_fail(mut a: SvgFields, reason: RenderError) {
+    if a.error is .None { a.error = .Some(reason) }
+}
+
+priv fn svg_put(mut a: SvgFields, name: str, move value: str) {
+    if a.error is .Some(_) { return }
+    for field in a.items {
+        if field.name == name && name != "class" { svg_fail(mut a, .DuplicateAttribute); return }
+    }
+    if value.len() == 0 {
+        svg_fail(mut a, if name == "href" || name == "mask" || name == "filter" || name == "clip-path" || name.starts_with("marker-") { .UnsafeUrl } else { .InvalidContext })
+        return
+    }
+    if value.contains("\x00") { svg_fail(mut a, .InvalidText); return }
+    a.items.push(SvgField { name: name.clone(), value: move value })
+}
+
+pub enum SvgName { Label(str), LabelledBy(Vec<str>) }
+pub enum SvgAccess {
+    Unconfigured
+    Decorative
+    Informative(SvgName)
+    Described { name: SvgName, descriptions: Vec<str> }
+}
+
+priv fn svg_ids(ids: [str]) -> str {
+    let out = ""
+    for i in 0..ids.len() {
+        if !hx_ident(ids[i]) { return "" }
+        for j in 0..i { if ids[i] == ids[j] { return "" } }
+        if i > 0 { out.push(" ") }
+        out.push(ids[i])
+    }
+    out
+}
+
+priv fn svg_name(mut a: SvgFields, name: SvgName) {
+    svg_put(mut a, "role", "img")
+    match name {
+        .Label(v) => {
+            if v.trim().len() == 0 { svg_fail(mut a, .InvalidContext) }
+            svg_put(mut a, "aria-label", v.clone())
+        }
+        .LabelledBy(ids) => svg_put(mut a, "aria-labelledby", svg_ids(ids))
+    }
+}
+
+priv fn svg_access(mut a: SvgFields, access: SvgAccess) {
+    match access {
+        .Unconfigured => {}
+        .Decorative => {
+            svg_put(mut a, "aria-hidden", "true")
+            svg_put(mut a, "focusable", "false")
+        }
+        .Informative(name) => svg_name(mut a, name)
+        .Described { name, descriptions } => {
+            svg_name(mut a, name)
+            svg_put(mut a, "aria-describedby", svg_ids(descriptions))
+        }
+    }
+}
+
+priv fn svg_take(mut s: SvgBuilder) -> Builder {
+    let old = std.mem.replace(mut s.state, SvgScope.Active(Builder.new()))
+    match old { .Active(doc) => move doc }
+}
+
+pub fn Builder.svg(mut h: Builder, opts: Svg = Svg {}, body: (mut SvgBuilder) -> ()) {
+    let token = std.sync.next_unique_id()
+    let s = SvgBuilder { state: .Active(std.mem.replace(mut h, Builder.new())), token }
+    s.svg(opts, body)
+    h = svg_take(mut s)
+    if token != s.token && h.error is .None { h.error = .Some(.InvalidContext) }
+}
+
+priv fn svg_child(f: SvgFrame, tag: str) -> bool {
+    if f.kind == "root" { return tag == "svg" }
+    if tag == "a" && (f.decorative || f.linked) { return false }
+    if tag == "stop" { return f.kind == "stops" }
+    if tag == "tspan" || tag == "textPath" { return f.kind == "runs" && (tag != "textPath" || !f.on_path) }
+    if tag == "feMergeNode" { return f.kind == "merge" }
+    if tag.starts_with("feFunc") { return f.kind == "channels" }
+    if tag == "feDistantLight" || tag == "fePointLight" || tag == "feSpotLight" { return f.kind == "light" && f.count == 0 }
+    if tag.starts_with("fe") { return f.kind == "effects" }
+    if f.kind == "clip" {
+        return tag == "path" || tag == "rect" || tag == "circle" || tag == "ellipse" || tag == "polygon" || tag == "polyline" || tag == "line" || tag == "text" || tag == "use"
+    }
+    f.kind == "graphics"
+}
+
+priv fn svg_element(mut s: SvgBuilder, tag: str, kind: str, a: SvgFields, body: (mut SvgBuilder) -> ()) {
+    let inner = SvgFrame { kind: kind.clone(), linked: s.frame.linked || tag == "a", on_path: s.frame.on_path || tag == "textPath", decorative: s.frame.decorative }
+    let valid = svg_child(s.frame, tag)
+    if s.frame.kind == "channels" {
+        for name in s.frame.channels { if name == tag { valid = false } }
+        s.frame.channels.push(tag.clone())
+    }
+    for item in a.items {
+        if item.name == "aria-hidden" { inner.decorative = true }
+        if s.frame.decorative && item.name == "role" { valid = false }
+        if item.name == "in" || item.name == "in2" {
+            if !svg_known(s.results, item.value) { valid = false }
+        }
+        if item.name == "result" && svg_known(s.results, item.value) { valid = false }
+    }
+    let h = svg_take(mut s)
+    svg_open(mut h, tag, a, valid)
+    s.state = .Active(move h)
+    s.frame.count += 1
+    let parent = std.mem.replace(mut s.frame, move inner)
+    let guard = std.sync.next_unique_id()
+    let old = std.mem.replace(mut s.token, guard)
+    body(mut s)
+    let count = s.frame.count
+    let end = svg_take(mut s)
+    if s.token != guard || (kind == "merge" && count == 0) || (kind == "light" && count != 1) {
+        if end.error is .None { end.error = .Some(.InvalidContext) }
+    }
+    svg_close(mut end, tag)
+    s.state = .Active(move end)
+    s.frame = move parent
+    s.token = old
+    if tag == "filter" { s.results = [] }
+    if s.frame.kind == "effects" {
+        for item in a.items { if item.name == "result" { s.results.push(item.value.clone()) } }
+    }
+}
+
+pub fn SvgBuilder.run(mut s: SvgBuilder, value: str) {
+    let h = svg_take(mut s)
+    if s.frame.kind != "runs" && s.frame.kind != "literal" && h.error is .None { h.error = .Some(.InvalidContext) }
+    h.text(value)
+    s.state = .Active(move h)
+}

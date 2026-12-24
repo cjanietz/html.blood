@@ -210,6 +210,10 @@ pub struct Button {
 }
 
 pub fn Builder.button(mut h: Builder, label: str, options: Button = Button {}) {
+    h.button_block(options) { inner => inner.text(label) }
+}
+
+pub fn Builder.button_block(mut h: Builder, options: Button = Button {}, body: (mut Builder) -> ()) {
     let items = options.attrs.items.clone()
     items.push(.Disabled(options.disabled))
     if options.expanded is .Some(on) { items.push(.Expanded(on)) }
@@ -226,7 +230,7 @@ pub fn Builder.button(mut h: Builder, label: str, options: Button = Button {}) {
     submit_options(mut items, options.overrides)
     command_options(mut items, options.command, options.commandfor)
     popover_options(mut items, options.popovertarget, options.popovertargetaction)
-    element(mut h, "button", items) { h => h.text(label) }
+    element(mut h, "button", items, body)
 }
 
 pub struct Fieldset {

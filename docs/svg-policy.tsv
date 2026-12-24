@@ -1,0 +1,3938 @@
+accumulate	animate	restricted: Animation
+accumulate	animateMotion	restricted: Animation
+accumulate	animateTransform	restricted: Animation
+additive	animate	restricted: Animation
+additive	animateMotion	restricted: Animation
+additive	animateTransform	restricted: Animation
+amplitude	feFuncA	num
+amplitude	feFuncB	num
+amplitude	feFuncG	num
+amplitude	feFuncR	num
+aria-activedescendant	a	deferred: outside typed profile
+aria-activedescendant	circle	deferred: outside typed profile
+aria-activedescendant	ellipse	deferred: outside typed profile
+aria-activedescendant	foreignObject	restricted: Embedded HTML
+aria-activedescendant	g	deferred: outside typed profile
+aria-activedescendant	image	restricted: Resource loader
+aria-activedescendant	line	deferred: outside typed profile
+aria-activedescendant	path	deferred: outside typed profile
+aria-activedescendant	polygon	deferred: outside typed profile
+aria-activedescendant	polyline	deferred: outside typed profile
+aria-activedescendant	rect	deferred: outside typed profile
+aria-activedescendant	svg	deferred: outside typed profile
+aria-activedescendant	switch	deferred: outside typed profile
+aria-activedescendant	symbol	deferred: outside typed profile
+aria-activedescendant	text	deferred: outside typed profile
+aria-activedescendant	textPath	deferred: outside typed profile
+aria-activedescendant	tspan	deferred: outside typed profile
+aria-activedescendant	use	deferred: outside typed profile
+aria-activedescendant	view	deferred: outside typed profile
+aria-atomic	a	deferred: outside typed profile
+aria-atomic	circle	deferred: outside typed profile
+aria-atomic	ellipse	deferred: outside typed profile
+aria-atomic	foreignObject	restricted: Embedded HTML
+aria-atomic	g	deferred: outside typed profile
+aria-atomic	image	restricted: Resource loader
+aria-atomic	line	deferred: outside typed profile
+aria-atomic	path	deferred: outside typed profile
+aria-atomic	polygon	deferred: outside typed profile
+aria-atomic	polyline	deferred: outside typed profile
+aria-atomic	rect	deferred: outside typed profile
+aria-atomic	svg	deferred: outside typed profile
+aria-atomic	switch	deferred: outside typed profile
+aria-atomic	symbol	deferred: outside typed profile
+aria-atomic	text	deferred: outside typed profile
+aria-atomic	textPath	deferred: outside typed profile
+aria-atomic	tspan	deferred: outside typed profile
+aria-atomic	use	deferred: outside typed profile
+aria-atomic	view	deferred: outside typed profile
+aria-autocomplete	a	deferred: outside typed profile
+aria-autocomplete	circle	deferred: outside typed profile
+aria-autocomplete	ellipse	deferred: outside typed profile
+aria-autocomplete	foreignObject	restricted: Embedded HTML
+aria-autocomplete	g	deferred: outside typed profile
+aria-autocomplete	image	restricted: Resource loader
+aria-autocomplete	line	deferred: outside typed profile
+aria-autocomplete	path	deferred: outside typed profile
+aria-autocomplete	polygon	deferred: outside typed profile
+aria-autocomplete	polyline	deferred: outside typed profile
+aria-autocomplete	rect	deferred: outside typed profile
+aria-autocomplete	svg	deferred: outside typed profile
+aria-autocomplete	switch	deferred: outside typed profile
+aria-autocomplete	symbol	deferred: outside typed profile
+aria-autocomplete	text	deferred: outside typed profile
+aria-autocomplete	textPath	deferred: outside typed profile
+aria-autocomplete	tspan	deferred: outside typed profile
+aria-autocomplete	use	deferred: outside typed profile
+aria-autocomplete	view	deferred: outside typed profile
+aria-busy	a	deferred: outside typed profile
+aria-busy	circle	deferred: outside typed profile
+aria-busy	ellipse	deferred: outside typed profile
+aria-busy	foreignObject	restricted: Embedded HTML
+aria-busy	g	deferred: outside typed profile
+aria-busy	image	restricted: Resource loader
+aria-busy	line	deferred: outside typed profile
+aria-busy	path	deferred: outside typed profile
+aria-busy	polygon	deferred: outside typed profile
+aria-busy	polyline	deferred: outside typed profile
+aria-busy	rect	deferred: outside typed profile
+aria-busy	svg	deferred: outside typed profile
+aria-busy	switch	deferred: outside typed profile
+aria-busy	symbol	deferred: outside typed profile
+aria-busy	text	deferred: outside typed profile
+aria-busy	textPath	deferred: outside typed profile
+aria-busy	tspan	deferred: outside typed profile
+aria-busy	use	deferred: outside typed profile
+aria-busy	view	deferred: outside typed profile
+aria-checked	a	deferred: outside typed profile
+aria-checked	circle	deferred: outside typed profile
+aria-checked	ellipse	deferred: outside typed profile
+aria-checked	foreignObject	restricted: Embedded HTML
+aria-checked	g	deferred: outside typed profile
+aria-checked	image	restricted: Resource loader
+aria-checked	line	deferred: outside typed profile
+aria-checked	path	deferred: outside typed profile
+aria-checked	polygon	deferred: outside typed profile
+aria-checked	polyline	deferred: outside typed profile
+aria-checked	rect	deferred: outside typed profile
+aria-checked	svg	deferred: outside typed profile
+aria-checked	switch	deferred: outside typed profile
+aria-checked	symbol	deferred: outside typed profile
+aria-checked	text	deferred: outside typed profile
+aria-checked	textPath	deferred: outside typed profile
+aria-checked	tspan	deferred: outside typed profile
+aria-checked	use	deferred: outside typed profile
+aria-checked	view	deferred: outside typed profile
+aria-colcount	a	deferred: outside typed profile
+aria-colcount	circle	deferred: outside typed profile
+aria-colcount	ellipse	deferred: outside typed profile
+aria-colcount	foreignObject	restricted: Embedded HTML
+aria-colcount	g	deferred: outside typed profile
+aria-colcount	image	restricted: Resource loader
+aria-colcount	line	deferred: outside typed profile
+aria-colcount	path	deferred: outside typed profile
+aria-colcount	polygon	deferred: outside typed profile
+aria-colcount	polyline	deferred: outside typed profile
+aria-colcount	rect	deferred: outside typed profile
+aria-colcount	svg	deferred: outside typed profile
+aria-colcount	switch	deferred: outside typed profile
+aria-colcount	symbol	deferred: outside typed profile
+aria-colcount	text	deferred: outside typed profile
+aria-colcount	textPath	deferred: outside typed profile
+aria-colcount	tspan	deferred: outside typed profile
+aria-colcount	use	deferred: outside typed profile
+aria-colcount	view	deferred: outside typed profile
+aria-colindex	a	deferred: outside typed profile
+aria-colindex	circle	deferred: outside typed profile
+aria-colindex	ellipse	deferred: outside typed profile
+aria-colindex	foreignObject	restricted: Embedded HTML
+aria-colindex	g	deferred: outside typed profile
+aria-colindex	image	restricted: Resource loader
+aria-colindex	line	deferred: outside typed profile
+aria-colindex	path	deferred: outside typed profile
+aria-colindex	polygon	deferred: outside typed profile
+aria-colindex	polyline	deferred: outside typed profile
+aria-colindex	rect	deferred: outside typed profile
+aria-colindex	svg	deferred: outside typed profile
+aria-colindex	switch	deferred: outside typed profile
+aria-colindex	symbol	deferred: outside typed profile
+aria-colindex	text	deferred: outside typed profile
+aria-colindex	textPath	deferred: outside typed profile
+aria-colindex	tspan	deferred: outside typed profile
+aria-colindex	use	deferred: outside typed profile
+aria-colindex	view	deferred: outside typed profile
+aria-colspan	a	deferred: outside typed profile
+aria-colspan	circle	deferred: outside typed profile
+aria-colspan	ellipse	deferred: outside typed profile
+aria-colspan	foreignObject	restricted: Embedded HTML
+aria-colspan	g	deferred: outside typed profile
+aria-colspan	image	restricted: Resource loader
+aria-colspan	line	deferred: outside typed profile
+aria-colspan	path	deferred: outside typed profile
+aria-colspan	polygon	deferred: outside typed profile
+aria-colspan	polyline	deferred: outside typed profile
+aria-colspan	rect	deferred: outside typed profile
+aria-colspan	svg	deferred: outside typed profile
+aria-colspan	switch	deferred: outside typed profile
+aria-colspan	symbol	deferred: outside typed profile
+aria-colspan	text	deferred: outside typed profile
+aria-colspan	textPath	deferred: outside typed profile
+aria-colspan	tspan	deferred: outside typed profile
+aria-colspan	use	deferred: outside typed profile
+aria-colspan	view	deferred: outside typed profile
+aria-controls	a	deferred: outside typed profile
+aria-controls	circle	deferred: outside typed profile
+aria-controls	ellipse	deferred: outside typed profile
+aria-controls	foreignObject	restricted: Embedded HTML
+aria-controls	g	deferred: outside typed profile
+aria-controls	image	restricted: Resource loader
+aria-controls	line	deferred: outside typed profile
+aria-controls	path	deferred: outside typed profile
+aria-controls	polygon	deferred: outside typed profile
+aria-controls	polyline	deferred: outside typed profile
+aria-controls	rect	deferred: outside typed profile
+aria-controls	svg	deferred: outside typed profile
+aria-controls	switch	deferred: outside typed profile
+aria-controls	symbol	deferred: outside typed profile
+aria-controls	text	deferred: outside typed profile
+aria-controls	textPath	deferred: outside typed profile
+aria-controls	tspan	deferred: outside typed profile
+aria-controls	use	deferred: outside typed profile
+aria-controls	view	deferred: outside typed profile
+aria-current	a	deferred: outside typed profile
+aria-current	circle	deferred: outside typed profile
+aria-current	ellipse	deferred: outside typed profile
+aria-current	foreignObject	restricted: Embedded HTML
+aria-current	g	deferred: outside typed profile
+aria-current	image	restricted: Resource loader
+aria-current	line	deferred: outside typed profile
+aria-current	path	deferred: outside typed profile
+aria-current	polygon	deferred: outside typed profile
+aria-current	polyline	deferred: outside typed profile
+aria-current	rect	deferred: outside typed profile
+aria-current	svg	deferred: outside typed profile
+aria-current	switch	deferred: outside typed profile
+aria-current	symbol	deferred: outside typed profile
+aria-current	text	deferred: outside typed profile
+aria-current	textPath	deferred: outside typed profile
+aria-current	tspan	deferred: outside typed profile
+aria-current	use	deferred: outside typed profile
+aria-current	view	deferred: outside typed profile
+aria-describedby	a	deferred: outside typed profile
+aria-describedby	circle	deferred: outside typed profile
+aria-describedby	ellipse	deferred: outside typed profile
+aria-describedby	foreignObject	restricted: Embedded HTML
+aria-describedby	g	deferred: outside typed profile
+aria-describedby	image	restricted: Resource loader
+aria-describedby	line	deferred: outside typed profile
+aria-describedby	path	deferred: outside typed profile
+aria-describedby	polygon	deferred: outside typed profile
+aria-describedby	polyline	deferred: outside typed profile
+aria-describedby	rect	deferred: outside typed profile
+aria-describedby	svg	access
+aria-describedby	switch	deferred: outside typed profile
+aria-describedby	symbol	deferred: outside typed profile
+aria-describedby	text	deferred: outside typed profile
+aria-describedby	textPath	deferred: outside typed profile
+aria-describedby	tspan	deferred: outside typed profile
+aria-describedby	use	deferred: outside typed profile
+aria-describedby	view	deferred: outside typed profile
+aria-details	a	deferred: outside typed profile
+aria-details	circle	deferred: outside typed profile
+aria-details	ellipse	deferred: outside typed profile
+aria-details	foreignObject	restricted: Embedded HTML
+aria-details	g	deferred: outside typed profile
+aria-details	image	restricted: Resource loader
+aria-details	line	deferred: outside typed profile
+aria-details	path	deferred: outside typed profile
+aria-details	polygon	deferred: outside typed profile
+aria-details	polyline	deferred: outside typed profile
+aria-details	rect	deferred: outside typed profile
+aria-details	svg	deferred: outside typed profile
+aria-details	switch	deferred: outside typed profile
+aria-details	symbol	deferred: outside typed profile
+aria-details	text	deferred: outside typed profile
+aria-details	textPath	deferred: outside typed profile
+aria-details	tspan	deferred: outside typed profile
+aria-details	use	deferred: outside typed profile
+aria-details	view	deferred: outside typed profile
+aria-disabled	a	deferred: outside typed profile
+aria-disabled	circle	deferred: outside typed profile
+aria-disabled	ellipse	deferred: outside typed profile
+aria-disabled	foreignObject	restricted: Embedded HTML
+aria-disabled	g	deferred: outside typed profile
+aria-disabled	image	restricted: Resource loader
+aria-disabled	line	deferred: outside typed profile
+aria-disabled	path	deferred: outside typed profile
+aria-disabled	polygon	deferred: outside typed profile
+aria-disabled	polyline	deferred: outside typed profile
+aria-disabled	rect	deferred: outside typed profile
+aria-disabled	svg	deferred: outside typed profile
+aria-disabled	switch	deferred: outside typed profile
+aria-disabled	symbol	deferred: outside typed profile
+aria-disabled	text	deferred: outside typed profile
+aria-disabled	textPath	deferred: outside typed profile
+aria-disabled	tspan	deferred: outside typed profile
+aria-disabled	use	deferred: outside typed profile
+aria-disabled	view	deferred: outside typed profile
+aria-dropeffect	a	deferred: outside typed profile
+aria-dropeffect	circle	deferred: outside typed profile
+aria-dropeffect	ellipse	deferred: outside typed profile
+aria-dropeffect	foreignObject	restricted: Embedded HTML
+aria-dropeffect	g	deferred: outside typed profile
+aria-dropeffect	image	restricted: Resource loader
+aria-dropeffect	line	deferred: outside typed profile
+aria-dropeffect	path	deferred: outside typed profile
+aria-dropeffect	polygon	deferred: outside typed profile
+aria-dropeffect	polyline	deferred: outside typed profile
+aria-dropeffect	rect	deferred: outside typed profile
+aria-dropeffect	svg	deferred: outside typed profile
+aria-dropeffect	switch	deferred: outside typed profile
+aria-dropeffect	symbol	deferred: outside typed profile
+aria-dropeffect	text	deferred: outside typed profile
+aria-dropeffect	textPath	deferred: outside typed profile
+aria-dropeffect	tspan	deferred: outside typed profile
+aria-dropeffect	use	deferred: outside typed profile
+aria-dropeffect	view	deferred: outside typed profile
+aria-errormessage	a	deferred: outside typed profile
+aria-errormessage	circle	deferred: outside typed profile
+aria-errormessage	ellipse	deferred: outside typed profile
+aria-errormessage	foreignObject	restricted: Embedded HTML
+aria-errormessage	g	deferred: outside typed profile
+aria-errormessage	image	restricted: Resource loader
+aria-errormessage	line	deferred: outside typed profile
+aria-errormessage	path	deferred: outside typed profile
+aria-errormessage	polygon	deferred: outside typed profile
+aria-errormessage	polyline	deferred: outside typed profile
+aria-errormessage	rect	deferred: outside typed profile
+aria-errormessage	svg	deferred: outside typed profile
+aria-errormessage	switch	deferred: outside typed profile
+aria-errormessage	symbol	deferred: outside typed profile
+aria-errormessage	text	deferred: outside typed profile
+aria-errormessage	textPath	deferred: outside typed profile
+aria-errormessage	tspan	deferred: outside typed profile
+aria-errormessage	use	deferred: outside typed profile
+aria-errormessage	view	deferred: outside typed profile
+aria-expanded	a	deferred: outside typed profile
+aria-expanded	circle	deferred: outside typed profile
+aria-expanded	ellipse	deferred: outside typed profile
+aria-expanded	foreignObject	restricted: Embedded HTML
+aria-expanded	g	deferred: outside typed profile
+aria-expanded	image	restricted: Resource loader
+aria-expanded	line	deferred: outside typed profile
+aria-expanded	path	deferred: outside typed profile
+aria-expanded	polygon	deferred: outside typed profile
+aria-expanded	polyline	deferred: outside typed profile
+aria-expanded	rect	deferred: outside typed profile
+aria-expanded	svg	deferred: outside typed profile
+aria-expanded	switch	deferred: outside typed profile
+aria-expanded	symbol	deferred: outside typed profile
+aria-expanded	text	deferred: outside typed profile
+aria-expanded	textPath	deferred: outside typed profile
+aria-expanded	tspan	deferred: outside typed profile
+aria-expanded	use	deferred: outside typed profile
+aria-expanded	view	deferred: outside typed profile
+aria-flowto	a	deferred: outside typed profile
+aria-flowto	circle	deferred: outside typed profile
+aria-flowto	ellipse	deferred: outside typed profile
+aria-flowto	foreignObject	restricted: Embedded HTML
+aria-flowto	g	deferred: outside typed profile
+aria-flowto	image	restricted: Resource loader
+aria-flowto	line	deferred: outside typed profile
+aria-flowto	path	deferred: outside typed profile
+aria-flowto	polygon	deferred: outside typed profile
+aria-flowto	polyline	deferred: outside typed profile
+aria-flowto	rect	deferred: outside typed profile
+aria-flowto	svg	deferred: outside typed profile
+aria-flowto	switch	deferred: outside typed profile
+aria-flowto	symbol	deferred: outside typed profile
+aria-flowto	text	deferred: outside typed profile
+aria-flowto	textPath	deferred: outside typed profile
+aria-flowto	tspan	deferred: outside typed profile
+aria-flowto	use	deferred: outside typed profile
+aria-flowto	view	deferred: outside typed profile
+aria-grabbed	a	deferred: outside typed profile
+aria-grabbed	circle	deferred: outside typed profile
+aria-grabbed	ellipse	deferred: outside typed profile
+aria-grabbed	foreignObject	restricted: Embedded HTML
+aria-grabbed	g	deferred: outside typed profile
+aria-grabbed	image	restricted: Resource loader
+aria-grabbed	line	deferred: outside typed profile
+aria-grabbed	path	deferred: outside typed profile
+aria-grabbed	polygon	deferred: outside typed profile
+aria-grabbed	polyline	deferred: outside typed profile
+aria-grabbed	rect	deferred: outside typed profile
+aria-grabbed	svg	deferred: outside typed profile
+aria-grabbed	switch	deferred: outside typed profile
+aria-grabbed	symbol	deferred: outside typed profile
+aria-grabbed	text	deferred: outside typed profile
+aria-grabbed	textPath	deferred: outside typed profile
+aria-grabbed	tspan	deferred: outside typed profile
+aria-grabbed	use	deferred: outside typed profile
+aria-grabbed	view	deferred: outside typed profile
+aria-haspopup	a	deferred: outside typed profile
+aria-haspopup	circle	deferred: outside typed profile
+aria-haspopup	ellipse	deferred: outside typed profile
+aria-haspopup	foreignObject	restricted: Embedded HTML
+aria-haspopup	g	deferred: outside typed profile
+aria-haspopup	image	restricted: Resource loader
+aria-haspopup	line	deferred: outside typed profile
+aria-haspopup	path	deferred: outside typed profile
+aria-haspopup	polygon	deferred: outside typed profile
+aria-haspopup	polyline	deferred: outside typed profile
+aria-haspopup	rect	deferred: outside typed profile
+aria-haspopup	svg	deferred: outside typed profile
+aria-haspopup	switch	deferred: outside typed profile
+aria-haspopup	symbol	deferred: outside typed profile
+aria-haspopup	text	deferred: outside typed profile
+aria-haspopup	textPath	deferred: outside typed profile
+aria-haspopup	tspan	deferred: outside typed profile
+aria-haspopup	use	deferred: outside typed profile
+aria-haspopup	view	deferred: outside typed profile
+aria-hidden	a	deferred: outside typed profile
+aria-hidden	circle	deferred: outside typed profile
+aria-hidden	ellipse	deferred: outside typed profile
+aria-hidden	foreignObject	restricted: Embedded HTML
+aria-hidden	g	deferred: outside typed profile
+aria-hidden	image	restricted: Resource loader
+aria-hidden	line	deferred: outside typed profile
+aria-hidden	path	deferred: outside typed profile
+aria-hidden	polygon	deferred: outside typed profile
+aria-hidden	polyline	deferred: outside typed profile
+aria-hidden	rect	deferred: outside typed profile
+aria-hidden	svg	access
+aria-hidden	switch	deferred: outside typed profile
+aria-hidden	symbol	deferred: outside typed profile
+aria-hidden	text	deferred: outside typed profile
+aria-hidden	textPath	deferred: outside typed profile
+aria-hidden	tspan	deferred: outside typed profile
+aria-hidden	use	deferred: outside typed profile
+aria-hidden	view	deferred: outside typed profile
+aria-invalid	a	deferred: outside typed profile
+aria-invalid	circle	deferred: outside typed profile
+aria-invalid	ellipse	deferred: outside typed profile
+aria-invalid	foreignObject	restricted: Embedded HTML
+aria-invalid	g	deferred: outside typed profile
+aria-invalid	image	restricted: Resource loader
+aria-invalid	line	deferred: outside typed profile
+aria-invalid	path	deferred: outside typed profile
+aria-invalid	polygon	deferred: outside typed profile
+aria-invalid	polyline	deferred: outside typed profile
+aria-invalid	rect	deferred: outside typed profile
+aria-invalid	svg	deferred: outside typed profile
+aria-invalid	switch	deferred: outside typed profile
+aria-invalid	symbol	deferred: outside typed profile
+aria-invalid	text	deferred: outside typed profile
+aria-invalid	textPath	deferred: outside typed profile
+aria-invalid	tspan	deferred: outside typed profile
+aria-invalid	use	deferred: outside typed profile
+aria-invalid	view	deferred: outside typed profile
+aria-keyshortcuts	a	deferred: outside typed profile
+aria-keyshortcuts	circle	deferred: outside typed profile
+aria-keyshortcuts	ellipse	deferred: outside typed profile
+aria-keyshortcuts	foreignObject	restricted: Embedded HTML
+aria-keyshortcuts	g	deferred: outside typed profile
+aria-keyshortcuts	image	restricted: Resource loader
+aria-keyshortcuts	line	deferred: outside typed profile
+aria-keyshortcuts	path	deferred: outside typed profile
+aria-keyshortcuts	polygon	deferred: outside typed profile
+aria-keyshortcuts	polyline	deferred: outside typed profile
+aria-keyshortcuts	rect	deferred: outside typed profile
+aria-keyshortcuts	svg	deferred: outside typed profile
+aria-keyshortcuts	switch	deferred: outside typed profile
+aria-keyshortcuts	symbol	deferred: outside typed profile
+aria-keyshortcuts	text	deferred: outside typed profile
+aria-keyshortcuts	textPath	deferred: outside typed profile
+aria-keyshortcuts	tspan	deferred: outside typed profile
+aria-keyshortcuts	use	deferred: outside typed profile
+aria-keyshortcuts	view	deferred: outside typed profile
+aria-label	a	deferred: outside typed profile
+aria-label	circle	deferred: outside typed profile
+aria-label	ellipse	deferred: outside typed profile
+aria-label	foreignObject	restricted: Embedded HTML
+aria-label	g	deferred: outside typed profile
+aria-label	image	restricted: Resource loader
+aria-label	line	deferred: outside typed profile
+aria-label	path	deferred: outside typed profile
+aria-label	polygon	deferred: outside typed profile
+aria-label	polyline	deferred: outside typed profile
+aria-label	rect	deferred: outside typed profile
+aria-label	svg	access
+aria-label	switch	deferred: outside typed profile
+aria-label	symbol	deferred: outside typed profile
+aria-label	text	deferred: outside typed profile
+aria-label	textPath	deferred: outside typed profile
+aria-label	tspan	deferred: outside typed profile
+aria-label	use	deferred: outside typed profile
+aria-label	view	deferred: outside typed profile
+aria-labelledby	a	deferred: outside typed profile
+aria-labelledby	circle	deferred: outside typed profile
+aria-labelledby	ellipse	deferred: outside typed profile
+aria-labelledby	foreignObject	restricted: Embedded HTML
+aria-labelledby	g	deferred: outside typed profile
+aria-labelledby	image	restricted: Resource loader
+aria-labelledby	line	deferred: outside typed profile
+aria-labelledby	path	deferred: outside typed profile
+aria-labelledby	polygon	deferred: outside typed profile
+aria-labelledby	polyline	deferred: outside typed profile
+aria-labelledby	rect	deferred: outside typed profile
+aria-labelledby	svg	access
+aria-labelledby	switch	deferred: outside typed profile
+aria-labelledby	symbol	deferred: outside typed profile
+aria-labelledby	text	deferred: outside typed profile
+aria-labelledby	textPath	deferred: outside typed profile
+aria-labelledby	tspan	deferred: outside typed profile
+aria-labelledby	use	deferred: outside typed profile
+aria-labelledby	view	deferred: outside typed profile
+aria-level	a	deferred: outside typed profile
+aria-level	circle	deferred: outside typed profile
+aria-level	ellipse	deferred: outside typed profile
+aria-level	foreignObject	restricted: Embedded HTML
+aria-level	g	deferred: outside typed profile
+aria-level	image	restricted: Resource loader
+aria-level	line	deferred: outside typed profile
+aria-level	path	deferred: outside typed profile
+aria-level	polygon	deferred: outside typed profile
+aria-level	polyline	deferred: outside typed profile
+aria-level	rect	deferred: outside typed profile
+aria-level	svg	deferred: outside typed profile
+aria-level	switch	deferred: outside typed profile
+aria-level	symbol	deferred: outside typed profile
+aria-level	text	deferred: outside typed profile
+aria-level	textPath	deferred: outside typed profile
+aria-level	tspan	deferred: outside typed profile
+aria-level	use	deferred: outside typed profile
+aria-level	view	deferred: outside typed profile
+aria-live	a	deferred: outside typed profile
+aria-live	circle	deferred: outside typed profile
+aria-live	ellipse	deferred: outside typed profile
+aria-live	foreignObject	restricted: Embedded HTML
+aria-live	g	deferred: outside typed profile
+aria-live	image	restricted: Resource loader
+aria-live	line	deferred: outside typed profile
+aria-live	path	deferred: outside typed profile
+aria-live	polygon	deferred: outside typed profile
+aria-live	polyline	deferred: outside typed profile
+aria-live	rect	deferred: outside typed profile
+aria-live	svg	deferred: outside typed profile
+aria-live	switch	deferred: outside typed profile
+aria-live	symbol	deferred: outside typed profile
+aria-live	text	deferred: outside typed profile
+aria-live	textPath	deferred: outside typed profile
+aria-live	tspan	deferred: outside typed profile
+aria-live	use	deferred: outside typed profile
+aria-live	view	deferred: outside typed profile
+aria-modal	a	deferred: outside typed profile
+aria-modal	circle	deferred: outside typed profile
+aria-modal	ellipse	deferred: outside typed profile
+aria-modal	foreignObject	restricted: Embedded HTML
+aria-modal	g	deferred: outside typed profile
+aria-modal	image	restricted: Resource loader
+aria-modal	line	deferred: outside typed profile
+aria-modal	path	deferred: outside typed profile
+aria-modal	polygon	deferred: outside typed profile
+aria-modal	polyline	deferred: outside typed profile
+aria-modal	rect	deferred: outside typed profile
+aria-modal	svg	deferred: outside typed profile
+aria-modal	switch	deferred: outside typed profile
+aria-modal	symbol	deferred: outside typed profile
+aria-modal	text	deferred: outside typed profile
+aria-modal	textPath	deferred: outside typed profile
+aria-modal	tspan	deferred: outside typed profile
+aria-modal	use	deferred: outside typed profile
+aria-modal	view	deferred: outside typed profile
+aria-multiline	a	deferred: outside typed profile
+aria-multiline	circle	deferred: outside typed profile
+aria-multiline	ellipse	deferred: outside typed profile
+aria-multiline	foreignObject	restricted: Embedded HTML
+aria-multiline	g	deferred: outside typed profile
+aria-multiline	image	restricted: Resource loader
+aria-multiline	line	deferred: outside typed profile
+aria-multiline	path	deferred: outside typed profile
+aria-multiline	polygon	deferred: outside typed profile
+aria-multiline	polyline	deferred: outside typed profile
+aria-multiline	rect	deferred: outside typed profile
+aria-multiline	svg	deferred: outside typed profile
+aria-multiline	switch	deferred: outside typed profile
+aria-multiline	symbol	deferred: outside typed profile
+aria-multiline	text	deferred: outside typed profile
+aria-multiline	textPath	deferred: outside typed profile
+aria-multiline	tspan	deferred: outside typed profile
+aria-multiline	use	deferred: outside typed profile
+aria-multiline	view	deferred: outside typed profile
+aria-multiselectable	a	deferred: outside typed profile
+aria-multiselectable	circle	deferred: outside typed profile
+aria-multiselectable	ellipse	deferred: outside typed profile
+aria-multiselectable	foreignObject	restricted: Embedded HTML
+aria-multiselectable	g	deferred: outside typed profile
+aria-multiselectable	image	restricted: Resource loader
+aria-multiselectable	line	deferred: outside typed profile
+aria-multiselectable	path	deferred: outside typed profile
+aria-multiselectable	polygon	deferred: outside typed profile
+aria-multiselectable	polyline	deferred: outside typed profile
+aria-multiselectable	rect	deferred: outside typed profile
+aria-multiselectable	svg	deferred: outside typed profile
+aria-multiselectable	switch	deferred: outside typed profile
+aria-multiselectable	symbol	deferred: outside typed profile
+aria-multiselectable	text	deferred: outside typed profile
+aria-multiselectable	textPath	deferred: outside typed profile
+aria-multiselectable	tspan	deferred: outside typed profile
+aria-multiselectable	use	deferred: outside typed profile
+aria-multiselectable	view	deferred: outside typed profile
+aria-orientation	a	deferred: outside typed profile
+aria-orientation	circle	deferred: outside typed profile
+aria-orientation	ellipse	deferred: outside typed profile
+aria-orientation	foreignObject	restricted: Embedded HTML
+aria-orientation	g	deferred: outside typed profile
+aria-orientation	image	restricted: Resource loader
+aria-orientation	line	deferred: outside typed profile
+aria-orientation	path	deferred: outside typed profile
+aria-orientation	polygon	deferred: outside typed profile
+aria-orientation	polyline	deferred: outside typed profile
+aria-orientation	rect	deferred: outside typed profile
+aria-orientation	svg	deferred: outside typed profile
+aria-orientation	switch	deferred: outside typed profile
+aria-orientation	symbol	deferred: outside typed profile
+aria-orientation	text	deferred: outside typed profile
+aria-orientation	textPath	deferred: outside typed profile
+aria-orientation	tspan	deferred: outside typed profile
+aria-orientation	use	deferred: outside typed profile
+aria-orientation	view	deferred: outside typed profile
+aria-owns	a	deferred: outside typed profile
+aria-owns	circle	deferred: outside typed profile
+aria-owns	ellipse	deferred: outside typed profile
+aria-owns	foreignObject	restricted: Embedded HTML
+aria-owns	g	deferred: outside typed profile
+aria-owns	image	restricted: Resource loader
+aria-owns	line	deferred: outside typed profile
+aria-owns	path	deferred: outside typed profile
+aria-owns	polygon	deferred: outside typed profile
+aria-owns	polyline	deferred: outside typed profile
+aria-owns	rect	deferred: outside typed profile
+aria-owns	svg	deferred: outside typed profile
+aria-owns	switch	deferred: outside typed profile
+aria-owns	symbol	deferred: outside typed profile
+aria-owns	text	deferred: outside typed profile
+aria-owns	textPath	deferred: outside typed profile
+aria-owns	tspan	deferred: outside typed profile
+aria-owns	use	deferred: outside typed profile
+aria-owns	view	deferred: outside typed profile
+aria-placeholder	a	deferred: outside typed profile
+aria-placeholder	circle	deferred: outside typed profile
+aria-placeholder	ellipse	deferred: outside typed profile
+aria-placeholder	foreignObject	restricted: Embedded HTML
+aria-placeholder	g	deferred: outside typed profile
+aria-placeholder	image	restricted: Resource loader
+aria-placeholder	line	deferred: outside typed profile
+aria-placeholder	path	deferred: outside typed profile
+aria-placeholder	polygon	deferred: outside typed profile
+aria-placeholder	polyline	deferred: outside typed profile
+aria-placeholder	rect	deferred: outside typed profile
+aria-placeholder	svg	deferred: outside typed profile
+aria-placeholder	switch	deferred: outside typed profile
+aria-placeholder	symbol	deferred: outside typed profile
+aria-placeholder	text	deferred: outside typed profile
+aria-placeholder	textPath	deferred: outside typed profile
+aria-placeholder	tspan	deferred: outside typed profile
+aria-placeholder	use	deferred: outside typed profile
+aria-placeholder	view	deferred: outside typed profile
+aria-posinset	a	deferred: outside typed profile
+aria-posinset	circle	deferred: outside typed profile
+aria-posinset	ellipse	deferred: outside typed profile
+aria-posinset	foreignObject	restricted: Embedded HTML
+aria-posinset	g	deferred: outside typed profile
+aria-posinset	image	restricted: Resource loader
+aria-posinset	line	deferred: outside typed profile
+aria-posinset	path	deferred: outside typed profile
+aria-posinset	polygon	deferred: outside typed profile
+aria-posinset	polyline	deferred: outside typed profile
+aria-posinset	rect	deferred: outside typed profile
+aria-posinset	svg	deferred: outside typed profile
+aria-posinset	switch	deferred: outside typed profile
+aria-posinset	symbol	deferred: outside typed profile
+aria-posinset	text	deferred: outside typed profile
+aria-posinset	textPath	deferred: outside typed profile
+aria-posinset	tspan	deferred: outside typed profile
+aria-posinset	use	deferred: outside typed profile
+aria-posinset	view	deferred: outside typed profile
+aria-pressed	a	deferred: outside typed profile
+aria-pressed	circle	deferred: outside typed profile
+aria-pressed	ellipse	deferred: outside typed profile
+aria-pressed	foreignObject	restricted: Embedded HTML
+aria-pressed	g	deferred: outside typed profile
+aria-pressed	image	restricted: Resource loader
+aria-pressed	line	deferred: outside typed profile
+aria-pressed	path	deferred: outside typed profile
+aria-pressed	polygon	deferred: outside typed profile
+aria-pressed	polyline	deferred: outside typed profile
+aria-pressed	rect	deferred: outside typed profile
+aria-pressed	svg	deferred: outside typed profile
+aria-pressed	switch	deferred: outside typed profile
+aria-pressed	symbol	deferred: outside typed profile
+aria-pressed	text	deferred: outside typed profile
+aria-pressed	textPath	deferred: outside typed profile
+aria-pressed	tspan	deferred: outside typed profile
+aria-pressed	use	deferred: outside typed profile
+aria-pressed	view	deferred: outside typed profile
+aria-readonly	a	deferred: outside typed profile
+aria-readonly	circle	deferred: outside typed profile
+aria-readonly	ellipse	deferred: outside typed profile
+aria-readonly	foreignObject	restricted: Embedded HTML
+aria-readonly	g	deferred: outside typed profile
+aria-readonly	image	restricted: Resource loader
+aria-readonly	line	deferred: outside typed profile
+aria-readonly	path	deferred: outside typed profile
+aria-readonly	polygon	deferred: outside typed profile
+aria-readonly	polyline	deferred: outside typed profile
+aria-readonly	rect	deferred: outside typed profile
+aria-readonly	svg	deferred: outside typed profile
+aria-readonly	switch	deferred: outside typed profile
+aria-readonly	symbol	deferred: outside typed profile
+aria-readonly	text	deferred: outside typed profile
+aria-readonly	textPath	deferred: outside typed profile
+aria-readonly	tspan	deferred: outside typed profile
+aria-readonly	use	deferred: outside typed profile
+aria-readonly	view	deferred: outside typed profile
+aria-relevant	a	deferred: outside typed profile
+aria-relevant	circle	deferred: outside typed profile
+aria-relevant	ellipse	deferred: outside typed profile
+aria-relevant	foreignObject	restricted: Embedded HTML
+aria-relevant	g	deferred: outside typed profile
+aria-relevant	image	restricted: Resource loader
+aria-relevant	line	deferred: outside typed profile
+aria-relevant	path	deferred: outside typed profile
+aria-relevant	polygon	deferred: outside typed profile
+aria-relevant	polyline	deferred: outside typed profile
+aria-relevant	rect	deferred: outside typed profile
+aria-relevant	svg	deferred: outside typed profile
+aria-relevant	switch	deferred: outside typed profile
+aria-relevant	symbol	deferred: outside typed profile
+aria-relevant	text	deferred: outside typed profile
+aria-relevant	textPath	deferred: outside typed profile
+aria-relevant	tspan	deferred: outside typed profile
+aria-relevant	use	deferred: outside typed profile
+aria-relevant	view	deferred: outside typed profile
+aria-required	a	deferred: outside typed profile
+aria-required	circle	deferred: outside typed profile
+aria-required	ellipse	deferred: outside typed profile
+aria-required	foreignObject	restricted: Embedded HTML
+aria-required	g	deferred: outside typed profile
+aria-required	image	restricted: Resource loader
+aria-required	line	deferred: outside typed profile
+aria-required	path	deferred: outside typed profile
+aria-required	polygon	deferred: outside typed profile
+aria-required	polyline	deferred: outside typed profile
+aria-required	rect	deferred: outside typed profile
+aria-required	svg	deferred: outside typed profile
+aria-required	switch	deferred: outside typed profile
+aria-required	symbol	deferred: outside typed profile
+aria-required	text	deferred: outside typed profile
+aria-required	textPath	deferred: outside typed profile
+aria-required	tspan	deferred: outside typed profile
+aria-required	use	deferred: outside typed profile
+aria-required	view	deferred: outside typed profile
+aria-roledescription	a	deferred: outside typed profile
+aria-roledescription	circle	deferred: outside typed profile
+aria-roledescription	ellipse	deferred: outside typed profile
+aria-roledescription	foreignObject	restricted: Embedded HTML
+aria-roledescription	g	deferred: outside typed profile
+aria-roledescription	image	restricted: Resource loader
+aria-roledescription	line	deferred: outside typed profile
+aria-roledescription	path	deferred: outside typed profile
+aria-roledescription	polygon	deferred: outside typed profile
+aria-roledescription	polyline	deferred: outside typed profile
+aria-roledescription	rect	deferred: outside typed profile
+aria-roledescription	svg	deferred: outside typed profile
+aria-roledescription	switch	deferred: outside typed profile
+aria-roledescription	symbol	deferred: outside typed profile
+aria-roledescription	text	deferred: outside typed profile
+aria-roledescription	textPath	deferred: outside typed profile
+aria-roledescription	tspan	deferred: outside typed profile
+aria-roledescription	use	deferred: outside typed profile
+aria-roledescription	view	deferred: outside typed profile
+aria-rowcount	a	deferred: outside typed profile
+aria-rowcount	circle	deferred: outside typed profile
+aria-rowcount	ellipse	deferred: outside typed profile
+aria-rowcount	foreignObject	restricted: Embedded HTML
+aria-rowcount	g	deferred: outside typed profile
+aria-rowcount	image	restricted: Resource loader
+aria-rowcount	line	deferred: outside typed profile
+aria-rowcount	path	deferred: outside typed profile
+aria-rowcount	polygon	deferred: outside typed profile
+aria-rowcount	polyline	deferred: outside typed profile
+aria-rowcount	rect	deferred: outside typed profile
+aria-rowcount	svg	deferred: outside typed profile
+aria-rowcount	switch	deferred: outside typed profile
+aria-rowcount	symbol	deferred: outside typed profile
+aria-rowcount	text	deferred: outside typed profile
+aria-rowcount	textPath	deferred: outside typed profile
+aria-rowcount	tspan	deferred: outside typed profile
+aria-rowcount	use	deferred: outside typed profile
+aria-rowcount	view	deferred: outside typed profile
+aria-rowindex	a	deferred: outside typed profile
+aria-rowindex	circle	deferred: outside typed profile
+aria-rowindex	ellipse	deferred: outside typed profile
+aria-rowindex	foreignObject	restricted: Embedded HTML
+aria-rowindex	g	deferred: outside typed profile
+aria-rowindex	image	restricted: Resource loader
+aria-rowindex	line	deferred: outside typed profile
+aria-rowindex	path	deferred: outside typed profile
+aria-rowindex	polygon	deferred: outside typed profile
+aria-rowindex	polyline	deferred: outside typed profile
+aria-rowindex	rect	deferred: outside typed profile
+aria-rowindex	svg	deferred: outside typed profile
+aria-rowindex	switch	deferred: outside typed profile
+aria-rowindex	symbol	deferred: outside typed profile
+aria-rowindex	text	deferred: outside typed profile
+aria-rowindex	textPath	deferred: outside typed profile
+aria-rowindex	tspan	deferred: outside typed profile
+aria-rowindex	use	deferred: outside typed profile
+aria-rowindex	view	deferred: outside typed profile
+aria-rowspan	a	deferred: outside typed profile
+aria-rowspan	circle	deferred: outside typed profile
+aria-rowspan	ellipse	deferred: outside typed profile
+aria-rowspan	foreignObject	restricted: Embedded HTML
+aria-rowspan	g	deferred: outside typed profile
+aria-rowspan	image	restricted: Resource loader
+aria-rowspan	line	deferred: outside typed profile
+aria-rowspan	path	deferred: outside typed profile
+aria-rowspan	polygon	deferred: outside typed profile
+aria-rowspan	polyline	deferred: outside typed profile
+aria-rowspan	rect	deferred: outside typed profile
+aria-rowspan	svg	deferred: outside typed profile
+aria-rowspan	switch	deferred: outside typed profile
+aria-rowspan	symbol	deferred: outside typed profile
+aria-rowspan	text	deferred: outside typed profile
+aria-rowspan	textPath	deferred: outside typed profile
+aria-rowspan	tspan	deferred: outside typed profile
+aria-rowspan	use	deferred: outside typed profile
+aria-rowspan	view	deferred: outside typed profile
+aria-selected	a	deferred: outside typed profile
+aria-selected	circle	deferred: outside typed profile
+aria-selected	ellipse	deferred: outside typed profile
+aria-selected	foreignObject	restricted: Embedded HTML
+aria-selected	g	deferred: outside typed profile
+aria-selected	image	restricted: Resource loader
+aria-selected	line	deferred: outside typed profile
+aria-selected	path	deferred: outside typed profile
+aria-selected	polygon	deferred: outside typed profile
+aria-selected	polyline	deferred: outside typed profile
+aria-selected	rect	deferred: outside typed profile
+aria-selected	svg	deferred: outside typed profile
+aria-selected	switch	deferred: outside typed profile
+aria-selected	symbol	deferred: outside typed profile
+aria-selected	text	deferred: outside typed profile
+aria-selected	textPath	deferred: outside typed profile
+aria-selected	tspan	deferred: outside typed profile
+aria-selected	use	deferred: outside typed profile
+aria-selected	view	deferred: outside typed profile
+aria-setsize	a	deferred: outside typed profile
+aria-setsize	circle	deferred: outside typed profile
+aria-setsize	ellipse	deferred: outside typed profile
+aria-setsize	foreignObject	restricted: Embedded HTML
+aria-setsize	g	deferred: outside typed profile
+aria-setsize	image	restricted: Resource loader
+aria-setsize	line	deferred: outside typed profile
+aria-setsize	path	deferred: outside typed profile
+aria-setsize	polygon	deferred: outside typed profile
+aria-setsize	polyline	deferred: outside typed profile
+aria-setsize	rect	deferred: outside typed profile
+aria-setsize	svg	deferred: outside typed profile
+aria-setsize	switch	deferred: outside typed profile
+aria-setsize	symbol	deferred: outside typed profile
+aria-setsize	text	deferred: outside typed profile
+aria-setsize	textPath	deferred: outside typed profile
+aria-setsize	tspan	deferred: outside typed profile
+aria-setsize	use	deferred: outside typed profile
+aria-setsize	view	deferred: outside typed profile
+aria-sort	a	deferred: outside typed profile
+aria-sort	circle	deferred: outside typed profile
+aria-sort	ellipse	deferred: outside typed profile
+aria-sort	foreignObject	restricted: Embedded HTML
+aria-sort	g	deferred: outside typed profile
+aria-sort	image	restricted: Resource loader
+aria-sort	line	deferred: outside typed profile
+aria-sort	path	deferred: outside typed profile
+aria-sort	polygon	deferred: outside typed profile
+aria-sort	polyline	deferred: outside typed profile
+aria-sort	rect	deferred: outside typed profile
+aria-sort	svg	deferred: outside typed profile
+aria-sort	switch	deferred: outside typed profile
+aria-sort	symbol	deferred: outside typed profile
+aria-sort	text	deferred: outside typed profile
+aria-sort	textPath	deferred: outside typed profile
+aria-sort	tspan	deferred: outside typed profile
+aria-sort	use	deferred: outside typed profile
+aria-sort	view	deferred: outside typed profile
+aria-valuemax	a	deferred: outside typed profile
+aria-valuemax	circle	deferred: outside typed profile
+aria-valuemax	ellipse	deferred: outside typed profile
+aria-valuemax	foreignObject	restricted: Embedded HTML
+aria-valuemax	g	deferred: outside typed profile
+aria-valuemax	image	restricted: Resource loader
+aria-valuemax	line	deferred: outside typed profile
+aria-valuemax	path	deferred: outside typed profile
+aria-valuemax	polygon	deferred: outside typed profile
+aria-valuemax	polyline	deferred: outside typed profile
+aria-valuemax	rect	deferred: outside typed profile
+aria-valuemax	svg	deferred: outside typed profile
+aria-valuemax	switch	deferred: outside typed profile
+aria-valuemax	symbol	deferred: outside typed profile
+aria-valuemax	text	deferred: outside typed profile
+aria-valuemax	textPath	deferred: outside typed profile
+aria-valuemax	tspan	deferred: outside typed profile
+aria-valuemax	use	deferred: outside typed profile
+aria-valuemax	view	deferred: outside typed profile
+aria-valuemin	a	deferred: outside typed profile
+aria-valuemin	circle	deferred: outside typed profile
+aria-valuemin	ellipse	deferred: outside typed profile
+aria-valuemin	foreignObject	restricted: Embedded HTML
+aria-valuemin	g	deferred: outside typed profile
+aria-valuemin	image	restricted: Resource loader
+aria-valuemin	line	deferred: outside typed profile
+aria-valuemin	path	deferred: outside typed profile
+aria-valuemin	polygon	deferred: outside typed profile
+aria-valuemin	polyline	deferred: outside typed profile
+aria-valuemin	rect	deferred: outside typed profile
+aria-valuemin	svg	deferred: outside typed profile
+aria-valuemin	switch	deferred: outside typed profile
+aria-valuemin	symbol	deferred: outside typed profile
+aria-valuemin	text	deferred: outside typed profile
+aria-valuemin	textPath	deferred: outside typed profile
+aria-valuemin	tspan	deferred: outside typed profile
+aria-valuemin	use	deferred: outside typed profile
+aria-valuemin	view	deferred: outside typed profile
+aria-valuenow	a	deferred: outside typed profile
+aria-valuenow	circle	deferred: outside typed profile
+aria-valuenow	ellipse	deferred: outside typed profile
+aria-valuenow	foreignObject	restricted: Embedded HTML
+aria-valuenow	g	deferred: outside typed profile
+aria-valuenow	image	restricted: Resource loader
+aria-valuenow	line	deferred: outside typed profile
+aria-valuenow	path	deferred: outside typed profile
+aria-valuenow	polygon	deferred: outside typed profile
+aria-valuenow	polyline	deferred: outside typed profile
+aria-valuenow	rect	deferred: outside typed profile
+aria-valuenow	svg	deferred: outside typed profile
+aria-valuenow	switch	deferred: outside typed profile
+aria-valuenow	symbol	deferred: outside typed profile
+aria-valuenow	text	deferred: outside typed profile
+aria-valuenow	textPath	deferred: outside typed profile
+aria-valuenow	tspan	deferred: outside typed profile
+aria-valuenow	use	deferred: outside typed profile
+aria-valuenow	view	deferred: outside typed profile
+aria-valuetext	a	deferred: outside typed profile
+aria-valuetext	circle	deferred: outside typed profile
+aria-valuetext	ellipse	deferred: outside typed profile
+aria-valuetext	foreignObject	restricted: Embedded HTML
+aria-valuetext	g	deferred: outside typed profile
+aria-valuetext	image	restricted: Resource loader
+aria-valuetext	line	deferred: outside typed profile
+aria-valuetext	path	deferred: outside typed profile
+aria-valuetext	polygon	deferred: outside typed profile
+aria-valuetext	polyline	deferred: outside typed profile
+aria-valuetext	rect	deferred: outside typed profile
+aria-valuetext	svg	deferred: outside typed profile
+aria-valuetext	switch	deferred: outside typed profile
+aria-valuetext	symbol	deferred: outside typed profile
+aria-valuetext	text	deferred: outside typed profile
+aria-valuetext	textPath	deferred: outside typed profile
+aria-valuetext	tspan	deferred: outside typed profile
+aria-valuetext	use	deferred: outside typed profile
+aria-valuetext	view	deferred: outside typed profile
+attributeName	animate	restricted: Animation
+attributeName	animateTransform	restricted: Animation
+attributeName	set	restricted: Animation
+autofocus	a	deferred: outside typed profile
+autofocus	animate	restricted: Animation
+autofocus	animateMotion	restricted: Animation
+autofocus	animateTransform	restricted: Animation
+autofocus	circle	deferred: outside typed profile
+autofocus	clipPath	deferred: outside typed profile
+autofocus	defs	deferred: outside typed profile
+autofocus	desc	deferred: outside typed profile
+autofocus	ellipse	deferred: outside typed profile
+autofocus	feBlend	deferred: outside typed profile
+autofocus	feColorMatrix	deferred: outside typed profile
+autofocus	feComponentTransfer	deferred: outside typed profile
+autofocus	feComposite	deferred: outside typed profile
+autofocus	feConvolveMatrix	deferred: outside typed profile
+autofocus	feDiffuseLighting	deferred: outside typed profile
+autofocus	feDisplacementMap	deferred: outside typed profile
+autofocus	feDistantLight	deferred: outside typed profile
+autofocus	feDropShadow	deferred: outside typed profile
+autofocus	feFlood	deferred: outside typed profile
+autofocus	feFuncA	deferred: outside typed profile
+autofocus	feFuncB	deferred: outside typed profile
+autofocus	feFuncG	deferred: outside typed profile
+autofocus	feFuncR	deferred: outside typed profile
+autofocus	feGaussianBlur	deferred: outside typed profile
+autofocus	feImage	restricted: Filter resource loader
+autofocus	feMerge	deferred: outside typed profile
+autofocus	feMergeNode	deferred: outside typed profile
+autofocus	feMorphology	deferred: outside typed profile
+autofocus	feOffset	deferred: outside typed profile
+autofocus	fePointLight	deferred: outside typed profile
+autofocus	feSpecularLighting	deferred: outside typed profile
+autofocus	feSpotLight	deferred: outside typed profile
+autofocus	feTile	deferred: outside typed profile
+autofocus	feTurbulence	deferred: outside typed profile
+autofocus	filter	deferred: outside typed profile
+autofocus	foreignObject	restricted: Embedded HTML
+autofocus	g	deferred: outside typed profile
+autofocus	image	restricted: Resource loader
+autofocus	line	deferred: outside typed profile
+autofocus	linearGradient	deferred: outside typed profile
+autofocus	marker	deferred: outside typed profile
+autofocus	mask	deferred: outside typed profile
+autofocus	metadata	deferred: outside typed profile
+autofocus	mpath	restricted: Animation
+autofocus	path	deferred: outside typed profile
+autofocus	pattern	deferred: outside typed profile
+autofocus	polygon	deferred: outside typed profile
+autofocus	polyline	deferred: outside typed profile
+autofocus	radialGradient	deferred: outside typed profile
+autofocus	rect	deferred: outside typed profile
+autofocus	script	restricted: Executable content
+autofocus	set	restricted: Animation
+autofocus	stop	deferred: outside typed profile
+autofocus	style	restricted: Embedded CSS
+autofocus	svg	deferred: outside typed profile
+autofocus	switch	deferred: outside typed profile
+autofocus	symbol	deferred: outside typed profile
+autofocus	text	deferred: outside typed profile
+autofocus	textPath	deferred: outside typed profile
+autofocus	title	deferred: outside typed profile
+autofocus	tspan	deferred: outside typed profile
+autofocus	use	deferred: outside typed profile
+autofocus	view	deferred: outside typed profile
+azimuth	feDistantLight	num
+baseFrequency	feTurbulence	pair!
+begin	animate	restricted: Animation
+begin	animateMotion	restricted: Animation
+begin	animateTransform	restricted: Animation
+begin	set	restricted: Animation
+bias	feConvolveMatrix	num
+by	animate	restricted: Animation
+by	animateMotion	restricted: Animation
+by	animateTransform	restricted: Animation
+calcMode	animate	restricted: Animation
+calcMode	animateMotion	restricted: Animation
+calcMode	animateTransform	restricted: Animation
+class	a	class
+class	animate	restricted: Animation
+class	animateMotion	restricted: Animation
+class	animateTransform	restricted: Animation
+class	circle	class
+class	clipPath	class
+class	defs	class
+class	desc	class
+class	ellipse	class
+class	feBlend	class
+class	feColorMatrix	class
+class	feComponentTransfer	class
+class	feComposite	class
+class	feConvolveMatrix	class
+class	feDiffuseLighting	class
+class	feDisplacementMap	class
+class	feDistantLight	class
+class	feDropShadow	class
+class	feFlood	class
+class	feFuncA	class
+class	feFuncB	class
+class	feFuncG	class
+class	feFuncR	class
+class	feGaussianBlur	class
+class	feImage	restricted: Filter resource loader
+class	feMerge	class
+class	feMergeNode	class
+class	feMorphology	class
+class	feOffset	class
+class	fePointLight	class
+class	feSpecularLighting	class
+class	feSpotLight	class
+class	feTile	class
+class	feTurbulence	class
+class	filter	class
+class	foreignObject	restricted: Embedded HTML
+class	g	class
+class	image	restricted: Resource loader
+class	line	class
+class	linearGradient	class
+class	marker	class
+class	mask	class
+class	metadata	class
+class	mpath	restricted: Animation
+class	path	class
+class	pattern	class
+class	polygon	class
+class	polyline	class
+class	radialGradient	class
+class	rect	class
+class	script	restricted: Executable content
+class	set	restricted: Animation
+class	stop	class
+class	style	restricted: Embedded CSS
+class	svg	class
+class	switch	class
+class	symbol	class
+class	text	class
+class	textPath	class
+class	title	class
+class	tspan	class
+class	use	class
+class	view	class
+clipPathUnits	clipPath	Units
+crossorigin	feImage	restricted: Filter resource loader
+crossorigin	image	restricted: Resource loader
+crossorigin	script	restricted: Executable content
+cx	radialGradient	length
+cy	radialGradient	length
+diffuseConstant	feDiffuseLighting	nonnegative
+divisor	feConvolveMatrix	nonzero
+download	a	deferred: outside typed profile
+dur	animate	restricted: Animation
+dur	animateMotion	restricted: Animation
+dur	animateTransform	restricted: Animation
+dur	set	restricted: Animation
+dx	feDropShadow	num
+dx	feOffset	num
+dx	text	length
+dx	tspan	length
+dy	feDropShadow	num
+dy	feOffset	num
+dy	text	length
+dy	tspan	length
+edgeMode	feConvolveMatrix	Edge
+edgeMode	feGaussianBlur	Edge
+elevation	feDistantLight	num
+end	animate	restricted: Animation
+end	animateMotion	restricted: Animation
+end	animateTransform	restricted: Animation
+end	set	restricted: Animation
+exponent	feFuncA	num
+exponent	feFuncB	num
+exponent	feFuncG	num
+exponent	feFuncR	num
+fill	animate	restricted: Animation
+fill	animateMotion	restricted: Animation
+fill	animateTransform	restricted: Animation
+fill	set	restricted: Animation
+filterUnits	filter	Units
+fr	radialGradient	size
+from	animate	restricted: Animation
+from	animateMotion	restricted: Animation
+from	animateTransform	restricted: Animation
+fx	radialGradient	length
+fy	radialGradient	length
+gradientTransform	linearGradient	transform
+gradientTransform	radialGradient	transform
+gradientUnits	linearGradient	Units
+gradientUnits	radialGradient	Units
+height	feBlend	size
+height	feColorMatrix	size
+height	feComponentTransfer	size
+height	feComposite	size
+height	feConvolveMatrix	size
+height	feDiffuseLighting	size
+height	feDisplacementMap	size
+height	feDropShadow	size
+height	feFlood	size
+height	feGaussianBlur	size
+height	feImage	restricted: Filter resource loader
+height	feMerge	size
+height	feMorphology	size
+height	feOffset	size
+height	feSpecularLighting	size
+height	feTile	size
+height	feTurbulence	size
+height	filter	size
+height	mask	size
+height	pattern	size
+href	a	href!
+href	animate	restricted: Animation
+href	animateMotion	restricted: Animation
+href	animateTransform	restricted: Animation
+href	feImage	restricted: Filter resource loader
+href	image	restricted: Resource loader
+href	linearGradient	href
+href	mpath	restricted: Animation
+href	pattern	href
+href	radialGradient	href
+href	script	restricted: Executable content
+href	set	restricted: Animation
+href	textPath	href!
+href	use	href!
+hreflang	a	deferred: outside typed profile
+id	a	id
+id	animate	restricted: Animation
+id	animateMotion	restricted: Animation
+id	animateTransform	restricted: Animation
+id	circle	id
+id	clipPath	id
+id	defs	id
+id	desc	id
+id	ellipse	id
+id	feBlend	id
+id	feColorMatrix	id
+id	feComponentTransfer	id
+id	feComposite	id
+id	feConvolveMatrix	id
+id	feDiffuseLighting	id
+id	feDisplacementMap	id
+id	feDistantLight	id
+id	feDropShadow	id
+id	feFlood	id
+id	feFuncA	id
+id	feFuncB	id
+id	feFuncG	id
+id	feFuncR	id
+id	feGaussianBlur	id
+id	feImage	restricted: Filter resource loader
+id	feMerge	id
+id	feMergeNode	id
+id	feMorphology	id
+id	feOffset	id
+id	fePointLight	id
+id	feSpecularLighting	id
+id	feSpotLight	id
+id	feTile	id
+id	feTurbulence	id
+id	filter	id
+id	foreignObject	restricted: Embedded HTML
+id	g	id
+id	image	restricted: Resource loader
+id	line	id
+id	linearGradient	id
+id	marker	id
+id	mask	id
+id	metadata	id
+id	mpath	restricted: Animation
+id	path	id
+id	pattern	id
+id	polygon	id
+id	polyline	id
+id	radialGradient	id
+id	rect	id
+id	script	restricted: Executable content
+id	set	restricted: Animation
+id	stop	id
+id	style	restricted: Embedded CSS
+id	svg	id
+id	switch	id
+id	symbol	id
+id	text	id
+id	textPath	id
+id	title	id
+id	tspan	id
+id	use	id
+id	view	id
+in	feBlend	input
+in	feColorMatrix	input
+in	feComponentTransfer	input
+in	feComposite	input
+in	feConvolveMatrix	input
+in	feDiffuseLighting	input
+in	feDisplacementMap	input
+in	feDropShadow	input
+in	feGaussianBlur	input
+in	feMergeNode	input!
+in	feMorphology	input
+in	feOffset	input
+in	feSpecularLighting	input
+in	feTile	input
+in2	feBlend	input!
+in2	feComposite	input!
+in2	feDisplacementMap	input!
+intercept	feFuncA	num
+intercept	feFuncB	num
+intercept	feFuncG	num
+intercept	feFuncR	num
+k1	feComposite	num
+k2	feComposite	num
+k3	feComposite	num
+k4	feComposite	num
+kernelMatrix	feConvolveMatrix	list!
+kernelUnitLength	feConvolveMatrix	deferred: outside typed profile
+kernelUnitLength	feDiffuseLighting	deferred: outside typed profile
+kernelUnitLength	feSpecularLighting	deferred: outside typed profile
+keyPoints	animateMotion	restricted: Animation
+keySplines	animate	restricted: Animation
+keySplines	animateMotion	restricted: Animation
+keySplines	animateTransform	restricted: Animation
+keyTimes	animate	restricted: Animation
+keyTimes	animateMotion	restricted: Animation
+keyTimes	animateTransform	restricted: Animation
+lang	a	deferred: outside typed profile
+lang	animate	restricted: Animation
+lang	animateMotion	restricted: Animation
+lang	animateTransform	restricted: Animation
+lang	circle	deferred: outside typed profile
+lang	clipPath	deferred: outside typed profile
+lang	defs	deferred: outside typed profile
+lang	desc	deferred: outside typed profile
+lang	ellipse	deferred: outside typed profile
+lang	feBlend	deferred: outside typed profile
+lang	feColorMatrix	deferred: outside typed profile
+lang	feComponentTransfer	deferred: outside typed profile
+lang	feComposite	deferred: outside typed profile
+lang	feConvolveMatrix	deferred: outside typed profile
+lang	feDiffuseLighting	deferred: outside typed profile
+lang	feDisplacementMap	deferred: outside typed profile
+lang	feDistantLight	deferred: outside typed profile
+lang	feDropShadow	deferred: outside typed profile
+lang	feFlood	deferred: outside typed profile
+lang	feFuncA	deferred: outside typed profile
+lang	feFuncB	deferred: outside typed profile
+lang	feFuncG	deferred: outside typed profile
+lang	feFuncR	deferred: outside typed profile
+lang	feGaussianBlur	deferred: outside typed profile
+lang	feImage	restricted: Filter resource loader
+lang	feMerge	deferred: outside typed profile
+lang	feMergeNode	deferred: outside typed profile
+lang	feMorphology	deferred: outside typed profile
+lang	feOffset	deferred: outside typed profile
+lang	fePointLight	deferred: outside typed profile
+lang	feSpecularLighting	deferred: outside typed profile
+lang	feSpotLight	deferred: outside typed profile
+lang	feTile	deferred: outside typed profile
+lang	feTurbulence	deferred: outside typed profile
+lang	filter	deferred: outside typed profile
+lang	foreignObject	restricted: Embedded HTML
+lang	g	deferred: outside typed profile
+lang	image	restricted: Resource loader
+lang	line	deferred: outside typed profile
+lang	linearGradient	deferred: outside typed profile
+lang	marker	deferred: outside typed profile
+lang	mask	deferred: outside typed profile
+lang	metadata	deferred: outside typed profile
+lang	mpath	restricted: Animation
+lang	path	deferred: outside typed profile
+lang	pattern	deferred: outside typed profile
+lang	polygon	deferred: outside typed profile
+lang	polyline	deferred: outside typed profile
+lang	radialGradient	deferred: outside typed profile
+lang	rect	deferred: outside typed profile
+lang	script	restricted: Executable content
+lang	set	restricted: Animation
+lang	stop	deferred: outside typed profile
+lang	style	restricted: Embedded CSS
+lang	svg	deferred: outside typed profile
+lang	switch	deferred: outside typed profile
+lang	symbol	deferred: outside typed profile
+lang	text	deferred: outside typed profile
+lang	textPath	deferred: outside typed profile
+lang	title	deferred: outside typed profile
+lang	tspan	deferred: outside typed profile
+lang	use	deferred: outside typed profile
+lang	view	deferred: outside typed profile
+lengthAdjust	text	Adjust
+lengthAdjust	textPath	Adjust
+lengthAdjust	tspan	Adjust
+limitingConeAngle	feSpotLight	num
+markerHeight	marker	size
+markerUnits	marker	marker
+markerWidth	marker	size
+maskContentUnits	mask	Units
+maskUnits	mask	Units
+max	animate	restricted: Animation
+max	animateMotion	restricted: Animation
+max	animateTransform	restricted: Animation
+max	set	restricted: Animation
+media	style	restricted: Embedded CSS
+method	textPath	deferred: outside typed profile
+min	animate	restricted: Animation
+min	animateMotion	restricted: Animation
+min	animateTransform	restricted: Animation
+min	set	restricted: Animation
+mode	feBlend	Blend
+numOctaves	feTurbulence	uint
+offset	feFuncA	num
+offset	feFuncB	num
+offset	feFuncG	num
+offset	feFuncR	num
+offset	stop	offset!
+onabort	svg	restricted: active or namespaced
+onafterprint	-	restricted: active or namespaced
+onbeforeprint	-	restricted: active or namespaced
+onbegin	animate	restricted: active or namespaced
+onbegin	animateMotion	restricted: active or namespaced
+onbegin	animateTransform	restricted: active or namespaced
+onbegin	set	restricted: active or namespaced
+oncancel	a	restricted: active or namespaced
+oncancel	animate	restricted: active or namespaced
+oncancel	animateMotion	restricted: active or namespaced
+oncancel	animateTransform	restricted: active or namespaced
+oncancel	circle	restricted: active or namespaced
+oncancel	defs	restricted: active or namespaced
+oncancel	desc	restricted: active or namespaced
+oncancel	ellipse	restricted: active or namespaced
+oncancel	foreignObject	restricted: active or namespaced
+oncancel	g	restricted: active or namespaced
+oncancel	image	restricted: active or namespaced
+oncancel	line	restricted: active or namespaced
+oncancel	linearGradient	restricted: active or namespaced
+oncancel	marker	restricted: active or namespaced
+oncancel	metadata	restricted: active or namespaced
+oncancel	mpath	restricted: active or namespaced
+oncancel	path	restricted: active or namespaced
+oncancel	pattern	restricted: active or namespaced
+oncancel	polygon	restricted: active or namespaced
+oncancel	polyline	restricted: active or namespaced
+oncancel	radialGradient	restricted: active or namespaced
+oncancel	rect	restricted: active or namespaced
+oncancel	script	restricted: active or namespaced
+oncancel	set	restricted: active or namespaced
+oncancel	stop	restricted: active or namespaced
+oncancel	style	restricted: active or namespaced
+oncancel	svg	restricted: active or namespaced
+oncancel	switch	restricted: active or namespaced
+oncancel	symbol	restricted: active or namespaced
+oncancel	text	restricted: active or namespaced
+oncancel	textPath	restricted: active or namespaced
+oncancel	title	restricted: active or namespaced
+oncancel	tspan	restricted: active or namespaced
+oncancel	use	restricted: active or namespaced
+oncancel	view	restricted: active or namespaced
+oncanplay	a	restricted: active or namespaced
+oncanplay	animate	restricted: active or namespaced
+oncanplay	animateMotion	restricted: active or namespaced
+oncanplay	animateTransform	restricted: active or namespaced
+oncanplay	circle	restricted: active or namespaced
+oncanplay	defs	restricted: active or namespaced
+oncanplay	desc	restricted: active or namespaced
+oncanplay	ellipse	restricted: active or namespaced
+oncanplay	foreignObject	restricted: active or namespaced
+oncanplay	g	restricted: active or namespaced
+oncanplay	image	restricted: active or namespaced
+oncanplay	line	restricted: active or namespaced
+oncanplay	linearGradient	restricted: active or namespaced
+oncanplay	marker	restricted: active or namespaced
+oncanplay	metadata	restricted: active or namespaced
+oncanplay	mpath	restricted: active or namespaced
+oncanplay	path	restricted: active or namespaced
+oncanplay	pattern	restricted: active or namespaced
+oncanplay	polygon	restricted: active or namespaced
+oncanplay	polyline	restricted: active or namespaced
+oncanplay	radialGradient	restricted: active or namespaced
+oncanplay	rect	restricted: active or namespaced
+oncanplay	script	restricted: active or namespaced
+oncanplay	set	restricted: active or namespaced
+oncanplay	stop	restricted: active or namespaced
+oncanplay	style	restricted: active or namespaced
+oncanplay	svg	restricted: active or namespaced
+oncanplay	switch	restricted: active or namespaced
+oncanplay	symbol	restricted: active or namespaced
+oncanplay	text	restricted: active or namespaced
+oncanplay	textPath	restricted: active or namespaced
+oncanplay	title	restricted: active or namespaced
+oncanplay	tspan	restricted: active or namespaced
+oncanplay	use	restricted: active or namespaced
+oncanplay	view	restricted: active or namespaced
+oncanplaythrough	a	restricted: active or namespaced
+oncanplaythrough	animate	restricted: active or namespaced
+oncanplaythrough	animateMotion	restricted: active or namespaced
+oncanplaythrough	animateTransform	restricted: active or namespaced
+oncanplaythrough	circle	restricted: active or namespaced
+oncanplaythrough	defs	restricted: active or namespaced
+oncanplaythrough	desc	restricted: active or namespaced
+oncanplaythrough	ellipse	restricted: active or namespaced
+oncanplaythrough	foreignObject	restricted: active or namespaced
+oncanplaythrough	g	restricted: active or namespaced
+oncanplaythrough	image	restricted: active or namespaced
+oncanplaythrough	line	restricted: active or namespaced
+oncanplaythrough	linearGradient	restricted: active or namespaced
+oncanplaythrough	marker	restricted: active or namespaced
+oncanplaythrough	metadata	restricted: active or namespaced
+oncanplaythrough	mpath	restricted: active or namespaced
+oncanplaythrough	path	restricted: active or namespaced
+oncanplaythrough	pattern	restricted: active or namespaced
+oncanplaythrough	polygon	restricted: active or namespaced
+oncanplaythrough	polyline	restricted: active or namespaced
+oncanplaythrough	radialGradient	restricted: active or namespaced
+oncanplaythrough	rect	restricted: active or namespaced
+oncanplaythrough	script	restricted: active or namespaced
+oncanplaythrough	set	restricted: active or namespaced
+oncanplaythrough	stop	restricted: active or namespaced
+oncanplaythrough	style	restricted: active or namespaced
+oncanplaythrough	svg	restricted: active or namespaced
+oncanplaythrough	switch	restricted: active or namespaced
+oncanplaythrough	symbol	restricted: active or namespaced
+oncanplaythrough	text	restricted: active or namespaced
+oncanplaythrough	textPath	restricted: active or namespaced
+oncanplaythrough	title	restricted: active or namespaced
+oncanplaythrough	tspan	restricted: active or namespaced
+oncanplaythrough	use	restricted: active or namespaced
+oncanplaythrough	view	restricted: active or namespaced
+onchange	a	restricted: active or namespaced
+onchange	animate	restricted: active or namespaced
+onchange	animateMotion	restricted: active or namespaced
+onchange	animateTransform	restricted: active or namespaced
+onchange	circle	restricted: active or namespaced
+onchange	defs	restricted: active or namespaced
+onchange	desc	restricted: active or namespaced
+onchange	ellipse	restricted: active or namespaced
+onchange	foreignObject	restricted: active or namespaced
+onchange	g	restricted: active or namespaced
+onchange	image	restricted: active or namespaced
+onchange	line	restricted: active or namespaced
+onchange	linearGradient	restricted: active or namespaced
+onchange	marker	restricted: active or namespaced
+onchange	metadata	restricted: active or namespaced
+onchange	mpath	restricted: active or namespaced
+onchange	path	restricted: active or namespaced
+onchange	pattern	restricted: active or namespaced
+onchange	polygon	restricted: active or namespaced
+onchange	polyline	restricted: active or namespaced
+onchange	radialGradient	restricted: active or namespaced
+onchange	rect	restricted: active or namespaced
+onchange	script	restricted: active or namespaced
+onchange	set	restricted: active or namespaced
+onchange	stop	restricted: active or namespaced
+onchange	style	restricted: active or namespaced
+onchange	svg	restricted: active or namespaced
+onchange	switch	restricted: active or namespaced
+onchange	symbol	restricted: active or namespaced
+onchange	text	restricted: active or namespaced
+onchange	textPath	restricted: active or namespaced
+onchange	title	restricted: active or namespaced
+onchange	tspan	restricted: active or namespaced
+onchange	use	restricted: active or namespaced
+onchange	view	restricted: active or namespaced
+onclick	a	restricted: active or namespaced
+onclick	animate	restricted: active or namespaced
+onclick	animateMotion	restricted: active or namespaced
+onclick	animateTransform	restricted: active or namespaced
+onclick	circle	restricted: active or namespaced
+onclick	defs	restricted: active or namespaced
+onclick	desc	restricted: active or namespaced
+onclick	ellipse	restricted: active or namespaced
+onclick	foreignObject	restricted: active or namespaced
+onclick	g	restricted: active or namespaced
+onclick	image	restricted: active or namespaced
+onclick	line	restricted: active or namespaced
+onclick	linearGradient	restricted: active or namespaced
+onclick	marker	restricted: active or namespaced
+onclick	metadata	restricted: active or namespaced
+onclick	mpath	restricted: active or namespaced
+onclick	path	restricted: active or namespaced
+onclick	pattern	restricted: active or namespaced
+onclick	polygon	restricted: active or namespaced
+onclick	polyline	restricted: active or namespaced
+onclick	radialGradient	restricted: active or namespaced
+onclick	rect	restricted: active or namespaced
+onclick	script	restricted: active or namespaced
+onclick	set	restricted: active or namespaced
+onclick	stop	restricted: active or namespaced
+onclick	style	restricted: active or namespaced
+onclick	svg	restricted: active or namespaced
+onclick	switch	restricted: active or namespaced
+onclick	symbol	restricted: active or namespaced
+onclick	text	restricted: active or namespaced
+onclick	textPath	restricted: active or namespaced
+onclick	title	restricted: active or namespaced
+onclick	tspan	restricted: active or namespaced
+onclick	use	restricted: active or namespaced
+onclick	view	restricted: active or namespaced
+onclose	a	restricted: active or namespaced
+onclose	animate	restricted: active or namespaced
+onclose	animateMotion	restricted: active or namespaced
+onclose	animateTransform	restricted: active or namespaced
+onclose	circle	restricted: active or namespaced
+onclose	defs	restricted: active or namespaced
+onclose	desc	restricted: active or namespaced
+onclose	ellipse	restricted: active or namespaced
+onclose	foreignObject	restricted: active or namespaced
+onclose	g	restricted: active or namespaced
+onclose	image	restricted: active or namespaced
+onclose	line	restricted: active or namespaced
+onclose	linearGradient	restricted: active or namespaced
+onclose	marker	restricted: active or namespaced
+onclose	metadata	restricted: active or namespaced
+onclose	mpath	restricted: active or namespaced
+onclose	path	restricted: active or namespaced
+onclose	pattern	restricted: active or namespaced
+onclose	polygon	restricted: active or namespaced
+onclose	polyline	restricted: active or namespaced
+onclose	radialGradient	restricted: active or namespaced
+onclose	rect	restricted: active or namespaced
+onclose	script	restricted: active or namespaced
+onclose	set	restricted: active or namespaced
+onclose	stop	restricted: active or namespaced
+onclose	style	restricted: active or namespaced
+onclose	svg	restricted: active or namespaced
+onclose	switch	restricted: active or namespaced
+onclose	symbol	restricted: active or namespaced
+onclose	text	restricted: active or namespaced
+onclose	textPath	restricted: active or namespaced
+onclose	title	restricted: active or namespaced
+onclose	tspan	restricted: active or namespaced
+onclose	use	restricted: active or namespaced
+onclose	view	restricted: active or namespaced
+oncopy	a	restricted: active or namespaced
+oncopy	animate	restricted: active or namespaced
+oncopy	animateMotion	restricted: active or namespaced
+oncopy	animateTransform	restricted: active or namespaced
+oncopy	circle	restricted: active or namespaced
+oncopy	defs	restricted: active or namespaced
+oncopy	desc	restricted: active or namespaced
+oncopy	ellipse	restricted: active or namespaced
+oncopy	foreignObject	restricted: active or namespaced
+oncopy	g	restricted: active or namespaced
+oncopy	image	restricted: active or namespaced
+oncopy	line	restricted: active or namespaced
+oncopy	linearGradient	restricted: active or namespaced
+oncopy	marker	restricted: active or namespaced
+oncopy	metadata	restricted: active or namespaced
+oncopy	mpath	restricted: active or namespaced
+oncopy	path	restricted: active or namespaced
+oncopy	pattern	restricted: active or namespaced
+oncopy	polygon	restricted: active or namespaced
+oncopy	polyline	restricted: active or namespaced
+oncopy	radialGradient	restricted: active or namespaced
+oncopy	rect	restricted: active or namespaced
+oncopy	script	restricted: active or namespaced
+oncopy	set	restricted: active or namespaced
+oncopy	stop	restricted: active or namespaced
+oncopy	style	restricted: active or namespaced
+oncopy	svg	restricted: active or namespaced
+oncopy	switch	restricted: active or namespaced
+oncopy	symbol	restricted: active or namespaced
+oncopy	text	restricted: active or namespaced
+oncopy	textPath	restricted: active or namespaced
+oncopy	title	restricted: active or namespaced
+oncopy	tspan	restricted: active or namespaced
+oncopy	use	restricted: active or namespaced
+oncopy	view	restricted: active or namespaced
+oncuechange	a	restricted: active or namespaced
+oncuechange	animate	restricted: active or namespaced
+oncuechange	animateMotion	restricted: active or namespaced
+oncuechange	animateTransform	restricted: active or namespaced
+oncuechange	circle	restricted: active or namespaced
+oncuechange	defs	restricted: active or namespaced
+oncuechange	desc	restricted: active or namespaced
+oncuechange	ellipse	restricted: active or namespaced
+oncuechange	foreignObject	restricted: active or namespaced
+oncuechange	g	restricted: active or namespaced
+oncuechange	image	restricted: active or namespaced
+oncuechange	line	restricted: active or namespaced
+oncuechange	linearGradient	restricted: active or namespaced
+oncuechange	marker	restricted: active or namespaced
+oncuechange	metadata	restricted: active or namespaced
+oncuechange	mpath	restricted: active or namespaced
+oncuechange	path	restricted: active or namespaced
+oncuechange	pattern	restricted: active or namespaced
+oncuechange	polygon	restricted: active or namespaced
+oncuechange	polyline	restricted: active or namespaced
+oncuechange	radialGradient	restricted: active or namespaced
+oncuechange	rect	restricted: active or namespaced
+oncuechange	script	restricted: active or namespaced
+oncuechange	set	restricted: active or namespaced
+oncuechange	stop	restricted: active or namespaced
+oncuechange	style	restricted: active or namespaced
+oncuechange	svg	restricted: active or namespaced
+oncuechange	switch	restricted: active or namespaced
+oncuechange	symbol	restricted: active or namespaced
+oncuechange	text	restricted: active or namespaced
+oncuechange	textPath	restricted: active or namespaced
+oncuechange	title	restricted: active or namespaced
+oncuechange	tspan	restricted: active or namespaced
+oncuechange	use	restricted: active or namespaced
+oncuechange	view	restricted: active or namespaced
+oncut	a	restricted: active or namespaced
+oncut	animate	restricted: active or namespaced
+oncut	animateMotion	restricted: active or namespaced
+oncut	animateTransform	restricted: active or namespaced
+oncut	circle	restricted: active or namespaced
+oncut	defs	restricted: active or namespaced
+oncut	desc	restricted: active or namespaced
+oncut	ellipse	restricted: active or namespaced
+oncut	foreignObject	restricted: active or namespaced
+oncut	g	restricted: active or namespaced
+oncut	image	restricted: active or namespaced
+oncut	line	restricted: active or namespaced
+oncut	linearGradient	restricted: active or namespaced
+oncut	marker	restricted: active or namespaced
+oncut	metadata	restricted: active or namespaced
+oncut	mpath	restricted: active or namespaced
+oncut	path	restricted: active or namespaced
+oncut	pattern	restricted: active or namespaced
+oncut	polygon	restricted: active or namespaced
+oncut	polyline	restricted: active or namespaced
+oncut	radialGradient	restricted: active or namespaced
+oncut	rect	restricted: active or namespaced
+oncut	script	restricted: active or namespaced
+oncut	set	restricted: active or namespaced
+oncut	stop	restricted: active or namespaced
+oncut	style	restricted: active or namespaced
+oncut	svg	restricted: active or namespaced
+oncut	switch	restricted: active or namespaced
+oncut	symbol	restricted: active or namespaced
+oncut	text	restricted: active or namespaced
+oncut	textPath	restricted: active or namespaced
+oncut	title	restricted: active or namespaced
+oncut	tspan	restricted: active or namespaced
+oncut	use	restricted: active or namespaced
+oncut	view	restricted: active or namespaced
+ondblclick	a	restricted: active or namespaced
+ondblclick	animate	restricted: active or namespaced
+ondblclick	animateMotion	restricted: active or namespaced
+ondblclick	animateTransform	restricted: active or namespaced
+ondblclick	circle	restricted: active or namespaced
+ondblclick	defs	restricted: active or namespaced
+ondblclick	desc	restricted: active or namespaced
+ondblclick	ellipse	restricted: active or namespaced
+ondblclick	foreignObject	restricted: active or namespaced
+ondblclick	g	restricted: active or namespaced
+ondblclick	image	restricted: active or namespaced
+ondblclick	line	restricted: active or namespaced
+ondblclick	linearGradient	restricted: active or namespaced
+ondblclick	marker	restricted: active or namespaced
+ondblclick	metadata	restricted: active or namespaced
+ondblclick	mpath	restricted: active or namespaced
+ondblclick	path	restricted: active or namespaced
+ondblclick	pattern	restricted: active or namespaced
+ondblclick	polygon	restricted: active or namespaced
+ondblclick	polyline	restricted: active or namespaced
+ondblclick	radialGradient	restricted: active or namespaced
+ondblclick	rect	restricted: active or namespaced
+ondblclick	script	restricted: active or namespaced
+ondblclick	set	restricted: active or namespaced
+ondblclick	stop	restricted: active or namespaced
+ondblclick	style	restricted: active or namespaced
+ondblclick	svg	restricted: active or namespaced
+ondblclick	switch	restricted: active or namespaced
+ondblclick	symbol	restricted: active or namespaced
+ondblclick	text	restricted: active or namespaced
+ondblclick	textPath	restricted: active or namespaced
+ondblclick	title	restricted: active or namespaced
+ondblclick	tspan	restricted: active or namespaced
+ondblclick	use	restricted: active or namespaced
+ondblclick	view	restricted: active or namespaced
+ondrag	a	restricted: active or namespaced
+ondrag	animate	restricted: active or namespaced
+ondrag	animateMotion	restricted: active or namespaced
+ondrag	animateTransform	restricted: active or namespaced
+ondrag	circle	restricted: active or namespaced
+ondrag	defs	restricted: active or namespaced
+ondrag	desc	restricted: active or namespaced
+ondrag	ellipse	restricted: active or namespaced
+ondrag	foreignObject	restricted: active or namespaced
+ondrag	g	restricted: active or namespaced
+ondrag	image	restricted: active or namespaced
+ondrag	line	restricted: active or namespaced
+ondrag	linearGradient	restricted: active or namespaced
+ondrag	marker	restricted: active or namespaced
+ondrag	metadata	restricted: active or namespaced
+ondrag	mpath	restricted: active or namespaced
+ondrag	path	restricted: active or namespaced
+ondrag	pattern	restricted: active or namespaced
+ondrag	polygon	restricted: active or namespaced
+ondrag	polyline	restricted: active or namespaced
+ondrag	radialGradient	restricted: active or namespaced
+ondrag	rect	restricted: active or namespaced
+ondrag	script	restricted: active or namespaced
+ondrag	set	restricted: active or namespaced
+ondrag	stop	restricted: active or namespaced
+ondrag	style	restricted: active or namespaced
+ondrag	svg	restricted: active or namespaced
+ondrag	switch	restricted: active or namespaced
+ondrag	symbol	restricted: active or namespaced
+ondrag	text	restricted: active or namespaced
+ondrag	textPath	restricted: active or namespaced
+ondrag	title	restricted: active or namespaced
+ondrag	tspan	restricted: active or namespaced
+ondrag	use	restricted: active or namespaced
+ondrag	view	restricted: active or namespaced
+ondragend	a	restricted: active or namespaced
+ondragend	animate	restricted: active or namespaced
+ondragend	animateMotion	restricted: active or namespaced
+ondragend	animateTransform	restricted: active or namespaced
+ondragend	circle	restricted: active or namespaced
+ondragend	defs	restricted: active or namespaced
+ondragend	desc	restricted: active or namespaced
+ondragend	ellipse	restricted: active or namespaced
+ondragend	foreignObject	restricted: active or namespaced
+ondragend	g	restricted: active or namespaced
+ondragend	image	restricted: active or namespaced
+ondragend	line	restricted: active or namespaced
+ondragend	linearGradient	restricted: active or namespaced
+ondragend	marker	restricted: active or namespaced
+ondragend	metadata	restricted: active or namespaced
+ondragend	mpath	restricted: active or namespaced
+ondragend	path	restricted: active or namespaced
+ondragend	pattern	restricted: active or namespaced
+ondragend	polygon	restricted: active or namespaced
+ondragend	polyline	restricted: active or namespaced
+ondragend	radialGradient	restricted: active or namespaced
+ondragend	rect	restricted: active or namespaced
+ondragend	script	restricted: active or namespaced
+ondragend	set	restricted: active or namespaced
+ondragend	stop	restricted: active or namespaced
+ondragend	style	restricted: active or namespaced
+ondragend	svg	restricted: active or namespaced
+ondragend	switch	restricted: active or namespaced
+ondragend	symbol	restricted: active or namespaced
+ondragend	text	restricted: active or namespaced
+ondragend	textPath	restricted: active or namespaced
+ondragend	title	restricted: active or namespaced
+ondragend	tspan	restricted: active or namespaced
+ondragend	use	restricted: active or namespaced
+ondragend	view	restricted: active or namespaced
+ondragenter	a	restricted: active or namespaced
+ondragenter	animate	restricted: active or namespaced
+ondragenter	animateMotion	restricted: active or namespaced
+ondragenter	animateTransform	restricted: active or namespaced
+ondragenter	circle	restricted: active or namespaced
+ondragenter	defs	restricted: active or namespaced
+ondragenter	desc	restricted: active or namespaced
+ondragenter	ellipse	restricted: active or namespaced
+ondragenter	foreignObject	restricted: active or namespaced
+ondragenter	g	restricted: active or namespaced
+ondragenter	image	restricted: active or namespaced
+ondragenter	line	restricted: active or namespaced
+ondragenter	linearGradient	restricted: active or namespaced
+ondragenter	marker	restricted: active or namespaced
+ondragenter	metadata	restricted: active or namespaced
+ondragenter	mpath	restricted: active or namespaced
+ondragenter	path	restricted: active or namespaced
+ondragenter	pattern	restricted: active or namespaced
+ondragenter	polygon	restricted: active or namespaced
+ondragenter	polyline	restricted: active or namespaced
+ondragenter	radialGradient	restricted: active or namespaced
+ondragenter	rect	restricted: active or namespaced
+ondragenter	script	restricted: active or namespaced
+ondragenter	set	restricted: active or namespaced
+ondragenter	stop	restricted: active or namespaced
+ondragenter	style	restricted: active or namespaced
+ondragenter	svg	restricted: active or namespaced
+ondragenter	switch	restricted: active or namespaced
+ondragenter	symbol	restricted: active or namespaced
+ondragenter	text	restricted: active or namespaced
+ondragenter	textPath	restricted: active or namespaced
+ondragenter	title	restricted: active or namespaced
+ondragenter	tspan	restricted: active or namespaced
+ondragenter	use	restricted: active or namespaced
+ondragenter	view	restricted: active or namespaced
+ondragexit	a	restricted: active or namespaced
+ondragexit	animate	restricted: active or namespaced
+ondragexit	animateMotion	restricted: active or namespaced
+ondragexit	animateTransform	restricted: active or namespaced
+ondragexit	circle	restricted: active or namespaced
+ondragexit	defs	restricted: active or namespaced
+ondragexit	desc	restricted: active or namespaced
+ondragexit	ellipse	restricted: active or namespaced
+ondragexit	foreignObject	restricted: active or namespaced
+ondragexit	g	restricted: active or namespaced
+ondragexit	image	restricted: active or namespaced
+ondragexit	line	restricted: active or namespaced
+ondragexit	linearGradient	restricted: active or namespaced
+ondragexit	marker	restricted: active or namespaced
+ondragexit	metadata	restricted: active or namespaced
+ondragexit	mpath	restricted: active or namespaced
+ondragexit	path	restricted: active or namespaced
+ondragexit	pattern	restricted: active or namespaced
+ondragexit	polygon	restricted: active or namespaced
+ondragexit	polyline	restricted: active or namespaced
+ondragexit	radialGradient	restricted: active or namespaced
+ondragexit	rect	restricted: active or namespaced
+ondragexit	script	restricted: active or namespaced
+ondragexit	set	restricted: active or namespaced
+ondragexit	stop	restricted: active or namespaced
+ondragexit	style	restricted: active or namespaced
+ondragexit	svg	restricted: active or namespaced
+ondragexit	switch	restricted: active or namespaced
+ondragexit	symbol	restricted: active or namespaced
+ondragexit	text	restricted: active or namespaced
+ondragexit	textPath	restricted: active or namespaced
+ondragexit	title	restricted: active or namespaced
+ondragexit	tspan	restricted: active or namespaced
+ondragexit	use	restricted: active or namespaced
+ondragexit	view	restricted: active or namespaced
+ondragleave	a	restricted: active or namespaced
+ondragleave	animate	restricted: active or namespaced
+ondragleave	animateMotion	restricted: active or namespaced
+ondragleave	animateTransform	restricted: active or namespaced
+ondragleave	circle	restricted: active or namespaced
+ondragleave	defs	restricted: active or namespaced
+ondragleave	desc	restricted: active or namespaced
+ondragleave	ellipse	restricted: active or namespaced
+ondragleave	foreignObject	restricted: active or namespaced
+ondragleave	g	restricted: active or namespaced
+ondragleave	image	restricted: active or namespaced
+ondragleave	line	restricted: active or namespaced
+ondragleave	linearGradient	restricted: active or namespaced
+ondragleave	marker	restricted: active or namespaced
+ondragleave	metadata	restricted: active or namespaced
+ondragleave	mpath	restricted: active or namespaced
+ondragleave	path	restricted: active or namespaced
+ondragleave	pattern	restricted: active or namespaced
+ondragleave	polygon	restricted: active or namespaced
+ondragleave	polyline	restricted: active or namespaced
+ondragleave	radialGradient	restricted: active or namespaced
+ondragleave	rect	restricted: active or namespaced
+ondragleave	script	restricted: active or namespaced
+ondragleave	set	restricted: active or namespaced
+ondragleave	stop	restricted: active or namespaced
+ondragleave	style	restricted: active or namespaced
+ondragleave	svg	restricted: active or namespaced
+ondragleave	switch	restricted: active or namespaced
+ondragleave	symbol	restricted: active or namespaced
+ondragleave	text	restricted: active or namespaced
+ondragleave	textPath	restricted: active or namespaced
+ondragleave	title	restricted: active or namespaced
+ondragleave	tspan	restricted: active or namespaced
+ondragleave	use	restricted: active or namespaced
+ondragleave	view	restricted: active or namespaced
+ondragover	a	restricted: active or namespaced
+ondragover	animate	restricted: active or namespaced
+ondragover	animateMotion	restricted: active or namespaced
+ondragover	animateTransform	restricted: active or namespaced
+ondragover	circle	restricted: active or namespaced
+ondragover	defs	restricted: active or namespaced
+ondragover	desc	restricted: active or namespaced
+ondragover	ellipse	restricted: active or namespaced
+ondragover	foreignObject	restricted: active or namespaced
+ondragover	g	restricted: active or namespaced
+ondragover	image	restricted: active or namespaced
+ondragover	line	restricted: active or namespaced
+ondragover	linearGradient	restricted: active or namespaced
+ondragover	marker	restricted: active or namespaced
+ondragover	metadata	restricted: active or namespaced
+ondragover	mpath	restricted: active or namespaced
+ondragover	path	restricted: active or namespaced
+ondragover	pattern	restricted: active or namespaced
+ondragover	polygon	restricted: active or namespaced
+ondragover	polyline	restricted: active or namespaced
+ondragover	radialGradient	restricted: active or namespaced
+ondragover	rect	restricted: active or namespaced
+ondragover	script	restricted: active or namespaced
+ondragover	set	restricted: active or namespaced
+ondragover	stop	restricted: active or namespaced
+ondragover	style	restricted: active or namespaced
+ondragover	svg	restricted: active or namespaced
+ondragover	switch	restricted: active or namespaced
+ondragover	symbol	restricted: active or namespaced
+ondragover	text	restricted: active or namespaced
+ondragover	textPath	restricted: active or namespaced
+ondragover	title	restricted: active or namespaced
+ondragover	tspan	restricted: active or namespaced
+ondragover	use	restricted: active or namespaced
+ondragover	view	restricted: active or namespaced
+ondragstart	a	restricted: active or namespaced
+ondragstart	animate	restricted: active or namespaced
+ondragstart	animateMotion	restricted: active or namespaced
+ondragstart	animateTransform	restricted: active or namespaced
+ondragstart	circle	restricted: active or namespaced
+ondragstart	defs	restricted: active or namespaced
+ondragstart	desc	restricted: active or namespaced
+ondragstart	ellipse	restricted: active or namespaced
+ondragstart	foreignObject	restricted: active or namespaced
+ondragstart	g	restricted: active or namespaced
+ondragstart	image	restricted: active or namespaced
+ondragstart	line	restricted: active or namespaced
+ondragstart	linearGradient	restricted: active or namespaced
+ondragstart	marker	restricted: active or namespaced
+ondragstart	metadata	restricted: active or namespaced
+ondragstart	mpath	restricted: active or namespaced
+ondragstart	path	restricted: active or namespaced
+ondragstart	pattern	restricted: active or namespaced
+ondragstart	polygon	restricted: active or namespaced
+ondragstart	polyline	restricted: active or namespaced
+ondragstart	radialGradient	restricted: active or namespaced
+ondragstart	rect	restricted: active or namespaced
+ondragstart	script	restricted: active or namespaced
+ondragstart	set	restricted: active or namespaced
+ondragstart	stop	restricted: active or namespaced
+ondragstart	style	restricted: active or namespaced
+ondragstart	svg	restricted: active or namespaced
+ondragstart	switch	restricted: active or namespaced
+ondragstart	symbol	restricted: active or namespaced
+ondragstart	text	restricted: active or namespaced
+ondragstart	textPath	restricted: active or namespaced
+ondragstart	title	restricted: active or namespaced
+ondragstart	tspan	restricted: active or namespaced
+ondragstart	use	restricted: active or namespaced
+ondragstart	view	restricted: active or namespaced
+ondrop	a	restricted: active or namespaced
+ondrop	animate	restricted: active or namespaced
+ondrop	animateMotion	restricted: active or namespaced
+ondrop	animateTransform	restricted: active or namespaced
+ondrop	circle	restricted: active or namespaced
+ondrop	defs	restricted: active or namespaced
+ondrop	desc	restricted: active or namespaced
+ondrop	ellipse	restricted: active or namespaced
+ondrop	foreignObject	restricted: active or namespaced
+ondrop	g	restricted: active or namespaced
+ondrop	image	restricted: active or namespaced
+ondrop	line	restricted: active or namespaced
+ondrop	linearGradient	restricted: active or namespaced
+ondrop	marker	restricted: active or namespaced
+ondrop	metadata	restricted: active or namespaced
+ondrop	mpath	restricted: active or namespaced
+ondrop	path	restricted: active or namespaced
+ondrop	pattern	restricted: active or namespaced
+ondrop	polygon	restricted: active or namespaced
+ondrop	polyline	restricted: active or namespaced
+ondrop	radialGradient	restricted: active or namespaced
+ondrop	rect	restricted: active or namespaced
+ondrop	script	restricted: active or namespaced
+ondrop	set	restricted: active or namespaced
+ondrop	stop	restricted: active or namespaced
+ondrop	style	restricted: active or namespaced
+ondrop	svg	restricted: active or namespaced
+ondrop	switch	restricted: active or namespaced
+ondrop	symbol	restricted: active or namespaced
+ondrop	text	restricted: active or namespaced
+ondrop	textPath	restricted: active or namespaced
+ondrop	title	restricted: active or namespaced
+ondrop	tspan	restricted: active or namespaced
+ondrop	use	restricted: active or namespaced
+ondrop	view	restricted: active or namespaced
+ondurationchange	a	restricted: active or namespaced
+ondurationchange	animate	restricted: active or namespaced
+ondurationchange	animateMotion	restricted: active or namespaced
+ondurationchange	animateTransform	restricted: active or namespaced
+ondurationchange	circle	restricted: active or namespaced
+ondurationchange	defs	restricted: active or namespaced
+ondurationchange	desc	restricted: active or namespaced
+ondurationchange	ellipse	restricted: active or namespaced
+ondurationchange	foreignObject	restricted: active or namespaced
+ondurationchange	g	restricted: active or namespaced
+ondurationchange	image	restricted: active or namespaced
+ondurationchange	line	restricted: active or namespaced
+ondurationchange	linearGradient	restricted: active or namespaced
+ondurationchange	marker	restricted: active or namespaced
+ondurationchange	metadata	restricted: active or namespaced
+ondurationchange	mpath	restricted: active or namespaced
+ondurationchange	path	restricted: active or namespaced
+ondurationchange	pattern	restricted: active or namespaced
+ondurationchange	polygon	restricted: active or namespaced
+ondurationchange	polyline	restricted: active or namespaced
+ondurationchange	radialGradient	restricted: active or namespaced
+ondurationchange	rect	restricted: active or namespaced
+ondurationchange	script	restricted: active or namespaced
+ondurationchange	set	restricted: active or namespaced
+ondurationchange	stop	restricted: active or namespaced
+ondurationchange	style	restricted: active or namespaced
+ondurationchange	svg	restricted: active or namespaced
+ondurationchange	switch	restricted: active or namespaced
+ondurationchange	symbol	restricted: active or namespaced
+ondurationchange	text	restricted: active or namespaced
+ondurationchange	textPath	restricted: active or namespaced
+ondurationchange	title	restricted: active or namespaced
+ondurationchange	tspan	restricted: active or namespaced
+ondurationchange	use	restricted: active or namespaced
+ondurationchange	view	restricted: active or namespaced
+onemptied	a	restricted: active or namespaced
+onemptied	animate	restricted: active or namespaced
+onemptied	animateMotion	restricted: active or namespaced
+onemptied	animateTransform	restricted: active or namespaced
+onemptied	circle	restricted: active or namespaced
+onemptied	defs	restricted: active or namespaced
+onemptied	desc	restricted: active or namespaced
+onemptied	ellipse	restricted: active or namespaced
+onemptied	foreignObject	restricted: active or namespaced
+onemptied	g	restricted: active or namespaced
+onemptied	image	restricted: active or namespaced
+onemptied	line	restricted: active or namespaced
+onemptied	linearGradient	restricted: active or namespaced
+onemptied	marker	restricted: active or namespaced
+onemptied	metadata	restricted: active or namespaced
+onemptied	mpath	restricted: active or namespaced
+onemptied	path	restricted: active or namespaced
+onemptied	pattern	restricted: active or namespaced
+onemptied	polygon	restricted: active or namespaced
+onemptied	polyline	restricted: active or namespaced
+onemptied	radialGradient	restricted: active or namespaced
+onemptied	rect	restricted: active or namespaced
+onemptied	script	restricted: active or namespaced
+onemptied	set	restricted: active or namespaced
+onemptied	stop	restricted: active or namespaced
+onemptied	style	restricted: active or namespaced
+onemptied	svg	restricted: active or namespaced
+onemptied	switch	restricted: active or namespaced
+onemptied	symbol	restricted: active or namespaced
+onemptied	text	restricted: active or namespaced
+onemptied	textPath	restricted: active or namespaced
+onemptied	title	restricted: active or namespaced
+onemptied	tspan	restricted: active or namespaced
+onemptied	use	restricted: active or namespaced
+onemptied	view	restricted: active or namespaced
+onend	animate	restricted: active or namespaced
+onend	animateMotion	restricted: active or namespaced
+onend	animateTransform	restricted: active or namespaced
+onend	set	restricted: active or namespaced
+onended	a	restricted: active or namespaced
+onended	animate	restricted: active or namespaced
+onended	animateMotion	restricted: active or namespaced
+onended	animateTransform	restricted: active or namespaced
+onended	circle	restricted: active or namespaced
+onended	defs	restricted: active or namespaced
+onended	desc	restricted: active or namespaced
+onended	ellipse	restricted: active or namespaced
+onended	foreignObject	restricted: active or namespaced
+onended	g	restricted: active or namespaced
+onended	image	restricted: active or namespaced
+onended	line	restricted: active or namespaced
+onended	linearGradient	restricted: active or namespaced
+onended	marker	restricted: active or namespaced
+onended	metadata	restricted: active or namespaced
+onended	mpath	restricted: active or namespaced
+onended	path	restricted: active or namespaced
+onended	pattern	restricted: active or namespaced
+onended	polygon	restricted: active or namespaced
+onended	polyline	restricted: active or namespaced
+onended	radialGradient	restricted: active or namespaced
+onended	rect	restricted: active or namespaced
+onended	script	restricted: active or namespaced
+onended	set	restricted: active or namespaced
+onended	stop	restricted: active or namespaced
+onended	style	restricted: active or namespaced
+onended	svg	restricted: active or namespaced
+onended	switch	restricted: active or namespaced
+onended	symbol	restricted: active or namespaced
+onended	text	restricted: active or namespaced
+onended	textPath	restricted: active or namespaced
+onended	title	restricted: active or namespaced
+onended	tspan	restricted: active or namespaced
+onended	use	restricted: active or namespaced
+onended	view	restricted: active or namespaced
+onerror	a	restricted: active or namespaced
+onerror	animate	restricted: active or namespaced
+onerror	animateMotion	restricted: active or namespaced
+onerror	animateTransform	restricted: active or namespaced
+onerror	circle	restricted: active or namespaced
+onerror	defs	restricted: active or namespaced
+onerror	desc	restricted: active or namespaced
+onerror	ellipse	restricted: active or namespaced
+onerror	foreignObject	restricted: active or namespaced
+onerror	g	restricted: active or namespaced
+onerror	image	restricted: active or namespaced
+onerror	line	restricted: active or namespaced
+onerror	linearGradient	restricted: active or namespaced
+onerror	marker	restricted: active or namespaced
+onerror	metadata	restricted: active or namespaced
+onerror	mpath	restricted: active or namespaced
+onerror	path	restricted: active or namespaced
+onerror	pattern	restricted: active or namespaced
+onerror	polygon	restricted: active or namespaced
+onerror	polyline	restricted: active or namespaced
+onerror	radialGradient	restricted: active or namespaced
+onerror	rect	restricted: active or namespaced
+onerror	script	restricted: active or namespaced
+onerror	set	restricted: active or namespaced
+onerror	stop	restricted: active or namespaced
+onerror	style	restricted: active or namespaced
+onerror	svg	restricted: active or namespaced
+onerror	switch	restricted: active or namespaced
+onerror	symbol	restricted: active or namespaced
+onerror	text	restricted: active or namespaced
+onerror	textPath	restricted: active or namespaced
+onerror	title	restricted: active or namespaced
+onerror	tspan	restricted: active or namespaced
+onerror	use	restricted: active or namespaced
+onerror	view	restricted: active or namespaced
+onfocus	a	restricted: active or namespaced
+onfocus	animate	restricted: active or namespaced
+onfocus	animateMotion	restricted: active or namespaced
+onfocus	animateTransform	restricted: active or namespaced
+onfocus	circle	restricted: active or namespaced
+onfocus	defs	restricted: active or namespaced
+onfocus	desc	restricted: active or namespaced
+onfocus	ellipse	restricted: active or namespaced
+onfocus	foreignObject	restricted: active or namespaced
+onfocus	g	restricted: active or namespaced
+onfocus	image	restricted: active or namespaced
+onfocus	line	restricted: active or namespaced
+onfocus	linearGradient	restricted: active or namespaced
+onfocus	marker	restricted: active or namespaced
+onfocus	metadata	restricted: active or namespaced
+onfocus	mpath	restricted: active or namespaced
+onfocus	path	restricted: active or namespaced
+onfocus	pattern	restricted: active or namespaced
+onfocus	polygon	restricted: active or namespaced
+onfocus	polyline	restricted: active or namespaced
+onfocus	radialGradient	restricted: active or namespaced
+onfocus	rect	restricted: active or namespaced
+onfocus	script	restricted: active or namespaced
+onfocus	set	restricted: active or namespaced
+onfocus	stop	restricted: active or namespaced
+onfocus	style	restricted: active or namespaced
+onfocus	svg	restricted: active or namespaced
+onfocus	switch	restricted: active or namespaced
+onfocus	symbol	restricted: active or namespaced
+onfocus	text	restricted: active or namespaced
+onfocus	textPath	restricted: active or namespaced
+onfocus	title	restricted: active or namespaced
+onfocus	tspan	restricted: active or namespaced
+onfocus	use	restricted: active or namespaced
+onfocus	view	restricted: active or namespaced
+onhashchange	-	restricted: active or namespaced
+oninput	a	restricted: active or namespaced
+oninput	animate	restricted: active or namespaced
+oninput	animateMotion	restricted: active or namespaced
+oninput	animateTransform	restricted: active or namespaced
+oninput	circle	restricted: active or namespaced
+oninput	defs	restricted: active or namespaced
+oninput	desc	restricted: active or namespaced
+oninput	ellipse	restricted: active or namespaced
+oninput	foreignObject	restricted: active or namespaced
+oninput	g	restricted: active or namespaced
+oninput	image	restricted: active or namespaced
+oninput	line	restricted: active or namespaced
+oninput	linearGradient	restricted: active or namespaced
+oninput	marker	restricted: active or namespaced
+oninput	metadata	restricted: active or namespaced
+oninput	mpath	restricted: active or namespaced
+oninput	path	restricted: active or namespaced
+oninput	pattern	restricted: active or namespaced
+oninput	polygon	restricted: active or namespaced
+oninput	polyline	restricted: active or namespaced
+oninput	radialGradient	restricted: active or namespaced
+oninput	rect	restricted: active or namespaced
+oninput	script	restricted: active or namespaced
+oninput	set	restricted: active or namespaced
+oninput	stop	restricted: active or namespaced
+oninput	style	restricted: active or namespaced
+oninput	svg	restricted: active or namespaced
+oninput	switch	restricted: active or namespaced
+oninput	symbol	restricted: active or namespaced
+oninput	text	restricted: active or namespaced
+oninput	textPath	restricted: active or namespaced
+oninput	title	restricted: active or namespaced
+oninput	tspan	restricted: active or namespaced
+oninput	use	restricted: active or namespaced
+oninput	view	restricted: active or namespaced
+oninvalid	a	restricted: active or namespaced
+oninvalid	animate	restricted: active or namespaced
+oninvalid	animateMotion	restricted: active or namespaced
+oninvalid	animateTransform	restricted: active or namespaced
+oninvalid	circle	restricted: active or namespaced
+oninvalid	defs	restricted: active or namespaced
+oninvalid	desc	restricted: active or namespaced
+oninvalid	ellipse	restricted: active or namespaced
+oninvalid	foreignObject	restricted: active or namespaced
+oninvalid	g	restricted: active or namespaced
+oninvalid	image	restricted: active or namespaced
+oninvalid	line	restricted: active or namespaced
+oninvalid	linearGradient	restricted: active or namespaced
+oninvalid	marker	restricted: active or namespaced
+oninvalid	metadata	restricted: active or namespaced
+oninvalid	mpath	restricted: active or namespaced
+oninvalid	path	restricted: active or namespaced
+oninvalid	pattern	restricted: active or namespaced
+oninvalid	polygon	restricted: active or namespaced
+oninvalid	polyline	restricted: active or namespaced
+oninvalid	radialGradient	restricted: active or namespaced
+oninvalid	rect	restricted: active or namespaced
+oninvalid	script	restricted: active or namespaced
+oninvalid	set	restricted: active or namespaced
+oninvalid	stop	restricted: active or namespaced
+oninvalid	style	restricted: active or namespaced
+oninvalid	svg	restricted: active or namespaced
+oninvalid	switch	restricted: active or namespaced
+oninvalid	symbol	restricted: active or namespaced
+oninvalid	text	restricted: active or namespaced
+oninvalid	textPath	restricted: active or namespaced
+oninvalid	title	restricted: active or namespaced
+oninvalid	tspan	restricted: active or namespaced
+oninvalid	use	restricted: active or namespaced
+oninvalid	view	restricted: active or namespaced
+onkeydown	a	restricted: active or namespaced
+onkeydown	animate	restricted: active or namespaced
+onkeydown	animateMotion	restricted: active or namespaced
+onkeydown	animateTransform	restricted: active or namespaced
+onkeydown	circle	restricted: active or namespaced
+onkeydown	defs	restricted: active or namespaced
+onkeydown	desc	restricted: active or namespaced
+onkeydown	ellipse	restricted: active or namespaced
+onkeydown	foreignObject	restricted: active or namespaced
+onkeydown	g	restricted: active or namespaced
+onkeydown	image	restricted: active or namespaced
+onkeydown	line	restricted: active or namespaced
+onkeydown	linearGradient	restricted: active or namespaced
+onkeydown	marker	restricted: active or namespaced
+onkeydown	metadata	restricted: active or namespaced
+onkeydown	mpath	restricted: active or namespaced
+onkeydown	path	restricted: active or namespaced
+onkeydown	pattern	restricted: active or namespaced
+onkeydown	polygon	restricted: active or namespaced
+onkeydown	polyline	restricted: active or namespaced
+onkeydown	radialGradient	restricted: active or namespaced
+onkeydown	rect	restricted: active or namespaced
+onkeydown	script	restricted: active or namespaced
+onkeydown	set	restricted: active or namespaced
+onkeydown	stop	restricted: active or namespaced
+onkeydown	style	restricted: active or namespaced
+onkeydown	svg	restricted: active or namespaced
+onkeydown	switch	restricted: active or namespaced
+onkeydown	symbol	restricted: active or namespaced
+onkeydown	text	restricted: active or namespaced
+onkeydown	textPath	restricted: active or namespaced
+onkeydown	title	restricted: active or namespaced
+onkeydown	tspan	restricted: active or namespaced
+onkeydown	use	restricted: active or namespaced
+onkeydown	view	restricted: active or namespaced
+onkeypress	a	restricted: active or namespaced
+onkeypress	animate	restricted: active or namespaced
+onkeypress	animateMotion	restricted: active or namespaced
+onkeypress	animateTransform	restricted: active or namespaced
+onkeypress	circle	restricted: active or namespaced
+onkeypress	defs	restricted: active or namespaced
+onkeypress	desc	restricted: active or namespaced
+onkeypress	ellipse	restricted: active or namespaced
+onkeypress	foreignObject	restricted: active or namespaced
+onkeypress	g	restricted: active or namespaced
+onkeypress	image	restricted: active or namespaced
+onkeypress	line	restricted: active or namespaced
+onkeypress	linearGradient	restricted: active or namespaced
+onkeypress	marker	restricted: active or namespaced
+onkeypress	metadata	restricted: active or namespaced
+onkeypress	mpath	restricted: active or namespaced
+onkeypress	path	restricted: active or namespaced
+onkeypress	pattern	restricted: active or namespaced
+onkeypress	polygon	restricted: active or namespaced
+onkeypress	polyline	restricted: active or namespaced
+onkeypress	radialGradient	restricted: active or namespaced
+onkeypress	rect	restricted: active or namespaced
+onkeypress	script	restricted: active or namespaced
+onkeypress	set	restricted: active or namespaced
+onkeypress	stop	restricted: active or namespaced
+onkeypress	style	restricted: active or namespaced
+onkeypress	svg	restricted: active or namespaced
+onkeypress	switch	restricted: active or namespaced
+onkeypress	symbol	restricted: active or namespaced
+onkeypress	text	restricted: active or namespaced
+onkeypress	textPath	restricted: active or namespaced
+onkeypress	title	restricted: active or namespaced
+onkeypress	tspan	restricted: active or namespaced
+onkeypress	use	restricted: active or namespaced
+onkeypress	view	restricted: active or namespaced
+onkeyup	a	restricted: active or namespaced
+onkeyup	animate	restricted: active or namespaced
+onkeyup	animateMotion	restricted: active or namespaced
+onkeyup	animateTransform	restricted: active or namespaced
+onkeyup	circle	restricted: active or namespaced
+onkeyup	defs	restricted: active or namespaced
+onkeyup	desc	restricted: active or namespaced
+onkeyup	ellipse	restricted: active or namespaced
+onkeyup	foreignObject	restricted: active or namespaced
+onkeyup	g	restricted: active or namespaced
+onkeyup	image	restricted: active or namespaced
+onkeyup	line	restricted: active or namespaced
+onkeyup	linearGradient	restricted: active or namespaced
+onkeyup	marker	restricted: active or namespaced
+onkeyup	metadata	restricted: active or namespaced
+onkeyup	mpath	restricted: active or namespaced
+onkeyup	path	restricted: active or namespaced
+onkeyup	pattern	restricted: active or namespaced
+onkeyup	polygon	restricted: active or namespaced
+onkeyup	polyline	restricted: active or namespaced
+onkeyup	radialGradient	restricted: active or namespaced
+onkeyup	rect	restricted: active or namespaced
+onkeyup	script	restricted: active or namespaced
+onkeyup	set	restricted: active or namespaced
+onkeyup	stop	restricted: active or namespaced
+onkeyup	style	restricted: active or namespaced
+onkeyup	svg	restricted: active or namespaced
+onkeyup	switch	restricted: active or namespaced
+onkeyup	symbol	restricted: active or namespaced
+onkeyup	text	restricted: active or namespaced
+onkeyup	textPath	restricted: active or namespaced
+onkeyup	title	restricted: active or namespaced
+onkeyup	tspan	restricted: active or namespaced
+onkeyup	use	restricted: active or namespaced
+onkeyup	view	restricted: active or namespaced
+onload	a	restricted: active or namespaced
+onload	animate	restricted: active or namespaced
+onload	animateMotion	restricted: active or namespaced
+onload	animateTransform	restricted: active or namespaced
+onload	circle	restricted: active or namespaced
+onload	defs	restricted: active or namespaced
+onload	desc	restricted: active or namespaced
+onload	ellipse	restricted: active or namespaced
+onload	foreignObject	restricted: active or namespaced
+onload	g	restricted: active or namespaced
+onload	image	restricted: active or namespaced
+onload	line	restricted: active or namespaced
+onload	linearGradient	restricted: active or namespaced
+onload	marker	restricted: active or namespaced
+onload	metadata	restricted: active or namespaced
+onload	mpath	restricted: active or namespaced
+onload	path	restricted: active or namespaced
+onload	pattern	restricted: active or namespaced
+onload	polygon	restricted: active or namespaced
+onload	polyline	restricted: active or namespaced
+onload	radialGradient	restricted: active or namespaced
+onload	rect	restricted: active or namespaced
+onload	script	restricted: active or namespaced
+onload	set	restricted: active or namespaced
+onload	stop	restricted: active or namespaced
+onload	style	restricted: active or namespaced
+onload	svg	restricted: active or namespaced
+onload	switch	restricted: active or namespaced
+onload	symbol	restricted: active or namespaced
+onload	text	restricted: active or namespaced
+onload	textPath	restricted: active or namespaced
+onload	title	restricted: active or namespaced
+onload	tspan	restricted: active or namespaced
+onload	use	restricted: active or namespaced
+onload	view	restricted: active or namespaced
+onloadeddata	a	restricted: active or namespaced
+onloadeddata	animate	restricted: active or namespaced
+onloadeddata	animateMotion	restricted: active or namespaced
+onloadeddata	animateTransform	restricted: active or namespaced
+onloadeddata	circle	restricted: active or namespaced
+onloadeddata	defs	restricted: active or namespaced
+onloadeddata	desc	restricted: active or namespaced
+onloadeddata	ellipse	restricted: active or namespaced
+onloadeddata	foreignObject	restricted: active or namespaced
+onloadeddata	g	restricted: active or namespaced
+onloadeddata	image	restricted: active or namespaced
+onloadeddata	line	restricted: active or namespaced
+onloadeddata	linearGradient	restricted: active or namespaced
+onloadeddata	marker	restricted: active or namespaced
+onloadeddata	metadata	restricted: active or namespaced
+onloadeddata	mpath	restricted: active or namespaced
+onloadeddata	path	restricted: active or namespaced
+onloadeddata	pattern	restricted: active or namespaced
+onloadeddata	polygon	restricted: active or namespaced
+onloadeddata	polyline	restricted: active or namespaced
+onloadeddata	radialGradient	restricted: active or namespaced
+onloadeddata	rect	restricted: active or namespaced
+onloadeddata	script	restricted: active or namespaced
+onloadeddata	set	restricted: active or namespaced
+onloadeddata	stop	restricted: active or namespaced
+onloadeddata	style	restricted: active or namespaced
+onloadeddata	svg	restricted: active or namespaced
+onloadeddata	switch	restricted: active or namespaced
+onloadeddata	symbol	restricted: active or namespaced
+onloadeddata	text	restricted: active or namespaced
+onloadeddata	textPath	restricted: active or namespaced
+onloadeddata	title	restricted: active or namespaced
+onloadeddata	tspan	restricted: active or namespaced
+onloadeddata	use	restricted: active or namespaced
+onloadeddata	view	restricted: active or namespaced
+onloadedmetadata	a	restricted: active or namespaced
+onloadedmetadata	animate	restricted: active or namespaced
+onloadedmetadata	animateMotion	restricted: active or namespaced
+onloadedmetadata	animateTransform	restricted: active or namespaced
+onloadedmetadata	circle	restricted: active or namespaced
+onloadedmetadata	defs	restricted: active or namespaced
+onloadedmetadata	desc	restricted: active or namespaced
+onloadedmetadata	ellipse	restricted: active or namespaced
+onloadedmetadata	foreignObject	restricted: active or namespaced
+onloadedmetadata	g	restricted: active or namespaced
+onloadedmetadata	image	restricted: active or namespaced
+onloadedmetadata	line	restricted: active or namespaced
+onloadedmetadata	linearGradient	restricted: active or namespaced
+onloadedmetadata	marker	restricted: active or namespaced
+onloadedmetadata	metadata	restricted: active or namespaced
+onloadedmetadata	mpath	restricted: active or namespaced
+onloadedmetadata	path	restricted: active or namespaced
+onloadedmetadata	pattern	restricted: active or namespaced
+onloadedmetadata	polygon	restricted: active or namespaced
+onloadedmetadata	polyline	restricted: active or namespaced
+onloadedmetadata	radialGradient	restricted: active or namespaced
+onloadedmetadata	rect	restricted: active or namespaced
+onloadedmetadata	script	restricted: active or namespaced
+onloadedmetadata	set	restricted: active or namespaced
+onloadedmetadata	stop	restricted: active or namespaced
+onloadedmetadata	style	restricted: active or namespaced
+onloadedmetadata	svg	restricted: active or namespaced
+onloadedmetadata	switch	restricted: active or namespaced
+onloadedmetadata	symbol	restricted: active or namespaced
+onloadedmetadata	text	restricted: active or namespaced
+onloadedmetadata	textPath	restricted: active or namespaced
+onloadedmetadata	title	restricted: active or namespaced
+onloadedmetadata	tspan	restricted: active or namespaced
+onloadedmetadata	use	restricted: active or namespaced
+onloadedmetadata	view	restricted: active or namespaced
+onloadstart	a	restricted: active or namespaced
+onloadstart	animate	restricted: active or namespaced
+onloadstart	animateMotion	restricted: active or namespaced
+onloadstart	animateTransform	restricted: active or namespaced
+onloadstart	circle	restricted: active or namespaced
+onloadstart	defs	restricted: active or namespaced
+onloadstart	desc	restricted: active or namespaced
+onloadstart	ellipse	restricted: active or namespaced
+onloadstart	foreignObject	restricted: active or namespaced
+onloadstart	g	restricted: active or namespaced
+onloadstart	image	restricted: active or namespaced
+onloadstart	line	restricted: active or namespaced
+onloadstart	linearGradient	restricted: active or namespaced
+onloadstart	marker	restricted: active or namespaced
+onloadstart	metadata	restricted: active or namespaced
+onloadstart	mpath	restricted: active or namespaced
+onloadstart	path	restricted: active or namespaced
+onloadstart	pattern	restricted: active or namespaced
+onloadstart	polygon	restricted: active or namespaced
+onloadstart	polyline	restricted: active or namespaced
+onloadstart	radialGradient	restricted: active or namespaced
+onloadstart	rect	restricted: active or namespaced
+onloadstart	script	restricted: active or namespaced
+onloadstart	set	restricted: active or namespaced
+onloadstart	stop	restricted: active or namespaced
+onloadstart	style	restricted: active or namespaced
+onloadstart	svg	restricted: active or namespaced
+onloadstart	switch	restricted: active or namespaced
+onloadstart	symbol	restricted: active or namespaced
+onloadstart	text	restricted: active or namespaced
+onloadstart	textPath	restricted: active or namespaced
+onloadstart	title	restricted: active or namespaced
+onloadstart	tspan	restricted: active or namespaced
+onloadstart	use	restricted: active or namespaced
+onloadstart	view	restricted: active or namespaced
+onmessage	-	restricted: active or namespaced
+onmousedown	a	restricted: active or namespaced
+onmousedown	animate	restricted: active or namespaced
+onmousedown	animateMotion	restricted: active or namespaced
+onmousedown	animateTransform	restricted: active or namespaced
+onmousedown	circle	restricted: active or namespaced
+onmousedown	defs	restricted: active or namespaced
+onmousedown	desc	restricted: active or namespaced
+onmousedown	ellipse	restricted: active or namespaced
+onmousedown	foreignObject	restricted: active or namespaced
+onmousedown	g	restricted: active or namespaced
+onmousedown	image	restricted: active or namespaced
+onmousedown	line	restricted: active or namespaced
+onmousedown	linearGradient	restricted: active or namespaced
+onmousedown	marker	restricted: active or namespaced
+onmousedown	metadata	restricted: active or namespaced
+onmousedown	mpath	restricted: active or namespaced
+onmousedown	path	restricted: active or namespaced
+onmousedown	pattern	restricted: active or namespaced
+onmousedown	polygon	restricted: active or namespaced
+onmousedown	polyline	restricted: active or namespaced
+onmousedown	radialGradient	restricted: active or namespaced
+onmousedown	rect	restricted: active or namespaced
+onmousedown	script	restricted: active or namespaced
+onmousedown	set	restricted: active or namespaced
+onmousedown	stop	restricted: active or namespaced
+onmousedown	style	restricted: active or namespaced
+onmousedown	svg	restricted: active or namespaced
+onmousedown	switch	restricted: active or namespaced
+onmousedown	symbol	restricted: active or namespaced
+onmousedown	text	restricted: active or namespaced
+onmousedown	textPath	restricted: active or namespaced
+onmousedown	title	restricted: active or namespaced
+onmousedown	tspan	restricted: active or namespaced
+onmousedown	use	restricted: active or namespaced
+onmousedown	view	restricted: active or namespaced
+onmouseenter	a	restricted: active or namespaced
+onmouseenter	animate	restricted: active or namespaced
+onmouseenter	animateMotion	restricted: active or namespaced
+onmouseenter	animateTransform	restricted: active or namespaced
+onmouseenter	circle	restricted: active or namespaced
+onmouseenter	defs	restricted: active or namespaced
+onmouseenter	desc	restricted: active or namespaced
+onmouseenter	ellipse	restricted: active or namespaced
+onmouseenter	foreignObject	restricted: active or namespaced
+onmouseenter	g	restricted: active or namespaced
+onmouseenter	image	restricted: active or namespaced
+onmouseenter	line	restricted: active or namespaced
+onmouseenter	linearGradient	restricted: active or namespaced
+onmouseenter	marker	restricted: active or namespaced
+onmouseenter	metadata	restricted: active or namespaced
+onmouseenter	mpath	restricted: active or namespaced
+onmouseenter	path	restricted: active or namespaced
+onmouseenter	pattern	restricted: active or namespaced
+onmouseenter	polygon	restricted: active or namespaced
+onmouseenter	polyline	restricted: active or namespaced
+onmouseenter	radialGradient	restricted: active or namespaced
+onmouseenter	rect	restricted: active or namespaced
+onmouseenter	script	restricted: active or namespaced
+onmouseenter	set	restricted: active or namespaced
+onmouseenter	stop	restricted: active or namespaced
+onmouseenter	style	restricted: active or namespaced
+onmouseenter	svg	restricted: active or namespaced
+onmouseenter	switch	restricted: active or namespaced
+onmouseenter	symbol	restricted: active or namespaced
+onmouseenter	text	restricted: active or namespaced
+onmouseenter	textPath	restricted: active or namespaced
+onmouseenter	title	restricted: active or namespaced
+onmouseenter	tspan	restricted: active or namespaced
+onmouseenter	use	restricted: active or namespaced
+onmouseenter	view	restricted: active or namespaced
+onmouseleave	a	restricted: active or namespaced
+onmouseleave	animate	restricted: active or namespaced
+onmouseleave	animateMotion	restricted: active or namespaced
+onmouseleave	animateTransform	restricted: active or namespaced
+onmouseleave	circle	restricted: active or namespaced
+onmouseleave	defs	restricted: active or namespaced
+onmouseleave	desc	restricted: active or namespaced
+onmouseleave	ellipse	restricted: active or namespaced
+onmouseleave	foreignObject	restricted: active or namespaced
+onmouseleave	g	restricted: active or namespaced
+onmouseleave	image	restricted: active or namespaced
+onmouseleave	line	restricted: active or namespaced
+onmouseleave	linearGradient	restricted: active or namespaced
+onmouseleave	marker	restricted: active or namespaced
+onmouseleave	metadata	restricted: active or namespaced
+onmouseleave	mpath	restricted: active or namespaced
+onmouseleave	path	restricted: active or namespaced
+onmouseleave	pattern	restricted: active or namespaced
+onmouseleave	polygon	restricted: active or namespaced
+onmouseleave	polyline	restricted: active or namespaced
+onmouseleave	radialGradient	restricted: active or namespaced
+onmouseleave	rect	restricted: active or namespaced
+onmouseleave	script	restricted: active or namespaced
+onmouseleave	set	restricted: active or namespaced
+onmouseleave	stop	restricted: active or namespaced
+onmouseleave	style	restricted: active or namespaced
+onmouseleave	svg	restricted: active or namespaced
+onmouseleave	switch	restricted: active or namespaced
+onmouseleave	symbol	restricted: active or namespaced
+onmouseleave	text	restricted: active or namespaced
+onmouseleave	textPath	restricted: active or namespaced
+onmouseleave	title	restricted: active or namespaced
+onmouseleave	tspan	restricted: active or namespaced
+onmouseleave	use	restricted: active or namespaced
+onmouseleave	view	restricted: active or namespaced
+onmousemove	a	restricted: active or namespaced
+onmousemove	animate	restricted: active or namespaced
+onmousemove	animateMotion	restricted: active or namespaced
+onmousemove	animateTransform	restricted: active or namespaced
+onmousemove	circle	restricted: active or namespaced
+onmousemove	defs	restricted: active or namespaced
+onmousemove	desc	restricted: active or namespaced
+onmousemove	ellipse	restricted: active or namespaced
+onmousemove	foreignObject	restricted: active or namespaced
+onmousemove	g	restricted: active or namespaced
+onmousemove	image	restricted: active or namespaced
+onmousemove	line	restricted: active or namespaced
+onmousemove	linearGradient	restricted: active or namespaced
+onmousemove	marker	restricted: active or namespaced
+onmousemove	metadata	restricted: active or namespaced
+onmousemove	mpath	restricted: active or namespaced
+onmousemove	path	restricted: active or namespaced
+onmousemove	pattern	restricted: active or namespaced
+onmousemove	polygon	restricted: active or namespaced
+onmousemove	polyline	restricted: active or namespaced
+onmousemove	radialGradient	restricted: active or namespaced
+onmousemove	rect	restricted: active or namespaced
+onmousemove	script	restricted: active or namespaced
+onmousemove	set	restricted: active or namespaced
+onmousemove	stop	restricted: active or namespaced
+onmousemove	style	restricted: active or namespaced
+onmousemove	svg	restricted: active or namespaced
+onmousemove	switch	restricted: active or namespaced
+onmousemove	symbol	restricted: active or namespaced
+onmousemove	text	restricted: active or namespaced
+onmousemove	textPath	restricted: active or namespaced
+onmousemove	title	restricted: active or namespaced
+onmousemove	tspan	restricted: active or namespaced
+onmousemove	use	restricted: active or namespaced
+onmousemove	view	restricted: active or namespaced
+onmouseout	a	restricted: active or namespaced
+onmouseout	animate	restricted: active or namespaced
+onmouseout	animateMotion	restricted: active or namespaced
+onmouseout	animateTransform	restricted: active or namespaced
+onmouseout	circle	restricted: active or namespaced
+onmouseout	defs	restricted: active or namespaced
+onmouseout	desc	restricted: active or namespaced
+onmouseout	ellipse	restricted: active or namespaced
+onmouseout	foreignObject	restricted: active or namespaced
+onmouseout	g	restricted: active or namespaced
+onmouseout	image	restricted: active or namespaced
+onmouseout	line	restricted: active or namespaced
+onmouseout	linearGradient	restricted: active or namespaced
+onmouseout	marker	restricted: active or namespaced
+onmouseout	metadata	restricted: active or namespaced
+onmouseout	mpath	restricted: active or namespaced
+onmouseout	path	restricted: active or namespaced
+onmouseout	pattern	restricted: active or namespaced
+onmouseout	polygon	restricted: active or namespaced
+onmouseout	polyline	restricted: active or namespaced
+onmouseout	radialGradient	restricted: active or namespaced
+onmouseout	rect	restricted: active or namespaced
+onmouseout	script	restricted: active or namespaced
+onmouseout	set	restricted: active or namespaced
+onmouseout	stop	restricted: active or namespaced
+onmouseout	style	restricted: active or namespaced
+onmouseout	svg	restricted: active or namespaced
+onmouseout	switch	restricted: active or namespaced
+onmouseout	symbol	restricted: active or namespaced
+onmouseout	text	restricted: active or namespaced
+onmouseout	textPath	restricted: active or namespaced
+onmouseout	title	restricted: active or namespaced
+onmouseout	tspan	restricted: active or namespaced
+onmouseout	use	restricted: active or namespaced
+onmouseout	view	restricted: active or namespaced
+onmouseover	a	restricted: active or namespaced
+onmouseover	animate	restricted: active or namespaced
+onmouseover	animateMotion	restricted: active or namespaced
+onmouseover	animateTransform	restricted: active or namespaced
+onmouseover	circle	restricted: active or namespaced
+onmouseover	defs	restricted: active or namespaced
+onmouseover	desc	restricted: active or namespaced
+onmouseover	ellipse	restricted: active or namespaced
+onmouseover	foreignObject	restricted: active or namespaced
+onmouseover	g	restricted: active or namespaced
+onmouseover	image	restricted: active or namespaced
+onmouseover	line	restricted: active or namespaced
+onmouseover	linearGradient	restricted: active or namespaced
+onmouseover	marker	restricted: active or namespaced
+onmouseover	metadata	restricted: active or namespaced
+onmouseover	mpath	restricted: active or namespaced
+onmouseover	path	restricted: active or namespaced
+onmouseover	pattern	restricted: active or namespaced
+onmouseover	polygon	restricted: active or namespaced
+onmouseover	polyline	restricted: active or namespaced
+onmouseover	radialGradient	restricted: active or namespaced
+onmouseover	rect	restricted: active or namespaced
+onmouseover	script	restricted: active or namespaced
+onmouseover	set	restricted: active or namespaced
+onmouseover	stop	restricted: active or namespaced
+onmouseover	style	restricted: active or namespaced
+onmouseover	svg	restricted: active or namespaced
+onmouseover	switch	restricted: active or namespaced
+onmouseover	symbol	restricted: active or namespaced
+onmouseover	text	restricted: active or namespaced
+onmouseover	textPath	restricted: active or namespaced
+onmouseover	title	restricted: active or namespaced
+onmouseover	tspan	restricted: active or namespaced
+onmouseover	use	restricted: active or namespaced
+onmouseover	view	restricted: active or namespaced
+onmouseup	a	restricted: active or namespaced
+onmouseup	animate	restricted: active or namespaced
+onmouseup	animateMotion	restricted: active or namespaced
+onmouseup	animateTransform	restricted: active or namespaced
+onmouseup	circle	restricted: active or namespaced
+onmouseup	defs	restricted: active or namespaced
+onmouseup	desc	restricted: active or namespaced
+onmouseup	ellipse	restricted: active or namespaced
+onmouseup	foreignObject	restricted: active or namespaced
+onmouseup	g	restricted: active or namespaced
+onmouseup	image	restricted: active or namespaced
+onmouseup	line	restricted: active or namespaced
+onmouseup	linearGradient	restricted: active or namespaced
+onmouseup	marker	restricted: active or namespaced
+onmouseup	metadata	restricted: active or namespaced
+onmouseup	mpath	restricted: active or namespaced
+onmouseup	path	restricted: active or namespaced
+onmouseup	pattern	restricted: active or namespaced
+onmouseup	polygon	restricted: active or namespaced
+onmouseup	polyline	restricted: active or namespaced
+onmouseup	radialGradient	restricted: active or namespaced
+onmouseup	rect	restricted: active or namespaced
+onmouseup	script	restricted: active or namespaced
+onmouseup	set	restricted: active or namespaced
+onmouseup	stop	restricted: active or namespaced
+onmouseup	style	restricted: active or namespaced
+onmouseup	svg	restricted: active or namespaced
+onmouseup	switch	restricted: active or namespaced
+onmouseup	symbol	restricted: active or namespaced
+onmouseup	text	restricted: active or namespaced
+onmouseup	textPath	restricted: active or namespaced
+onmouseup	title	restricted: active or namespaced
+onmouseup	tspan	restricted: active or namespaced
+onmouseup	use	restricted: active or namespaced
+onmouseup	view	restricted: active or namespaced
+onoffline	-	restricted: active or namespaced
+ononline	-	restricted: active or namespaced
+onpagehide	-	restricted: active or namespaced
+onpageshow	-	restricted: active or namespaced
+onpaste	a	restricted: active or namespaced
+onpaste	animate	restricted: active or namespaced
+onpaste	animateMotion	restricted: active or namespaced
+onpaste	animateTransform	restricted: active or namespaced
+onpaste	circle	restricted: active or namespaced
+onpaste	defs	restricted: active or namespaced
+onpaste	desc	restricted: active or namespaced
+onpaste	ellipse	restricted: active or namespaced
+onpaste	foreignObject	restricted: active or namespaced
+onpaste	g	restricted: active or namespaced
+onpaste	image	restricted: active or namespaced
+onpaste	line	restricted: active or namespaced
+onpaste	linearGradient	restricted: active or namespaced
+onpaste	marker	restricted: active or namespaced
+onpaste	metadata	restricted: active or namespaced
+onpaste	mpath	restricted: active or namespaced
+onpaste	path	restricted: active or namespaced
+onpaste	pattern	restricted: active or namespaced
+onpaste	polygon	restricted: active or namespaced
+onpaste	polyline	restricted: active or namespaced
+onpaste	radialGradient	restricted: active or namespaced
+onpaste	rect	restricted: active or namespaced
+onpaste	script	restricted: active or namespaced
+onpaste	set	restricted: active or namespaced
+onpaste	stop	restricted: active or namespaced
+onpaste	style	restricted: active or namespaced
+onpaste	svg	restricted: active or namespaced
+onpaste	switch	restricted: active or namespaced
+onpaste	symbol	restricted: active or namespaced
+onpaste	text	restricted: active or namespaced
+onpaste	textPath	restricted: active or namespaced
+onpaste	title	restricted: active or namespaced
+onpaste	tspan	restricted: active or namespaced
+onpaste	use	restricted: active or namespaced
+onpaste	view	restricted: active or namespaced
+onpause	a	restricted: active or namespaced
+onpause	animate	restricted: active or namespaced
+onpause	animateMotion	restricted: active or namespaced
+onpause	animateTransform	restricted: active or namespaced
+onpause	circle	restricted: active or namespaced
+onpause	defs	restricted: active or namespaced
+onpause	desc	restricted: active or namespaced
+onpause	ellipse	restricted: active or namespaced
+onpause	foreignObject	restricted: active or namespaced
+onpause	g	restricted: active or namespaced
+onpause	image	restricted: active or namespaced
+onpause	line	restricted: active or namespaced
+onpause	linearGradient	restricted: active or namespaced
+onpause	marker	restricted: active or namespaced
+onpause	metadata	restricted: active or namespaced
+onpause	mpath	restricted: active or namespaced
+onpause	path	restricted: active or namespaced
+onpause	pattern	restricted: active or namespaced
+onpause	polygon	restricted: active or namespaced
+onpause	polyline	restricted: active or namespaced
+onpause	radialGradient	restricted: active or namespaced
+onpause	rect	restricted: active or namespaced
+onpause	script	restricted: active or namespaced
+onpause	set	restricted: active or namespaced
+onpause	stop	restricted: active or namespaced
+onpause	style	restricted: active or namespaced
+onpause	svg	restricted: active or namespaced
+onpause	switch	restricted: active or namespaced
+onpause	symbol	restricted: active or namespaced
+onpause	text	restricted: active or namespaced
+onpause	textPath	restricted: active or namespaced
+onpause	title	restricted: active or namespaced
+onpause	tspan	restricted: active or namespaced
+onpause	use	restricted: active or namespaced
+onpause	view	restricted: active or namespaced
+onplay	a	restricted: active or namespaced
+onplay	animate	restricted: active or namespaced
+onplay	animateMotion	restricted: active or namespaced
+onplay	animateTransform	restricted: active or namespaced
+onplay	circle	restricted: active or namespaced
+onplay	defs	restricted: active or namespaced
+onplay	desc	restricted: active or namespaced
+onplay	ellipse	restricted: active or namespaced
+onplay	foreignObject	restricted: active or namespaced
+onplay	g	restricted: active or namespaced
+onplay	image	restricted: active or namespaced
+onplay	line	restricted: active or namespaced
+onplay	linearGradient	restricted: active or namespaced
+onplay	marker	restricted: active or namespaced
+onplay	metadata	restricted: active or namespaced
+onplay	mpath	restricted: active or namespaced
+onplay	path	restricted: active or namespaced
+onplay	pattern	restricted: active or namespaced
+onplay	polygon	restricted: active or namespaced
+onplay	polyline	restricted: active or namespaced
+onplay	radialGradient	restricted: active or namespaced
+onplay	rect	restricted: active or namespaced
+onplay	script	restricted: active or namespaced
+onplay	set	restricted: active or namespaced
+onplay	stop	restricted: active or namespaced
+onplay	style	restricted: active or namespaced
+onplay	svg	restricted: active or namespaced
+onplay	switch	restricted: active or namespaced
+onplay	symbol	restricted: active or namespaced
+onplay	text	restricted: active or namespaced
+onplay	textPath	restricted: active or namespaced
+onplay	title	restricted: active or namespaced
+onplay	tspan	restricted: active or namespaced
+onplay	use	restricted: active or namespaced
+onplay	view	restricted: active or namespaced
+onplaying	a	restricted: active or namespaced
+onplaying	animate	restricted: active or namespaced
+onplaying	animateMotion	restricted: active or namespaced
+onplaying	animateTransform	restricted: active or namespaced
+onplaying	circle	restricted: active or namespaced
+onplaying	defs	restricted: active or namespaced
+onplaying	desc	restricted: active or namespaced
+onplaying	ellipse	restricted: active or namespaced
+onplaying	foreignObject	restricted: active or namespaced
+onplaying	g	restricted: active or namespaced
+onplaying	image	restricted: active or namespaced
+onplaying	line	restricted: active or namespaced
+onplaying	linearGradient	restricted: active or namespaced
+onplaying	marker	restricted: active or namespaced
+onplaying	metadata	restricted: active or namespaced
+onplaying	mpath	restricted: active or namespaced
+onplaying	path	restricted: active or namespaced
+onplaying	pattern	restricted: active or namespaced
+onplaying	polygon	restricted: active or namespaced
+onplaying	polyline	restricted: active or namespaced
+onplaying	radialGradient	restricted: active or namespaced
+onplaying	rect	restricted: active or namespaced
+onplaying	script	restricted: active or namespaced
+onplaying	set	restricted: active or namespaced
+onplaying	stop	restricted: active or namespaced
+onplaying	style	restricted: active or namespaced
+onplaying	svg	restricted: active or namespaced
+onplaying	switch	restricted: active or namespaced
+onplaying	symbol	restricted: active or namespaced
+onplaying	text	restricted: active or namespaced
+onplaying	textPath	restricted: active or namespaced
+onplaying	title	restricted: active or namespaced
+onplaying	tspan	restricted: active or namespaced
+onplaying	use	restricted: active or namespaced
+onplaying	view	restricted: active or namespaced
+onpopstate	-	restricted: active or namespaced
+onprogress	a	restricted: active or namespaced
+onprogress	animate	restricted: active or namespaced
+onprogress	animateMotion	restricted: active or namespaced
+onprogress	animateTransform	restricted: active or namespaced
+onprogress	circle	restricted: active or namespaced
+onprogress	defs	restricted: active or namespaced
+onprogress	desc	restricted: active or namespaced
+onprogress	ellipse	restricted: active or namespaced
+onprogress	foreignObject	restricted: active or namespaced
+onprogress	g	restricted: active or namespaced
+onprogress	image	restricted: active or namespaced
+onprogress	line	restricted: active or namespaced
+onprogress	linearGradient	restricted: active or namespaced
+onprogress	marker	restricted: active or namespaced
+onprogress	metadata	restricted: active or namespaced
+onprogress	mpath	restricted: active or namespaced
+onprogress	path	restricted: active or namespaced
+onprogress	pattern	restricted: active or namespaced
+onprogress	polygon	restricted: active or namespaced
+onprogress	polyline	restricted: active or namespaced
+onprogress	radialGradient	restricted: active or namespaced
+onprogress	rect	restricted: active or namespaced
+onprogress	script	restricted: active or namespaced
+onprogress	set	restricted: active or namespaced
+onprogress	stop	restricted: active or namespaced
+onprogress	style	restricted: active or namespaced
+onprogress	svg	restricted: active or namespaced
+onprogress	switch	restricted: active or namespaced
+onprogress	symbol	restricted: active or namespaced
+onprogress	text	restricted: active or namespaced
+onprogress	textPath	restricted: active or namespaced
+onprogress	title	restricted: active or namespaced
+onprogress	tspan	restricted: active or namespaced
+onprogress	use	restricted: active or namespaced
+onprogress	view	restricted: active or namespaced
+onratechange	a	restricted: active or namespaced
+onratechange	animate	restricted: active or namespaced
+onratechange	animateMotion	restricted: active or namespaced
+onratechange	animateTransform	restricted: active or namespaced
+onratechange	circle	restricted: active or namespaced
+onratechange	defs	restricted: active or namespaced
+onratechange	desc	restricted: active or namespaced
+onratechange	ellipse	restricted: active or namespaced
+onratechange	foreignObject	restricted: active or namespaced
+onratechange	g	restricted: active or namespaced
+onratechange	image	restricted: active or namespaced
+onratechange	line	restricted: active or namespaced
+onratechange	linearGradient	restricted: active or namespaced
+onratechange	marker	restricted: active or namespaced
+onratechange	metadata	restricted: active or namespaced
+onratechange	mpath	restricted: active or namespaced
+onratechange	path	restricted: active or namespaced
+onratechange	pattern	restricted: active or namespaced
+onratechange	polygon	restricted: active or namespaced
+onratechange	polyline	restricted: active or namespaced
+onratechange	radialGradient	restricted: active or namespaced
+onratechange	rect	restricted: active or namespaced
+onratechange	script	restricted: active or namespaced
+onratechange	set	restricted: active or namespaced
+onratechange	stop	restricted: active or namespaced
+onratechange	style	restricted: active or namespaced
+onratechange	svg	restricted: active or namespaced
+onratechange	switch	restricted: active or namespaced
+onratechange	symbol	restricted: active or namespaced
+onratechange	text	restricted: active or namespaced
+onratechange	textPath	restricted: active or namespaced
+onratechange	title	restricted: active or namespaced
+onratechange	tspan	restricted: active or namespaced
+onratechange	use	restricted: active or namespaced
+onratechange	view	restricted: active or namespaced
+onrepeat	animate	restricted: active or namespaced
+onrepeat	animateMotion	restricted: active or namespaced
+onrepeat	animateTransform	restricted: active or namespaced
+onrepeat	set	restricted: active or namespaced
+onreset	a	restricted: active or namespaced
+onreset	animate	restricted: active or namespaced
+onreset	animateMotion	restricted: active or namespaced
+onreset	animateTransform	restricted: active or namespaced
+onreset	circle	restricted: active or namespaced
+onreset	defs	restricted: active or namespaced
+onreset	desc	restricted: active or namespaced
+onreset	ellipse	restricted: active or namespaced
+onreset	foreignObject	restricted: active or namespaced
+onreset	g	restricted: active or namespaced
+onreset	image	restricted: active or namespaced
+onreset	line	restricted: active or namespaced
+onreset	linearGradient	restricted: active or namespaced
+onreset	marker	restricted: active or namespaced
+onreset	metadata	restricted: active or namespaced
+onreset	mpath	restricted: active or namespaced
+onreset	path	restricted: active or namespaced
+onreset	pattern	restricted: active or namespaced
+onreset	polygon	restricted: active or namespaced
+onreset	polyline	restricted: active or namespaced
+onreset	radialGradient	restricted: active or namespaced
+onreset	rect	restricted: active or namespaced
+onreset	script	restricted: active or namespaced
+onreset	set	restricted: active or namespaced
+onreset	stop	restricted: active or namespaced
+onreset	style	restricted: active or namespaced
+onreset	svg	restricted: active or namespaced
+onreset	switch	restricted: active or namespaced
+onreset	symbol	restricted: active or namespaced
+onreset	text	restricted: active or namespaced
+onreset	textPath	restricted: active or namespaced
+onreset	title	restricted: active or namespaced
+onreset	tspan	restricted: active or namespaced
+onreset	use	restricted: active or namespaced
+onreset	view	restricted: active or namespaced
+onresize	a	restricted: active or namespaced
+onresize	animate	restricted: active or namespaced
+onresize	animateMotion	restricted: active or namespaced
+onresize	animateTransform	restricted: active or namespaced
+onresize	circle	restricted: active or namespaced
+onresize	defs	restricted: active or namespaced
+onresize	desc	restricted: active or namespaced
+onresize	ellipse	restricted: active or namespaced
+onresize	foreignObject	restricted: active or namespaced
+onresize	g	restricted: active or namespaced
+onresize	image	restricted: active or namespaced
+onresize	line	restricted: active or namespaced
+onresize	linearGradient	restricted: active or namespaced
+onresize	marker	restricted: active or namespaced
+onresize	metadata	restricted: active or namespaced
+onresize	mpath	restricted: active or namespaced
+onresize	path	restricted: active or namespaced
+onresize	pattern	restricted: active or namespaced
+onresize	polygon	restricted: active or namespaced
+onresize	polyline	restricted: active or namespaced
+onresize	radialGradient	restricted: active or namespaced
+onresize	rect	restricted: active or namespaced
+onresize	script	restricted: active or namespaced
+onresize	set	restricted: active or namespaced
+onresize	stop	restricted: active or namespaced
+onresize	style	restricted: active or namespaced
+onresize	svg	restricted: active or namespaced
+onresize	switch	restricted: active or namespaced
+onresize	symbol	restricted: active or namespaced
+onresize	text	restricted: active or namespaced
+onresize	textPath	restricted: active or namespaced
+onresize	title	restricted: active or namespaced
+onresize	tspan	restricted: active or namespaced
+onresize	use	restricted: active or namespaced
+onresize	view	restricted: active or namespaced
+onscroll	a	restricted: active or namespaced
+onscroll	animate	restricted: active or namespaced
+onscroll	animateMotion	restricted: active or namespaced
+onscroll	animateTransform	restricted: active or namespaced
+onscroll	circle	restricted: active or namespaced
+onscroll	defs	restricted: active or namespaced
+onscroll	desc	restricted: active or namespaced
+onscroll	ellipse	restricted: active or namespaced
+onscroll	foreignObject	restricted: active or namespaced
+onscroll	g	restricted: active or namespaced
+onscroll	image	restricted: active or namespaced
+onscroll	line	restricted: active or namespaced
+onscroll	linearGradient	restricted: active or namespaced
+onscroll	marker	restricted: active or namespaced
+onscroll	metadata	restricted: active or namespaced
+onscroll	mpath	restricted: active or namespaced
+onscroll	path	restricted: active or namespaced
+onscroll	pattern	restricted: active or namespaced
+onscroll	polygon	restricted: active or namespaced
+onscroll	polyline	restricted: active or namespaced
+onscroll	radialGradient	restricted: active or namespaced
+onscroll	rect	restricted: active or namespaced
+onscroll	script	restricted: active or namespaced
+onscroll	set	restricted: active or namespaced
+onscroll	stop	restricted: active or namespaced
+onscroll	style	restricted: active or namespaced
+onscroll	svg	restricted: active or namespaced
+onscroll	switch	restricted: active or namespaced
+onscroll	symbol	restricted: active or namespaced
+onscroll	text	restricted: active or namespaced
+onscroll	textPath	restricted: active or namespaced
+onscroll	title	restricted: active or namespaced
+onscroll	tspan	restricted: active or namespaced
+onscroll	use	restricted: active or namespaced
+onscroll	view	restricted: active or namespaced
+onseeked	a	restricted: active or namespaced
+onseeked	animate	restricted: active or namespaced
+onseeked	animateMotion	restricted: active or namespaced
+onseeked	animateTransform	restricted: active or namespaced
+onseeked	circle	restricted: active or namespaced
+onseeked	defs	restricted: active or namespaced
+onseeked	desc	restricted: active or namespaced
+onseeked	ellipse	restricted: active or namespaced
+onseeked	foreignObject	restricted: active or namespaced
+onseeked	g	restricted: active or namespaced
+onseeked	image	restricted: active or namespaced
+onseeked	line	restricted: active or namespaced
+onseeked	linearGradient	restricted: active or namespaced
+onseeked	marker	restricted: active or namespaced
+onseeked	metadata	restricted: active or namespaced
+onseeked	mpath	restricted: active or namespaced
+onseeked	path	restricted: active or namespaced
+onseeked	pattern	restricted: active or namespaced
+onseeked	polygon	restricted: active or namespaced
+onseeked	polyline	restricted: active or namespaced
+onseeked	radialGradient	restricted: active or namespaced
+onseeked	rect	restricted: active or namespaced
+onseeked	script	restricted: active or namespaced
+onseeked	set	restricted: active or namespaced
+onseeked	stop	restricted: active or namespaced
+onseeked	style	restricted: active or namespaced
+onseeked	svg	restricted: active or namespaced
+onseeked	switch	restricted: active or namespaced
+onseeked	symbol	restricted: active or namespaced
+onseeked	text	restricted: active or namespaced
+onseeked	textPath	restricted: active or namespaced
+onseeked	title	restricted: active or namespaced
+onseeked	tspan	restricted: active or namespaced
+onseeked	use	restricted: active or namespaced
+onseeked	view	restricted: active or namespaced
+onseeking	a	restricted: active or namespaced
+onseeking	animate	restricted: active or namespaced
+onseeking	animateMotion	restricted: active or namespaced
+onseeking	animateTransform	restricted: active or namespaced
+onseeking	circle	restricted: active or namespaced
+onseeking	defs	restricted: active or namespaced
+onseeking	desc	restricted: active or namespaced
+onseeking	ellipse	restricted: active or namespaced
+onseeking	foreignObject	restricted: active or namespaced
+onseeking	g	restricted: active or namespaced
+onseeking	image	restricted: active or namespaced
+onseeking	line	restricted: active or namespaced
+onseeking	linearGradient	restricted: active or namespaced
+onseeking	marker	restricted: active or namespaced
+onseeking	metadata	restricted: active or namespaced
+onseeking	mpath	restricted: active or namespaced
+onseeking	path	restricted: active or namespaced
+onseeking	pattern	restricted: active or namespaced
+onseeking	polygon	restricted: active or namespaced
+onseeking	polyline	restricted: active or namespaced
+onseeking	radialGradient	restricted: active or namespaced
+onseeking	rect	restricted: active or namespaced
+onseeking	script	restricted: active or namespaced
+onseeking	set	restricted: active or namespaced
+onseeking	stop	restricted: active or namespaced
+onseeking	style	restricted: active or namespaced
+onseeking	svg	restricted: active or namespaced
+onseeking	switch	restricted: active or namespaced
+onseeking	symbol	restricted: active or namespaced
+onseeking	text	restricted: active or namespaced
+onseeking	textPath	restricted: active or namespaced
+onseeking	title	restricted: active or namespaced
+onseeking	tspan	restricted: active or namespaced
+onseeking	use	restricted: active or namespaced
+onseeking	view	restricted: active or namespaced
+onselect	a	restricted: active or namespaced
+onselect	animate	restricted: active or namespaced
+onselect	animateMotion	restricted: active or namespaced
+onselect	animateTransform	restricted: active or namespaced
+onselect	circle	restricted: active or namespaced
+onselect	defs	restricted: active or namespaced
+onselect	desc	restricted: active or namespaced
+onselect	ellipse	restricted: active or namespaced
+onselect	foreignObject	restricted: active or namespaced
+onselect	g	restricted: active or namespaced
+onselect	image	restricted: active or namespaced
+onselect	line	restricted: active or namespaced
+onselect	linearGradient	restricted: active or namespaced
+onselect	marker	restricted: active or namespaced
+onselect	metadata	restricted: active or namespaced
+onselect	mpath	restricted: active or namespaced
+onselect	path	restricted: active or namespaced
+onselect	pattern	restricted: active or namespaced
+onselect	polygon	restricted: active or namespaced
+onselect	polyline	restricted: active or namespaced
+onselect	radialGradient	restricted: active or namespaced
+onselect	rect	restricted: active or namespaced
+onselect	script	restricted: active or namespaced
+onselect	set	restricted: active or namespaced
+onselect	stop	restricted: active or namespaced
+onselect	style	restricted: active or namespaced
+onselect	svg	restricted: active or namespaced
+onselect	switch	restricted: active or namespaced
+onselect	symbol	restricted: active or namespaced
+onselect	text	restricted: active or namespaced
+onselect	textPath	restricted: active or namespaced
+onselect	title	restricted: active or namespaced
+onselect	tspan	restricted: active or namespaced
+onselect	use	restricted: active or namespaced
+onselect	view	restricted: active or namespaced
+onshow	a	restricted: active or namespaced
+onshow	animate	restricted: active or namespaced
+onshow	animateMotion	restricted: active or namespaced
+onshow	animateTransform	restricted: active or namespaced
+onshow	circle	restricted: active or namespaced
+onshow	defs	restricted: active or namespaced
+onshow	desc	restricted: active or namespaced
+onshow	ellipse	restricted: active or namespaced
+onshow	foreignObject	restricted: active or namespaced
+onshow	g	restricted: active or namespaced
+onshow	image	restricted: active or namespaced
+onshow	line	restricted: active or namespaced
+onshow	linearGradient	restricted: active or namespaced
+onshow	marker	restricted: active or namespaced
+onshow	metadata	restricted: active or namespaced
+onshow	mpath	restricted: active or namespaced
+onshow	path	restricted: active or namespaced
+onshow	pattern	restricted: active or namespaced
+onshow	polygon	restricted: active or namespaced
+onshow	polyline	restricted: active or namespaced
+onshow	radialGradient	restricted: active or namespaced
+onshow	rect	restricted: active or namespaced
+onshow	script	restricted: active or namespaced
+onshow	set	restricted: active or namespaced
+onshow	stop	restricted: active or namespaced
+onshow	style	restricted: active or namespaced
+onshow	svg	restricted: active or namespaced
+onshow	switch	restricted: active or namespaced
+onshow	symbol	restricted: active or namespaced
+onshow	text	restricted: active or namespaced
+onshow	textPath	restricted: active or namespaced
+onshow	title	restricted: active or namespaced
+onshow	tspan	restricted: active or namespaced
+onshow	use	restricted: active or namespaced
+onshow	view	restricted: active or namespaced
+onstalled	a	restricted: active or namespaced
+onstalled	animate	restricted: active or namespaced
+onstalled	animateMotion	restricted: active or namespaced
+onstalled	animateTransform	restricted: active or namespaced
+onstalled	circle	restricted: active or namespaced
+onstalled	defs	restricted: active or namespaced
+onstalled	desc	restricted: active or namespaced
+onstalled	ellipse	restricted: active or namespaced
+onstalled	foreignObject	restricted: active or namespaced
+onstalled	g	restricted: active or namespaced
+onstalled	image	restricted: active or namespaced
+onstalled	line	restricted: active or namespaced
+onstalled	linearGradient	restricted: active or namespaced
+onstalled	marker	restricted: active or namespaced
+onstalled	metadata	restricted: active or namespaced
+onstalled	mpath	restricted: active or namespaced
+onstalled	path	restricted: active or namespaced
+onstalled	pattern	restricted: active or namespaced
+onstalled	polygon	restricted: active or namespaced
+onstalled	polyline	restricted: active or namespaced
+onstalled	radialGradient	restricted: active or namespaced
+onstalled	rect	restricted: active or namespaced
+onstalled	script	restricted: active or namespaced
+onstalled	set	restricted: active or namespaced
+onstalled	stop	restricted: active or namespaced
+onstalled	style	restricted: active or namespaced
+onstalled	svg	restricted: active or namespaced
+onstalled	switch	restricted: active or namespaced
+onstalled	symbol	restricted: active or namespaced
+onstalled	text	restricted: active or namespaced
+onstalled	textPath	restricted: active or namespaced
+onstalled	title	restricted: active or namespaced
+onstalled	tspan	restricted: active or namespaced
+onstalled	use	restricted: active or namespaced
+onstalled	view	restricted: active or namespaced
+onstorage	-	restricted: active or namespaced
+onsubmit	a	restricted: active or namespaced
+onsubmit	animate	restricted: active or namespaced
+onsubmit	animateMotion	restricted: active or namespaced
+onsubmit	animateTransform	restricted: active or namespaced
+onsubmit	circle	restricted: active or namespaced
+onsubmit	defs	restricted: active or namespaced
+onsubmit	desc	restricted: active or namespaced
+onsubmit	ellipse	restricted: active or namespaced
+onsubmit	foreignObject	restricted: active or namespaced
+onsubmit	g	restricted: active or namespaced
+onsubmit	image	restricted: active or namespaced
+onsubmit	line	restricted: active or namespaced
+onsubmit	linearGradient	restricted: active or namespaced
+onsubmit	marker	restricted: active or namespaced
+onsubmit	metadata	restricted: active or namespaced
+onsubmit	mpath	restricted: active or namespaced
+onsubmit	path	restricted: active or namespaced
+onsubmit	pattern	restricted: active or namespaced
+onsubmit	polygon	restricted: active or namespaced
+onsubmit	polyline	restricted: active or namespaced
+onsubmit	radialGradient	restricted: active or namespaced
+onsubmit	rect	restricted: active or namespaced
+onsubmit	script	restricted: active or namespaced
+onsubmit	set	restricted: active or namespaced
+onsubmit	stop	restricted: active or namespaced
+onsubmit	style	restricted: active or namespaced
+onsubmit	svg	restricted: active or namespaced
+onsubmit	switch	restricted: active or namespaced
+onsubmit	symbol	restricted: active or namespaced
+onsubmit	text	restricted: active or namespaced
+onsubmit	textPath	restricted: active or namespaced
+onsubmit	title	restricted: active or namespaced
+onsubmit	tspan	restricted: active or namespaced
+onsubmit	use	restricted: active or namespaced
+onsubmit	view	restricted: active or namespaced
+onsuspend	a	restricted: active or namespaced
+onsuspend	animate	restricted: active or namespaced
+onsuspend	animateMotion	restricted: active or namespaced
+onsuspend	animateTransform	restricted: active or namespaced
+onsuspend	circle	restricted: active or namespaced
+onsuspend	defs	restricted: active or namespaced
+onsuspend	desc	restricted: active or namespaced
+onsuspend	ellipse	restricted: active or namespaced
+onsuspend	foreignObject	restricted: active or namespaced
+onsuspend	g	restricted: active or namespaced
+onsuspend	image	restricted: active or namespaced
+onsuspend	line	restricted: active or namespaced
+onsuspend	linearGradient	restricted: active or namespaced
+onsuspend	marker	restricted: active or namespaced
+onsuspend	metadata	restricted: active or namespaced
+onsuspend	mpath	restricted: active or namespaced
+onsuspend	path	restricted: active or namespaced
+onsuspend	pattern	restricted: active or namespaced
+onsuspend	polygon	restricted: active or namespaced
+onsuspend	polyline	restricted: active or namespaced
+onsuspend	radialGradient	restricted: active or namespaced
+onsuspend	rect	restricted: active or namespaced
+onsuspend	script	restricted: active or namespaced
+onsuspend	set	restricted: active or namespaced
+onsuspend	stop	restricted: active or namespaced
+onsuspend	style	restricted: active or namespaced
+onsuspend	svg	restricted: active or namespaced
+onsuspend	switch	restricted: active or namespaced
+onsuspend	symbol	restricted: active or namespaced
+onsuspend	text	restricted: active or namespaced
+onsuspend	textPath	restricted: active or namespaced
+onsuspend	title	restricted: active or namespaced
+onsuspend	tspan	restricted: active or namespaced
+onsuspend	use	restricted: active or namespaced
+onsuspend	view	restricted: active or namespaced
+ontimeupdate	a	restricted: active or namespaced
+ontimeupdate	animate	restricted: active or namespaced
+ontimeupdate	animateMotion	restricted: active or namespaced
+ontimeupdate	animateTransform	restricted: active or namespaced
+ontimeupdate	circle	restricted: active or namespaced
+ontimeupdate	defs	restricted: active or namespaced
+ontimeupdate	desc	restricted: active or namespaced
+ontimeupdate	ellipse	restricted: active or namespaced
+ontimeupdate	foreignObject	restricted: active or namespaced
+ontimeupdate	g	restricted: active or namespaced
+ontimeupdate	image	restricted: active or namespaced
+ontimeupdate	line	restricted: active or namespaced
+ontimeupdate	linearGradient	restricted: active or namespaced
+ontimeupdate	marker	restricted: active or namespaced
+ontimeupdate	metadata	restricted: active or namespaced
+ontimeupdate	mpath	restricted: active or namespaced
+ontimeupdate	path	restricted: active or namespaced
+ontimeupdate	pattern	restricted: active or namespaced
+ontimeupdate	polygon	restricted: active or namespaced
+ontimeupdate	polyline	restricted: active or namespaced
+ontimeupdate	radialGradient	restricted: active or namespaced
+ontimeupdate	rect	restricted: active or namespaced
+ontimeupdate	script	restricted: active or namespaced
+ontimeupdate	set	restricted: active or namespaced
+ontimeupdate	stop	restricted: active or namespaced
+ontimeupdate	style	restricted: active or namespaced
+ontimeupdate	svg	restricted: active or namespaced
+ontimeupdate	switch	restricted: active or namespaced
+ontimeupdate	symbol	restricted: active or namespaced
+ontimeupdate	text	restricted: active or namespaced
+ontimeupdate	textPath	restricted: active or namespaced
+ontimeupdate	title	restricted: active or namespaced
+ontimeupdate	tspan	restricted: active or namespaced
+ontimeupdate	use	restricted: active or namespaced
+ontimeupdate	view	restricted: active or namespaced
+ontoggle	a	restricted: active or namespaced
+ontoggle	animate	restricted: active or namespaced
+ontoggle	animateMotion	restricted: active or namespaced
+ontoggle	animateTransform	restricted: active or namespaced
+ontoggle	circle	restricted: active or namespaced
+ontoggle	defs	restricted: active or namespaced
+ontoggle	desc	restricted: active or namespaced
+ontoggle	ellipse	restricted: active or namespaced
+ontoggle	foreignObject	restricted: active or namespaced
+ontoggle	g	restricted: active or namespaced
+ontoggle	image	restricted: active or namespaced
+ontoggle	line	restricted: active or namespaced
+ontoggle	linearGradient	restricted: active or namespaced
+ontoggle	marker	restricted: active or namespaced
+ontoggle	metadata	restricted: active or namespaced
+ontoggle	mpath	restricted: active or namespaced
+ontoggle	path	restricted: active or namespaced
+ontoggle	pattern	restricted: active or namespaced
+ontoggle	polygon	restricted: active or namespaced
+ontoggle	polyline	restricted: active or namespaced
+ontoggle	radialGradient	restricted: active or namespaced
+ontoggle	rect	restricted: active or namespaced
+ontoggle	script	restricted: active or namespaced
+ontoggle	set	restricted: active or namespaced
+ontoggle	stop	restricted: active or namespaced
+ontoggle	style	restricted: active or namespaced
+ontoggle	svg	restricted: active or namespaced
+ontoggle	switch	restricted: active or namespaced
+ontoggle	symbol	restricted: active or namespaced
+ontoggle	text	restricted: active or namespaced
+ontoggle	textPath	restricted: active or namespaced
+ontoggle	title	restricted: active or namespaced
+ontoggle	tspan	restricted: active or namespaced
+ontoggle	use	restricted: active or namespaced
+ontoggle	view	restricted: active or namespaced
+onunload	-	restricted: active or namespaced
+onunload	svg	restricted: active or namespaced
+onvolumechange	a	restricted: active or namespaced
+onvolumechange	animate	restricted: active or namespaced
+onvolumechange	animateMotion	restricted: active or namespaced
+onvolumechange	animateTransform	restricted: active or namespaced
+onvolumechange	circle	restricted: active or namespaced
+onvolumechange	defs	restricted: active or namespaced
+onvolumechange	desc	restricted: active or namespaced
+onvolumechange	ellipse	restricted: active or namespaced
+onvolumechange	foreignObject	restricted: active or namespaced
+onvolumechange	g	restricted: active or namespaced
+onvolumechange	image	restricted: active or namespaced
+onvolumechange	line	restricted: active or namespaced
+onvolumechange	linearGradient	restricted: active or namespaced
+onvolumechange	marker	restricted: active or namespaced
+onvolumechange	metadata	restricted: active or namespaced
+onvolumechange	mpath	restricted: active or namespaced
+onvolumechange	path	restricted: active or namespaced
+onvolumechange	pattern	restricted: active or namespaced
+onvolumechange	polygon	restricted: active or namespaced
+onvolumechange	polyline	restricted: active or namespaced
+onvolumechange	radialGradient	restricted: active or namespaced
+onvolumechange	rect	restricted: active or namespaced
+onvolumechange	script	restricted: active or namespaced
+onvolumechange	set	restricted: active or namespaced
+onvolumechange	stop	restricted: active or namespaced
+onvolumechange	style	restricted: active or namespaced
+onvolumechange	svg	restricted: active or namespaced
+onvolumechange	switch	restricted: active or namespaced
+onvolumechange	symbol	restricted: active or namespaced
+onvolumechange	text	restricted: active or namespaced
+onvolumechange	textPath	restricted: active or namespaced
+onvolumechange	title	restricted: active or namespaced
+onvolumechange	tspan	restricted: active or namespaced
+onvolumechange	use	restricted: active or namespaced
+onvolumechange	view	restricted: active or namespaced
+onwaiting	a	restricted: active or namespaced
+onwaiting	animate	restricted: active or namespaced
+onwaiting	animateMotion	restricted: active or namespaced
+onwaiting	animateTransform	restricted: active or namespaced
+onwaiting	circle	restricted: active or namespaced
+onwaiting	defs	restricted: active or namespaced
+onwaiting	desc	restricted: active or namespaced
+onwaiting	ellipse	restricted: active or namespaced
+onwaiting	foreignObject	restricted: active or namespaced
+onwaiting	g	restricted: active or namespaced
+onwaiting	image	restricted: active or namespaced
+onwaiting	line	restricted: active or namespaced
+onwaiting	linearGradient	restricted: active or namespaced
+onwaiting	marker	restricted: active or namespaced
+onwaiting	metadata	restricted: active or namespaced
+onwaiting	mpath	restricted: active or namespaced
+onwaiting	path	restricted: active or namespaced
+onwaiting	pattern	restricted: active or namespaced
+onwaiting	polygon	restricted: active or namespaced
+onwaiting	polyline	restricted: active or namespaced
+onwaiting	radialGradient	restricted: active or namespaced
+onwaiting	rect	restricted: active or namespaced
+onwaiting	script	restricted: active or namespaced
+onwaiting	set	restricted: active or namespaced
+onwaiting	stop	restricted: active or namespaced
+onwaiting	style	restricted: active or namespaced
+onwaiting	svg	restricted: active or namespaced
+onwaiting	switch	restricted: active or namespaced
+onwaiting	symbol	restricted: active or namespaced
+onwaiting	text	restricted: active or namespaced
+onwaiting	textPath	restricted: active or namespaced
+onwaiting	title	restricted: active or namespaced
+onwaiting	tspan	restricted: active or namespaced
+onwaiting	use	restricted: active or namespaced
+onwaiting	view	restricted: active or namespaced
+onwheel	a	restricted: active or namespaced
+onwheel	animate	restricted: active or namespaced
+onwheel	animateMotion	restricted: active or namespaced
+onwheel	animateTransform	restricted: active or namespaced
+onwheel	circle	restricted: active or namespaced
+onwheel	defs	restricted: active or namespaced
+onwheel	desc	restricted: active or namespaced
+onwheel	ellipse	restricted: active or namespaced
+onwheel	foreignObject	restricted: active or namespaced
+onwheel	g	restricted: active or namespaced
+onwheel	image	restricted: active or namespaced
+onwheel	line	restricted: active or namespaced
+onwheel	linearGradient	restricted: active or namespaced
+onwheel	marker	restricted: active or namespaced
+onwheel	metadata	restricted: active or namespaced
+onwheel	mpath	restricted: active or namespaced
+onwheel	path	restricted: active or namespaced
+onwheel	pattern	restricted: active or namespaced
+onwheel	polygon	restricted: active or namespaced
+onwheel	polyline	restricted: active or namespaced
+onwheel	radialGradient	restricted: active or namespaced
+onwheel	rect	restricted: active or namespaced
+onwheel	script	restricted: active or namespaced
+onwheel	set	restricted: active or namespaced
+onwheel	stop	restricted: active or namespaced
+onwheel	style	restricted: active or namespaced
+onwheel	svg	restricted: active or namespaced
+onwheel	switch	restricted: active or namespaced
+onwheel	symbol	restricted: active or namespaced
+onwheel	text	restricted: active or namespaced
+onwheel	textPath	restricted: active or namespaced
+onwheel	title	restricted: active or namespaced
+onwheel	tspan	restricted: active or namespaced
+onwheel	use	restricted: active or namespaced
+onwheel	view	restricted: active or namespaced
+operator	feComposite	Composite
+operator	feMorphology	Morph
+order	feConvolveMatrix	order!
+orient	marker	orient
+origin	animateMotion	restricted: Animation
+path	animateMotion	restricted: Animation
+path	textPath	deferred: outside typed profile
+pathLength	circle	deferred: outside typed profile
+pathLength	ellipse	deferred: outside typed profile
+pathLength	line	deferred: outside typed profile
+pathLength	path	positive
+pathLength	polygon	deferred: outside typed profile
+pathLength	polyline	deferred: outside typed profile
+pathLength	rect	deferred: outside typed profile
+patternContentUnits	pattern	Units
+patternTransform	pattern	transform
+patternUnits	pattern	Units
+ping	a	deferred: outside typed profile
+playbackorder	svg	deferred: outside typed profile
+points	polygon	polygon!
+points	polyline	polyline!
+pointsAtX	feSpotLight	num
+pointsAtY	feSpotLight	num
+pointsAtZ	feSpotLight	num
+preserveAlpha	feConvolveMatrix	bool
+preserveAspectRatio	feImage	restricted: Filter resource loader
+preserveAspectRatio	image	restricted: Resource loader
+preserveAspectRatio	marker	aspect
+preserveAspectRatio	pattern	aspect
+preserveAspectRatio	svg	aspect
+preserveAspectRatio	symbol	aspect
+preserveAspectRatio	view	aspect
+primitiveUnits	filter	Units
+r	radialGradient	size
+radius	feMorphology	pair!
+refX	marker	length
+refX	symbol	length
+refY	marker	length
+refY	symbol	length
+referrerpolicy	a	deferred: outside typed profile
+rel	a	deferred: outside typed profile
+repeatCount	animate	restricted: Animation
+repeatCount	animateMotion	restricted: Animation
+repeatCount	animateTransform	restricted: Animation
+repeatCount	set	restricted: Animation
+repeatDur	animate	restricted: Animation
+repeatDur	animateMotion	restricted: Animation
+repeatDur	animateTransform	restricted: Animation
+repeatDur	set	restricted: Animation
+requiredExtensions	a	deferred: outside typed profile
+requiredExtensions	animate	restricted: Animation
+requiredExtensions	animateMotion	restricted: Animation
+requiredExtensions	animateTransform	restricted: Animation
+requiredExtensions	circle	deferred: outside typed profile
+requiredExtensions	clipPath	deferred: outside typed profile
+requiredExtensions	ellipse	deferred: outside typed profile
+requiredExtensions	foreignObject	restricted: Embedded HTML
+requiredExtensions	g	deferred: outside typed profile
+requiredExtensions	image	restricted: Resource loader
+requiredExtensions	line	deferred: outside typed profile
+requiredExtensions	mask	deferred: outside typed profile
+requiredExtensions	path	deferred: outside typed profile
+requiredExtensions	polygon	deferred: outside typed profile
+requiredExtensions	polyline	deferred: outside typed profile
+requiredExtensions	rect	deferred: outside typed profile
+requiredExtensions	set	restricted: Animation
+requiredExtensions	svg	deferred: outside typed profile
+requiredExtensions	switch	deferred: outside typed profile
+requiredExtensions	text	deferred: outside typed profile
+requiredExtensions	textPath	deferred: outside typed profile
+requiredExtensions	tspan	deferred: outside typed profile
+requiredExtensions	use	deferred: outside typed profile
+restart	animate	restricted: Animation
+restart	animateMotion	restricted: Animation
+restart	animateTransform	restricted: Animation
+restart	set	restricted: Animation
+result	feBlend	result
+result	feColorMatrix	result
+result	feComponentTransfer	result
+result	feComposite	result
+result	feConvolveMatrix	result
+result	feDiffuseLighting	result
+result	feDisplacementMap	result
+result	feDropShadow	result
+result	feFlood	result
+result	feGaussianBlur	result
+result	feImage	restricted: Filter resource loader
+result	feMerge	result
+result	feMorphology	result
+result	feOffset	result
+result	feSpecularLighting	result
+result	feTile	result
+result	feTurbulence	result
+role	a	deferred: outside typed profile
+role	circle	deferred: outside typed profile
+role	ellipse	deferred: outside typed profile
+role	foreignObject	restricted: Embedded HTML
+role	g	deferred: outside typed profile
+role	image	restricted: Resource loader
+role	line	deferred: outside typed profile
+role	path	deferred: outside typed profile
+role	polygon	deferred: outside typed profile
+role	polyline	deferred: outside typed profile
+role	rect	deferred: outside typed profile
+role	svg	access
+role	switch	deferred: outside typed profile
+role	symbol	deferred: outside typed profile
+role	text	deferred: outside typed profile
+role	textPath	deferred: outside typed profile
+role	tspan	deferred: outside typed profile
+role	use	deferred: outside typed profile
+role	view	deferred: outside typed profile
+rotate	animateMotion	restricted: Animation
+rotate	text	list
+rotate	tspan	list
+scale	feDisplacementMap	num
+seed	feTurbulence	num
+side	textPath	deferred: outside typed profile
+slope	feFuncA	num
+slope	feFuncB	num
+slope	feFuncG	num
+slope	feFuncR	num
+spacing	textPath	deferred: outside typed profile
+specularConstant	feSpecularLighting	nonnegative
+specularExponent	feSpecularLighting	specular
+specularExponent	feSpotLight	nonnegative
+spreadMethod	linearGradient	Spread
+spreadMethod	radialGradient	Spread
+startOffset	textPath	length
+stdDeviation	feDropShadow	pair
+stdDeviation	feGaussianBlur	pair!
+stitchTiles	feTurbulence	Stitch
+style	a	restricted: active or namespaced
+style	animate	restricted: active or namespaced
+style	animateMotion	restricted: active or namespaced
+style	animateTransform	restricted: active or namespaced
+style	circle	restricted: active or namespaced
+style	clipPath	restricted: active or namespaced
+style	defs	restricted: active or namespaced
+style	desc	restricted: active or namespaced
+style	ellipse	restricted: active or namespaced
+style	feBlend	restricted: active or namespaced
+style	feColorMatrix	restricted: active or namespaced
+style	feComponentTransfer	restricted: active or namespaced
+style	feComposite	restricted: active or namespaced
+style	feConvolveMatrix	restricted: active or namespaced
+style	feDiffuseLighting	restricted: active or namespaced
+style	feDisplacementMap	restricted: active or namespaced
+style	feDistantLight	restricted: active or namespaced
+style	feDropShadow	restricted: active or namespaced
+style	feFlood	restricted: active or namespaced
+style	feFuncA	restricted: active or namespaced
+style	feFuncB	restricted: active or namespaced
+style	feFuncG	restricted: active or namespaced
+style	feFuncR	restricted: active or namespaced
+style	feGaussianBlur	restricted: active or namespaced
+style	feImage	restricted: active or namespaced
+style	feMerge	restricted: active or namespaced
+style	feMergeNode	restricted: active or namespaced
+style	feMorphology	restricted: active or namespaced
+style	feOffset	restricted: active or namespaced
+style	fePointLight	restricted: active or namespaced
+style	feSpecularLighting	restricted: active or namespaced
+style	feSpotLight	restricted: active or namespaced
+style	feTile	restricted: active or namespaced
+style	feTurbulence	restricted: active or namespaced
+style	filter	restricted: active or namespaced
+style	foreignObject	restricted: active or namespaced
+style	g	restricted: active or namespaced
+style	image	restricted: active or namespaced
+style	line	restricted: active or namespaced
+style	linearGradient	restricted: active or namespaced
+style	marker	restricted: active or namespaced
+style	mask	restricted: active or namespaced
+style	metadata	restricted: active or namespaced
+style	mpath	restricted: active or namespaced
+style	path	restricted: active or namespaced
+style	pattern	restricted: active or namespaced
+style	polygon	restricted: active or namespaced
+style	polyline	restricted: active or namespaced
+style	radialGradient	restricted: active or namespaced
+style	rect	restricted: active or namespaced
+style	script	restricted: active or namespaced
+style	set	restricted: active or namespaced
+style	stop	restricted: active or namespaced
+style	style	restricted: active or namespaced
+style	svg	restricted: active or namespaced
+style	switch	restricted: active or namespaced
+style	symbol	restricted: active or namespaced
+style	text	restricted: active or namespaced
+style	textPath	restricted: active or namespaced
+style	title	restricted: active or namespaced
+style	tspan	restricted: active or namespaced
+style	use	restricted: active or namespaced
+style	view	restricted: active or namespaced
+surfaceScale	feDiffuseLighting	num
+surfaceScale	feSpecularLighting	num
+systemLanguage	a	language
+systemLanguage	animate	restricted: Animation
+systemLanguage	animateMotion	restricted: Animation
+systemLanguage	animateTransform	restricted: Animation
+systemLanguage	circle	language
+systemLanguage	clipPath	language
+systemLanguage	ellipse	language
+systemLanguage	foreignObject	restricted: Embedded HTML
+systemLanguage	g	language
+systemLanguage	image	restricted: Resource loader
+systemLanguage	line	language
+systemLanguage	mask	language
+systemLanguage	path	language
+systemLanguage	polygon	language
+systemLanguage	polyline	language
+systemLanguage	rect	language
+systemLanguage	set	restricted: Animation
+systemLanguage	svg	language
+systemLanguage	switch	language
+systemLanguage	text	language
+systemLanguage	textPath	language
+systemLanguage	tspan	language
+systemLanguage	use	language
+tabindex	a	deferred: outside typed profile
+tabindex	animate	restricted: Animation
+tabindex	animateMotion	restricted: Animation
+tabindex	animateTransform	restricted: Animation
+tabindex	circle	deferred: outside typed profile
+tabindex	clipPath	deferred: outside typed profile
+tabindex	defs	deferred: outside typed profile
+tabindex	desc	deferred: outside typed profile
+tabindex	ellipse	deferred: outside typed profile
+tabindex	feBlend	deferred: outside typed profile
+tabindex	feColorMatrix	deferred: outside typed profile
+tabindex	feComponentTransfer	deferred: outside typed profile
+tabindex	feComposite	deferred: outside typed profile
+tabindex	feConvolveMatrix	deferred: outside typed profile
+tabindex	feDiffuseLighting	deferred: outside typed profile
+tabindex	feDisplacementMap	deferred: outside typed profile
+tabindex	feDistantLight	deferred: outside typed profile
+tabindex	feDropShadow	deferred: outside typed profile
+tabindex	feFlood	deferred: outside typed profile
+tabindex	feFuncA	deferred: outside typed profile
+tabindex	feFuncB	deferred: outside typed profile
+tabindex	feFuncG	deferred: outside typed profile
+tabindex	feFuncR	deferred: outside typed profile
+tabindex	feGaussianBlur	deferred: outside typed profile
+tabindex	feImage	restricted: Filter resource loader
+tabindex	feMerge	deferred: outside typed profile
+tabindex	feMergeNode	deferred: outside typed profile
+tabindex	feMorphology	deferred: outside typed profile
+tabindex	feOffset	deferred: outside typed profile
+tabindex	fePointLight	deferred: outside typed profile
+tabindex	feSpecularLighting	deferred: outside typed profile
+tabindex	feSpotLight	deferred: outside typed profile
+tabindex	feTile	deferred: outside typed profile
+tabindex	feTurbulence	deferred: outside typed profile
+tabindex	filter	deferred: outside typed profile
+tabindex	foreignObject	restricted: Embedded HTML
+tabindex	g	deferred: outside typed profile
+tabindex	image	restricted: Resource loader
+tabindex	line	deferred: outside typed profile
+tabindex	linearGradient	deferred: outside typed profile
+tabindex	marker	deferred: outside typed profile
+tabindex	mask	deferred: outside typed profile
+tabindex	metadata	deferred: outside typed profile
+tabindex	mpath	restricted: Animation
+tabindex	path	deferred: outside typed profile
+tabindex	pattern	deferred: outside typed profile
+tabindex	polygon	deferred: outside typed profile
+tabindex	polyline	deferred: outside typed profile
+tabindex	radialGradient	deferred: outside typed profile
+tabindex	rect	deferred: outside typed profile
+tabindex	script	restricted: Executable content
+tabindex	set	restricted: Animation
+tabindex	stop	deferred: outside typed profile
+tabindex	style	restricted: Embedded CSS
+tabindex	svg	deferred: outside typed profile
+tabindex	switch	deferred: outside typed profile
+tabindex	symbol	deferred: outside typed profile
+tabindex	text	deferred: outside typed profile
+tabindex	textPath	deferred: outside typed profile
+tabindex	title	deferred: outside typed profile
+tabindex	tspan	deferred: outside typed profile
+tabindex	use	deferred: outside typed profile
+tabindex	view	deferred: outside typed profile
+tableValues	feFuncA	list
+tableValues	feFuncB	list
+tableValues	feFuncG	list
+tableValues	feFuncR	list
+target	a	deferred: outside typed profile
+targetX	feConvolveMatrix	uint
+targetY	feConvolveMatrix	uint
+textLength	text	size
+textLength	textPath	size
+textLength	tspan	size
+timelinebegin	svg	deferred: outside typed profile
+title	style	restricted: Embedded CSS
+to	animate	restricted: Animation
+to	animateMotion	restricted: Animation
+to	animateTransform	restricted: Animation
+to	set	restricted: Animation
+transform	svg	transform
+type	a	deferred: outside typed profile
+type	animateTransform	restricted: Animation
+type	feColorMatrix	Matrix!
+type	feFuncA	Function!
+type	feFuncB	Function!
+type	feFuncG	Function!
+type	feFuncR	Function!
+type	feTurbulence	Noise
+type	script	restricted: Executable content
+type	style	restricted: Embedded CSS
+values	animate	restricted: Animation
+values	animateMotion	restricted: Animation
+values	animateTransform	restricted: Animation
+values	feColorMatrix	list
+viewBox	marker	box
+viewBox	pattern	box
+viewBox	svg	box
+viewBox	symbol	box
+viewBox	view	box
+width	feBlend	size
+width	feColorMatrix	size
+width	feComponentTransfer	size
+width	feComposite	size
+width	feConvolveMatrix	size
+width	feDiffuseLighting	size
+width	feDisplacementMap	size
+width	feDropShadow	size
+width	feFlood	size
+width	feGaussianBlur	size
+width	feImage	restricted: Filter resource loader
+width	feMerge	size
+width	feMorphology	size
+width	feOffset	size
+width	feSpecularLighting	size
+width	feTile	size
+width	feTurbulence	size
+width	filter	size
+width	mask	size
+width	pattern	size
+x	feBlend	length
+x	feColorMatrix	length
+x	feComponentTransfer	length
+x	feComposite	length
+x	feConvolveMatrix	length
+x	feDiffuseLighting	length
+x	feDisplacementMap	length
+x	feDropShadow	length
+x	feFlood	length
+x	feGaussianBlur	length
+x	feImage	restricted: Filter resource loader
+x	feMerge	length
+x	feMorphology	length
+x	feOffset	length
+x	fePointLight	num
+x	feSpecularLighting	length
+x	feSpotLight	num
+x	feTile	length
+x	feTurbulence	length
+x	filter	length
+x	mask	length
+x	pattern	length
+x	text	length
+x	tspan	length
+x1	line	length
+x1	linearGradient	length
+x2	line	length!
+x2	linearGradient	length
+xChannelSelector	feDisplacementMap	Channel
+xlink:href	a	restricted: active or namespaced
+xlink:href	feImage	restricted: active or namespaced
+xlink:href	image	restricted: active or namespaced
+xlink:href	linearGradient	restricted: active or namespaced
+xlink:href	pattern	restricted: active or namespaced
+xlink:href	radialGradient	restricted: active or namespaced
+xlink:href	script	restricted: active or namespaced
+xlink:href	textPath	restricted: active or namespaced
+xlink:href	use	restricted: active or namespaced
+xlink:title	a	restricted: active or namespaced
+xlink:title	image	restricted: active or namespaced
+xlink:title	linearGradient	restricted: active or namespaced
+xlink:title	pattern	restricted: active or namespaced
+xlink:title	radialGradient	restricted: active or namespaced
+xlink:title	script	restricted: active or namespaced
+xlink:title	textPath	restricted: active or namespaced
+xlink:title	use	restricted: active or namespaced
+xml:space	a	restricted: active or namespaced
+xml:space	animate	restricted: active or namespaced
+xml:space	animateMotion	restricted: active or namespaced
+xml:space	animateTransform	restricted: active or namespaced
+xml:space	circle	restricted: active or namespaced
+xml:space	clipPath	restricted: active or namespaced
+xml:space	defs	restricted: active or namespaced
+xml:space	desc	restricted: active or namespaced
+xml:space	ellipse	restricted: active or namespaced
+xml:space	feBlend	restricted: active or namespaced
+xml:space	feColorMatrix	restricted: active or namespaced
+xml:space	feComponentTransfer	restricted: active or namespaced
+xml:space	feComposite	restricted: active or namespaced
+xml:space	feConvolveMatrix	restricted: active or namespaced
+xml:space	feDiffuseLighting	restricted: active or namespaced
+xml:space	feDisplacementMap	restricted: active or namespaced
+xml:space	feDistantLight	restricted: active or namespaced
+xml:space	feDropShadow	restricted: active or namespaced
+xml:space	feFlood	restricted: active or namespaced
+xml:space	feFuncA	restricted: active or namespaced
+xml:space	feFuncB	restricted: active or namespaced
+xml:space	feFuncG	restricted: active or namespaced
+xml:space	feFuncR	restricted: active or namespaced
+xml:space	feGaussianBlur	restricted: active or namespaced
+xml:space	feImage	restricted: active or namespaced
+xml:space	feMerge	restricted: active or namespaced
+xml:space	feMergeNode	restricted: active or namespaced
+xml:space	feMorphology	restricted: active or namespaced
+xml:space	feOffset	restricted: active or namespaced
+xml:space	fePointLight	restricted: active or namespaced
+xml:space	feSpecularLighting	restricted: active or namespaced
+xml:space	feSpotLight	restricted: active or namespaced
+xml:space	feTile	restricted: active or namespaced
+xml:space	feTurbulence	restricted: active or namespaced
+xml:space	filter	restricted: active or namespaced
+xml:space	foreignObject	restricted: active or namespaced
+xml:space	g	restricted: active or namespaced
+xml:space	image	restricted: active or namespaced
+xml:space	line	restricted: active or namespaced
+xml:space	linearGradient	restricted: active or namespaced
+xml:space	marker	restricted: active or namespaced
+xml:space	mask	restricted: active or namespaced
+xml:space	metadata	restricted: active or namespaced
+xml:space	mpath	restricted: active or namespaced
+xml:space	path	restricted: active or namespaced
+xml:space	pattern	restricted: active or namespaced
+xml:space	polygon	restricted: active or namespaced
+xml:space	polyline	restricted: active or namespaced
+xml:space	radialGradient	restricted: active or namespaced
+xml:space	rect	restricted: active or namespaced
+xml:space	script	restricted: active or namespaced
+xml:space	set	restricted: active or namespaced
+xml:space	stop	restricted: active or namespaced
+xml:space	style	restricted: active or namespaced
+xml:space	svg	restricted: active or namespaced
+xml:space	switch	restricted: active or namespaced
+xml:space	symbol	restricted: active or namespaced
+xml:space	text	restricted: active or namespaced
+xml:space	textPath	restricted: active or namespaced
+xml:space	title	restricted: active or namespaced
+xml:space	tspan	restricted: active or namespaced
+xml:space	use	restricted: active or namespaced
+xml:space	view	restricted: active or namespaced
+y	feBlend	length
+y	feColorMatrix	length
+y	feComponentTransfer	length
+y	feComposite	length
+y	feConvolveMatrix	length
+y	feDiffuseLighting	length
+y	feDisplacementMap	length
+y	feDropShadow	length
+y	feFlood	length
+y	feGaussianBlur	length
+y	feImage	restricted: Filter resource loader
+y	feMerge	length
+y	feMorphology	length
+y	feOffset	length
+y	fePointLight	num
+y	feSpecularLighting	length
+y	feSpotLight	num
+y	feTile	length
+y	feTurbulence	length
+y	filter	length
+y	mask	length
+y	pattern	length
+y	text	length
+y	tspan	length
+y1	line	length
+y1	linearGradient	length
+y2	line	length!
+y2	linearGradient	length
+yChannelSelector	feDisplacementMap	Channel
+z	fePointLight	num
+z	feSpotLight	num

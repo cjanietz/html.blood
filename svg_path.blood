@@ -1,0 +1,150 @@
+namespace html_dsl
+
+pub enum SvgPath { Data(str), Commands(Vec<SvgCommand>) }
+@derive(Copy)
+pub enum SvgCommand {
+    M([f64; 2]), L([f64; 2]), H(f64), V(f64), C([f64; 6]), S([f64; 4]), Q([f64; 4]), T([f64; 2]), A([f64; 7]), Z
+    RelM([f64; 2]), RelL([f64; 2]), RelH(f64), RelV(f64), RelC([f64; 6]), RelS([f64; 4]), RelQ([f64; 4]), RelT([f64; 2]), RelA([f64; 7]), RelZ
+}
+
+priv fn path_arity(c: u8) -> u64 {
+    match c {
+        'z' | 'Z' => 0
+        'h' | 'H' | 'v' | 'V' => 1
+        'm' | 'M' | 'l' | 'L' | 't' | 'T' => 2
+        'q' | 'Q' | 's' | 'S' => 4
+        'c' | 'C' => 6
+        'a' | 'A' => 7
+        _ => 8
+    }
+}
+
+priv fn path_write(mut out: str, cmd: u8, values: [f64]) -> bool {
+    if out.len() == 0 && cmd != 'M' && cmd != 'm' { return false }
+    if cmd == 'a' || cmd == 'A' {
+        if values[0] < 0.0 || values[1] < 0.0 { return false }
+        for i in 3..5 { if values[i] != 0.0 && values[i] != 1.0 { return false } }
+    }
+    if out.len() > 0 { out.push(" ") }
+    std.text.push_byte(mut out, cmd & 127)
+    for i in 0..values.len() {
+        let n = values[i]
+        if !std.f64.is_finite(n) { return false }
+        if i > 0 { out.push(" ") }
+        out.push(svg_num(n))
+    }
+    true
+}
+
+priv fn path_commands(items: [SvgCommand]) -> str {
+    let out = ""
+    for item in items {
+        let ok = match item {
+            .M(v) => path_write(mut out, 'M', v)
+            .L(v) => path_write(mut out, 'L', v)
+            .H(v) => path_write(mut out, 'H', [v])
+            .V(v) => path_write(mut out, 'V', [v])
+            .C(v) => path_write(mut out, 'C', v)
+            .S(v) => path_write(mut out, 'S', v)
+            .Q(v) => path_write(mut out, 'Q', v)
+            .T(v) => path_write(mut out, 'T', v)
+            .A(v) => path_write(mut out, 'A', v)
+            .Z => path_write(mut out, 'Z', [])
+            .RelM(v) => path_write(mut out, 'm', v)
+            .RelL(v) => path_write(mut out, 'l', v)
+            .RelH(v) => path_write(mut out, 'h', [v])
+            .RelV(v) => path_write(mut out, 'v', [v])
+            .RelC(v) => path_write(mut out, 'c', v)
+            .RelS(v) => path_write(mut out, 's', v)
+            .RelQ(v) => path_write(mut out, 'q', v)
+            .RelT(v) => path_write(mut out, 't', v)
+            .RelA(v) => path_write(mut out, 'a', v)
+            .RelZ => path_write(mut out, 'z', [])
+        }
+        if !ok { return "" }
+    }
+    out
+}
+
+priv fn path_byte(s: str, i: u64) -> u8 { if i < s.len() { s.byte(i) } else { 0 } }
+
+priv fn path_space(s: str, mut i: u64) {
+    while i < s.len() {
+        let c = s.byte(i)
+        if c != 32 && c != 9 && c != 10 && c != 13 { break }
+        i += 1
+    }
+}
+
+priv fn path_digits(s: str, mut i: u64) -> bool {
+    let start = i
+    while std.text.is_ascii_digit(path_byte(s, i)) { i += 1 }
+    i > start
+}
+
+priv fn path_sign(s: str, mut i: u64) {
+    if path_byte(s, i) == '-' || path_byte(s, i) == '+' { i += 1 }
+}
+
+priv fn path_number(s: str, mut i: u64) -> Option<f64> {
+    let start = i
+    path_sign(s, mut i)
+    let whole = path_digits(s, mut i)
+    if path_byte(s, i) == '.' {
+        i += 1
+        if !path_digits(s, mut i) && !whole { return .None }
+    } else if !whole { return .None }
+    if path_byte(s, i) == 'e' || path_byte(s, i) == 'E' {
+        i += 1
+        path_sign(s, mut i)
+        if !path_digits(s, mut i) { return .None }
+    }
+    try { .Some(std.num.parse_f64(s[start..i])?) }
+    catch { std.Malformed { .. } => .None }
+}
+
+priv fn path_data(s: str) -> str {
+    let out = ""
+    let i = 0u64
+    let cmd = 0u8
+    path_space(s, mut i)
+    while i < s.len() {
+        let explicit = std.text.is_ascii_alpha(s.byte(i))
+        if explicit {
+            cmd = s.byte(i)
+            i += 1
+        }
+        let count = path_arity(cmd)
+        if count > 7 || (!explicit && count == 0) { return "" }
+        let values: [f64; 7] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        for j in 0..count {
+            path_space(s, mut i)
+            if (j != 0 || !explicit) && path_byte(s, i) == ',' {
+                i += 1
+                path_space(s, mut i)
+            }
+            if count == 7 && (j == 3 || j == 4) {
+                values[j] = match path_byte(s, i) { '0' => 0.0, '1' => 1.0, _ => return "" }
+                i += 1
+            } else {
+                let .Some(n) = path_number(s, mut i) else { return "" }
+                values[j] = n
+            }
+        }
+        if !path_write(mut out, cmd, values[0..count]) { return "" }
+        if cmd == 'M' { cmd = 'L' }
+        if cmd == 'm' { cmd = 'l' }
+        path_space(s, mut i)
+    }
+    out
+}
+
+priv fn svg_path(mut a: SvgFields, p: SvgPath) -> str {
+    match p {
+        .Data(s) => {
+            if s.contains("\x00") { svg_fail(mut a, .InvalidText); return "" }
+            path_data(s)
+        }
+        .Commands(items) => path_commands(items)
+    }
+}

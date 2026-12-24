@@ -36,7 +36,7 @@ blood lint html_dsl_http client
 check_client() {
     blood test --no-color "$@" -k 'adapter ' >log 2>&1 || { cat log; exit 1; }
     cat log
-    grep -Eq ' picked=9 .*passed=9 failed=0 skipped=0 refused=0' log
+    grep -Eq ' picked=10 .*passed=10 failed=0 skipped=0 refused=0' log
 }
 check_client
 check_client --release

@@ -1,0 +1,13 @@
+namespace client
+
+test "extensions host" {
+    let result0 = html_dsl.fragment { h =>
+        h.custom("user-card", .{ attrs: html_dsl.Attrs.class("profile") }) { _ => }
+    }
+    assert result0 is .Ok(v) && v.read() == "<user-card class=\"profile\"></user-card>"
+    let result1 = html_dsl.fragment { h =>
+        let a = html_dsl.Attrs.new().title("A&B").add_class("one").with_id("u").add_class("two").lang("en").dir(.Ltr).slot("main").hidden(true).data("user", "1").with_role(.Group).aria_label("User")
+        h.custom("user-card", .{ attrs: a }) { c => c.text("A&B") }
+    }
+    assert result1 is .Ok(v) && v.read() == "<user-card id=\"u\" class=\"one two\" title=\"A&amp;B\" lang=\"en\" dir=\"ltr\" slot=\"main\" hidden data-user=\"1\" role=\"group\" aria-label=\"User\">A&amp;B</user-card>"
+}

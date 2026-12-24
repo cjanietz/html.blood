@@ -1,0 +1,86 @@
+namespace html_dsl
+
+pub enum CustomValue {
+    Literal(str)
+    Flag(bool)
+    Integer(i64)
+    Tokens(Vec<str>)
+    Choice { value: str, allowed: Vec<str> }
+    Identifier(str)
+    Resource(str)
+}
+
+pub struct CustomField { name: str, value: CustomValue }
+pub struct CustomFields { host: str, fields: Vec<CustomField> }
+pub struct CustomOptions {
+    attrs: Attrs = Attrs {}
+    groups: Vec<CustomFields> = []
+}
+
+priv fn host_allowed(a: Attribute, name: str) -> bool {
+    match a {
+        .Id(_) | .Class { .. } | .Title(_) | .Lang(_) | .Hidden(_) | .Label(_)
+        | .TypedRole(_) | .Aria { .. } | .Data { .. } => true
+        .Shared { .. } => name == "dir" || name == "slot" || name == "hidden"
+        _ => false
+    }
+}
+
+priv fn host_error(name: str) -> Option<RenderError> {
+    if standard_or_reserved(name) { return .Some(.UnsupportedElement) }
+    if !data_key(name) || !name.contains("-") { return .Some(.InvalidElementName) }
+    .None
+}
+
+priv fn field_reserved(name: str) -> bool {
+    html_owned_field(name) || name.starts_with("on") || name.starts_with("aria-") ||
+    name.starts_with("data-") || name.starts_with("hx-") || name.starts_with("x-") ||
+    name.starts_with("turbo-") || name.starts_with("alpine-") || name.starts_with("datastar-") ||
+    name == "xmlns" || name == "srcdoc" || name == "is" || name == "role" || name == "style"
+}
+
+priv fn custom_value(mut items: Vec<Attribute>, name: str, v: CustomValue) -> Option<RenderError> {
+    if !data_key(name) { return .Some(.InvalidAttributeName) }
+    if field_reserved(name) { return .Some(.UnsupportedAttribute) }
+    if v is .Flag(false) { return .None }
+    for item in items { if attr_name(item) == name { return .Some(.DuplicateAttribute) } }
+    let text = match v {
+        .Flag(_) => { items.push(.Flag(name.clone())); return .None }
+        .Literal(s) => s.clone()
+        .Integer(n) => decimal(n)
+        .Tokens(values) => {
+            for value in values { if value.contains("\x00") { return .Some(.InvalidText) } }
+            let .Some(s) = token_list(values, false) else { return .Some(.InvalidContext) }
+            move s
+        }
+        .Choice { value, allowed } => {
+            let found = false
+            for choice in allowed { if value == choice { found = true } }
+            if !found { return .Some(.InvalidContext) }
+            value.clone()
+        }
+        .Identifier(id) => {
+            if !hx_ident(id) { return .Some(.InvalidContext) }
+            id.clone()
+        }
+        .Resource(url) => {
+            if !allowed_url(url, false) { return .Some(.UnsafeUrl) }
+            url.clone()
+        }
+    }
+    if text.contains("\x00") { return .Some(.InvalidText) }
+    items.push(.Field { name: name.clone(), value: move text })
+    .None
+}
+
+priv fn custom_error(name: str, opts: CustomOptions, mut fields: Vec<Attribute>) -> Option<RenderError> {
+    if host_error(name) is .Some(reason) { return .Some(reason) }
+    if validate_attrs("autonomous-custom-element", opts.attrs.items) is .Some(reason) { return .Some(reason) }
+    for group in opts.groups {
+        if group.host != name { return .Some(.UnsupportedAttribute) }
+        for item in group.fields {
+            if custom_value(mut fields, item.name, item.value) is .Some(reason) { return .Some(reason) }
+        }
+    }
+    .None
+}

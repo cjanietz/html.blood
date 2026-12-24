@@ -43,7 +43,7 @@ test "dsl example homepage" {
 See [Getting started](docs/getting-started.md), [elements](docs/elements.md),
 [attributes](docs/attributes.md) and [components](docs/composition.md).
 The [inventory](docs/element-coverage.md) covers 103 supported HTML names
-through 158 call forms, including the automatic root. Four names are
+through 159 call forms, including the automatic root. Four names are
 deferred and six are restricted. Use `main_block`
 for `<main>` because Blood reserves `main` for an application entry point.
 
@@ -59,6 +59,19 @@ and [security policy for input](docs/security.md) before embedding results.
 - [Render text and integers](examples/rendering.blood.example)
 - [Reuse completed fragments](examples/fragments.blood.example)
 - [Handle errors](examples/errors.blood.example)
+
+## Inline SVG and Web Components
+
+The [SVG guide](docs/svg.md) covers 53 static SVG names, typed paths, local
+paint references, filters and accessible labels. Run
+`sh tests/svg-consumer.sh icon-library` for a [reusable sprite](examples/svg-icon-library.blood.example)
+or `sh tests/svg-consumer.sh chart` for a [filtered chart](examples/svg-chart.blood.example).
+Use `button_block` to give an icon-only button an accessible name.
+
+[Autonomous custom hosts](docs/custom-elements.md) accept HTML children and
+checked component fields. Run `sh tests/extensions-consumer.sh slots` to see
+[named slot assignment and fallback](examples/extensions-slots.blood.example).
+The application owns browser registration and client behavior.
 
 ## Render a form
 

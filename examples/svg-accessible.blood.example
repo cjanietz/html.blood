@@ -1,0 +1,16 @@
+namespace client
+
+test "svg accessible" {
+    let result0 = html_dsl.fragment { h =>
+        h.button_block(.{ attrs: html_dsl.Attrs.new().aria_label("Close"), kind: .Some(.Button) }) { b =>
+            b.svg(.{ access: .Decorative, attrs: [.Stroke(.CurrentColor)], view_box: .Some([0.0,0.0,12.0,12.0]) }) { s =>
+                s.path(.{ d: .Data("M2 2L10 10M10 2L2 10") })
+            }
+        }
+        h.svg(.{ access: .Informative(.Label("A & B overlap")) }) { s =>
+            s.circle(.{ r: .Number(4.0) })
+            s.circle(.{ cx: .Some(.Number(5.0)), r: .Number(4.0) })
+        }
+    }
+    assert result0 is .Ok(v) && v.read() == "<button aria-label=\"Close\" type=\"button\"><svg stroke=\"currentColor\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 12 12\"><path d=\"M2 2 L10 10 M10 2 L2 10\"></path></svg></button><svg role=\"img\" aria-label=\"A &amp; B overlap\"><circle r=\"4\"></circle><circle cx=\"5\" r=\"4\"></circle></svg>"
+}

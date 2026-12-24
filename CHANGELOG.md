@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Inline SVG and custom elements
+
+- Added [53 static SVG elements](docs/svg-coverage.md), typed geometry and
+  paths, local resources, filter primitives and graphic accessibility options.
+- Added a button callback for icon content and [autonomous hosts](docs/custom-elements.md)
+  with checked, host-specific fields and HTML slot composition.
+- Extended offline catalog and client checks and the separate HTTP adapter
+  tests. Existing public signatures and package requirements are unchanged.
+
 ### HTMX support
 
 - Added [typed HTMX attributes](docs/htmx.md), source-only external

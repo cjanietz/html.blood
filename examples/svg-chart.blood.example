@@ -1,0 +1,21 @@
+namespace client
+
+test "svg chart" {
+    let result0 = html_dsl.fragment { h =>
+        h.svg(.{ access: .Described { name: .LabelledBy(["sales-title"]), descriptions: ["sales-desc"] } }) { s =>
+            s.title("Costs & sales", .{ attrs: [.Id("sales-title")] })
+            s.desc("Sales < 20", .{ attrs: [.Id("sales-desc")] })
+            s.filter(.{ attrs: [.Id("shade")] }) { f =>
+                f.fe_gaussian_blur(.{ input: .Some(.SourceAlpha), std_deviation: [2.0], result: .Some("soft") })
+                f.fe_offset(.{ input: .Some(.Result("soft")), dy: .Some(1.0), result: .Some("shadow") })
+                f.fe_merge { m =>
+                    m.fe_merge_node(.{ input: .Result("shadow") })
+                    m.fe_merge_node(.{ input: .SourceGraphic })
+                }
+            }
+            s.rect(.{ attrs: [.Filter("shade")], width: .Number(18.0), height: .Number(8.0) })
+        }
+        h.p("Sales totaled 18 units.")
+    }
+    assert result0 is .Ok(v) && v.read() == "<svg role=\"img\" aria-labelledby=\"sales-title\" aria-describedby=\"sales-desc\"><title id=\"sales-title\">Costs &amp; sales</title><desc id=\"sales-desc\">Sales &lt; 20</desc><filter id=\"shade\"><feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"2\" result=\"soft\"></feGaussianBlur><feOffset in=\"soft\" dy=\"1\" result=\"shadow\"></feOffset><feMerge><feMergeNode in=\"shadow\"></feMergeNode><feMergeNode in=\"SourceGraphic\"></feMergeNode></feMerge></filter><rect filter=\"url(#shade)\" width=\"18\" height=\"8\"></rect></svg><p>Sales totaled 18 units.</p>"
+}

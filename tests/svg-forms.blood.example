@@ -1,0 +1,103 @@
+namespace client
+
+test "svg forms" {
+    let result0 = html_dsl.fragment { h =>
+        h.svg(.{ view_box: .Some([-5.0, 0.0, 20.0, 10.0]), width: .Some(.Percent(100.0)), preserve_aspect_ratio: .Some(.Meet(.MidMid)) }) { s =>
+            s.title("Costs </title> & sales")
+            s.desc("chart")
+            s.metadata("A&B<é>")
+            s.view(.{ preserve_aspect_ratio: .Some(.None) })
+            s.g(.{ attrs: [.Opacity(0.0), .Class("a"), .Id("i"), .Class("b")] }) { g =>
+                g.svg(.{ preserve_aspect_ratio: .Some(.Slice(.MaxMin)) }) { _ => }
+            }
+        }
+        h.p("after")
+    }
+    assert result0 is .Ok(v) && v.read() == "<svg viewBox=\"-5 0 20 10\" preserveAspectRatio=\"xMidYMid meet\" width=\"100%\"><title>Costs &lt;/title&gt; &amp; sales</title><desc>chart</desc><metadata>A&amp;B&lt;é&gt;</metadata><view preserveAspectRatio=\"none\"></view><g id=\"i\" class=\"a b\" opacity=\"0\"><svg preserveAspectRatio=\"xMaxYMin slice\"></svg></g></svg><p>after</p>"
+    let result1 = html_dsl.fragment { h =>
+        h.svg { s =>
+            s.g(.{ attrs: [.Transform([.Translate([10.0, 20.0]), .Rotate([45.0]), .Scale([2.0])])] }) { g =>
+                g.polygon(.{ points: [[0.0,0.0],[4.0,0.0],[2.0,3.0]] })
+            }
+            s.polyline(.{ points: [[0.0,1.0],[2.0,3.0]] })
+            s.line(.{ x2: .Number(2.0), y2: .Number(3.0) })
+            s.rect(.{ width: .Number(0.0), height: .Px(2.0), rx: .Some(.Number(1.0)) })
+            s.circle(.{ r: .Percent(50.0) })
+            s.ellipse(.{ rx: .Em(1.0), ry: .Cm(2.0) })
+            s.path(.{ d: .Data("M0,0 4,0 4,4z") })
+        }
+    }
+    assert result1 is .Ok(v) && v.read() == "<svg><g transform=\"translate(10 20) rotate(45) scale(2)\"><polygon points=\"0,0 4,0 2,3\"></polygon></g><polyline points=\"0,1 2,3\"></polyline><line x2=\"2\" y2=\"3\"></line><rect width=\"0\" height=\"2px\" rx=\"1\"></rect><circle r=\"50%\"></circle><ellipse rx=\"1em\" ry=\"2cm\"></ellipse><path d=\"M0 0 L4 0 L4 4 z\"></path></svg>"
+    let result2 = html_dsl.fragment { h =>
+        h.svg { s =>
+            s.switch_group { sw =>
+                sw.text(.{ attrs: [.SystemLanguage("de")] }) { t => t.run("Hallo") }
+                sw.text(.{ attrs: [.TextAnchor(.Middle), .FontWeight(.Bold), .FontSize(.Number(12.0)), .DominantBaseline(.Middle)] }) { t =>
+                    t.run("A&B")
+                    t.tspan(.{ x: .Some(.Px(2.0)), dy: .Some(.Em(1.0)), rotate: .Some([12.0]), text_length: .Some(.Number(4.0)), length_adjust: .Some(.SpacingAndGlyphs) }) { r => r.run("<x>") }
+                    t.text_path(.{ href: "curve", start_offset: .Some(.Percent(50.0)) }) { r => r.run("C") }
+                }
+            }
+            s.link(.{ href: "chart" }) { l => l.use_element(.{ href: "badge" }) }
+        }
+    }
+    assert result2 is .Ok(v) && v.read() == "<svg><switch><text systemLanguage=\"de\">Hallo</text><text text-anchor=\"middle\" font-weight=\"bold\" font-size=\"12\" dominant-baseline=\"middle\">A&amp;B<tspan x=\"2px\" dy=\"1em\" rotate=\"12\" textLength=\"4\" lengthAdjust=\"spacingAndGlyphs\">&lt;x&gt;</tspan><textPath href=\"#curve\" startOffset=\"50%\">C</textPath></text></switch><a href=\"#chart\"><use href=\"#badge\"></use></a></svg>"
+    let result3 = html_dsl.fragment { h =>
+        h.svg { s =>
+            s.defs { d =>
+                d.symbol(.{ attrs: [.Id("badge")] }) { _ => }
+                d.linear_gradient(.{ gradient_units: .Some(.UserSpaceOnUse), gradient_transform: .Some([.Scale([2.0])]), spread_method: .Some(.Reflect) }) { g =>
+                    g.stop(.{ offset: .Percent(100.0), stop_color: .Some(.Hex("abc")), stop_opacity: .Some(0.5) })
+                }
+                d.radial_gradient(.{ r: .Some(.Percent(50.0)) }) { _ => }
+                d.pattern(.{ pattern_units: .Some(.ObjectBoundingBox) }) { _ => }
+                d.clip_path(.{ clip_path_units: .Some(.UserSpaceOnUse) }) { _ => }
+                d.mask(.{ mask_type: .Some(.Alpha) }) { _ => }
+                d.marker(.{ orient: .Some(.AutoStartReverse) }) { _ => }
+            }
+        }
+    }
+    assert result3 is .Ok(v) && v.read() == "<svg><defs><symbol id=\"badge\"></symbol><linearGradient gradientUnits=\"userSpaceOnUse\" gradientTransform=\"scale(2)\" spreadMethod=\"reflect\"><stop offset=\"100%\" stop-color=\"#abc\" stop-opacity=\"0.5\"></stop></linearGradient><radialGradient r=\"50%\"></radialGradient><pattern patternUnits=\"objectBoundingBox\"></pattern><clipPath clipPathUnits=\"userSpaceOnUse\"></clipPath><mask mask-type=\"alpha\"></mask><marker orient=\"auto-start-reverse\"></marker></defs></svg>"
+    let result4 = html_dsl.fragment { h =>
+        h.svg { s =>
+            s.filter(.{ filter_units: .Some(.UserSpaceOnUse), primitive_units: .Some(.ObjectBoundingBox), color_interpolation_filters: .Some(.SRGB) }) { f =>
+                f.fe_gaussian_blur(.{ input: .Some(.SourceAlpha), std_deviation: [2.0], result: .Some("soft") })
+                f.fe_offset(.{ input: .Some(.Result("soft")), dy: .Some(1.0), result: .Some("shadow") })
+                f.fe_merge { m =>
+                    m.fe_merge_node(.{ input: .Result("shadow") })
+                    m.fe_merge_node(.{ input: .SourceGraphic })
+                }
+                f.fe_blend(.{ input2: .SourceGraphic, mode: .Some(.Multiply) })
+                f.fe_composite(.{ input2: .SourceAlpha, operation: .Some(.Arithmetic), k2: .Some(1.0) })
+                f.fe_color_matrix(.{ kind: .Saturate, values: .Some([0.5]) })
+            }
+        }
+    }
+    assert result4 is .Ok(v) && v.read() == "<svg><filter filterUnits=\"userSpaceOnUse\" primitiveUnits=\"objectBoundingBox\" color-interpolation-filters=\"sRGB\"><feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"2\" result=\"soft\"></feGaussianBlur><feOffset in=\"soft\" dy=\"1\" result=\"shadow\"></feOffset><feMerge><feMergeNode in=\"shadow\"></feMergeNode><feMergeNode in=\"SourceGraphic\"></feMergeNode></feMerge><feBlend in2=\"SourceGraphic\" mode=\"multiply\"></feBlend><feComposite in2=\"SourceAlpha\" operator=\"arithmetic\" k2=\"1\"></feComposite><feColorMatrix type=\"saturate\" values=\"0.5\"></feColorMatrix></filter></svg>"
+    let result5 = html_dsl.fragment { h =>
+        h.svg { s => s.filter { f =>
+            f.fe_component_transfer { c =>
+                c.fe_func_r(.{ kind: .Table, table_values: .Some([0.0,1.0]) })
+                c.fe_func_g(.{ kind: .Linear, slope: .Some(1.0), intercept: .Some(0.0) })
+                c.fe_func_b(.{ kind: .Discrete, table_values: .Some([1.0,0.0]) })
+                c.fe_func_a(.{ kind: .Gamma, amplitude: .Some(1.0), exponent: .Some(2.0), offset: .Some(0.0) })
+            }
+            f.fe_diffuse_lighting { l => l.fe_distant_light(.{ elevation: .Some(30.0) }) }
+            f.fe_specular_lighting(.{ specular_exponent: .Some(128.0) }) { l => l.fe_point_light(.{ z: .Some(3.0) }) }
+            f.fe_diffuse_lighting { l => l.fe_spot_light(.{ points_at_x: .Some(5.0) }) }
+        } }
+    }
+    assert result5 is .Ok(v) && v.read() == "<svg><filter><feComponentTransfer><feFuncR type=\"table\" tableValues=\"0 1\"></feFuncR><feFuncG type=\"linear\" slope=\"1\" intercept=\"0\"></feFuncG><feFuncB type=\"discrete\" tableValues=\"1 0\"></feFuncB><feFuncA type=\"gamma\" amplitude=\"1\" exponent=\"2\" offset=\"0\"></feFuncA></feComponentTransfer><feDiffuseLighting><feDistantLight elevation=\"30\"></feDistantLight></feDiffuseLighting><feSpecularLighting specularExponent=\"128\"><fePointLight z=\"3\"></fePointLight></feSpecularLighting><feDiffuseLighting><feSpotLight pointsAtX=\"5\"></feSpotLight></feDiffuseLighting></filter></svg>"
+    let result6 = html_dsl.fragment { h =>
+        h.svg { s => s.filter { f =>
+            f.fe_drop_shadow(.{ std_deviation: .Some([1.0,2.0]) })
+            f.fe_morphology(.{ operation: .Some(.Dilate), radius: [1.0] })
+            f.fe_displacement_map(.{ input2: .SourceGraphic, scale: .Some(-1.0), x_channel_selector: .Some(.R), y_channel_selector: .Some(.G) })
+            f.fe_tile()
+            f.fe_flood(.{ flood_color: .Some(.Rgb([255,0,1])) })
+            f.fe_turbulence(.{ base_frequency: [0.25], num_octaves: .Some(2) })
+            f.fe_convolve_matrix(.{ order: [2,1], kernel_matrix: [1.0,-1.0], target_x: .Some(0), preserve_alpha: .Some(false) })
+        } }
+    }
+    assert result6 is .Ok(v) && v.read() == "<svg><filter><feDropShadow stdDeviation=\"1 2\"></feDropShadow><feMorphology operator=\"dilate\" radius=\"1\"></feMorphology><feDisplacementMap in2=\"SourceGraphic\" scale=\"-1\" xChannelSelector=\"R\" yChannelSelector=\"G\"></feDisplacementMap><feTile></feTile><feFlood flood-color=\"rgb(255,0,1)\"></feFlood><feTurbulence baseFrequency=\"0.25\" numOctaves=\"2\"></feTurbulence><feConvolveMatrix order=\"2 1\" kernelMatrix=\"1 -1\" targetX=\"0\" preserveAlpha=\"false\"></feConvolveMatrix></filter></svg>"
+}

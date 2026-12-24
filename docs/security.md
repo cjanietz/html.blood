@@ -88,3 +88,20 @@ integrity hash and enforces CSP. Generate a fresh unpredictable nonce for
 each response if the policy uses one, and pass the same value to the CSP
 header and the script record. Rendering only quotes those values. Inline
 code, child callbacks and arbitrary attributes remain unavailable.
+## Static SVG
+
+Use [typed SVG methods](svg.md) for inline HTML. Never treat the library as
+an SVG importer or sanitizer. SVG callbacks have no raw writer, embedded HTML,
+event handlers, arbitrary CSS, namespace overrides, scripts, external resources
+or animation. Escaped text stays literal, including at the title and desc
+integration points. Supply checked colors, lengths and local references.
+Control the document base URL and verify target IDs and types. Constrain
+untrusted geometry and [filter workloads](svg-filters.md) in application code.
+## Custom hosts
+
+Choose [custom element names, fields and choices](custom-elements.md) in
+trusted code. Treat them as part of the application, since registering a
+custom element can execute client code. Use Resource for a field that will
+load a URL. Never reinterpret an escaped literal as a script, template or
+URL without the corresponding downstream checks. Check any framework that
+reads normal data attributes. The legacy div extension list is unchanged.

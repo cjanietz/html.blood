@@ -142,6 +142,7 @@ priv fn attr_present(a: Attribute) -> bool {
 }
 
 priv fn allowed(tag: str, a: Attribute, name: str) -> bool {
+    if tag == "autonomous-custom-element" { return host_allowed(a, name) }
     if tag == "script" {
         return match a {
             .Src(_) => true

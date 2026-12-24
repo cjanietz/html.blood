@@ -13,7 +13,7 @@
   {"tag": "blockquote", "family": "group", "syntax": "normal", "status": "supported", "children": "callback", "calls": ["blockquote"], "options": "Quotation", "required": "", "evidence": "blockquote"},
   {"tag": "body", "family": "core", "syntax": "normal", "status": "supported", "children": "callback", "calls": ["body"], "options": "Attrs", "required": "", "evidence": "body"},
   {"tag": "br", "family": "core", "syntax": "void", "status": "supported", "children": "none", "calls": ["br"], "options": "Attrs", "required": "", "evidence": "br"},
-  {"tag": "button", "family": "core", "syntax": "normal", "status": "supported", "children": "literal", "calls": ["button"], "options": "Button", "required": "", "evidence": "button"},
+  {"tag": "button", "family": "core", "syntax": "normal", "status": "supported", "children": "text or callback", "calls": ["button", "button_block"], "options": "Button", "required": "", "evidence": "button"},
   {"tag": "canvas", "family": "media", "syntax": "normal", "status": "supported", "children": "callback", "calls": ["canvas"], "options": "Canvas", "required": "", "evidence": "canvas"},
   {"tag": "caption", "family": "table", "syntax": "normal", "status": "supported", "children": "text or callback", "calls": ["caption", "caption_block"], "options": "Attrs", "required": "", "evidence": "caption", "generate": true},
   {"tag": "cite", "family": "text", "syntax": "normal", "status": "supported", "children": "text or callback", "calls": ["cite", "cite_block"], "options": "Attrs", "required": "", "evidence": "cite", "generate": true},

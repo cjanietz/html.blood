@@ -77,6 +77,13 @@ input ID only once. Use a separate name for the submitted field. HTML
 disabled is bare when true and omitted when false. Button expanded uses
 `.Some(false)` for `aria-expanded="false"` and `.None` to omit the state.
 Set `kind: .Some(.Button)` for an ordinary button, or use Submit or Reset.
+Use `button_block(options) { b => ... }` for mixed content such as
+[an inline SVG icon](../examples/svg-accessible.blood.example). It takes the
+same options and validation as the text shortcut. Keep interactive children
+out of the button and supply an accessible name when there is no visible text.
+
+For a separate child vocabulary, see [inline SVG](svg.md). For application
+hosts with ordinary HTML children, see [autonomous custom elements](custom-elements.md).
 Omission leaves the browser default intact.
 Run `sh tests/dsl-consumer.sh registration` to check both states of the
 [registration form](../examples/registration.blood.example).

@@ -1,0 +1,10 @@
+namespace client
+
+test "svg progress" {
+    let result0 = html_dsl.fragment { h =>
+        h.svg(.{ access: .Informative(.Label("50% complete")), view_box: .Some([0.0,0.0,100.0,4.0]) }) { s =>
+            s.rect(.{ width: .Percent(50.0), height: .Number(4.0), rx: .Some(.Number(2.0)) })
+        }
+    }
+    assert result0 is .Ok(v) && v.read() == "<svg role=\"img\" aria-label=\"50% complete\" viewBox=\"0 0 100 4\"><rect width=\"50%\" height=\"4\" rx=\"2\"></rect></svg>"
+}

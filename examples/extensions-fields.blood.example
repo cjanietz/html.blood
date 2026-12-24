@@ -1,0 +1,28 @@
+namespace client
+
+fn card_fields(mode: str, caption: str) -> html_dsl.CustomFields {
+    html_dsl.CustomFields { host: "user-card", fields: [
+        .{ name: "display-mode", value: .Choice { value: mode.clone(), allowed: ["compact", "full"] } },
+        .{ name: "featured", value: .Flag(true) },
+        .{ name: "quiet-mode", value: .Flag(false) },
+        .{ name: "caption", value: .Literal(caption.clone()) }
+    ] }
+}
+
+test "extensions fields" {
+    let result0 = html_dsl.fragment { h =>
+        let opts = html_dsl.CustomOptions { attrs: html_dsl.Attrs.class("card"), groups: [card_fields("compact", "A&B")] }
+        h.custom("user-card", opts) { _ => }
+    }
+    assert result0 is .Ok(v) && v.read() == "<user-card class=\"card\" display-mode=\"compact\" featured caption=\"A&amp;B\"></user-card>"
+    let result1 = html_dsl.fragment { h =>
+        h.custom("user-card", .{ groups: [.{ host: "user-card", fields: [
+            .{ name: "rank", value: .Integer(-3) },
+            .{ name: "badges", value: .Tokens(["pro", "staff"]) },
+            .{ name: "owner-key", value: .Identifier("user_1") },
+            .{ name: "avatar", value: .Resource("/a?x=1&y=2") },
+            .{ name: "caption", value: .Literal("") }
+        ] }] }) { _ => }
+    }
+    assert result1 is .Ok(v) && v.read() == "<user-card rank=\"-3\" badges=\"pro staff\" owner-key=\"user_1\" avatar=\"/a?x=1&amp;y=2\" caption=\"\"></user-card>"
+}

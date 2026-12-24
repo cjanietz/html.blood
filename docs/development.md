@@ -35,13 +35,22 @@ sh tests/components-consumer.sh
 sh tests/components-rejections.sh
 sh tests/forms-consumer.sh
 sh tests/forms-rejections.sh
+python3 -B tools/htmx.py
+sh tests/htmx-consumer.sh
+sh tests/htmx-rejections.sh
+python3 -B tools/svg.py
+python3 -B tools/extensions.py
+sh tests/svg-consumer.sh
+sh tests/svg-rejections.sh
+sh tests/extensions-consumer.sh
+sh tests/extensions-rejections.sh
 ```
 
-Expect 86 package tests in each build, one version client test, results for
+Expect 104 package tests in each build, one version client test, results for
 E01 through E24, five rendering client passes and six rendering rejections.
 The DSL adds eight named client examples, a separate passing control
 and 19 compiler rejections. The additional element suite runs six examples,
-a fixture covering all 158 call forms and 36 rejection checks. Expected rejections count as successful
+a fixture covering all 159 call forms and 36 rejection checks. Expected rejections count as successful
 checks only when the matching compiler diagnostic is present.
 A cached result can report `executed=0` with `passed=1`. The client script
 copies the library into a temporary workspace beside a client with `caps: []`
@@ -191,7 +200,7 @@ sh tests/http-rejections.sh
 ```
 
 Fetch requires access to the pinned Blood packages. The other commands
-use the prepared cache and a disposable workspace. Expect nine selected
+use the prepared cache and a disposable workspace. Expect ten selected
 adapter tests in each of debug and release, then a loopback check and ten
 compiler or permission rejections. An empty test filter, missing case,
 unrelated compiler error or changed lock fails verification. If the cache
@@ -235,3 +244,43 @@ and inspect a known multipart fixture. Controlled delays and HTTP failures
 are injected by the browser tests. The standalone server excludes these
 routes. Browser launch, actions and navigation use timeouts. CI limits the
 browser test step to five minutes. Scheduled jobs also record timings.
+
+## M10 compatibility baseline
+
+At `cee74659d7acda0885b37f45f64e0095d2b7c5fe`, Blood 0.0.20 reported
+395 public declarations. Reproduce the original listing with
+`blood map --sig html_dsl` at that revision. Its SHA-256 was
+`325a0259e58e4af0d313c8a4f033f0738c7f892ac1aa44a9f6a3e26032925496`.
+The HTML inventory had 103 supported names, 158 calls, four deferred
+and six restricted names. The HTMX inventory, clients and rejection cases
+passed. The full offline verifier passed with 94 package tests in each
+build and no lint findings.
+
+## M10 verification
+
+The [SVG clients](svg.md) cover eight isolated cases including the forms
+fixture and scope control. The [extension clients](custom-elements.md)
+cover four cases. Each rejection suite first compiles a passing control.
+Run the six catalog and client commands at the end of the offline list
+to isolate these checks. The [refresh procedure](../tools/README.md#inline-svg-reference)
+is separate from offline verification.
+
+The adapter workspace uses `sh tests/http.sh fetch` once for preparation.
+Then `sh tests/http.sh` checks the mixed custom host and inline SVG against
+the original fragment, status 201, UTF-8 HTML content type and wire bytes.
+All ten adapter cases passed in debug and release, plus loopback checks.
+
+Blood 0.0.20 reported 547 public declarations. All 395 baseline signatures
+were present byte for byte. The HTML reference remains at 113 names with
+159 supported call forms including button_block. The SVG catalog separately
+checks 54 element methods and the run helper. AddressSanitizer and
+UndefinedBehaviorSanitizer each passed all 104 package tests. These checks
+do not establish browser behavior. See [parser evidence](svg.md#parser-evidence)
+for the feDropShadow casing difference.
+
+The full offline suite passed in a disposable copy with all 337 candidate
+files unchanged. It included earlier HTML, form, component and HTMX clients
+plus 24 SVG and eight extension diagnostic cases. Separate disposable checks
+caught a missing fixture, changed output, an unresolved filter input, a wrong
+diagnostic expectation and stale generated code. The optional HTTP rejection
+suite passed all ten cases. No dependency or grant was added to the core.
