@@ -1,0 +1,15 @@
+namespace client
+
+struct Row { name: str, selected: bool }
+
+test "dsl example dashboard" {
+    let rows = [Row { name: "Ada", selected: true }, Row { name: "Jo", selected: false }]
+    let result = html_dsl.fragment { h =>
+        for row in rows {
+            let attrs = html_dsl.Attrs.class("row").class_if(row.selected, "active")
+            h.div(attrs) { h => h.text(row.name) }
+        }
+    }
+    assert result is .Ok(v) && v.read() == "<div class=\"row active\">Ada</div><div class=\"row\">Jo</div>"
+    assert rows[0].name == "Ada" && rows[1].name == "Jo"
+}

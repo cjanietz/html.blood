@@ -25,7 +25,7 @@ test "exact complete tags and extension ordering" {
     let result = fragment { h =>
         void_element(mut h, "img", [.Src("/photo"), .Alt("")])
         element(mut h, "button", [.Disabled(false), .Expanded(false)]) { _ => }
-        void_element(mut h, "input", [.Email, .Size(20), .Disabled(true)])
+        void_element(mut h, "input", [.InputType(.Email), .Size(20), .Disabled(true)])
     }
     assert result is .Ok(v) && v.read() == "<img src=\"/photo\" alt=\"\"><button aria-expanded=\"false\"></button><input type=\"email\" size=\"20\" disabled>"
     let ext = fragment { h =>

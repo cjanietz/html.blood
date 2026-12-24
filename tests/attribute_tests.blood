@@ -10,7 +10,7 @@ priv fn serialized(tag: str, attrs: [Attribute]) -> Result<Html, RenderError> {
 test "quoted attributes and value kinds" {
     let v = serialized("img", [.Alt(""), .Title("&<>\"'")])
     assert v is .Ok(a) && a.read() == " alt=\"\" title=\"&amp;&lt;&gt;&quot;&#39;\""
-    let opts = serialized("input", [.Email, .Size(20), .Disabled(true)])
+    let opts = serialized("input", [.InputType(.Email), .Size(20), .Disabled(true)])
     assert opts is .Ok(o) && o.read() == " type=\"email\" size=\"20\" disabled"
     assert serialized("p", [.Title("a\x00b")]) is .Err(.InvalidText)
     assert serialized("p", [.Alt("wrong")]) is .Err(.UnsupportedAttribute)

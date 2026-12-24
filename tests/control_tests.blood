@@ -1,0 +1,42 @@
+namespace html_dsl
+
+test "dsl forms and labels" {
+    let r = fragment { h =>
+        h.form { _ => }
+        h.form(.{ method: .Some(.Get) }) { _ => }
+        h.form(.{ method: .Some(.Post), action: .Some("/join") }) { h =>
+            h.label("a&b", "A<B")
+        }
+    }
+    assert r is .Ok(v) && v.read() == "<form></form><form method=\"get\"></form><form method=\"post\" action=\"/join\"><label for=\"a&amp;b\">A&lt;B</label></form>"
+    let bad = fragment { h => h.label("x\x00", "A") }
+    assert bad is .Err(.InvalidText)
+    let unsafe = fragment { h => h.form(.{ action: .Some("javascript:x") }) { _ => } }
+    assert unsafe is .Err(.UnsafeUrl)
+}
+
+test "dsl input kinds and presence" {
+    let r = fragment { h =>
+        h.input("a", .Text, .{ name: .Some("a&b"), value: .Some("") })
+        h.input("b", .Email)
+        h.input("c", .Password, .{ disabled: true })
+        h.input("d", .Submit)
+    }
+    assert r is .Ok(v) && v.read() == "<input id=\"a\" type=\"text\" name=\"a&amp;b\" value=\"\"><input id=\"b\" type=\"email\"><input id=\"c\" type=\"password\" disabled><input id=\"d\" type=\"submit\">"
+    let hidden = fragment { h => h.form { h => h.input("ref", .Hidden, .{ value: .Some("A&B") }) } }
+    assert hidden is .Ok(v) && v.read() == "<form><input id=\"ref\" type=\"hidden\" value=\"A&amp;B\"></form>"
+    let bad = fragment { h => h.input("id", .Text, .{ value: .Some("a\x00") }) }
+    assert bad is .Err(.InvalidText)
+    let dup = fragment { h => h.input("id", .Text, .{ attrs: .id("other") }) }
+    assert dup is .Err(.DuplicateAttribute)
+}
+
+test "dsl button states" {
+    let r = fragment { h =>
+        h.button("More", .{ disabled: false, expanded: .Some(false) })
+        h.button("Join", .{ disabled: true })
+        h.button("A&B", .{ expanded: .Some(true) })
+        h.button("OK")
+    }
+    assert r is .Ok(v) && v.read() == "<button aria-expanded=\"false\">More</button><button disabled>Join</button><button aria-expanded=\"true\">A&amp;B</button><button>OK</button>"
+}

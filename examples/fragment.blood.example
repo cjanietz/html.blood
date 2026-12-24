@@ -1,0 +1,9 @@
+namespace client
+
+test "dsl example fragment" {
+    let path = "/rows"
+    let opts = html_dsl.Attrs.new().extension("DATA-ID", "7")
+        .extension("hx-get", path).extension("hx-target", "#rows")
+    let result = html_dsl.fragment { h => h.div(opts) { h => h.text("More") } }
+    assert result is .Ok(v) && v.read() == "<div data-id=\"7\" hx-get=\"/rows\" hx-target=\"#rows\">More</div>"
+}

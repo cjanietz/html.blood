@@ -1,0 +1,21 @@
+namespace html_dsl
+
+pub struct Link { href: str, attrs: Attrs = Attrs {} }
+pub struct Image { src: str, alt: str, attrs: Attrs = Attrs {} }
+
+pub fn Builder.link(mut h: Builder, link: Link, label: str) {
+    h.link_block(link) { h => h.text(label) }
+}
+
+pub fn Builder.link_block(mut h: Builder, link: Link, body: (mut Builder) -> ()) {
+    let items = link.attrs.items.clone()
+    items.push(.Href(link.href.clone()))
+    element(mut h, "a", items, body)
+}
+
+pub fn Builder.image(mut h: Builder, image: Image) {
+    let items = image.attrs.items.clone()
+    items.push(.Src(image.src.clone()))
+    items.push(.Alt(image.alt.clone()))
+    void_element(mut h, "img", items)
+}

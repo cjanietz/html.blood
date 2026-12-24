@@ -1,0 +1,17 @@
+namespace client
+
+test "dsl example article" {
+    let result = html_dsl.fragment { h =>
+        h.article { h =>
+            h.h2("A small example")
+            h.image(.{ src: "/graph.png", alt: "x < y" })
+            h.p_block { h =>
+                h.text("Compare ")
+                h.em("two values")
+                h.text(".")
+            }
+            h.pre_block { h => h.code("\tif x < y\n") }
+        }
+    }
+    assert result is .Ok(v) && v.read() == "<article><h2>A small example</h2><img src=\"/graph.png\" alt=\"x &lt; y\"><p>Compare <em>two values</em>.</p><pre><code>\tif x &lt; y\n</code></pre></article>"
+}

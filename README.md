@@ -11,31 +11,45 @@ POSIX shell. Run these commands from the repository root.
 
 ```sh
 blood -V
-sh tests/consumer.sh
-sh tests/rendering-consumer.sh
+sh tests/dsl-consumer.sh homepage
 ```
 
-The first client checks the [package version](examples/basic.blood.example).
-The second runs five rendering tests and checks six expected compiler
-rejections in disposable workspaces.
+The [homepage client](examples/homepage.blood.example) compiles in a fresh
+workspace and checks the exact page below. A rendering error fails the
+example before any page is read.
 
 ```blood
 namespace client
 
-test "greeting" {
-    let result = html_dsl.fragment { h =>
-        h.text("Alice & Bob <3 ")
-        h.u64(42)
+test "dsl example homepage" {
+    let result = html_dsl.document { h =>
+        h.head { h => h.title("Home") }
+        h.body { h =>
+            h.main_block { h => h.h1("Alice & Bob") }
+        }
     }
-    assert result is .Ok(v) && v.read() == "Alice &amp; Bob &lt;3 42"
+    let .Ok(page) = result else {
+        assert false
+        return
+    }
+    assert page.read() == "<!doctype html><html><head><title>Home</title></head><body><main><h1>Alice &amp; Bob</h1></main></body></html>"
 }
 ```
+
+See [Getting started](docs/getting-started.md), [elements](docs/elements.md)
+[attributes](docs/attributes.md) and [components](docs/composition.md).
+The 40 supported elements include the automatic HTML root. Use `main_block`
+for `<main>` because Blood reserves `main` for an application entry point.
 
 Use `document` for the doctype and HTML root, or `fragment` for content
 without a wrapper. Both return a checked result. You can also create a
 `Builder` directly and call `finish()`. Read the [rendering guide](docs/rendering.md)
 and [security policy for input](docs/security.md) before embedding results.
 
+- [Render a profile](examples/profile.blood.example) and [conditional rows](examples/dashboard.blood.example)
+- [Build navigation](examples/navigation.blood.example) and [format an article](examples/article.blood.example)
+- [Create a registration form](examples/registration.blood.example)
+- [Forward layout content](examples/layout.blood.example) and [render a partial response](examples/fragment.blood.example)
 - [Render text and integers](examples/rendering.blood.example)
 - [Reuse completed fragments](examples/fragments.blood.example)
 - [Handle errors](examples/errors.blood.example)
@@ -46,8 +60,7 @@ Run `sh tests/verify.sh` for the offline package, consumer and compiler
 checks. See [development](docs/development.md), [ownership and failures](docs/rendering-contract.md),
 [architecture](docs/architecture.md) and [performance](docs/performance.md).
 
-Element and attribute helpers remain internal in M2. Public tag methods
-are planned for M3. The [M1 API experiments](docs/api-design.md) use a
+The [M1 API experiments](docs/api-design.md) use a
 separate operation recorder. Its traces cannot be served as HTML.
 Run `sh tests/experiments.sh E24` to reproduce the five experimental
 clients or browse the [compiler results](docs/compiler-experiments.md).

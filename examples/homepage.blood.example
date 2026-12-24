@@ -1,0 +1,15 @@
+namespace client
+
+test "dsl example homepage" {
+    let result = html_dsl.document { h =>
+        h.head { h => h.title("Home") }
+        h.body { h =>
+            h.main_block { h => h.h1("Alice & Bob") }
+        }
+    }
+    let .Ok(page) = result else {
+        assert false
+        return
+    }
+    assert page.read() == "<!doctype html><html><head><title>Home</title></head><body><main><h1>Alice &amp; Bob</h1></main></body></html>"
+}

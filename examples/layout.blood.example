@@ -1,0 +1,37 @@
+namespace client
+
+fn panel(mut h: html_dsl.Builder, body: (mut html_dsl.Builder) -> ()) {
+    h.main_block { h => h.section(body) }
+}
+
+fn layout(mut h: html_dsl.Builder, body: (mut html_dsl.Builder) -> ()) {
+    h.header { _ => }
+    panel(mut h, body)
+    h.footer { _ => }
+}
+
+test "dsl example layout" {
+    let calls = 0u64
+    let content = html_dsl.fragment { h =>
+        layout(mut h) { h =>
+            calls += 1
+            h.p("Body")
+        }
+    }
+    assert calls == 1
+    assert content is .Ok(v) && v.read() == "<header></header><main><section><p>Body</p></section></main><footer></footer>"
+
+    let .Ok(badge) = html_dsl.fragment { h => h.small("A&B") } else {
+        assert false
+        return
+    }
+    let decorated = html_dsl.fragment { h =>
+        layout(mut h) { h =>
+            h.insert(badge)
+            h.p("Body")
+            h.insert(badge)
+        }
+    }
+    assert decorated is .Ok(v) && v.read() == "<header></header><main><section><small>A&amp;B</small><p>Body</p><small>A&amp;B</small></section></main><footer></footer>"
+    assert badge.take() == "<small>A&amp;B</small>"
+}

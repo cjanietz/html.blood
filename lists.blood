@@ -1,0 +1,17 @@
+namespace html_dsl
+
+pub fn Builder.ul(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "ul", attrs.items, body)
+}
+
+pub fn Builder.ol(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "ol", attrs.items, body)
+}
+
+pub fn Builder.li(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "li", attrs.items, body)
+}
+
+pub fn Builder.li_text(mut h: Builder, value: str, attrs: Attrs = Attrs {}) {
+    h.li(attrs) { h => h.text(value) }
+}

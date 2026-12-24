@@ -1,0 +1,29 @@
+namespace html_dsl
+
+pub fn Builder.head(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "head", attrs.items, body)
+}
+
+pub fn Builder.body(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "body", attrs.items, body)
+}
+
+pub fn Builder.title(mut h: Builder, value: str) {
+    text_element(mut h, "title", [], value)
+}
+
+pub fn Builder.meta_charset(mut h: Builder, charset: str) {
+    void_element(mut h, "meta", [.Charset(charset.clone())])
+}
+
+pub struct Meta { name: str, content: str }
+
+pub fn Builder.meta(mut h: Builder, meta: Meta) {
+    void_element(mut h, "meta", [.Name(meta.name.clone()), .Content(meta.content.clone())])
+}
+
+pub struct Resource { rel: str, href: str }
+
+pub fn Builder.link_resource(mut h: Builder, resource: Resource) {
+    void_element(mut h, "link", [.Rel(resource.rel.clone()), .Href(resource.href.clone())])
+}

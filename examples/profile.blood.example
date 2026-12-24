@@ -1,0 +1,20 @@
+namespace client
+
+struct User { name: str, bio: str }
+
+fn profile(user: User) -> Result<html_dsl.Html, html_dsl.RenderError> {
+    html_dsl.document { h =>
+        h.head { h => h.title(user.name) }
+        h.body { h =>
+            h.article(.class("card")) { h =>
+                h.h2(user.name)
+                h.p(user.bio)
+            }
+        }
+    }
+}
+
+test "dsl example profile" {
+    let result = profile(User { name: "Ada & Jo", bio: "<hello>" })
+    assert result is .Ok(v) && v.read() == "<!doctype html><html><head><title>Ada &amp; Jo</title></head><body><article class=\"card\"><h2>Ada &amp; Jo</h2><p>&lt;hello&gt;</p></article></body></html>"
+}

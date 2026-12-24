@@ -1,0 +1,15 @@
+namespace client
+
+test "dsl example navigation" {
+    let result = html_dsl.fragment { h =>
+        h.nav(html_dsl.Attrs.new().aria_label("News")) { h =>
+            h.ul { h =>
+                h.li { h =>
+                    h.link_block(.{ href: "/news" }) { h => h.strong("News") }
+                    h.ol { h => h.li_text("One") }
+                }
+            }
+        }
+    }
+    assert result is .Ok(v) && v.read() == "<nav aria-label=\"News\"><ul><li><a href=\"/news\"><strong>News</strong></a><ol><li>One</li></ol></li></ul></nav>"
+}

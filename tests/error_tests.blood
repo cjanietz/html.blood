@@ -65,3 +65,24 @@ test "application errors propagate before finish or preserve rejection when caug
     let fresh = fragment { h => h.text("ok") }
     assert fresh is .Ok(v) && v.read() == "ok"
 }
+
+test "dsl first error suppresses writes across nested helpers" {
+    let h = Builder.new()
+    let stop = 0u64
+    let calls = 0u64
+    h.main_block { h =>
+        h.p("before")
+        stop = written(h)
+        h.div(Attrs.id("").with_id("duplicate")) { h =>
+            h.link(.{ href: "javascript:x" }, "ignored")
+        }
+        h.section { h =>
+            calls += 1
+            h.p("ignored")
+        }
+    }
+    assert calls == 1 && stop > 0 && written(h) == stop
+    assert h.finish() is .Err(.DuplicateAttribute)
+    let fresh = fragment { h => h.p("ok") }
+    assert fresh is .Ok(v) && v.read() == "<p>ok</p>"
+}

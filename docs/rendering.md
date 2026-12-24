@@ -23,9 +23,9 @@ output. Append literal strings with `text`, decimal numbers with `i64` and
 ampersands and angle brackets. Even `&amp;` is literal input, so it becomes
 `&amp;amp;`. A null character produces `InvalidText`.
 
-## Internal attribute rules for element authors
+## Attribute order
 
-M2 keeps element and attribute writers inside the package. ID comes first,
+The [typed options](attributes.md) go through a single validator. ID comes first,
 then a single class value assembled from enabled contributions in order,
 including repeats. Remaining attributes follow the supplied order. Repeating
 a serialized name, even with different capitalization or an empty first
@@ -33,21 +33,22 @@ value, fails the render. An explicit empty string stays present. Omit unused
 options and false HTML booleans. ARIA booleans serialize as quoted
 `"true"` or `"false"`.
 
-Only the wrapper's `data-id`, `aria-label`, `hx-target` and `hx-get`
+Only the div wrapper's `data-id`, `aria-label`, `hx-target` and `hx-get`
 extensions are declared. Lookup ignores ASCII case and emits lowercase.
 The request attribute must pass URL validation. No generic attribute
 or HTMX runtime is exported.
 
 ## Structural boundary
 
-The package tests exercise paired elements (div, p, a, form and button),
-void elements (br, input and img) and a text-only title. The complete
+Use the [element reference](elements.md) to choose between text shortcuts,
+block methods, void elements and text-only titles. The complete
 attribute list is validated before the opening tag. An ordinary callback
 runs synchronously, and an early return still closes its element. Void
 elements have no child callback and title accepts only literal text.
 Unsupported names and incompatible content prevent successful completion.
-These operations are internal building blocks for M3. Application code
-currently uses the builder, document and fragment APIs above.
+The library does not check the full HTML content model. Callers must
+choose appropriate nesting, accessible labels and authorized destinations.
+See [components and layouts](composition.md) for callback forwarding.
 
 ## Reusing fragments
 
@@ -58,3 +59,11 @@ original and can use `child.take()` to extract its string. Passing that
 string to `text` escapes it again. A document passed to `insert` causes
 `InvalidContext`. Attribute and title values require strings, so they
 cannot take completed markup directly.
+
+## When a helper fails
+
+Completion returns the first validation error without exposing partial
+output. If a duplicate ID comes before an unsafe link, the result is
+`DuplicateAttribute`. Later writes, including closing tags, have no effect.
+Sibling callbacks can still execute. Do not rely on validation to stop
+application work or undo side effects. A fresh render starts independently.

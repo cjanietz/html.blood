@@ -1,0 +1,56 @@
+namespace html_dsl
+
+@derive(Copy)
+pub enum FormMethod { Get, Post }
+
+pub struct Form {
+    attrs: Attrs = Attrs {}
+    method: Option<FormMethod> = .None
+    action: Option<str> = .None
+}
+
+pub fn Builder.form(mut h: Builder, options: Form = Form {}, body: (mut Builder) -> ()) {
+    let items = options.attrs.items.clone()
+    if options.method is .Some(m) { items.push(.Method(m)) }
+    if options.action is .Some(url) { items.push(.Action(url.clone())) }
+    element(mut h, "form", items, body)
+}
+
+pub fn Builder.label(mut h: Builder, r#for: str, value: str, attrs: Attrs = Attrs {}) {
+    let items = attrs.items.clone()
+    items.push(.For(r#for.clone()))
+    element(mut h, "label", items) { h => h.text(value) }
+}
+
+@derive(Copy)
+pub enum InputKind { Text, Email, Password, Hidden, Submit }
+
+pub struct Input {
+    attrs: Attrs = Attrs {}
+    name: Option<str> = .None
+    value: Option<str> = .None
+    disabled: bool = false
+}
+
+pub fn Builder.input(mut h: Builder, id: str, kind: InputKind, options: Input = Input {}) {
+    let items = options.attrs.items.clone()
+    items.push(.Id(id.clone()))
+    items.push(.InputType(kind))
+    if options.name is .Some(name) { items.push(.Name(name.clone())) }
+    if options.value is .Some(value) { items.push(.Value(value.clone())) }
+    items.push(.Disabled(options.disabled))
+    void_element(mut h, "input", items)
+}
+
+pub struct Button {
+    attrs: Attrs = Attrs {}
+    disabled: bool = false
+    expanded: Option<bool> = .None
+}
+
+pub fn Builder.button(mut h: Builder, label: str, options: Button = Button {}) {
+    let items = options.attrs.items.clone()
+    items.push(.Disabled(options.disabled))
+    if options.expanded is .Some(on) { items.push(.Expanded(on)) }
+    element(mut h, "button", items) { h => h.text(label) }
+}

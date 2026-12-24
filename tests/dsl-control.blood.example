@@ -1,0 +1,78 @@
+namespace client
+test "dsl control" {
+    let r = html_dsl.fragment { h =>
+        h.div(html_dsl.Attrs.new()) { h =>
+            h.p("one")
+            h.p_block { h => h.text("two"); h.br() }
+        }
+    }
+    assert r is .Ok(v) && v.read() == "<div><p>one</p><p>two<br></p></div>"
+    let control = html_dsl.fragment { h =>
+        h.title("hello")
+        h.meta_charset("utf-8")
+        h.meta(.{ name: "description", content: "Demo" })
+        h.link_resource(.{ rel: "stylesheet", href: "/site.css" })
+        h.header { h => h.p("test") }
+        h.footer { h => h.p("test") }
+        h.nav { h => h.p("test") }
+        h.section { h => h.p("test") }
+        h.article { h => h.p("test") }
+        h.aside { h => h.p("test") }
+        h.main_block { h => h.p("test") }
+        h.h1("A&B")
+        h.h1_block { h => h.br() }
+        h.h2("A&B")
+        h.h2_block { h => h.br() }
+        h.h3("A&B")
+        h.h3_block { h => h.br() }
+        h.h4("A&B")
+        h.h4_block { h => h.br() }
+        h.h5("A&B")
+        h.h5_block { h => h.br() }
+        h.h6("A&B")
+        h.h6_block { h => h.br() }
+        h.span("A&B")
+        h.span_block { h => h.br() }
+        h.strong("A&B")
+        h.strong_block { h => h.br() }
+        h.em("A&B")
+        h.em_block { h => h.br() }
+        h.small("A&B")
+        h.small_block { h => h.br() }
+        h.code("A&B")
+        h.code_block { h => h.br() }
+        h.pre("A&B")
+        h.pre_block { h => h.br() }
+        h.b("A&B")
+        h.b_block { h => h.br() }
+        h.i("A&B")
+        h.i_block { h => h.br() }
+        h.hr()
+        h.ul { h => h.li { h => h.ol { h => h.li_text("item") } } }
+        h.link(.{ href: "/go" }, "Go")
+        h.link_block(.{ href: "/go" }) { h => h.strong("Go") }
+        h.image(.{ src: "/photo", alt: "" })
+        h.form(.{ method: .Some(.Post), action: .Some("/join") }) { h => h.label("contact", "Email") }
+        h.input("contact", .Email)
+        h.input("ref", .Hidden, .{ name: .Some("ref"), value: .Some("one"), disabled: true })
+        h.head { h => h.title("Demo") }
+        h.body(.class("page")) { h =>
+            let attrs = html_dsl.Attrs.id("row").add_class("one").class_if(true, "two")
+                .title("Title").lang("en").hidden(false).role("note").aria_label("Note")
+            h.p("Options", attrs)
+            h.p_block(.id("more")) { h => h.text("More") }
+            h.link(.{ href: "/news", attrs: .class("item") }, "News")
+            h.image(.{ src: "/line", alt: "", attrs: .class("logo") })
+            h.form { h =>
+                h.label("contact", "Email", .class("required"))
+                h.input("ref", .Hidden, .{ attrs: .class("field") })
+                h.input("name", .Text)
+                h.input("pin", .Password)
+                h.input("save", .Submit)
+                h.button("Save", .{ attrs: .class("save"), expanded: .Some(false) })
+            }
+            h.form(.{ method: .Some(.Get), attrs: .class("search") }) { _ => }
+        }
+    }
+    assert control is .Ok(_)
+}

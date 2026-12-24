@@ -1,0 +1,85 @@
+namespace html_dsl
+
+pub fn Builder.div(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "div", attrs.items, body)
+}
+
+pub fn Builder.p(mut h: Builder, value: str, attrs: Attrs = Attrs {}) {
+    h.p_block(attrs) { h => h.text(value) }
+}
+
+pub fn Builder.p_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "p", attrs.items, body)
+}
+
+pub fn Builder.br(mut h: Builder, attrs: Attrs = Attrs {}) {
+    void_element(mut h, "br", attrs.items)
+}
+
+pub fn Builder.span(mut h: Builder, value: str, attrs: Attrs = Attrs {}) {
+    h.span_block(attrs) { h => h.text(value) }
+}
+
+pub fn Builder.span_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "span", attrs.items, body)
+}
+
+pub fn Builder.strong(mut h: Builder, value: str, attrs: Attrs = Attrs {}) {
+    h.strong_block(attrs) { h => h.text(value) }
+}
+
+pub fn Builder.strong_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "strong", attrs.items, body)
+}
+
+pub fn Builder.em(mut h: Builder, value: str, attrs: Attrs = Attrs {}) {
+    h.em_block(attrs) { h => h.text(value) }
+}
+
+pub fn Builder.em_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "em", attrs.items, body)
+}
+
+pub fn Builder.small(mut h: Builder, value: str, attrs: Attrs = Attrs {}) {
+    h.small_block(attrs) { h => h.text(value) }
+}
+
+pub fn Builder.small_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "small", attrs.items, body)
+}
+
+pub fn Builder.code(mut h: Builder, value: str, attrs: Attrs = Attrs {}) {
+    h.code_block(attrs) { h => h.text(value) }
+}
+
+pub fn Builder.code_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "code", attrs.items, body)
+}
+
+pub fn Builder.pre(mut h: Builder, value: str, attrs: Attrs = Attrs {}) {
+    h.pre_block(attrs) { h => h.text(value) }
+}
+
+pub fn Builder.pre_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "pre", attrs.items, body)
+}
+
+pub fn Builder.b(mut h: Builder, value: str, attrs: Attrs = Attrs {}) {
+    h.b_block(attrs) { h => h.text(value) }
+}
+
+pub fn Builder.b_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "b", attrs.items, body)
+}
+
+pub fn Builder.i(mut h: Builder, value: str, attrs: Attrs = Attrs {}) {
+    h.i_block(attrs) { h => h.text(value) }
+}
+
+pub fn Builder.i_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "i", attrs.items, body)
+}
+
+pub fn Builder.hr(mut h: Builder, attrs: Attrs = Attrs {}) {
+    void_element(mut h, "hr", attrs.items)
+}

@@ -1,0 +1,78 @@
+namespace html_dsl
+
+pub fn Builder.header(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "header", attrs.items, body)
+}
+
+pub fn Builder.footer(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "footer", attrs.items, body)
+}
+
+pub fn Builder.nav(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "nav", attrs.items, body)
+}
+
+pub fn Builder.section(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "section", attrs.items, body)
+}
+
+pub fn Builder.article(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "article", attrs.items, body)
+}
+
+pub fn Builder.aside(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "aside", attrs.items, body)
+}
+
+// Blood reserves main for the application entry point.
+pub fn Builder.main_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "main", attrs.items, body)
+}
+
+pub fn Builder.h1(mut h: Builder, value: str, attrs: Attrs = Attrs {}) {
+    h.h1_block(attrs) { h => h.text(value) }
+}
+
+pub fn Builder.h1_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "h1", attrs.items, body)
+}
+
+pub fn Builder.h2(mut h: Builder, value: str, attrs: Attrs = Attrs {}) {
+    h.h2_block(attrs) { h => h.text(value) }
+}
+
+pub fn Builder.h2_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "h2", attrs.items, body)
+}
+
+pub fn Builder.h3(mut h: Builder, value: str, attrs: Attrs = Attrs {}) {
+    h.h3_block(attrs) { h => h.text(value) }
+}
+
+pub fn Builder.h3_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "h3", attrs.items, body)
+}
+
+pub fn Builder.h4(mut h: Builder, value: str, attrs: Attrs = Attrs {}) {
+    h.h4_block(attrs) { h => h.text(value) }
+}
+
+pub fn Builder.h4_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "h4", attrs.items, body)
+}
+
+pub fn Builder.h5(mut h: Builder, value: str, attrs: Attrs = Attrs {}) {
+    h.h5_block(attrs) { h => h.text(value) }
+}
+
+pub fn Builder.h5_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "h5", attrs.items, body)
+}
+
+pub fn Builder.h6(mut h: Builder, value: str, attrs: Attrs = Attrs {}) {
+    h.h6_block(attrs) { h => h.text(value) }
+}
+
+pub fn Builder.h6_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ()) {
+    element(mut h, "h6", attrs.items, body)
+}

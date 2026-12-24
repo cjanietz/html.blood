@@ -51,7 +51,8 @@ check actual bytes and errors independently of the prototype.
 ## Extension routing
 
 E23 accepts exactly `data-id`, `aria-label`, `hx-target` and `hx-get`.
-The last uses the same restricted URL path as ordinary links. Unknown
+In production, `hx-get` uses the non-navigation URL policy. Only anchors
+accept mailto and tel. Unknown
 names including `onclick` fail. Keep the extension path subject to the
 same name, context and value policies as built-in attributes. Adding
 new names requires an explicit policy for their values.

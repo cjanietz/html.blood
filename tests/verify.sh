@@ -17,3 +17,5 @@ check_package_tests --release
 sh tests/consumer.sh
 sh tests/experiments.sh
 sh tests/rendering-consumer.sh
+sh tests/dsl-consumer.sh
+sh tests/dsl-rejections.sh

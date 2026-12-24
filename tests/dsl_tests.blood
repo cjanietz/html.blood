@@ -1,0 +1,276 @@
+namespace html_dsl
+
+test "dsl inferred nesting and early return" {
+    let count = 0u64
+    let r = fragment { h =>
+        h.div { h =>
+            count += 1
+            h.div { h =>
+                count += 1
+                h.div { h =>
+                    count += 1
+                    h.div { h =>
+                        count += 1
+                        h.div { h =>
+                            count += 1
+                            h.p("A&B")
+                            if count == 5 { return }
+                            h.text("unexpected")
+                        }
+                        h.p_block(Attrs.new()) { h => h.br() }
+                    }
+                }
+            }
+        }
+        h.div { _ => }
+        h.div(Attrs.new()) { _ => }
+    }
+    assert count == 5
+    assert r is .Ok(v) && v.read() == "<div><div><div><div><div><p>A&amp;B</p></div><p><br></p></div></div></div></div><div></div><div></div>"
+}
+
+test "dsl reusable classes and duplicate id" {
+    let a = Attrs.class("card").add_class("card").class_if(false, "hot").class_if(true, "active").with_id("x")
+    for _ in 0..2 {
+        let r = fragment { h =>
+            h.div(a) { _ => }
+            h.p("a", .class("lead"))
+            h.p("b", Attrs.new().class_if(false, "none"))
+        }
+        assert r is .Ok(v) && v.read() == "<div id=\"x\" class=\"card card active\"></div><p class=\"lead\">a</p><p>b</p>"
+    }
+    let bad = fragment { h => h.p("x", Attrs.id("").with_id("x")) }
+    assert bad is .Err(.DuplicateAttribute)
+}
+
+test "dsl shared options preserve presence and order" {
+    let a = Attrs.new().title("").lang("en").hidden(true).role("note").aria_label("A&B").add_class("x").with_id("i")
+    let r = fragment { h =>
+        h.p("", a)
+        h.div(Attrs.new().hidden(false).title("\"'")) { _ => }
+    }
+    assert r is .Ok(v) && v.read() == "<p id=\"i\" class=\"x\" title=\"\" lang=\"en\" hidden role=\"note\" aria-label=\"A&amp;B\"></p><div title=\"&quot;&#39;\"></div>"
+    let bad = fragment { h => h.br(Attrs.new().lang("a\x00b")) }
+    assert bad is .Err(.InvalidText)
+}
+
+test "dsl extension scope and duplicates" {
+    let a = Attrs.new().aria_label("ok").extension("ARIA-LABEL", "again")
+    assert fragment { h => h.div(a) { _ => } } is .Err(.DuplicateAttribute)
+    for name in ["onclick", "style", "srcdoc", "data-hx-get", "href"] {
+        let r = fragment { h => h.div(Attrs.new().extension(name, "")) { _ => } }
+        assert r is .Err(.UnsupportedAttribute)
+    }
+    let label = Attrs.new().extension("Aria-Label", "A&B")
+    let ok = fragment { h => h.div(label) { _ => } }
+    assert ok is .Ok(v) && v.read() == "<div aria-label=\"A&amp;B\"></div>"
+    let wrong = fragment { h => h.p("", label) }
+    assert wrong is .Err(.UnsupportedAttribute)
+    let bad = fragment { h => h.div(Attrs.new().extension("hx-get", "javascript:x")) { _ => } }
+    assert bad is .Err(.UnsafeUrl)
+}
+
+test "dsl explicit document and metadata" {
+    let doc = document { h =>
+        h.head { h =>
+            h.meta_charset("utf-8")
+            h.title("Home")
+        }
+        h.body { _ => }
+    }
+    assert doc is .Ok(v) && v.read() == "<!doctype html><html><head><meta charset=\"utf-8\"><title>Home</title></head><body></body></html>"
+    let part = fragment { h =>
+        h.meta(.{ name: "description", content: "A&B" })
+        h.title("</title>&")
+    }
+    assert part is .Ok(v) && v.read() == "<meta name=\"description\" content=\"A&amp;B\"><title>&lt;/title&gt;&amp;</title>"
+    let bad = fragment { h => h.meta(.{ name: "x", content: "\x00" }) }
+    assert bad is .Err(.InvalidText)
+    let encoding = fragment { h => h.meta_charset("utf-7") }
+    assert encoding is .Err(.UnsupportedAttribute)
+}
+
+test "dsl resource links" {
+    let r = fragment { h =>
+        h.meta(.{ name: "description", content: "A&B" })
+        h.link_resource(.{ rel: "stylesheet", href: "/site.css" })
+    }
+    assert r is .Ok(v) && v.read() == "<meta name=\"description\" content=\"A&amp;B\"><link rel=\"stylesheet\" href=\"/site.css\">"
+    for url in ["mailto:a@b", "tel:+1", "javascript:x"] {
+        let bad = fragment { h => h.link_resource(.{ rel: "stylesheet", href: url.clone() }) }
+        assert bad is .Err(.UnsafeUrl)
+    }
+}
+
+test "dsl empty and nested sections" {
+    let r = fragment { h =>
+        h.header { _ => }
+        h.header { h => h.div { _ => } }
+        h.main_block { _ => }
+        h.main_block { h => h.div { _ => } }
+        h.footer { _ => }
+        h.footer { h => h.div { _ => } }
+        h.nav { _ => }
+        h.nav { h => h.div { _ => } }
+        h.section { _ => }
+        h.section { h => h.div { _ => } }
+        h.article { _ => }
+        h.article { h => h.div { _ => } }
+        h.aside { _ => }
+        h.aside { h => h.div { _ => } }
+    }
+    assert r is .Ok(v) && v.read() == "<header></header><header><div></div></header><main></main><main><div></div></main><footer></footer><footer><div></div></footer><nav></nav><nav><div></div></nav><section></section><section><div></div></section><article></article><article><div></div></article><aside></aside><aside><div></div></aside>"
+}
+
+test "dsl h1 through h6 shortcuts and blocks" {
+    let h1_result = fragment { h =>
+        h.h1("A&B")
+        h.h1_block { h => h.span("nested") }
+    }
+    assert h1_result is .Ok(v) && v.read() == "<h1>A&amp;B</h1><h1><span>nested</span></h1>"
+    let h2_result = fragment { h =>
+        h.h2("A&B")
+        h.h2_block { h => h.span("nested") }
+    }
+    assert h2_result is .Ok(v) && v.read() == "<h2>A&amp;B</h2><h2><span>nested</span></h2>"
+    let h3_result = fragment { h =>
+        h.h3("A&B")
+        h.h3_block { h => h.span("nested") }
+    }
+    assert h3_result is .Ok(v) && v.read() == "<h3>A&amp;B</h3><h3><span>nested</span></h3>"
+    let h4_result = fragment { h =>
+        h.h4("A&B")
+        h.h4_block { h => h.span("nested") }
+    }
+    assert h4_result is .Ok(v) && v.read() == "<h4>A&amp;B</h4><h4><span>nested</span></h4>"
+    let h5_result = fragment { h =>
+        h.h5("A&B")
+        h.h5_block { h => h.span("nested") }
+    }
+    assert h5_result is .Ok(v) && v.read() == "<h5>A&amp;B</h5><h5><span>nested</span></h5>"
+    let h6_result = fragment { h =>
+        h.h6("A&B")
+        h.h6_block { h => h.span("nested") }
+    }
+    assert h6_result is .Ok(v) && v.read() == "<h6>A&amp;B</h6><h6><span>nested</span></h6>"
+}
+
+test "dsl span through i shortcuts and blocks" {
+    let span_result = fragment { h =>
+        h.span("A&B")
+        h.span_block { h => h.br() }
+    }
+    assert span_result is .Ok(v) && v.read() == "<span>A&amp;B</span><span><br></span>"
+    let strong_result = fragment { h =>
+        h.strong("A&B")
+        h.strong_block { h => h.br() }
+    }
+    assert strong_result is .Ok(v) && v.read() == "<strong>A&amp;B</strong><strong><br></strong>"
+    let em_result = fragment { h =>
+        h.em("A&B")
+        h.em_block { h => h.br() }
+    }
+    assert em_result is .Ok(v) && v.read() == "<em>A&amp;B</em><em><br></em>"
+    let small_result = fragment { h =>
+        h.small("A&B")
+        h.small_block { h => h.br() }
+    }
+    assert small_result is .Ok(v) && v.read() == "<small>A&amp;B</small><small><br></small>"
+    let code_result = fragment { h =>
+        h.code("A&B")
+        h.code_block { h => h.br() }
+    }
+    assert code_result is .Ok(v) && v.read() == "<code>A&amp;B</code><code><br></code>"
+    let pre_result = fragment { h =>
+        h.pre("A&B")
+        h.pre_block { h => h.br() }
+    }
+    assert pre_result is .Ok(v) && v.read() == "<pre>A&amp;B</pre><pre><br></pre>"
+    let b_result = fragment { h =>
+        h.b("A&B")
+        h.b_block { h => h.br() }
+    }
+    assert b_result is .Ok(v) && v.read() == "<b>A&amp;B</b><b><br></b>"
+    let i_result = fragment { h =>
+        h.i("A&B")
+        h.i_block { h => h.br() }
+    }
+    assert i_result is .Ok(v) && v.read() == "<i>A&amp;B</i><i><br></i>"
+}
+
+test "dsl mixed text, whitespace and numbers" {
+    let r = fragment { h =>
+        h.p("A&B")
+        h.p_block { h =>
+            h.text("A")
+            h.br()
+            h.strong("B")
+        }
+        h.pre_block { h => h.code("\t<\né") }
+        h.br()
+        h.hr()
+        h.span_block { h =>
+            h.i64(-7)
+            h.u64(42)
+        }
+    }
+    assert r is .Ok(v) && v.read() == "<p>A&amp;B</p><p>A<br><strong>B</strong></p><pre><code>\t&lt;\né</code></pre><br><hr><span>-742</span>"
+}
+
+priv struct ListRow { name: str, show: bool, active: bool }
+
+priv fn list_item(mut h: Builder, row: ListRow) {
+    h.li { h =>
+        h.text(row.name)
+        if row.active { h.small("Active") }
+    }
+}
+
+test "dsl borrowed list rows" {
+    let rows = [
+        ListRow { name: "Ada", show: true, active: true },
+        ListRow { name: "Jo", show: false, active: false },
+        ListRow { name: "Kai", show: true, active: false }
+    ]
+    let r = fragment { h =>
+        h.ul { h =>
+            for row in rows {
+                if row.show { list_item(mut h, row) }
+            }
+        }
+    }
+    assert r is .Ok(v) && v.read() == "<ul><li>Ada<small>Active</small></li><li>Kai</li></ul>"
+    assert rows[0].name == "Ada" && rows[1].name == "Jo" && rows[2].name == "Kai"
+    let nested = fragment { h =>
+        h.ul { _ => }
+        h.ol { h => h.li { h => h.ul { h => h.li_text("A&B") } } }
+    }
+    assert nested is .Ok(v) && v.read() == "<ul></ul><ol><li><ul><li>A&amp;B</li></ul></li></ol>"
+}
+
+test "dsl navigation and media" {
+    let r = fragment { h =>
+        h.link(.{ href: "mailto:a@example.org", attrs: .class("email") }, "A&B")
+        h.link_block(.{ href: "tel:+123" }) { h => h.strong("Call") }
+        h.image(.{ src: "/line.png", alt: "" })
+    }
+    assert r is .Ok(v) && v.read() == "<a class=\"email\" href=\"mailto:a@example.org\">A&amp;B</a><a href=\"tel:+123\"><strong>Call</strong></a><img src=\"/line.png\" alt=\"\">"
+}
+
+test "dsl fragment insertion and document refusal" {
+    let .Ok(badge) = fragment { h => h.small("A&B") } else { assert false
+        return }
+    let r = fragment { h =>
+        h.div { h =>
+            h.insert(badge)
+            h.p("Body")
+            h.insert(badge)
+        }
+    }
+    assert r is .Ok(v) && v.read() == "<div><small>A&amp;B</small><p>Body</p><small>A&amp;B</small></div>"
+    assert badge.take() == "<small>A&amp;B</small>"
+    let .Ok(page) = document { _ => } else { assert false
+        return }
+    let bad = fragment { h => h.section { h => h.insert(page) } }
+    assert bad is .Err(.InvalidContext)
+}

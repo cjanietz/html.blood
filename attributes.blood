@@ -3,15 +3,25 @@ namespace html_dsl
 // Only declared attributes can reach the writer. Extension names have
 // their own, narrower lookup even when a built-in has the same spelling.
 priv enum Attribute {
+    Charset(str)
+    Name(str)
+    Content(str)
+    Rel(str)
     Href(str)
     Src(str)
+    Method(FormMethod)
+    For(str)
     Action(str)
     FormAction(str)
     Id(str)
     Class { value: str, enabled: bool }
     Title(str)
+    Lang(str)
+    Role(str)
+    Hidden(bool)
     Alt(str)
-    Email
+    InputType(InputKind)
+    Value(str)
     Size(u64)
     Disabled(bool)
     Expanded(bool)
@@ -31,15 +41,25 @@ priv fn valid_name(s: str) -> bool {
 
 priv fn attr_name(a: Attribute) -> str {
     match a {
+        .Charset(_) => "charset"
+        .Name(_) => "name"
+        .Content(_) => "content"
+        .Rel(_) => "rel"
         .Href(_) => "href"
         .Src(_) => "src"
+        .Method(_) => "method"
+        .For(_) => "for"
         .Action(_) => "action"
         .FormAction(_) => "formaction"
         .Id(_) => "id"
         .Class { .. } => "class"
         .Title(_) => "title"
+        .Lang(_) => "lang"
+        .Role(_) => "role"
+        .Hidden(_) => "hidden"
         .Alt(_) => "alt"
-        .Email => "type"
+        .InputType(_) => "type"
+        .Value(_) => "value"
         .Size(_) => "size"
         .Disabled(_) => "disabled"
         .Expanded(_) => "aria-expanded"
@@ -51,20 +71,24 @@ priv fn attr_name(a: Attribute) -> str {
 priv fn attr_present(a: Attribute) -> bool {
     match a {
         .Class { enabled, .. } => enabled
-        .Disabled(on) => on
+        .Disabled(on) | .Hidden(on) => on
         _ => true
     }
 }
 
 priv fn allowed(tag: str, a: Attribute, name: str) -> bool {
     match a {
-        .Id(_) | .Class { .. } | .Title(_) | .Label(_) => true
-        .Href(_) => tag == "a"
+        .Id(_) | .Class { .. } | .Title(_) | .Label(_) | .Lang(_) | .Role(_) | .Hidden(_) => true
+        .Charset(_) | .Content(_) => tag == "meta"
+        .Name(_) => tag == "meta" || tag == "input"
+        .Rel(_) => tag == "link"
+        .Href(_) => tag == "a" || tag == "link"
         .Src(_) => tag == "img"
-        .Action(_) => tag == "form"
+        .For(_) => tag == "label"
+        .Method(_) | .Action(_) => tag == "form"
         .FormAction(_) => tag == "button" || tag == "input"
         .Alt(_) => tag == "img"
-        .Email | .Size(_) => tag == "input"
+        .InputType(_) | .Value(_) | .Size(_) => tag == "input"
         .Disabled(_) => tag == "button" || tag == "input"
         .Expanded(_) => tag == "button"
         .Extension { .. } => tag == "div" && (name == "data-id" || name == "aria-label" || name == "hx-target" || name == "hx-get")
@@ -79,19 +103,21 @@ priv fn validate_attrs(tag: str, attrs: [Attribute]) -> Option<RenderError> {
         if !allowed(tag, a, name) { return .Some(.UnsupportedAttribute) }
         if !attr_present(a) { continue }
         let safe = match a {
-            .Href(s) => allowed_url(s, true)
+            .Href(s) => allowed_url(s, tag == "a")
             .Src(s) | .Action(s) | .FormAction(s) => allowed_url(s, false)
             .Extension { value, .. } if name == "hx-get" => allowed_url(value, false)
             _ => true
         }
         if !safe { return .Some(.UnsafeUrl) }
         let invalid = match a {
-            .Id(s) | .Title(s) | .Alt(s) | .Label(s) => s.contains("\x00")
+            .Id(s) | .Title(s) | .Alt(s) | .Label(s) | .Lang(s) | .Role(s) => s.contains("\x00")
+            .Value(s) | .For(s) | .Rel(s) | .Charset(s) | .Name(s) | .Content(s) => s.contains("\x00")
             .Class { value, .. } => value.contains("\x00")
             .Extension { value, .. } => value.contains("\x00")
             _ => false
         }
         if invalid { return .Some(.InvalidText) }
+        if a is .Charset(s) && std.text.ascii_lower_str(s) != "utf-8" { return .Some(.UnsupportedAttribute) }
         if name != "class" {
             for j in 0..i {
                 if attr_present(attrs[j]) && attr_name(attrs[j]) == name { return .Some(.DuplicateAttribute) }
@@ -99,4 +125,39 @@ priv fn validate_attrs(tag: str, attrs: [Attribute]) -> Option<RenderError> {
         }
     }
     .None
+}
+
+pub struct Attrs { priv items: Vec<Attribute> = [] }
+
+pub fn Attrs.new() -> Attrs { Attrs {} }
+
+priv fn Attrs.add(move a: Attrs, move item: Attribute) -> Attrs {
+    a.items.push(move item)
+    move a
+}
+
+pub fn Attrs.id(value: str) -> Attrs { Attrs.new().with_id(value) }
+pub fn Attrs.class(value: str) -> Attrs { Attrs.new().add_class(value) }
+
+pub fn Attrs.with_id(move a: Attrs, value: str) -> Attrs {
+    a.add(.Id(value.clone()))
+}
+
+pub fn Attrs.add_class(move a: Attrs, value: str) -> Attrs {
+    a.class_if(true, value)
+}
+
+pub fn Attrs.class_if(move a: Attrs, enabled: bool, value: str) -> Attrs {
+    if !enabled { return move a }
+    a.add(.Class { value: value.clone(), enabled: true })
+}
+
+pub fn Attrs.title(move a: Attrs, value: str) -> Attrs { a.add(.Title(value.clone())) }
+pub fn Attrs.lang(move a: Attrs, value: str) -> Attrs { a.add(.Lang(value.clone())) }
+pub fn Attrs.role(move a: Attrs, value: str) -> Attrs { a.add(.Role(value.clone())) }
+pub fn Attrs.hidden(move a: Attrs, on: bool) -> Attrs { a.add(.Hidden(on)) }
+pub fn Attrs.aria_label(move a: Attrs, value: str) -> Attrs { a.add(.Label(value.clone())) }
+
+pub fn Attrs.extension(move a: Attrs, name: str, value: str) -> Attrs {
+    a.add(.Extension { name: name.clone(), value: value.clone() })
 }

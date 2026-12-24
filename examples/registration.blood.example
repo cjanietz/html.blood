@@ -1,0 +1,19 @@
+namespace client
+
+fn registration(invalid: bool) -> Result<html_dsl.Html, html_dsl.RenderError> {
+    html_dsl.fragment { h =>
+        h.form(.{ method: .Some(.Post), action: .Some("/join") }) { h =>
+            h.label("contact", "Email")
+            h.input("contact", .Email, .{ name: .Some("email") })
+            if invalid { h.p("Required") }
+            h.button("Join", .{ disabled: invalid })
+        }
+    }
+}
+
+test "dsl example registration" {
+    let bad = registration(true)
+    assert bad is .Ok(a) && a.read() == "<form method=\"post\" action=\"/join\"><label for=\"contact\">Email</label><input id=\"contact\" type=\"email\" name=\"email\"><p>Required</p><button disabled>Join</button></form>"
+    let good = registration(false)
+    assert good is .Ok(b) && b.read() == "<form method=\"post\" action=\"/join\"><label for=\"contact\">Email</label><input id=\"contact\" type=\"email\" name=\"email\"><button>Join</button></form>"
+}

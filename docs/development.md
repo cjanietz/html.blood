@@ -22,11 +22,14 @@ blood test --release
 sh tests/consumer.sh
 sh tests/experiments.sh
 sh tests/rendering-consumer.sh
+sh tests/dsl-consumer.sh
+sh tests/dsl-rejections.sh
 ```
 
-Expect 22 package tests in each build, one version client test, results for
-E01 through E24, five rendering client passes and six negative controls.
-Expected rejections count as successful
+Expect 40 package tests in each build, one version client test, results for
+E01 through E24, five rendering client passes and six rendering rejections.
+The DSL adds eight named client examples, a separate passing control
+and 19 compiler rejections. Expected rejections count as successful
 checks only when the matching compiler diagnostic is present.
 A cached result can report `executed=0` with `passed=1`. The client script
 copies the library into a temporary workspace beside a client with `caps: []`
@@ -97,3 +100,13 @@ blood test -k 'seeded rendering' --seeds 0:512
 Run `blood map --sig html_dsl` to inspect the public entries marked
 `pub`. For optional performance work, see the [benchmark instructions](performance.md).
 Only the benchmark driver needs Python 3.
+
+## DSL clients
+
+Run `sh tests/dsl-consumer.sh` to compile the profile, dashboard, registration,
+fragment, layout, homepage, navigation and article clients one at a time.
+Each client checks the complete HTML. Use `sh tests/dsl-consumer.sh homepage`
+for a single named example or
+`sh tests/dsl-rejections.sh` for the working controls and compiler
+rejections. Both scripts copy the root package into a temporary workspace
+and declare empty grants for the client.

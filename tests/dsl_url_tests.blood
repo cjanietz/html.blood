@@ -1,0 +1,43 @@
+namespace html_dsl
+
+@derive(Copy, Eq)
+priv enum Route { Anchor, Block, Resource, Image, Form, Request }
+
+priv fn destination(route: Route, url: str) -> Result<Html, RenderError> {
+    fragment { h =>
+        h.text("prefix")
+        match route {
+            .Anchor => h.link(.{ href: url.clone() }, "go")
+            .Block => h.link_block(.{ href: url.clone() }) { h => h.strong("go") }
+            .Resource => h.link_resource(.{ rel: "stylesheet", href: url.clone() })
+            .Image => h.image(.{ src: url.clone(), alt: "" })
+            .Form => h.form(.{ action: .Some(url.clone()) }) { _ => }
+            .Request => h.div(Attrs.new().extension("HX-GET", url)) { _ => }
+        }
+    }
+}
+
+test "dsl destination validation precedes quoting on every route" {
+    let routes: [Route; 6] = [.Anchor, .Block, .Resource, .Image, .Form, .Request]
+    for route in routes {
+        for url in ["JaVaScRiPt:x", "//host/path", "", "java\tscript:x", "data:text/html,x"] {
+            assert destination(route, url) is .Err(.UnsafeUrl)
+        }
+        for url in ["mailto:a@example.org", "tel:+123"] {
+            if route == .Anchor || route == .Block {
+                assert destination(route, url) is .Ok(_)
+            } else {
+                assert destination(route, url) is .Err(.UnsafeUrl)
+            }
+        }
+        let expected = match route {
+            .Anchor => "prefix<a href=\"/p?a=1&amp;b=2\">go</a>"
+            .Block => "prefix<a href=\"/p?a=1&amp;b=2\"><strong>go</strong></a>"
+            .Resource => "prefix<link rel=\"stylesheet\" href=\"/p?a=1&amp;b=2\">"
+            .Image => "prefix<img src=\"/p?a=1&amp;b=2\" alt=\"\">"
+            .Form => "prefix<form action=\"/p?a=1&amp;b=2\"></form>"
+            .Request => "prefix<div hx-get=\"/p?a=1&amp;b=2\"></div>"
+        }
+        assert destination(route, "/p?a=1&b=2") is .Ok(v) && v.read() == expected
+    }
+}
