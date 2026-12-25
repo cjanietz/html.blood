@@ -3,6 +3,7 @@
     "anchors": [
       "changelog",
       "unreleased",
+      "100",
       "guides-and-examples",
       "opt-in-rendering-limits",
       "inline-svg-and-custom-elements",
@@ -15,6 +16,7 @@
     ],
     "links": [
       "docs/README.md",
+      "docs/compatibility.md",
       "docs/component-patterns.md",
       "docs/conformance.md",
       "docs/custom-elements.md",
@@ -26,6 +28,7 @@
       "docs/http-server.md",
       "docs/http.md",
       "docs/input-types.md",
+      "docs/installation.md",
       "docs/limits.md",
       "docs/performance.md",
       "docs/performance.md#m6-component-comparisons",
@@ -42,13 +45,16 @@
     ],
     "links": [
       "CHANGELOG.md",
+      "NOTICE",
       "SECURITY.md",
       "docs/conformance.md",
       "docs/development.md",
       "docs/development.md#element-maintenance",
       "docs/fuzzing.md",
       "docs/limits.md",
-      "docs/readiness.md"
+      "docs/readiness.md",
+      "docs/releasing.md",
+      "tools/README.md"
     ],
     "blocks": []
   },
@@ -63,11 +69,14 @@
       "attributes-and-accessibility",
       "inline-svg-and-web-components",
       "rendering-limits",
-      "development"
+      "development",
+      "license"
     ],
     "links": [
       "CHANGELOG.md",
       "CONTRIBUTING.md",
+      "LICENSE",
+      "NOTICE",
       "SECURITY.md",
       "docs/README.md",
       "docs/accessibility.md",
@@ -102,7 +111,9 @@
     "anchors": [
       "security-reporting"
     ],
-    "links": [],
+    "links": [
+      "https://github.com/cjanietz/html.blood/security/advisories/new"
+    ],
     "blocks": []
   },
   "docs/README.md": {
@@ -369,19 +380,28 @@
   },
   "docs/compatibility.md": {
     "anchors": [
-      "compatibility"
+      "compatibility",
+      "the-1x-contract"
     ],
     "links": [
       "../.github/workflows/ci.yml",
+      "../examples/errors.blood.example",
+      "../examples/limits.blood.example",
       "../tests/graphql/package.lock",
       "../tests/htmx/browser.py",
       "../tests/http/package.lock",
+      "../tools/stable-api.json",
       "architecture.md",
       "composition.md",
       "development.md#toolchain",
+      "documentation.md#api-reference",
       "htmx.md",
+      "http-responses.md",
       "http.md",
-      "performance.md"
+      "limits.md",
+      "performance.md",
+      "reference/README.md",
+      "releasing.md"
     ],
     "blocks": []
   },
@@ -583,7 +603,8 @@
       "conformance.md",
       "http.md",
       "limits.md",
-      "readiness.md"
+      "readiness.md",
+      "releasing.md"
     ],
     "blocks": []
   },
@@ -900,7 +921,8 @@
       "../tests/http/workspace.sh",
       "http-errors.md",
       "http-responses.md",
-      "http-server.md"
+      "http-server.md",
+      "installation.md#install-from-github"
     ],
     "blocks": [
       "sh:1eb2cac5755984d4"
@@ -929,6 +951,7 @@
       "try-the-checkout",
       "keep-a-local-client",
       "pin-a-local-git-revision",
+      "install-from-github",
       "optional-clients"
     ],
     "links": [
@@ -936,13 +959,16 @@
       "applications/graphql.md",
       "htmx.md",
       "http.md",
+      "https://github.com/cjanietz/html.blood/releases/tag/v1.0.0",
+      "releasing.md",
       "troubleshooting.md",
       "tutorials/first-page.md"
     ],
     "blocks": [
       "sh:8afc9fce545ab576",
       "sh:920a25c282c4c3b1",
-      "sh:873104202b6492da"
+      "sh:873104202b6492da",
+      "sh:b35ab79112b1ff39"
     ]
   },
   "docs/layouts.md": {
@@ -980,11 +1006,13 @@
   },
   "docs/migration.md": {
     "anchors": [
-      "adopting-checked-rendering"
+      "adopting-checked-rendering",
+      "upgrading-within-1x"
     ],
     "links": [
       "../examples/recipes.blood.example",
       "architecture.md",
+      "compatibility.md#the-1x-contract",
       "http.md",
       "limits.md",
       "rendering.md"
@@ -1052,10 +1080,11 @@
       "development.md#toolchain",
       "documentation.md#diagnosing-a-failure",
       "fuzzing.md",
-      "performance.md#reviewing-performance"
+      "performance.md#reviewing-performance",
+      "releasing.md"
     ],
     "blocks": [
-      "sh:7be2579574c442d8"
+      "sh:f5c495b005e1ebdc"
     ]
   },
   "docs/reference/README.md": {
@@ -1796,6 +1825,41 @@
     ],
     "blocks": []
   },
+  "docs/releasing.md": {
+    "anchors": [
+      "releasing-htmlblood",
+      "reproducible-baseline",
+      "distribution-audit",
+      "release-decisions",
+      "recovery",
+      "publication-order",
+      "release-notes-template"
+    ],
+    "links": [
+      "#distribution-audit",
+      "#recovery",
+      "../LICENSE",
+      "../NOTICE",
+      "../SECURITY.md",
+      "../examples/homepage.blood.example",
+      "../tests/release.py",
+      "../tools/doc_checks.py",
+      "compatibility.md",
+      "development.md",
+      "htmx.md",
+      "http.md",
+      "https://github.com/cjanietz/html.blood",
+      "https://github.com/cjanietz/html.blood/releases/tag/v1.0.0",
+      "installation.md#install-from-github",
+      "limits.md",
+      "migration.md",
+      "performance.md",
+      "readiness.md",
+      "reference/README.md",
+      "security.md"
+    ],
+    "blocks": []
+  },
   "docs/rendering-contract.md": {
     "anchors": [
       "rendering-contract-for-m2",
@@ -1858,7 +1922,8 @@
       "external-scripts",
       "static-svg",
       "custom-hosts",
-      "runtime-controls"
+      "runtime-controls",
+      "security-corrections"
     ],
     "links": [
       "../SECURITY.md",
@@ -1867,6 +1932,7 @@
       "../tests/http/handler.blood.example",
       "../tests/security.json",
       "../tests/url_tests.blood",
+      "compatibility.md",
       "conformance.md",
       "custom-elements.md",
       "elements.md#external-scripts",

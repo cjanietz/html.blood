@@ -44,8 +44,11 @@ Keep the listener and request handling in the application.
 
 Blood 0.0.20 installed the root package from a disposable local Git
 repository at a pinned revision as the sole dependency, `html_dsl`
-0.1.0. The independent homepage test passed and the offline lock matched.
-This was a local Git test, with no GitHub publication.
+at development version 0.1.0. The independent homepage test passed and the offline lock matched.
+For 1.0.0 use the [reviewed checkout](installation.md#install-from-github)
+for both workspace members. Run the same preparation and tests above.
+Check success and safe error responses, then run `sh tests/http-rejections.sh`
+and `sh tests/htmx-http.sh` to verify permissions and teardown.
 
 Selecting `--path=http` separately failed. With local transitive Git
 dependencies enabled only for the disposable probe, Blood requested

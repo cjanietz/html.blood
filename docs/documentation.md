@@ -5,12 +5,12 @@ The reference baseline is the integrated M11 tree
 disposable commit with that same tree. Recheck the public files for each
 candidate. Do not reuse the previous tree's pass results.
 
-Use Blood 0.0.20 (9858feae, store c0ae8ad1). The root `html_dsl` 0.1.0 has
+Use Blood 0.0.20 (9858feae, store c0ae8ad1). The root `html_dsl` 1.0.0 has
 no dependencies or grants. Inspect it with `blood map --sig html_dsl`.
-Inspect `html_dsl_http` 0.1.0 in the [prepared workspace](http.md).
+Inspect `html_dsl_http` 1.0.0 in the [prepared workspace](http.md).
 It grants nothing to the core and grants Clock, Fs, Net, Process, Random
-and Scheduler to native HTTP. Keep the two package manifests, library
-version and HTTP lock unchanged during documentation work.
+and Scheduler to native HTTP. Change package versions together during [release preparation](releasing.md).
+Keep fixture locks independent of the package version.
 
 The [conformance report](conformance.md) records keys under
 `evidence` for html (159), attribute (202), role (81), aria (47),

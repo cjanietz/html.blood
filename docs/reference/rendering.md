@@ -24,6 +24,6 @@ Write content without a wrapper.
 
 ## html_dsl.version
 
-Read the development package version.
+Read the package version.
 
 `pub fn version() -> str`

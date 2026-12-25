@@ -9,7 +9,7 @@ from readiness import COVERAGE, INVENTORY, SUITES, TIERS, validate, example_ids,
 
 class Evidence(unittest.TestCase):
     def setUp(self):
-        self.identity = {"tree": "a", "blood": "compiler", "inputs": {"lock": "1"}}
+        self.identity = {"revision": "head", "tree": "a", "blood": "compiler", "inputs": {"lock": "1"}}
         self.rows = [dict(name=name, identity=self.identity, observed=n, expected=n,
                           event="workflow_dispatch", status="passed") for name, (_, n) in SUITES.items()]
         self.coverage = dict(passing=COVERAGE.copy(), inventory=INVENTORY,
@@ -17,7 +17,7 @@ class Evidence(unittest.TestCase):
                              security=list(range(11)), requires_http_suite=list(range(19)),
                              package_tests_per_build=115, error_cases=list(range(9)),
                              boundary_cases=list(range(9)), examples_by_suite=list(range(85)))
-        self.review = dict(tree="a", critical=[], limitations=["no line coverage"], dispositions={})
+        self.review = dict(revision="head", tree="a", critical=[], limitations=["no line coverage"], dispositions={})
         self.comparisons = {}
 
     def check(self, rows):
@@ -35,6 +35,10 @@ class Evidence(unittest.TestCase):
                 self.check([dict(self.rows[0], **changes)] + self.rows[1:])
 
     def test_coverage_and_findings(self):
+        self.review["revision"] = "disposable"
+        with self.assertRaisesRegex(ValueError, "commit"):
+            self.check(self.rows)
+        self.review["revision"] = "head"
         self.review["critical"].append("incorrect output")
         with self.assertRaises(ValueError):
             self.check(self.rows)

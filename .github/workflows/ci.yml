@@ -41,10 +41,19 @@ jobs:
         if: matrix.suite == 'core'
         run: |
           python3 -B tests/test_readiness.py
+          python3 -B tests/test_release.py
           python3 -B tests/readiness.py run core --event "$EVENT"
       - name: Install the pinned checkout twice
         if: matrix.suite == 'core' && github.event_name != 'pull_request'
         run: python3 -B tests/readiness.py run install --event "$EVENT"
+      - name: Verify the public branch and pinned revision
+        if: matrix.suite == 'core' && github.event_name != 'pull_request' && github.repository == 'cjanietz/html.blood'
+        run: |
+          set -o pipefail
+          mkdir -p build/qualification/release
+          for mode in main sha; do
+            sh tests/git-consumer.sh "$mode" "$GITHUB_SHA" | tee "build/qualification/release/remote-$mode-install.log"
+          done
       - name: Check API, pinned references, examples, links and stress
         if: matrix.suite == 'core' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: python3 -B tests/readiness.py run api references stress examples links --event "$EVENT"

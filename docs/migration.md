@@ -9,3 +9,12 @@ Start with one view and compare the emitted bytes on real input.
 5. Keep request handling and grants in the [HTTP client](http.md). Views can continue to run offline. Test the separation with `sh tests/consumer.sh` and `sh tests/http-rejections.sh`.
 
 These examples compare supported approaches within the development tree.
+
+## Upgrading within 1.x
+
+Pin the reviewed revision, save the old lock and repeat the application
+tests before deploying. Compare escaped bytes, the first reported error,
+fragment reuse and the exact boundary cases in [limits](limits.md).
+See the [version policy](compatibility.md#the-1x-contract). If an upgrade
+fails, restore the previous dependency and lock together while investigating.
+For a security correction, follow the advisory's mitigation before reverting.

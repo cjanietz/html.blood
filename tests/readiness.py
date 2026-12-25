@@ -51,18 +51,31 @@ def identity():
     require("0.0.20 (#9858feae, store vintage #c0ae8ad1)" in version, "unexpected toolchain")
     return dict(tree=command("git", "rev-parse", "HEAD^{tree}"), revision=command("git", "rev-parse", "HEAD"),
                 blood=version, inputs={path: digest(path) for path in
-                ("tests/http/package.lock", "tests/graphql/package.lock", "tools/examples.json",
+                ("tests/http/package.lock", "tests/graphql/package.lock", "tools/examples.json", "tools/stable-api.json",
                  "tools/adapter-api.json", "tools/documentation.json", "tools/procedures.json",
                  "tests/security.json", "tools/htmx-reference.json", "tools/references.sha256",
                  "tests/bench.py", "tests/http/bench.py", "tests/htmx/bench.py")})
+
+
+M12 = "ea08aef31e3cf8e69d46f180d9118a13d20ee3bc"
+
+
+def release_inputs(read=Path.read_bytes):
+    for name in ("package.blood", "http/package.blood", "lib.blood",
+                 "tests/http/package.lock", "tests/graphql/package.lock"):
+        expected = subprocess.check_output(["git", "show", f"{M12}:{name}"])
+        if name.endswith(".blood"):
+            marker = b'"0.1.0"' if name == "lib.blood" else b'version: "0.1.0"'
+            require(expected.count(marker) == 1, name)
+            expected = expected.replace(marker, marker.replace(b"0.1.0", b"1.0.0"))
+        require(read(Path(name)) == expected, f"unexpected version, grants, logic or lock in {name}")
 
 
 def api():
     files = command("git", "ls-files").splitlines()
     require(not any(re.search(r"(^|/)(\.?openspec|\.blood|\.tools|build|\.agents|\.codex)/", f)
                     for f in files), "local artifacts in tree")
-    require(not command("git", "diff", "--name-only", BASE, "--", "package.blood", "http/package.blood",
-                        "tests/http/package.lock", "lib.blood"), "manifest, version, grants or lock changed")
+    release_inputs()
     for path in files:
         if path.endswith(("package.blood", "package.blood.example", "package.lock")):
             require(not re.search(r'\.\./|file://|/Volumes/|/Users/', Path(path).read_text()), path)
@@ -109,7 +122,8 @@ def observed(name, log, seeds):
     if name == "links":
         sys.path.insert(0, "tools")
         from docs import audit, inventory, MAP
-        expected = audit(inventory(), json.loads(MAP.read_text()))
+        from doc_checks import local_urls
+        expected = local_urls(audit(inventory(), json.loads(MAP.read_text())))
         urls = re.findall(r"^External link verified (\S+)$", log, re.M)
         require(Counter(urls) == Counter(expected) and log.count("External links passed") == 1,
                 "missing or duplicate external URL")
@@ -119,7 +133,7 @@ def observed(name, log, seeds):
         if name in ("servers", "graphql", "examples"):
             return len(ids)
     if name == "install":
-        require(log.count("Git homepage verified") == 2, "Git homepage")
+        require(log.count("Git homepage verified") == log.count("Git version verified") == 2, "Git homepage or version")
 
     if name in ("core", "http", "htmx", "install", "stress", "asan", "ubsan"):
         expected = SUITES[name][1]
@@ -147,9 +161,15 @@ def observed(name, log, seeds):
     return log.count("API compatible ")
 
 
+def invalidate():
+    for stage in ("local", "remote", "released"):
+        (OUT / "release" / (stage + ".json")).unlink(missing_ok=True)
+    (OUT / "summary.json").unlink(missing_ok=True)
+
+
 def collect(names, event, reuse):
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "summary.json").unlink(missing_ok=True)
+    invalidate()
     before = identity()
     for name in names:
         cmd, expected = SUITES[name]
@@ -208,6 +228,7 @@ def validate(rows, candidate, coverage, reviews, comparisons):
             len(coverage["security"]) == 11 and len(set(coverage["requires_http_suite"])) == 19 and
             len(coverage["error_cases"]) == len(coverage["boundary_cases"]) == 9 and
             len(coverage["examples_by_suite"]) == 85 and coverage["package_tests_per_build"] == 115, "incomplete coverage")
+    require(reviews["revision"] == candidate["revision"], "wrong review commit")
     require(reviews["tree"] == candidate["tree"] and reviews["critical"] == [] and
             reviews["limitations"], "missing review, stale tree or critical findings")
     for name, result in comparisons.items():
@@ -237,7 +258,7 @@ def documentation_summary(recorded, current, logs):
 
 def check():
     target = OUT / "summary.json"
-    target.unlink(missing_ok=True)
+    invalidate()
     candidate = identity()
     rows = [json.loads(p.read_text()) for p in OUT.glob("*.json") if p.name != "review.json"]
     coverage = json.loads(Path("build/conformance.json").read_text())

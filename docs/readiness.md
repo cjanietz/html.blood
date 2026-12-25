@@ -7,6 +7,7 @@ Run the [offline verifier](conformance.md) before preparing optional packages.
 
 ```sh
 python3 -B tests/test_readiness.py
+python3 -B tests/test_release.py
 python3 -B tests/readiness.py run core install api references stress asan ubsan examples
 sh tests/http.sh fetch
 sh tests/htmx-browser.sh fetch
@@ -25,8 +26,8 @@ the Chromium version. Inspect failing logs before rerunning a named suite.
 | Suite | Evidence required |
 | --- | --- |
 | core | 115 package tests twice, 114 client pass lines, 164 rejection lines, [seed tiers](fuzzing.md) and [fixture coverage](conformance.md) |
-| install | Three limit tests and the homepage twice using the same Git revision and lock, including an offline lock check |
-| api | Earlier public signatures, version, grants and lock unchanged, limited API additions only |
+| install | Version, three limit tests and the homepage twice using the same Git revision and lock, including an offline lock check |
+| api | Earlier public signatures, synchronized release versions, unchanged grants and locks, limited API additions only |
 | references | Five pinned input checksums and six catalog checks, refreshed separately per the [reference guide](../tools/README.md) |
 | stress, asan, ubsan | One stress selection and 115 tests under each separate sanitizer |
 | http, refusals, htmx | 11 and 8 tests per build, ten isolated refusals, loopback and teardown |
@@ -36,7 +37,7 @@ the Chromium version. Inspect failing logs before rerunning a named suite.
 | adapter | Fresh compiler inventory from the prepared HTTP workspace |
 | servers | Both live selectors, HTTP status, content and closed listeners |
 | graphql | Directory, changed data and rejected input under the independent lock |
-| links | Eight external destinations checked with bounded retries |
+| links | Eight independent destinations with bounded retries. First-party URLs have [separate gates](releasing.md) |
 | performance | 74 original and 30 runtime measurements, three runs and seven samples each |
 
 Pull requests and main pushes run core, HTTP, refusals, HTMX, adapter,
@@ -64,6 +65,7 @@ a review with no findings or required dispositions has this shape.
 
 ```json
 {
+  "revision": "<full reviewed commit SHA>",
   "tree": "<reviewed Git tree>",
   "critical": [],
   "dispositions": {},

@@ -10,6 +10,7 @@ import textwrap
 from docs import ROOT, MAP, audit, inventory, require, snapshot
 from examples import INDEX, catalog, check, render
 import api_reference as api
+import stable
 
 BLOCKS = {
     "README.md": ["examples/homepage"],
@@ -90,7 +91,20 @@ def security(index, coverage):
     return sorted(f"{k}/{label}" for k, cases in index.items() for label in cases)
 
 
+def versions(root=ROOT):
+    for name, token in [
+        ("package.blood", 'version: "1.0.0"'),
+        ("http/package.blood", 'version: "1.0.0"'),
+        ("lib.blood", '"1.0.0"'),
+        ("docs/compatibility.md", "Both packages declare `1.0.0`"),
+        ("README.md", "version `1.0.0`"),
+        ("CHANGELOG.md", "## 1.0.0"),
+    ]:
+        require(token in (root / name).read_text(), f"release version mismatch: {name}")
+
+
 def report():
+    versions()
     pages = inventory()
     saved = json.loads(MAP.read_text())
     urls = audit(pages, saved)
@@ -123,12 +137,7 @@ def report():
     surface.update(json.loads(api.ADAPTER.read_text()))
     for file, body in api.pages(surface):
         api.compare(api.OUT / file, body)
-    ids = [
-        k + "." + re.match(r"(?:r#)?\w+", m)[0]
-        for k, (_, _, fields) in surface.items()
-        for m in fields
-    ]
-    require(len(ids) == len(set(ids)), "duplicate member")
+    ids = stable.compare(surface)
     coverage = json.loads((ROOT / "build/conformance.json").read_text())
     assert_ids = security(
         json.loads((ROOT / "tests/security.json").read_text()), coverage
@@ -136,8 +145,6 @@ def report():
     sources = {src for entry in entries.values() for src in entry["sources"]}
     require(sources == coverage["examples_by_suite"].keys(), "example source mismatch")
     for p, expected in [
-        ("package.blood", "0.1.0"),
-        ("http/package.blood", "0.1.0"),
         ("tests/http/package.lock", "v0.0.20"),
         ("tests/htmx-browser.sh", "1.58.0"),
         ("tools/htmx-reference.json", "2.0.11"),
@@ -150,8 +157,8 @@ def report():
     return dict(
         pages=sorted(pages),
         symbols=sorted(surface) + sorted(ids),
-        entries=sorted(set(surface) - {"html_dsl.Eq_for_Content"}) + sorted(ids),
-        excluded={"html_dsl.Eq_for_Content": "private owner"},
+        entries=sorted(set(surface) - stable.EXCLUDED.keys()) + sorted(ids),
+        excluded=stable.EXCLUDED,
         sources=sorted(sources),
         examples={k: e["tier"] for k, e in entries.items()},
         blocks=snippets(pages),
@@ -195,8 +202,23 @@ def probe(url, run=subprocess.run):
     return url
 
 
+REPO = "https://github.com/cjanietz/html.blood"
+DESTINATIONS = {
+    "remote": [REPO, REPO + "/security/advisories/new"],
+    "released": [REPO + "/releases/tag/v1.0.0"],
+}
+
+
+def local_urls(urls):
+    pending = {u for group in DESTINATIONS.values() for u in group}
+    require(pending <= set(urls), "missing publication destination")
+    return sorted(set(urls) - pending)
+
+
 def external():
-    urls = audit(inventory(), json.loads(MAP.read_text()))
+    urls = local_urls(audit(inventory(), json.loads(MAP.read_text())))
+    for stage, destinations in DESTINATIONS.items():
+        print("Pending", stage, *destinations)
     require(urls, "empty link audit")
     with ThreadPoolExecutor(max_workers=4) as pool:
         for url in pool.map(probe, urls):

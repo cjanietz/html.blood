@@ -1,8 +1,8 @@
 # html.blood
 
 Render HTML in Blood with a single buffer, automatic escaping and checked
-completion. The `html_dsl` package is at development version `0.1.0`.
-It runs offline without external dependencies or capability grants.
+completion. This source targets `html_dsl` and `html_dsl_http` version `1.0.0`.
+The core runs offline without external dependencies or capability grants.
 
 [Read the guides](docs/README.md) · [Examples](examples/README.md) · [Start here](docs/getting-started.md)
 
@@ -75,3 +75,7 @@ The [optional adapter](docs/http.md) serves completed pages. Try the
 ## Development
 
 [Contributing](CONTRIBUTING.md) · [Checks](docs/development.md) · [Security reports](SECURITY.md) · [Changelog](CHANGELOG.md)
+
+## License
+
+[MIT](LICENSE) · [Reference and distribution notices](NOTICE)

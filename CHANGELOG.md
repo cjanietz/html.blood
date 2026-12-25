@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.0.0
+
+First stable target for `html_dsl` and `html_dsl_http`. See the
+[compatibility contract](docs/compatibility.md) and [installation guide](docs/installation.md).
+The sections below describe development milestones leading to this version.
+Earlier candidate numbers and 0.1.0 manifest values are historical, not release tags.
+
 ### Guides and examples
 
 - Added [four tutorials](docs/README.md), a [public API reference](docs/reference/README.md)

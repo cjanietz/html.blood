@@ -1,12 +1,10 @@
 # Security reporting
 
-The package is in development. There is no published release or verified
-private reporting address yet.
+Keep suspected vulnerabilities out of public issues and pull requests.
+Use [GitHub private reporting](https://github.com/cjanietz/html.blood/security/advisories/new)
+for this repository. If the private form is unavailable, ask the maintainer
+for a private channel without disclosing details.
 
-Keep vulnerability details out of public issues and pull requests. If you
-already have a private channel with the maintainer, use it to arrange a
-report. Otherwise, request a private contact without disclosing the issue.
-
-Once you have a private channel, include the revision, Blood version, impact,
-expected and observed behavior, and a minimal example using synthetic data.
-Remove credentials and personal information.
+Include the version or revision, Blood build, environment, impact, expected
+and observed behavior and a minimal reproduction with synthetic data.
+Remove credentials, personal information and production payloads.

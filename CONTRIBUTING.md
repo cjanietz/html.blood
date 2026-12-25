@@ -20,3 +20,10 @@ offline inventory check. Keep generators out of the client build.
 For runtime changes, review the [limits](docs/limits.md), [fixture evidence](docs/conformance.md)
 and [replay procedure](docs/fuzzing.md). Follow [candidate qualification](docs/readiness.md)
 before release. Keep machine reports under the ignored build directory.
+
+Follow the [release procedure](docs/releasing.md) for a public version.
+
+Review [provenance](NOTICE) and [input digests](tools/README.md) before
+updating reference data. Record any transformation, check each source's
+terms and include required notices for material entering the distribution.
+Escalate unresolved redistribution questions before publishing.

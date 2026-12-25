@@ -114,3 +114,12 @@ cases alongside isolated compiler diagnostics. The [web preset](limits.md)
 is opt-in. Set separate bounds on request bodies, collections, expensive
 callbacks and browser workloads. See [HTTP errors](http-errors.md) for a
 bounded-render fallback.
+
+## Security corrections
+
+A fix restoring a documented rejection can ship as a patch. For example,
+if a prohibited URL spelling were accepted, document its previous acceptance,
+the corrected rejection, a permitted replacement and the regression case
+in the [security index](../tests/security.json). Review the [compatibility policy](compatibility.md)
+when a fix also changes supported behavior. Explain that version choice and
+migration in public notes without disclosing private reports.

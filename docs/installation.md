@@ -48,8 +48,32 @@ sh tests/git-consumer.sh
 To reproduce the install in another package containing `Package { name: "client" }`,
 set `root` to the absolute checkout directory and `revision` to its full commit.
 Run `blood pkg add "file://$root" --name=html_dsl --rev="$revision"` then
-`blood pkg lock`. Keep the resulting lock. A GitHub installation is pending
-publication and independent verification in M13.
+`blood pkg lock`. Keep the resulting lock. This route exercises only local Git.
+
+## Install from GitHub
+
+For version 1.0.0, use the full commit from the
+[release notes](https://github.com/cjanietz/html.blood/releases/tag/v1.0.0)
+once published. In an independent package containing
+`Package { name: "client" }`, set `revision` to that SHA and run
+
+```sh
+blood pkg add https://github.com/cjanietz/html.blood.git --name=html_dsl --rev="$revision"
+blood pkg lock
+```
+
+Check the lock contains only html_dsl, the expected commit and no grants.
+Commit the lock. For development on a fresh client, replace the revision
+argument with `--branch=main`. That branch can advance. Use
+`sh tests/git-consumer.sh sha "$revision"` from the reviewed checkout
+to verify the pinned public install and offline repeat. Use mode `main`
+only when the branch still points to the same SHA.
+
+To check out both packages after publication, clone
+`https://github.com/cjanietz/html.blood.git` and run
+`git checkout --detach v1.0.0` inside the clone. Compare
+`git rev-parse HEAD` with the release commit before continuing.
+See the [verification stages](releasing.md) for what the local checks establish.
 
 ## Optional clients
 

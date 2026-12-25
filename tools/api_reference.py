@@ -110,7 +110,7 @@ NOTES = {
     "Attrs.hx_swap_oob_with": "Configure an out-of-band swap with a target.",
     "Attrs.hx_poll_ms": "Request periodic updates in milliseconds.",
     "Attrs.hx_triggers": "Combine multiple triggers in one attribute.",
-    "version": "Read the development package version.",
+    "version": "Read the package version.",
     "Builder.new": "Start an empty fragment.",
     "Builder.with_capacity": "Reserve initial space without setting a limit.",
     "Builder.text": "Append literal text with escaping.",

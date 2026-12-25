@@ -1,0 +1,4280 @@
+{
+  "html_dsl.Accept": [
+    "forms",
+    "pub enum Accept",
+    [
+      "Audio",
+      "Video",
+      "Image",
+      "Mime(str)",
+      "Extension(str)"
+    ]
+  ],
+  "html_dsl.AddressGroup": [
+    "forms",
+    "pub enum AddressGroup",
+    [
+      "Shipping",
+      "Billing"
+    ]
+  ],
+  "html_dsl.AriaAutocomplete": [
+    "accessibility",
+    "pub enum AriaAutocomplete",
+    [
+      "None",
+      "Inline",
+      "List",
+      "Both"
+    ]
+  ],
+  "html_dsl.AriaChecked": [
+    "accessibility",
+    "pub enum AriaChecked",
+    [
+      "True",
+      "False",
+      "Mixed",
+      "Undefined"
+    ]
+  ],
+  "html_dsl.AriaCurrent": [
+    "accessibility",
+    "pub enum AriaCurrent",
+    [
+      "Page",
+      "Step",
+      "Location",
+      "Date",
+      "Time",
+      "True",
+      "False"
+    ]
+  ],
+  "html_dsl.AriaHaspopup": [
+    "accessibility",
+    "pub enum AriaHaspopup",
+    [
+      "False",
+      "True",
+      "Menu",
+      "Listbox",
+      "Tree",
+      "Grid",
+      "Dialog"
+    ]
+  ],
+  "html_dsl.AriaInvalid": [
+    "accessibility",
+    "pub enum AriaInvalid",
+    [
+      "True",
+      "False",
+      "Grammar",
+      "Spelling"
+    ]
+  ],
+  "html_dsl.AriaLive": [
+    "accessibility",
+    "pub enum AriaLive",
+    [
+      "Off",
+      "Polite",
+      "Assertive"
+    ]
+  ],
+  "html_dsl.AriaOrientation": [
+    "accessibility",
+    "pub enum AriaOrientation",
+    [
+      "Horizontal",
+      "Vertical",
+      "Undefined"
+    ]
+  ],
+  "html_dsl.AriaPressed": [
+    "accessibility",
+    "pub enum AriaPressed",
+    [
+      "True",
+      "False",
+      "Mixed",
+      "Undefined"
+    ]
+  ],
+  "html_dsl.AriaSort": [
+    "accessibility",
+    "pub enum AriaSort",
+    [
+      "None",
+      "Ascending",
+      "Descending",
+      "Other"
+    ]
+  ],
+  "html_dsl.Attrs": [
+    "attributes",
+    "pub struct Attrs",
+    []
+  ],
+  "html_dsl.Attrs.accesskey": [
+    "attributes",
+    "pub fn Attrs.accesskey(move a: Attrs, keys: [str]) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.add_class": [
+    "attributes",
+    "pub fn Attrs.add_class(move a: Attrs, value: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_activedescendant": [
+    "accessibility",
+    "pub fn Attrs.aria_activedescendant(move a: Attrs, value: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_atomic": [
+    "accessibility",
+    "pub fn Attrs.aria_atomic(move a: Attrs, value: bool) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_autocomplete": [
+    "accessibility",
+    "pub fn Attrs.aria_autocomplete(move a: Attrs, value: AriaAutocomplete) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_busy": [
+    "accessibility",
+    "pub fn Attrs.aria_busy(move a: Attrs, value: bool) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_checked": [
+    "accessibility",
+    "pub fn Attrs.aria_checked(move a: Attrs, value: AriaChecked) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_colcount": [
+    "accessibility",
+    "pub fn Attrs.aria_colcount(move a: Attrs, value: i64) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_colindex": [
+    "accessibility",
+    "pub fn Attrs.aria_colindex(move a: Attrs, value: i64) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_colspan": [
+    "accessibility",
+    "pub fn Attrs.aria_colspan(move a: Attrs, value: i64) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_controls": [
+    "accessibility",
+    "pub fn Attrs.aria_controls(move a: Attrs, value: [str]) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_current": [
+    "accessibility",
+    "pub fn Attrs.aria_current(move a: Attrs, value: AriaCurrent) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_describedby": [
+    "accessibility",
+    "pub fn Attrs.aria_describedby(move a: Attrs, value: [str]) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_description": [
+    "accessibility",
+    "pub fn Attrs.aria_description(move a: Attrs, value: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_details": [
+    "accessibility",
+    "pub fn Attrs.aria_details(move a: Attrs, value: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_disabled": [
+    "accessibility",
+    "pub fn Attrs.aria_disabled(move a: Attrs, value: bool) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_errormessage": [
+    "accessibility",
+    "pub fn Attrs.aria_errormessage(move a: Attrs, value: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_expanded": [
+    "accessibility",
+    "pub fn Attrs.aria_expanded(move a: Attrs, value: bool) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_expanded_undefined": [
+    "accessibility",
+    "pub fn Attrs.aria_expanded_undefined(move a: Attrs) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_flowto": [
+    "accessibility",
+    "pub fn Attrs.aria_flowto(move a: Attrs, value: [str]) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_haspopup": [
+    "accessibility",
+    "pub fn Attrs.aria_haspopup(move a: Attrs, value: AriaHaspopup) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_hidden": [
+    "accessibility",
+    "pub fn Attrs.aria_hidden(move a: Attrs, value: bool) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_hidden_undefined": [
+    "accessibility",
+    "pub fn Attrs.aria_hidden_undefined(move a: Attrs) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_invalid": [
+    "accessibility",
+    "pub fn Attrs.aria_invalid(move a: Attrs, value: AriaInvalid) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_keyshortcuts": [
+    "accessibility",
+    "pub fn Attrs.aria_keyshortcuts(move a: Attrs, value: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_label": [
+    "accessibility",
+    "pub fn Attrs.aria_label(move a: Attrs, value: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_labelledby": [
+    "accessibility",
+    "pub fn Attrs.aria_labelledby(move a: Attrs, value: [str]) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_level": [
+    "accessibility",
+    "pub fn Attrs.aria_level(move a: Attrs, value: i64) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_live": [
+    "accessibility",
+    "pub fn Attrs.aria_live(move a: Attrs, value: AriaLive) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_modal": [
+    "accessibility",
+    "pub fn Attrs.aria_modal(move a: Attrs, value: bool) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_multiline": [
+    "accessibility",
+    "pub fn Attrs.aria_multiline(move a: Attrs, value: bool) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_multiselectable": [
+    "accessibility",
+    "pub fn Attrs.aria_multiselectable(move a: Attrs, value: bool) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_orientation": [
+    "accessibility",
+    "pub fn Attrs.aria_orientation(move a: Attrs, value: AriaOrientation) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_owns": [
+    "accessibility",
+    "pub fn Attrs.aria_owns(move a: Attrs, value: [str]) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_placeholder": [
+    "accessibility",
+    "pub fn Attrs.aria_placeholder(move a: Attrs, value: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_posinset": [
+    "accessibility",
+    "pub fn Attrs.aria_posinset(move a: Attrs, value: i64) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_pressed": [
+    "accessibility",
+    "pub fn Attrs.aria_pressed(move a: Attrs, value: AriaPressed) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_readonly": [
+    "accessibility",
+    "pub fn Attrs.aria_readonly(move a: Attrs, value: bool) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_relevant": [
+    "accessibility",
+    "pub fn Attrs.aria_relevant(move a: Attrs, value: [Relevant]) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_required": [
+    "accessibility",
+    "pub fn Attrs.aria_required(move a: Attrs, value: bool) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_roledescription": [
+    "accessibility",
+    "pub fn Attrs.aria_roledescription(move a: Attrs, value: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_rowcount": [
+    "accessibility",
+    "pub fn Attrs.aria_rowcount(move a: Attrs, value: i64) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_rowindex": [
+    "accessibility",
+    "pub fn Attrs.aria_rowindex(move a: Attrs, value: i64) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_rowspan": [
+    "accessibility",
+    "pub fn Attrs.aria_rowspan(move a: Attrs, value: i64) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_selected": [
+    "accessibility",
+    "pub fn Attrs.aria_selected(move a: Attrs, value: bool) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_selected_undefined": [
+    "accessibility",
+    "pub fn Attrs.aria_selected_undefined(move a: Attrs) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_setsize": [
+    "accessibility",
+    "pub fn Attrs.aria_setsize(move a: Attrs, value: i64) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_sort": [
+    "accessibility",
+    "pub fn Attrs.aria_sort(move a: Attrs, value: AriaSort) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_valuemax": [
+    "accessibility",
+    "pub fn Attrs.aria_valuemax(move a: Attrs, value: f64) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_valuemin": [
+    "accessibility",
+    "pub fn Attrs.aria_valuemin(move a: Attrs, value: f64) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_valuenow": [
+    "accessibility",
+    "pub fn Attrs.aria_valuenow(move a: Attrs, value: f64) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.aria_valuetext": [
+    "accessibility",
+    "pub fn Attrs.aria_valuetext(move a: Attrs, value: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.autocapitalize": [
+    "attributes",
+    "pub fn Attrs.autocapitalize(move a: Attrs, choice: Capitalization) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.autofocus": [
+    "attributes",
+    "pub fn Attrs.autofocus(move a: Attrs, on: bool) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.class": [
+    "attributes",
+    "pub fn Attrs.class(value: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.class_if": [
+    "attributes",
+    "pub fn Attrs.class_if(move a: Attrs, enabled: bool, value: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.classes": [
+    "attributes",
+    "pub fn Attrs.classes(move a: Attrs, values: [str]) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.classes_if": [
+    "attributes",
+    "pub fn Attrs.classes_if(move a: Attrs, enabled: bool, values: [str]) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.combine": [
+    "attributes",
+    "pub fn Attrs.combine(left: Attrs, right: Attrs) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.contenteditable": [
+    "attributes",
+    "pub fn Attrs.contenteditable(move a: Attrs, choice: Editing) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.data": [
+    "attributes",
+    "pub fn Attrs.data(move a: Attrs, key: str, value: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.dir": [
+    "attributes",
+    "pub fn Attrs.dir(move a: Attrs, choice: TextDirection) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.draggable": [
+    "attributes",
+    "pub fn Attrs.draggable(move a: Attrs, on: bool) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.enterkeyhint": [
+    "attributes",
+    "pub fn Attrs.enterkeyhint(move a: Attrs, choice: EnterKeyHint) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.extension": [
+    "attributes",
+    "pub fn Attrs.extension(move a: Attrs, name: str, value: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hidden": [
+    "attributes",
+    "pub fn Attrs.hidden(move a: Attrs, on: bool) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hidden_until_found": [
+    "attributes",
+    "pub fn Attrs.hidden_until_found(move a: Attrs) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_boost": [
+    "htmx",
+    "pub fn Attrs.hx_boost(move a: Attrs, on: bool) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_confirm": [
+    "htmx",
+    "pub fn Attrs.hx_confirm(move a: Attrs, text: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_delete": [
+    "htmx",
+    "pub fn Attrs.hx_delete(move a: Attrs, url: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_disable": [
+    "htmx",
+    "pub fn Attrs.hx_disable(move a: Attrs) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_disabled_elt": [
+    "htmx",
+    "pub fn Attrs.hx_disabled_elt(move a: Attrs, selectors: [HxSelector]) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_disinherit": [
+    "htmx",
+    "pub fn Attrs.hx_disinherit(move a: Attrs, options: HxInheritance) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_encoding": [
+    "htmx",
+    "pub fn Attrs.hx_encoding(move a: Attrs) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_get": [
+    "htmx",
+    "pub fn Attrs.hx_get(move a: Attrs, url: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_headers": [
+    "htmx",
+    "pub fn Attrs.hx_headers(move a: Attrs, headers: [(str, str)]) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_history": [
+    "htmx",
+    "pub fn Attrs.hx_history(move a: Attrs, on: bool) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_history_elt": [
+    "htmx",
+    "pub fn Attrs.hx_history_elt(move a: Attrs) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_include": [
+    "htmx",
+    "pub fn Attrs.hx_include(move a: Attrs, selectors: [HxSelector]) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_indicator": [
+    "htmx",
+    "pub fn Attrs.hx_indicator(move a: Attrs, selectors: [HxSelector]) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_inherit": [
+    "htmx",
+    "pub fn Attrs.hx_inherit(move a: Attrs, options: HxInheritance) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_params": [
+    "htmx",
+    "pub fn Attrs.hx_params(move a: Attrs, params: HxParams) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_patch": [
+    "htmx",
+    "pub fn Attrs.hx_patch(move a: Attrs, url: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_poll_ms": [
+    "htmx",
+    "pub fn Attrs.hx_poll_ms(move a: Attrs, ms: u64) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_post": [
+    "htmx",
+    "pub fn Attrs.hx_post(move a: Attrs, url: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_preserve": [
+    "htmx",
+    "pub fn Attrs.hx_preserve(move a: Attrs) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_prompt": [
+    "htmx",
+    "pub fn Attrs.hx_prompt(move a: Attrs, text: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_push_url": [
+    "htmx",
+    "pub fn Attrs.hx_push_url(move a: Attrs, value: HxHistory) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_put": [
+    "htmx",
+    "pub fn Attrs.hx_put(move a: Attrs, url: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_replace_url": [
+    "htmx",
+    "pub fn Attrs.hx_replace_url(move a: Attrs, value: HxHistory) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_request": [
+    "htmx",
+    "pub fn Attrs.hx_request(move a: Attrs, options: HxRequest) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_select": [
+    "htmx",
+    "pub fn Attrs.hx_select(move a: Attrs, css: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_select_oob": [
+    "htmx",
+    "pub fn Attrs.hx_select_oob(move a: Attrs, regions: [HxOob]) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_swap": [
+    "htmx",
+    "pub fn Attrs.hx_swap(move a: Attrs, mode: HxSwap) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_swap_oob": [
+    "htmx",
+    "pub fn Attrs.hx_swap_oob(move a: Attrs) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_swap_oob_with": [
+    "htmx",
+    "pub fn Attrs.hx_swap_oob_with(move a: Attrs, mode: HxSwap, target: Option<str> = .None) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_swap_with": [
+    "htmx",
+    "pub fn Attrs.hx_swap_with(move a: Attrs, options: HxSwapOptions) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_sync": [
+    "htmx",
+    "pub fn Attrs.hx_sync(move a: Attrs, target: HxSelector, strategy: HxSync) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_target": [
+    "htmx",
+    "pub fn Attrs.hx_target(move a: Attrs, target: HxSelector) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_trigger": [
+    "htmx",
+    "pub fn Attrs.hx_trigger(move a: Attrs, trigger: HxTrigger) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_triggers": [
+    "htmx",
+    "pub fn Attrs.hx_triggers(move a: Attrs, triggers: [HxTrigger]) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_validate": [
+    "htmx",
+    "pub fn Attrs.hx_validate(move a: Attrs, on: bool) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.hx_vals": [
+    "htmx",
+    "pub fn Attrs.hx_vals(move a: Attrs, values: [HxPair]) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.id": [
+    "attributes",
+    "pub fn Attrs.id(value: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.inert": [
+    "attributes",
+    "pub fn Attrs.inert(move a: Attrs, on: bool) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.inputmode": [
+    "attributes",
+    "pub fn Attrs.inputmode(move a: Attrs, choice: InputMode) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.lang": [
+    "attributes",
+    "pub fn Attrs.lang(move a: Attrs, value: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.merge": [
+    "attributes",
+    "pub fn Attrs.merge(move a: Attrs, other: Attrs) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.new": [
+    "attributes",
+    "pub fn Attrs.new() -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.optional_lang": [
+    "attributes",
+    "pub fn Attrs.optional_lang(move a: Attrs, value: Option<str>) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.optional_title": [
+    "attributes",
+    "pub fn Attrs.optional_title(move a: Attrs, value: Option<str>) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.popover": [
+    "attributes",
+    "pub fn Attrs.popover(move a: Attrs, choice: Popover) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.role": [
+    "attributes",
+    "pub fn Attrs.role(move a: Attrs, value: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.slot": [
+    "attributes",
+    "pub fn Attrs.slot(move a: Attrs, name: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.spellcheck": [
+    "attributes",
+    "pub fn Attrs.spellcheck(move a: Attrs, on: bool) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.tabindex": [
+    "attributes",
+    "pub fn Attrs.tabindex(move a: Attrs, n: i64) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.title": [
+    "attributes",
+    "pub fn Attrs.title(move a: Attrs, value: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.translate": [
+    "attributes",
+    "pub fn Attrs.translate(move a: Attrs, on: bool) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.with_id": [
+    "attributes",
+    "pub fn Attrs.with_id(move a: Attrs, value: str) -> Attrs",
+    []
+  ],
+  "html_dsl.Attrs.with_role": [
+    "accessibility",
+    "pub fn Attrs.with_role(move a: Attrs, value: Role) -> Attrs",
+    []
+  ],
+  "html_dsl.Audio": [
+    "elements",
+    "pub struct Audio",
+    [
+      "attrs: Attrs = Attrs {}",
+      "src: Option<str> = .None",
+      "controls: bool = false",
+      "preload: Option<Preload> = .None",
+      "muted: bool = false",
+      "r#loop: bool = false",
+      "autoplay: bool = false"
+    ]
+  ],
+  "html_dsl.Autocomplete": [
+    "forms",
+    "pub enum Autocomplete",
+    [
+      "On",
+      "Off",
+      "Field(AutofillField)",
+      "Details(Autofill)"
+    ]
+  ],
+  "html_dsl.Autofill": [
+    "forms",
+    "pub struct Autofill",
+    [
+      "field: AutofillField",
+      "section: Option<str> = .None",
+      "group: Option<AddressGroup> = .None",
+      "contact: Option<ContactHint> = .None",
+      "webauthn: bool = false"
+    ]
+  ],
+  "html_dsl.AutofillField": [
+    "forms",
+    "pub enum AutofillField",
+    [
+      "Name",
+      "HonorificPrefix",
+      "GivenName",
+      "AdditionalName",
+      "FamilyName",
+      "HonorificSuffix",
+      "Nickname",
+      "OrganizationTitle",
+      "Username",
+      "NewPassword",
+      "CurrentPassword",
+      "OneTimeCode",
+      "Organization",
+      "StreetAddress",
+      "AddressLine1",
+      "AddressLine2",
+      "AddressLine3",
+      "AddressLevel4",
+      "AddressLevel3",
+      "AddressLevel2",
+      "AddressLevel1",
+      "Country",
+      "CountryName",
+      "PostalCode",
+      "CcName",
+      "CcGivenName",
+      "CcAdditionalName",
+      "CcFamilyName",
+      "CcNumber",
+      "CcExp",
+      "CcExpMonth",
+      "CcExpYear",
+      "CcCsc",
+      "CcType",
+      "TransactionCurrency",
+      "TransactionAmount",
+      "Language",
+      "Bday",
+      "BdayDay",
+      "BdayMonth",
+      "BdayYear",
+      "Sex",
+      "Url",
+      "Photo",
+      "Tel",
+      "TelCountryCode",
+      "TelNational",
+      "TelAreaCode",
+      "TelLocal",
+      "TelLocalPrefix",
+      "TelLocalSuffix",
+      "TelExtension",
+      "Email",
+      "Impp"
+    ]
+  ],
+  "html_dsl.Builder": [
+    "builder",
+    "pub struct Builder",
+    []
+  ],
+  "html_dsl.Builder.abbr": [
+    "elements",
+    "pub fn Builder.abbr(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.abbr_block": [
+    "elements",
+    "pub fn Builder.abbr_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.address": [
+    "elements",
+    "pub fn Builder.address(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.article": [
+    "elements",
+    "pub fn Builder.article(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.aside": [
+    "elements",
+    "pub fn Builder.aside(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.audio": [
+    "elements",
+    "pub fn Builder.audio(mut h: Builder, options: Audio = Audio {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.b": [
+    "elements",
+    "pub fn Builder.b(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.b_block": [
+    "elements",
+    "pub fn Builder.b_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.bdi": [
+    "elements",
+    "pub fn Builder.bdi(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.bdi_block": [
+    "elements",
+    "pub fn Builder.bdi_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.bdo": [
+    "elements",
+    "pub fn Builder.bdo(mut h: Builder, direction: Direction, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.bdo_block": [
+    "elements",
+    "pub fn Builder.bdo_block(mut h: Builder, direction: Direction, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.blockquote": [
+    "elements",
+    "pub fn Builder.blockquote(mut h: Builder, options: Quotation = Quotation {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.body": [
+    "elements",
+    "pub fn Builder.body(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.br": [
+    "elements",
+    "pub fn Builder.br(mut h: Builder, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.button": [
+    "forms",
+    "pub fn Builder.button(mut h: Builder, label: str, options: Button = Button {})",
+    []
+  ],
+  "html_dsl.Builder.button_block": [
+    "forms",
+    "pub fn Builder.button_block(mut h: Builder, options: Button = Button {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.canvas": [
+    "elements",
+    "pub fn Builder.canvas(mut h: Builder, options: Canvas = Canvas {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.caption": [
+    "elements",
+    "pub fn Builder.caption(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.caption_block": [
+    "elements",
+    "pub fn Builder.caption_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.cite": [
+    "elements",
+    "pub fn Builder.cite(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.cite_block": [
+    "elements",
+    "pub fn Builder.cite_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.code": [
+    "elements",
+    "pub fn Builder.code(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.code_block": [
+    "elements",
+    "pub fn Builder.code_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.col": [
+    "elements",
+    "pub fn Builder.col(mut h: Builder, options: Column = Column {})",
+    []
+  ],
+  "html_dsl.Builder.colgroup": [
+    "elements",
+    "pub fn Builder.colgroup(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.colgroup_span": [
+    "elements",
+    "pub fn Builder.colgroup_span(mut h: Builder, span: u64, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.custom": [
+    "custom-elements",
+    "pub fn Builder.custom(mut h: Builder, name: str, opts: CustomOptions = CustomOptions {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.data": [
+    "elements",
+    "pub fn Builder.data(mut h: Builder, value: str, label: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.data_block": [
+    "elements",
+    "pub fn Builder.data_block(mut h: Builder, value: str, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.datalist": [
+    "elements",
+    "pub fn Builder.datalist(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.dd": [
+    "elements",
+    "pub fn Builder.dd(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.dd_block": [
+    "elements",
+    "pub fn Builder.dd_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.del": [
+    "elements",
+    "pub fn Builder.del(mut h: Builder, value: str, options: Edit = Edit {})",
+    []
+  ],
+  "html_dsl.Builder.del_block": [
+    "elements",
+    "pub fn Builder.del_block(mut h: Builder, options: Edit = Edit {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.details": [
+    "elements",
+    "pub fn Builder.details(mut h: Builder, options: Details = Details {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.dfn": [
+    "elements",
+    "pub fn Builder.dfn(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.dfn_block": [
+    "elements",
+    "pub fn Builder.dfn_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.dialog": [
+    "elements",
+    "pub fn Builder.dialog(mut h: Builder, options: Dialog = Dialog {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.div": [
+    "elements",
+    "pub fn Builder.div(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.dl": [
+    "elements",
+    "pub fn Builder.dl(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.dt": [
+    "elements",
+    "pub fn Builder.dt(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.dt_block": [
+    "elements",
+    "pub fn Builder.dt_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.em": [
+    "elements",
+    "pub fn Builder.em(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.em_block": [
+    "elements",
+    "pub fn Builder.em_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.external_script": [
+    "builder",
+    "pub fn Builder.external_script(mut h: Builder, script: ExternalScript)",
+    []
+  ],
+  "html_dsl.Builder.fieldset": [
+    "forms",
+    "pub fn Builder.fieldset(mut h: Builder, options: Fieldset = Fieldset {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.figcaption": [
+    "elements",
+    "pub fn Builder.figcaption(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.figcaption_block": [
+    "elements",
+    "pub fn Builder.figcaption_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.figure": [
+    "elements",
+    "pub fn Builder.figure(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.finish": [
+    "builder",
+    "pub fn Builder.finish(move h: Builder) -> Result<Html, RenderError>",
+    []
+  ],
+  "html_dsl.Builder.footer": [
+    "elements",
+    "pub fn Builder.footer(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.form": [
+    "forms",
+    "pub fn Builder.form(mut h: Builder, options: Form = Form {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.h1": [
+    "elements",
+    "pub fn Builder.h1(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.h1_block": [
+    "elements",
+    "pub fn Builder.h1_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.h2": [
+    "elements",
+    "pub fn Builder.h2(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.h2_block": [
+    "elements",
+    "pub fn Builder.h2_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.h3": [
+    "elements",
+    "pub fn Builder.h3(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.h3_block": [
+    "elements",
+    "pub fn Builder.h3_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.h4": [
+    "elements",
+    "pub fn Builder.h4(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.h4_block": [
+    "elements",
+    "pub fn Builder.h4_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.h5": [
+    "elements",
+    "pub fn Builder.h5(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.h5_block": [
+    "elements",
+    "pub fn Builder.h5_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.h6": [
+    "elements",
+    "pub fn Builder.h6(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.h6_block": [
+    "elements",
+    "pub fn Builder.h6_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.head": [
+    "elements",
+    "pub fn Builder.head(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.header": [
+    "elements",
+    "pub fn Builder.header(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.hgroup": [
+    "elements",
+    "pub fn Builder.hgroup(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.hr": [
+    "elements",
+    "pub fn Builder.hr(mut h: Builder, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.i": [
+    "elements",
+    "pub fn Builder.i(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.i64": [
+    "builder",
+    "pub fn Builder.i64(mut h: Builder, value: i64)",
+    []
+  ],
+  "html_dsl.Builder.i_block": [
+    "elements",
+    "pub fn Builder.i_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.image": [
+    "elements",
+    "pub fn Builder.image(mut h: Builder, image: Image)",
+    []
+  ],
+  "html_dsl.Builder.input": [
+    "forms",
+    "pub fn Builder.input(mut h: Builder, id: str, kind: InputKind, options: Input = Input {})",
+    []
+  ],
+  "html_dsl.Builder.ins": [
+    "elements",
+    "pub fn Builder.ins(mut h: Builder, value: str, options: Edit = Edit {})",
+    []
+  ],
+  "html_dsl.Builder.ins_block": [
+    "elements",
+    "pub fn Builder.ins_block(mut h: Builder, options: Edit = Edit {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.insert": [
+    "builder",
+    "pub fn Builder.insert(mut h: Builder, child: Html)",
+    []
+  ],
+  "html_dsl.Builder.kbd": [
+    "elements",
+    "pub fn Builder.kbd(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.kbd_block": [
+    "elements",
+    "pub fn Builder.kbd_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.label": [
+    "forms",
+    "pub fn Builder.label(mut h: Builder, r#for: str, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.legend": [
+    "elements",
+    "pub fn Builder.legend(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.legend_block": [
+    "elements",
+    "pub fn Builder.legend_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.li": [
+    "elements",
+    "pub fn Builder.li(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.li_text": [
+    "elements",
+    "pub fn Builder.li_text(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.li_text_with": [
+    "elements",
+    "pub fn Builder.li_text_with(mut h: Builder, value: str, options: ListItem)",
+    []
+  ],
+  "html_dsl.Builder.li_with": [
+    "elements",
+    "pub fn Builder.li_with(mut h: Builder, options: ListItem, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.link": [
+    "elements",
+    "pub fn Builder.link(mut h: Builder, link: Link, label: str)",
+    []
+  ],
+  "html_dsl.Builder.link_block": [
+    "elements",
+    "pub fn Builder.link_block(mut h: Builder, link: Link, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.link_resource": [
+    "elements",
+    "pub fn Builder.link_resource(mut h: Builder, resource: Resource)",
+    []
+  ],
+  "html_dsl.Builder.main_block": [
+    "elements",
+    "pub fn Builder.main_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.mark": [
+    "elements",
+    "pub fn Builder.mark(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.mark_block": [
+    "elements",
+    "pub fn Builder.mark_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.menu": [
+    "elements",
+    "pub fn Builder.menu(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.meta": [
+    "elements",
+    "pub fn Builder.meta(mut h: Builder, meta: Meta)",
+    []
+  ],
+  "html_dsl.Builder.meta_charset": [
+    "elements",
+    "pub fn Builder.meta_charset(mut h: Builder, charset: str)",
+    []
+  ],
+  "html_dsl.Builder.meter": [
+    "elements",
+    "pub fn Builder.meter(mut h: Builder, options: Meter, fallback: str = \"\")",
+    []
+  ],
+  "html_dsl.Builder.nav": [
+    "elements",
+    "pub fn Builder.nav(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.new": [
+    "builder",
+    "pub fn Builder.new() -> Builder",
+    []
+  ],
+  "html_dsl.Builder.ol": [
+    "elements",
+    "pub fn Builder.ol(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.ol_with": [
+    "elements",
+    "pub fn Builder.ol_with(mut h: Builder, options: OrderedList, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.optgroup": [
+    "forms",
+    "pub fn Builder.optgroup(mut h: Builder, options: OptGroup, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.option": [
+    "forms",
+    "pub fn Builder.option(mut h: Builder, label: str, options: Choice = Choice {})",
+    []
+  ],
+  "html_dsl.Builder.output": [
+    "elements",
+    "pub fn Builder.output(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.output_block": [
+    "elements",
+    "pub fn Builder.output_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.output_block_with": [
+    "forms",
+    "pub fn Builder.output_block_with(mut h: Builder, options: Output, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.output_with": [
+    "forms",
+    "pub fn Builder.output_with(mut h: Builder, value: str, options: Output)",
+    []
+  ],
+  "html_dsl.Builder.p": [
+    "elements",
+    "pub fn Builder.p(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.p_block": [
+    "elements",
+    "pub fn Builder.p_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.pre": [
+    "elements",
+    "pub fn Builder.pre(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.pre_block": [
+    "elements",
+    "pub fn Builder.pre_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.progress": [
+    "elements",
+    "pub fn Builder.progress(mut h: Builder, options: Progress = Progress {}, fallback: str = \"\")",
+    []
+  ],
+  "html_dsl.Builder.q": [
+    "elements",
+    "pub fn Builder.q(mut h: Builder, value: str, options: Quotation = Quotation {})",
+    []
+  ],
+  "html_dsl.Builder.q_block": [
+    "elements",
+    "pub fn Builder.q_block(mut h: Builder, options: Quotation = Quotation {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.rp": [
+    "elements",
+    "pub fn Builder.rp(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.rp_block": [
+    "elements",
+    "pub fn Builder.rp_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.rt": [
+    "elements",
+    "pub fn Builder.rt(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.rt_block": [
+    "elements",
+    "pub fn Builder.rt_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.ruby": [
+    "elements",
+    "pub fn Builder.ruby(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.s": [
+    "elements",
+    "pub fn Builder.s(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.s_block": [
+    "elements",
+    "pub fn Builder.s_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.samp": [
+    "elements",
+    "pub fn Builder.samp(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.samp_block": [
+    "elements",
+    "pub fn Builder.samp_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.search": [
+    "elements",
+    "pub fn Builder.search(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.section": [
+    "elements",
+    "pub fn Builder.section(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.select": [
+    "forms",
+    "pub fn Builder.select(mut h: Builder, options: Select = Select {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.slot": [
+    "elements",
+    "pub fn Builder.slot(mut h: Builder, options: Slot = Slot {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.small": [
+    "elements",
+    "pub fn Builder.small(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.small_block": [
+    "elements",
+    "pub fn Builder.small_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.source": [
+    "elements",
+    "pub fn Builder.source(mut h: Builder, options: Source)",
+    []
+  ],
+  "html_dsl.Builder.span": [
+    "elements",
+    "pub fn Builder.span(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.span_block": [
+    "elements",
+    "pub fn Builder.span_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.strong": [
+    "elements",
+    "pub fn Builder.strong(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.strong_block": [
+    "elements",
+    "pub fn Builder.strong_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.sub": [
+    "elements",
+    "pub fn Builder.sub(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.sub_block": [
+    "elements",
+    "pub fn Builder.sub_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.summary": [
+    "elements",
+    "pub fn Builder.summary(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.summary_block": [
+    "elements",
+    "pub fn Builder.summary_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.sup": [
+    "elements",
+    "pub fn Builder.sup(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.sup_block": [
+    "elements",
+    "pub fn Builder.sup_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.svg": [
+    "svg",
+    "pub fn Builder.svg(mut h: Builder, opts: Svg = Svg {}, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.table": [
+    "elements",
+    "pub fn Builder.table(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.tbody": [
+    "elements",
+    "pub fn Builder.tbody(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.td": [
+    "elements",
+    "pub fn Builder.td(mut h: Builder, value: str, options: Cell = Cell {})",
+    []
+  ],
+  "html_dsl.Builder.td_block": [
+    "elements",
+    "pub fn Builder.td_block(mut h: Builder, options: Cell = Cell {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.template": [
+    "elements",
+    "pub fn Builder.template(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.text": [
+    "builder",
+    "pub fn Builder.text(mut h: Builder, value: str)",
+    []
+  ],
+  "html_dsl.Builder.textarea": [
+    "elements",
+    "pub fn Builder.textarea(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.textarea_with": [
+    "forms",
+    "pub fn Builder.textarea_with(mut h: Builder, value: str, options: Textarea)",
+    []
+  ],
+  "html_dsl.Builder.tfoot": [
+    "elements",
+    "pub fn Builder.tfoot(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.th": [
+    "elements",
+    "pub fn Builder.th(mut h: Builder, value: str, options: HeaderCell = HeaderCell {})",
+    []
+  ],
+  "html_dsl.Builder.th_block": [
+    "elements",
+    "pub fn Builder.th_block(mut h: Builder, options: HeaderCell = HeaderCell {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.thead": [
+    "elements",
+    "pub fn Builder.thead(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.time": [
+    "elements",
+    "pub fn Builder.time(mut h: Builder, value: str, options: Time = Time {})",
+    []
+  ],
+  "html_dsl.Builder.time_block": [
+    "elements",
+    "pub fn Builder.time_block(mut h: Builder, options: Time = Time {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.title": [
+    "elements",
+    "pub fn Builder.title(mut h: Builder, value: str)",
+    []
+  ],
+  "html_dsl.Builder.tr": [
+    "elements",
+    "pub fn Builder.tr(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.track": [
+    "elements",
+    "pub fn Builder.track(mut h: Builder, options: Track)",
+    []
+  ],
+  "html_dsl.Builder.u": [
+    "elements",
+    "pub fn Builder.u(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.u64": [
+    "builder",
+    "pub fn Builder.u64(mut h: Builder, value: u64)",
+    []
+  ],
+  "html_dsl.Builder.u_block": [
+    "elements",
+    "pub fn Builder.u_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.ul": [
+    "elements",
+    "pub fn Builder.ul(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.var": [
+    "elements",
+    "pub fn Builder.var(mut h: Builder, value: str, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.var_block": [
+    "elements",
+    "pub fn Builder.var_block(mut h: Builder, attrs: Attrs = Attrs {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.video": [
+    "elements",
+    "pub fn Builder.video(mut h: Builder, options: Video = Video {}, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.Builder.wbr": [
+    "elements",
+    "pub fn Builder.wbr(mut h: Builder, attrs: Attrs = Attrs {})",
+    []
+  ],
+  "html_dsl.Builder.with_capacity": [
+    "builder",
+    "pub fn Builder.with_capacity(capacity: u64) -> Builder",
+    []
+  ],
+  "html_dsl.Button": [
+    "forms",
+    "pub struct Button",
+    [
+      "attrs: Attrs = Attrs {}",
+      "disabled: bool = false",
+      "expanded: Option<bool> = .None",
+      "kind: Option<ButtonKind> = .None",
+      "name: Option<str> = .None",
+      "value: Option<str> = .None",
+      "form: Option<str> = .None",
+      "overrides: SubmitOverrides = SubmitOverrides {}",
+      "command: Option<Command> = .None",
+      "commandfor: Option<str> = .None",
+      "popovertarget: Option<str> = .None",
+      "popovertargetaction: Option<PopoverAction> = .None"
+    ]
+  ],
+  "html_dsl.ButtonKind": [
+    "forms",
+    "pub enum ButtonKind",
+    [
+      "Button",
+      "Submit",
+      "Reset"
+    ]
+  ],
+  "html_dsl.Canvas": [
+    "elements",
+    "pub struct Canvas",
+    [
+      "attrs: Attrs = Attrs {}",
+      "width: Option<u64> = .None",
+      "height: Option<u64> = .None"
+    ]
+  ],
+  "html_dsl.Capitalization": [
+    "attributes",
+    "pub enum Capitalization",
+    [
+      "Off",
+      "None",
+      "On",
+      "Sentences",
+      "Words",
+      "Characters"
+    ]
+  ],
+  "html_dsl.Cell": [
+    "elements",
+    "pub struct Cell",
+    [
+      "attrs: Attrs = Attrs {}",
+      "colspan: Option<u64> = .None",
+      "rowspan: Option<u64> = .None",
+      "headers: Option<Vec<str>> = .None"
+    ]
+  ],
+  "html_dsl.Choice": [
+    "forms",
+    "pub struct Choice",
+    [
+      "attrs: Attrs = Attrs {}",
+      "value: Option<str> = .None",
+      "selected: bool = false",
+      "disabled: bool = false",
+      "label: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.ColorSpace": [
+    "forms",
+    "pub enum ColorSpace",
+    [
+      "LimitedSrgb",
+      "DisplayP3"
+    ]
+  ],
+  "html_dsl.Column": [
+    "elements",
+    "pub struct Column",
+    [
+      "attrs: Attrs = Attrs {}",
+      "span: Option<u64> = .None"
+    ]
+  ],
+  "html_dsl.Command": [
+    "forms",
+    "pub enum Command",
+    [
+      "ShowModal",
+      "Close",
+      "RequestClose",
+      "ShowPopover",
+      "HidePopover",
+      "TogglePopover",
+      "Custom(str)"
+    ]
+  ],
+  "html_dsl.ContactHint": [
+    "forms",
+    "pub enum ContactHint",
+    [
+      "Home",
+      "Work",
+      "Mobile",
+      "Fax",
+      "Pager"
+    ]
+  ],
+  "html_dsl.CrossOrigin": [
+    "elements",
+    "pub enum CrossOrigin",
+    [
+      "Anonymous",
+      "UseCredentials"
+    ]
+  ],
+  "html_dsl.CustomField": [
+    "custom-elements",
+    "pub struct CustomField",
+    [
+      "name: str",
+      "value: CustomValue"
+    ]
+  ],
+  "html_dsl.CustomFields": [
+    "custom-elements",
+    "pub struct CustomFields",
+    [
+      "host: str",
+      "fields: Vec<CustomField>"
+    ]
+  ],
+  "html_dsl.CustomOptions": [
+    "custom-elements",
+    "pub struct CustomOptions",
+    [
+      "attrs: Attrs = Attrs {}",
+      "groups: Vec<CustomFields> = []"
+    ]
+  ],
+  "html_dsl.CustomValue": [
+    "custom-elements",
+    "pub enum CustomValue",
+    [
+      "Literal(str)",
+      "Flag(bool)",
+      "Integer(i64)",
+      "Tokens(Vec<str>)",
+      "Choice { value: str, allowed: Vec<str> }",
+      "Identifier(str)",
+      "Resource(str)"
+    ]
+  ],
+  "html_dsl.Decoding": [
+    "elements",
+    "pub enum Decoding",
+    [
+      "Sync",
+      "Async",
+      "Auto"
+    ]
+  ],
+  "html_dsl.Details": [
+    "elements",
+    "pub struct Details",
+    [
+      "attrs: Attrs = Attrs {}",
+      "name: Option<str> = .None",
+      "open: bool = false"
+    ]
+  ],
+  "html_dsl.Dialog": [
+    "elements",
+    "pub struct Dialog",
+    [
+      "attrs: Attrs = Attrs {}",
+      "open: bool = false"
+    ]
+  ],
+  "html_dsl.Direction": [
+    "elements",
+    "pub enum Direction",
+    [
+      "Ltr",
+      "Rtl"
+    ]
+  ],
+  "html_dsl.Download": [
+    "elements",
+    "pub enum Download",
+    [
+      "Bare",
+      "File(str)"
+    ]
+  ],
+  "html_dsl.Edit": [
+    "elements",
+    "pub struct Edit",
+    [
+      "attrs: Attrs = Attrs {}",
+      "cite: Option<str> = .None",
+      "datetime: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.Editing": [
+    "attributes",
+    "pub enum Editing",
+    [
+      "True",
+      "False",
+      "PlaintextOnly"
+    ]
+  ],
+  "html_dsl.EnterKeyHint": [
+    "attributes",
+    "pub enum EnterKeyHint",
+    [
+      "Enter",
+      "Done",
+      "Go",
+      "Next",
+      "Previous",
+      "Search",
+      "Send"
+    ]
+  ],
+  "html_dsl.Eq_for_ColorSpace": [
+    "forms",
+    "impl Eq for html_dsl.ColorSpace",
+    []
+  ],
+  "html_dsl.Eq_for_Content": [
+    "builder",
+    "impl Eq for html_dsl.Content",
+    []
+  ],
+  "html_dsl.Eq_for_InputKind": [
+    "forms",
+    "impl Eq for html_dsl.InputKind",
+    []
+  ],
+  "html_dsl.Eq_for_LimitKind": [
+    "limits",
+    "impl Eq for html_dsl.LimitKind",
+    []
+  ],
+  "html_dsl.Eq_for_LimitedError": [
+    "limits",
+    "impl Eq for html_dsl.LimitedError",
+    []
+  ],
+  "html_dsl.Eq_for_RenderError": [
+    "builder",
+    "impl Eq for html_dsl.RenderError",
+    []
+  ],
+  "html_dsl.Eq_for_RenderLimits": [
+    "limits",
+    "impl Eq for html_dsl.RenderLimits",
+    []
+  ],
+  "html_dsl.ExternalScript": [
+    "elements",
+    "pub struct ExternalScript",
+    [
+      "src: str",
+      "integrity: Option<str> = .None",
+      "crossorigin: Option<CrossOrigin> = .None",
+      "nonce: Option<str> = .None",
+      "deferred: bool = false",
+      "asynchronous: bool = false"
+    ]
+  ],
+  "html_dsl.FetchPriority": [
+    "elements",
+    "pub enum FetchPriority",
+    [
+      "High",
+      "Low",
+      "Auto"
+    ]
+  ],
+  "html_dsl.Fieldset": [
+    "forms",
+    "pub struct Fieldset",
+    [
+      "attrs: Attrs = Attrs {}",
+      "disabled: bool = false",
+      "name: Option<str> = .None",
+      "form: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.Form": [
+    "forms",
+    "pub struct Form",
+    [
+      "attrs: Attrs = Attrs {}",
+      "method: Option<FormMethod> = .None",
+      "action: Option<str> = .None",
+      "enctype: Option<FormEncoding> = .None",
+      "accept_charset: Option<FormCharset> = .None",
+      "name: Option<str> = .None",
+      "novalidate: bool = false",
+      "target: Option<Target> = .None",
+      "autocomplete: Option<FormAutocomplete> = .None"
+    ]
+  ],
+  "html_dsl.FormAutocomplete": [
+    "forms",
+    "pub enum FormAutocomplete",
+    [
+      "On",
+      "Off"
+    ]
+  ],
+  "html_dsl.FormCharset": [
+    "forms",
+    "pub enum FormCharset",
+    [
+      "Utf8"
+    ]
+  ],
+  "html_dsl.FormEncoding": [
+    "forms",
+    "pub enum FormEncoding",
+    [
+      "UrlEncoded",
+      "MultipartFormData",
+      "PlainText"
+    ]
+  ],
+  "html_dsl.FormMethod": [
+    "forms",
+    "pub enum FormMethod",
+    [
+      "Get",
+      "Post",
+      "Dialog"
+    ]
+  ],
+  "html_dsl.HeaderCell": [
+    "elements",
+    "pub struct HeaderCell",
+    [
+      "attrs: Attrs = Attrs {}",
+      "scope: Option<Scope> = .None",
+      "colspan: Option<u64> = .None",
+      "rowspan: Option<u64> = .None",
+      "headers: Option<Vec<str>> = .None",
+      "abbr: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.Html": [
+    "html",
+    "pub struct Html",
+    []
+  ],
+  "html_dsl.Html.is_empty": [
+    "html",
+    "pub fn Html.is_empty(v: Html) -> bool",
+    []
+  ],
+  "html_dsl.Html.len": [
+    "html",
+    "pub fn Html.len(v: Html) -> u64",
+    []
+  ],
+  "html_dsl.Html.read": [
+    "html",
+    "pub fn Html.read(v: Html) -> view str",
+    []
+  ],
+  "html_dsl.Html.take": [
+    "html",
+    "pub fn Html.take(move v: Html) -> str",
+    []
+  ],
+  "html_dsl.HxEdge": [
+    "htmx",
+    "pub enum HxEdge",
+    [
+      "Top",
+      "Bottom"
+    ]
+  ],
+  "html_dsl.HxEvent": [
+    "htmx",
+    "pub enum HxEvent",
+    [
+      "Click",
+      "DoubleClick",
+      "Input",
+      "Change",
+      "Submit",
+      "Focus",
+      "Blur",
+      "KeyDown",
+      "KeyUp",
+      "MouseEnter",
+      "MouseLeave",
+      "Load",
+      "Revealed",
+      "Intersect",
+      "Custom(str)"
+    ]
+  ],
+  "html_dsl.HxHistory": [
+    "htmx",
+    "pub enum HxHistory",
+    [
+      "Enabled",
+      "Disabled",
+      "Url(str)"
+    ]
+  ],
+  "html_dsl.HxInheritance": [
+    "htmx",
+    "pub enum HxInheritance",
+    [
+      "All",
+      "Names(Vec<str>)"
+    ]
+  ],
+  "html_dsl.HxOob": [
+    "htmx",
+    "pub struct HxOob",
+    [
+      "id: str",
+      "mode: Option<HxSwap> = .None"
+    ]
+  ],
+  "html_dsl.HxPair": [
+    "htmx",
+    "pub struct HxPair",
+    [
+      "key: str",
+      "value: HxValue"
+    ]
+  ],
+  "html_dsl.HxParams": [
+    "htmx",
+    "pub enum HxParams",
+    [
+      "All",
+      "None",
+      "Include(Vec<str>)",
+      "Exclude(Vec<str>)"
+    ]
+  ],
+  "html_dsl.HxPosition": [
+    "htmx",
+    "pub struct HxPosition",
+    [
+      "edge: HxEdge",
+      "target: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.HxQueue": [
+    "htmx",
+    "pub enum HxQueue",
+    [
+      "First",
+      "Last",
+      "All",
+      "None"
+    ]
+  ],
+  "html_dsl.HxRequest": [
+    "htmx",
+    "pub struct HxRequest",
+    [
+      "timeout_ms: Option<u64> = .None",
+      "credentials: Option<bool> = .None",
+      "no_headers: Option<bool> = .None"
+    ]
+  ],
+  "html_dsl.HxSelector": [
+    "htmx",
+    "pub enum HxSelector",
+    [
+      "This",
+      "Id(str)",
+      "Class(str)",
+      "Css(str)",
+      "Closest(str)",
+      "Find(str)",
+      "Next",
+      "Previous"
+    ]
+  ],
+  "html_dsl.HxSelector.value": [
+    "htmx",
+    "pub fn HxSelector.value(sel: HxSelector) -> Option<str>",
+    []
+  ],
+  "html_dsl.HxSwap": [
+    "htmx",
+    "pub enum HxSwap",
+    [
+      "InnerHtml",
+      "OuterHtml",
+      "TextContent",
+      "BeforeBegin",
+      "AfterBegin",
+      "BeforeEnd",
+      "AfterEnd",
+      "Delete",
+      "None"
+    ]
+  ],
+  "html_dsl.HxSwap.value": [
+    "htmx",
+    "pub fn HxSwap.value(mode: HxSwap) -> str",
+    []
+  ],
+  "html_dsl.HxSwapOptions": [
+    "htmx",
+    "pub struct HxSwapOptions",
+    [
+      "mode: HxSwap",
+      "swap_ms: Option<u64> = .None",
+      "settle_ms: Option<u64> = .None",
+      "transition: Option<bool> = .None",
+      "scroll: Option<HxPosition> = .None",
+      "show: Option<HxPosition> = .None",
+      "focus_scroll: Option<bool> = .None",
+      "ignore_title: Option<bool> = .None"
+    ]
+  ],
+  "html_dsl.HxSync": [
+    "htmx",
+    "pub enum HxSync",
+    [
+      "Drop",
+      "Abort",
+      "Replace",
+      "QueueFirst",
+      "QueueLast",
+      "QueueAll"
+    ]
+  ],
+  "html_dsl.HxTrigger": [
+    "htmx",
+    "pub struct HxTrigger",
+    [
+      "event: HxEvent",
+      "once: bool = false",
+      "changed: bool = false",
+      "delay_ms: Option<u64> = .None",
+      "throttle_ms: Option<u64> = .None",
+      "consume: bool = false",
+      "source: Option<str> = .None",
+      "target: Option<str> = .None",
+      "queue: Option<HxQueue> = .None"
+    ]
+  ],
+  "html_dsl.HxValue": [
+    "htmx",
+    "pub enum HxValue",
+    [
+      "Null",
+      "Text(str)",
+      "Integer(i64)",
+      "Number(f64)",
+      "Bool(bool)",
+      "Object(Vec<HxPair>)",
+      "List(Vec<HxValue>)"
+    ]
+  ],
+  "html_dsl.Image": [
+    "elements",
+    "pub struct Image",
+    [
+      "src: str",
+      "alt: str",
+      "attrs: Attrs = Attrs {}",
+      "width: Option<u64> = .None",
+      "height: Option<u64> = .None",
+      "loading: Option<Loading> = .None",
+      "decoding: Option<Decoding> = .None",
+      "fetchpriority: Option<FetchPriority> = .None"
+    ]
+  ],
+  "html_dsl.Input": [
+    "forms",
+    "pub struct Input",
+    [
+      "attrs: Attrs = Attrs {}",
+      "name: Option<str> = .None",
+      "value: Option<str> = .None",
+      "disabled: bool = false",
+      "form: Option<str> = .None",
+      "checked: bool = false",
+      "r#switch: bool = false",
+      "multiple: bool = false",
+      "required: bool = false",
+      "readonly: bool = false",
+      "placeholder: Option<str> = .None",
+      "size: Option<u64> = .None",
+      "minlength: Option<u64> = .None",
+      "maxlength: Option<u64> = .None",
+      "pattern: Option<str> = .None",
+      "dirname: Option<str> = .None",
+      "list: Option<str> = .None",
+      "min: Option<str> = .None",
+      "max: Option<str> = .None",
+      "step: Option<Step> = .None",
+      "autocomplete: Option<Autocomplete> = .None",
+      "accept: Option<Vec<Accept>> = .None",
+      "src: Option<str> = .None",
+      "alt: Option<str> = .None",
+      "width: Option<u64> = .None",
+      "height: Option<u64> = .None",
+      "alpha: bool = false",
+      "colorspace: Option<ColorSpace> = .None",
+      "overrides: SubmitOverrides = SubmitOverrides {}",
+      "popovertarget: Option<str> = .None",
+      "popovertargetaction: Option<PopoverAction> = .None"
+    ]
+  ],
+  "html_dsl.InputKind": [
+    "forms",
+    "pub enum InputKind",
+    [
+      "Hidden",
+      "Text",
+      "Search",
+      "Tel",
+      "Url",
+      "Email",
+      "Password",
+      "Date",
+      "Month",
+      "Week",
+      "Time",
+      "DateTimeLocal",
+      "Number",
+      "Range",
+      "Color",
+      "Checkbox",
+      "Radio",
+      "File",
+      "Submit",
+      "Image",
+      "Reset",
+      "Button"
+    ]
+  ],
+  "html_dsl.InputMode": [
+    "attributes",
+    "pub enum InputMode",
+    [
+      "None",
+      "Text",
+      "Decimal",
+      "Numeric",
+      "Tel",
+      "Search",
+      "Email",
+      "Url"
+    ]
+  ],
+  "html_dsl.LimitKind": [
+    "limits",
+    "pub enum LimitKind",
+    [
+      "OutputBytes",
+      "Depth",
+      "Elements",
+      "Attributes",
+      "AttributeBytes",
+      "TextBytes",
+      "FragmentBytes",
+      "PathCommands",
+      "FilterPrimitives"
+    ]
+  ],
+  "html_dsl.LimitedBuilder": [
+    "limits",
+    "pub struct LimitedBuilder",
+    []
+  ],
+  "html_dsl.LimitedBuilder.finish": [
+    "limits",
+    "pub fn LimitedBuilder.finish(move owner: LimitedBuilder) -> Result<Html, LimitedError>",
+    []
+  ],
+  "html_dsl.LimitedBuilder.new": [
+    "limits",
+    "pub fn LimitedBuilder.new(limits: RenderLimits, capacity: u64 = 0) -> LimitedBuilder",
+    []
+  ],
+  "html_dsl.LimitedBuilder.render": [
+    "limits",
+    "pub fn LimitedBuilder.render(mut owner: LimitedBuilder, body: (mut Builder) -> ())",
+    []
+  ],
+  "html_dsl.LimitedError": [
+    "limits",
+    "pub enum LimitedError",
+    [
+      "Render(RenderError)",
+      "Limit(LimitKind)"
+    ]
+  ],
+  "html_dsl.Link": [
+    "elements",
+    "pub struct Link",
+    [
+      "href: str",
+      "attrs: Attrs = Attrs {}",
+      "target: Option<Target> = .None",
+      "rel: Option<Vec<str>> = .None",
+      "download: Option<Download> = .None",
+      "hreflang: Option<str> = .None",
+      "referrerpolicy: Option<ReferrerPolicy> = .None"
+    ]
+  ],
+  "html_dsl.ListItem": [
+    "elements",
+    "pub struct ListItem",
+    [
+      "attrs: Attrs = Attrs {}",
+      "value: Option<i64> = .None"
+    ]
+  ],
+  "html_dsl.Loading": [
+    "elements",
+    "pub enum Loading",
+    [
+      "Eager",
+      "Lazy"
+    ]
+  ],
+  "html_dsl.Meta": [
+    "elements",
+    "pub struct Meta",
+    [
+      "name: str",
+      "content: str"
+    ]
+  ],
+  "html_dsl.Meter": [
+    "elements",
+    "pub struct Meter",
+    [
+      "value: i64",
+      "attrs: Attrs = Attrs {}",
+      "min: Option<i64> = .None",
+      "max: Option<i64> = .None",
+      "low: Option<i64> = .None",
+      "high: Option<i64> = .None",
+      "optimum: Option<i64> = .None"
+    ]
+  ],
+  "html_dsl.Numbering": [
+    "elements",
+    "pub enum Numbering",
+    [
+      "Decimal",
+      "LowerAlpha",
+      "UpperAlpha",
+      "LowerRoman",
+      "UpperRoman"
+    ]
+  ],
+  "html_dsl.OptGroup": [
+    "forms",
+    "pub struct OptGroup",
+    [
+      "label: str",
+      "attrs: Attrs = Attrs {}",
+      "disabled: bool = false"
+    ]
+  ],
+  "html_dsl.OrderedList": [
+    "elements",
+    "pub struct OrderedList",
+    [
+      "attrs: Attrs = Attrs {}",
+      "start: Option<i64> = .None",
+      "reversed: bool = false",
+      "numbering: Option<Numbering> = .None"
+    ]
+  ],
+  "html_dsl.Output": [
+    "forms",
+    "pub struct Output",
+    [
+      "attrs: Attrs = Attrs {}",
+      "name: Option<str> = .None",
+      "form: Option<str> = .None",
+      "r#for: Option<Vec<str>> = .None"
+    ]
+  ],
+  "html_dsl.Popover": [
+    "attributes",
+    "pub enum Popover",
+    [
+      "Auto",
+      "Manual",
+      "Hint"
+    ]
+  ],
+  "html_dsl.PopoverAction": [
+    "forms",
+    "pub enum PopoverAction",
+    [
+      "Show",
+      "Hide",
+      "Toggle"
+    ]
+  ],
+  "html_dsl.Preload": [
+    "elements",
+    "pub enum Preload",
+    [
+      "None",
+      "Metadata",
+      "Auto"
+    ]
+  ],
+  "html_dsl.Progress": [
+    "elements",
+    "pub struct Progress",
+    [
+      "attrs: Attrs = Attrs {}",
+      "value: Option<u64> = .None",
+      "max: Option<u64> = .None"
+    ]
+  ],
+  "html_dsl.Quotation": [
+    "elements",
+    "pub struct Quotation",
+    [
+      "attrs: Attrs = Attrs {}",
+      "cite: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.ReferrerPolicy": [
+    "elements",
+    "pub enum ReferrerPolicy",
+    [
+      "NoReferrer",
+      "NoReferrerWhenDowngrade",
+      "Origin",
+      "OriginWhenCrossOrigin",
+      "SameOrigin",
+      "StrictOrigin",
+      "StrictOriginWhenCrossOrigin",
+      "UnsafeUrl"
+    ]
+  ],
+  "html_dsl.Relevant": [
+    "accessibility",
+    "pub enum Relevant",
+    [
+      "Additions",
+      "Removals",
+      "Text",
+      "All"
+    ]
+  ],
+  "html_dsl.RenderError": [
+    "errors",
+    "pub enum RenderError",
+    [
+      "InvalidElementName",
+      "UnsupportedElement",
+      "InvalidAttributeName",
+      "UnsupportedAttribute",
+      "DuplicateAttribute",
+      "UnsafeUrl",
+      "InvalidContext",
+      "InvalidText",
+      "InvalidEncoding"
+    ]
+  ],
+  "html_dsl.RenderLimits": [
+    "limits",
+    "pub struct RenderLimits",
+    [
+      "max_output_bytes: u64 = 8388608",
+      "max_depth: u64 = 128",
+      "max_elements: u64 = 100000",
+      "max_attributes: u64 = 128",
+      "max_attribute_bytes: u64 = 65536",
+      "max_text_bytes: u64 = 1048576",
+      "max_fragment_bytes: u64 = 4194304",
+      "max_path_commands: u64 = 10000",
+      "max_filter_primitives: u64 = 128"
+    ]
+  ],
+  "html_dsl.RenderLimits.web": [
+    "limits",
+    "pub fn RenderLimits.web() -> RenderLimits",
+    []
+  ],
+  "html_dsl.Resource": [
+    "elements",
+    "pub struct Resource",
+    [
+      "rel: str",
+      "href: str",
+      "media: Option<str> = .None",
+      "type: Option<str> = .None",
+      "crossorigin: Option<CrossOrigin> = .None",
+      "integrity: Option<str> = .None",
+      "referrerpolicy: Option<ReferrerPolicy> = .None"
+    ]
+  ],
+  "html_dsl.Role": [
+    "accessibility",
+    "pub enum Role",
+    [
+      "Alert",
+      "Alertdialog",
+      "Application",
+      "Article",
+      "Banner",
+      "Blockquote",
+      "Button",
+      "Caption",
+      "Cell",
+      "Checkbox",
+      "Code",
+      "Columnheader",
+      "Combobox",
+      "Complementary",
+      "Contentinfo",
+      "Definition",
+      "Deletion",
+      "Dialog",
+      "Document",
+      "Emphasis",
+      "Feed",
+      "Figure",
+      "Form",
+      "Generic",
+      "Grid",
+      "Gridcell",
+      "Group",
+      "Heading",
+      "Img",
+      "Insertion",
+      "Link",
+      "List",
+      "Listbox",
+      "Listitem",
+      "Log",
+      "Main",
+      "Marquee",
+      "Math",
+      "Menu",
+      "Menubar",
+      "Menuitem",
+      "Menuitemcheckbox",
+      "Menuitemradio",
+      "Meter",
+      "Navigation",
+      "None",
+      "Note",
+      "Option",
+      "Paragraph",
+      "Presentation",
+      "Progressbar",
+      "Radio",
+      "Radiogroup",
+      "Region",
+      "Row",
+      "Rowgroup",
+      "Rowheader",
+      "Scrollbar",
+      "Search",
+      "Searchbox",
+      "Separator",
+      "Slider",
+      "Spinbutton",
+      "Status",
+      "Strong",
+      "Subscript",
+      "Superscript",
+      "Switch",
+      "Tab",
+      "Table",
+      "Tablist",
+      "Tabpanel",
+      "Term",
+      "Textbox",
+      "Time",
+      "Timer",
+      "Toolbar",
+      "Tooltip",
+      "Tree",
+      "Treegrid",
+      "Treeitem"
+    ]
+  ],
+  "html_dsl.Scope": [
+    "elements",
+    "pub enum Scope",
+    [
+      "Row",
+      "Col",
+      "RowGroup",
+      "ColGroup"
+    ]
+  ],
+  "html_dsl.Select": [
+    "forms",
+    "pub struct Select",
+    [
+      "attrs: Attrs = Attrs {}",
+      "name: Option<str> = .None",
+      "multiple: bool = false",
+      "disabled: bool = false",
+      "required: bool = false",
+      "size: Option<u64> = .None",
+      "form: Option<str> = .None",
+      "autocomplete: Option<Autocomplete> = .None"
+    ]
+  ],
+  "html_dsl.Slot": [
+    "elements",
+    "pub struct Slot",
+    [
+      "attrs: Attrs = Attrs {}",
+      "name: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.Source": [
+    "elements",
+    "pub struct Source",
+    [
+      "src: str",
+      "type: Option<str> = .None",
+      "attrs: Attrs = Attrs {}"
+    ]
+  ],
+  "html_dsl.Step": [
+    "forms",
+    "pub enum Step",
+    [
+      "Any",
+      "Amount(str)"
+    ]
+  ],
+  "html_dsl.SubmitOverrides": [
+    "forms",
+    "pub struct SubmitOverrides",
+    [
+      "formaction: Option<str> = .None",
+      "formmethod: Option<FormMethod> = .None",
+      "formenctype: Option<FormEncoding> = .None",
+      "formtarget: Option<Target> = .None",
+      "formnovalidate: bool = false"
+    ]
+  ],
+  "html_dsl.Svg": [
+    "svg",
+    "pub struct Svg",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "access: SvgAccess = .Unconfigured",
+      "view_box: Option<[f64; 4]> = .None",
+      "preserve_aspect_ratio: Option<SvgAspect> = .None",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None"
+    ]
+  ],
+  "html_dsl.SvgAOptions": [
+    "svg",
+    "pub struct SvgAOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "href: str"
+    ]
+  ],
+  "html_dsl.SvgAccess": [
+    "svg",
+    "pub enum SvgAccess",
+    [
+      "Unconfigured",
+      "Decorative",
+      "Informative(SvgName)",
+      "Described { name: SvgName, descriptions: Vec<str> }"
+    ]
+  ],
+  "html_dsl.SvgAdjust": [
+    "svg",
+    "pub enum SvgAdjust",
+    [
+      "Spacing",
+      "SpacingAndGlyphs"
+    ]
+  ],
+  "html_dsl.SvgAlign": [
+    "svg",
+    "pub enum SvgAlign",
+    [
+      "MinMin",
+      "MidMin",
+      "MaxMin",
+      "MinMid",
+      "MidMid",
+      "MaxMid",
+      "MinMax",
+      "MidMax",
+      "MaxMax"
+    ]
+  ],
+  "html_dsl.SvgAnchor": [
+    "svg",
+    "pub enum SvgAnchor",
+    [
+      "Start",
+      "Middle",
+      "End"
+    ]
+  ],
+  "html_dsl.SvgAspect": [
+    "svg",
+    "pub enum SvgAspect",
+    [
+      "None",
+      "Meet(SvgAlign)",
+      "Slice(SvgAlign)"
+    ]
+  ],
+  "html_dsl.SvgAttr": [
+    "svg",
+    "pub enum SvgAttr",
+    [
+      "Id(str)",
+      "Class(str)",
+      "SystemLanguage(str)",
+      "Fill(SvgPaint)",
+      "Stroke(SvgPaint)",
+      "FillOpacity(f64)",
+      "StrokeOpacity(f64)",
+      "Opacity(f64)",
+      "FillRule(SvgRule)",
+      "ClipRule(SvgRule)",
+      "StrokeWidth(SvgLength)",
+      "StrokeLinecap(SvgCap)",
+      "StrokeLinejoin(SvgJoin)",
+      "StrokeMiterlimit(f64)",
+      "StrokeDasharray(Vec<f64>)",
+      "StrokeDashoffset(SvgLength)",
+      "VectorEffect(SvgVector)",
+      "ClipPath(str)",
+      "Mask(str)",
+      "Filter(str)",
+      "MarkerStart(str)",
+      "MarkerMid(str)",
+      "MarkerEnd(str)",
+      "Visibility(SvgVisible)",
+      "Display(SvgDisplay)",
+      "PaintOrder(SvgOrder)",
+      "Color(SvgColor)",
+      "TextAnchor(SvgAnchor)",
+      "DominantBaseline(SvgBaseline)",
+      "FontFamily(SvgFamily)",
+      "FontSize(SvgLength)",
+      "FontWeight(SvgWeight)",
+      "FontStyle(SvgFontStyle)",
+      "LetterSpacing(SvgLength)",
+      "Transform(Vec<SvgTransform>)"
+    ]
+  ],
+  "html_dsl.SvgBaseline": [
+    "svg",
+    "pub enum SvgBaseline",
+    [
+      "Auto",
+      "Middle",
+      "Central",
+      "Hanging",
+      "Alphabetic",
+      "TextBeforeEdge",
+      "TextAfterEdge"
+    ]
+  ],
+  "html_dsl.SvgBlend": [
+    "svg",
+    "pub enum SvgBlend",
+    [
+      "Normal",
+      "Multiply",
+      "Screen",
+      "Darken",
+      "Lighten",
+      "Overlay",
+      "ColorDodge",
+      "ColorBurn",
+      "HardLight",
+      "SoftLight",
+      "Difference",
+      "Exclusion",
+      "Hue",
+      "Saturation",
+      "Color",
+      "Luminosity"
+    ]
+  ],
+  "html_dsl.SvgBuilder": [
+    "svg",
+    "pub struct SvgBuilder",
+    []
+  ],
+  "html_dsl.SvgBuilder.circle": [
+    "svg",
+    "pub fn SvgBuilder.circle(mut s: SvgBuilder, opts: SvgCircleOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.clip_path": [
+    "svg",
+    "pub fn SvgBuilder.clip_path(mut s: SvgBuilder, opts: SvgClipPathOptions = SvgClipPathOptions {}, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.SvgBuilder.defs": [
+    "svg",
+    "pub fn SvgBuilder.defs(mut s: SvgBuilder, opts: SvgDefsOptions = SvgDefsOptions {}, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.SvgBuilder.desc": [
+    "svg",
+    "pub fn SvgBuilder.desc(mut s: SvgBuilder, value: str, opts: SvgDescOptions = SvgDescOptions {})",
+    []
+  ],
+  "html_dsl.SvgBuilder.ellipse": [
+    "svg",
+    "pub fn SvgBuilder.ellipse(mut s: SvgBuilder, opts: SvgEllipseOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_blend": [
+    "svg",
+    "pub fn SvgBuilder.fe_blend(mut s: SvgBuilder, opts: SvgFeBlendOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_color_matrix": [
+    "svg",
+    "pub fn SvgBuilder.fe_color_matrix(mut s: SvgBuilder, opts: SvgFeColorMatrixOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_component_transfer": [
+    "svg",
+    "pub fn SvgBuilder.fe_component_transfer(mut s: SvgBuilder, opts: SvgFeComponentTransferOptions = SvgFeComponentTransferOptions {}, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_composite": [
+    "svg",
+    "pub fn SvgBuilder.fe_composite(mut s: SvgBuilder, opts: SvgFeCompositeOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_convolve_matrix": [
+    "svg",
+    "pub fn SvgBuilder.fe_convolve_matrix(mut s: SvgBuilder, opts: SvgFeConvolveMatrixOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_diffuse_lighting": [
+    "svg",
+    "pub fn SvgBuilder.fe_diffuse_lighting(mut s: SvgBuilder, opts: SvgFeDiffuseLightingOptions = SvgFeDiffuseLightingOptions {}, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_displacement_map": [
+    "svg",
+    "pub fn SvgBuilder.fe_displacement_map(mut s: SvgBuilder, opts: SvgFeDisplacementMapOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_distant_light": [
+    "svg",
+    "pub fn SvgBuilder.fe_distant_light(mut s: SvgBuilder, opts: SvgFeDistantLightOptions = SvgFeDistantLightOptions {})",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_drop_shadow": [
+    "svg",
+    "pub fn SvgBuilder.fe_drop_shadow(mut s: SvgBuilder, opts: SvgFeDropShadowOptions = SvgFeDropShadowOptions {})",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_flood": [
+    "svg",
+    "pub fn SvgBuilder.fe_flood(mut s: SvgBuilder, opts: SvgFeFloodOptions = SvgFeFloodOptions {})",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_func_a": [
+    "svg",
+    "pub fn SvgBuilder.fe_func_a(mut s: SvgBuilder, opts: SvgChannelOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_func_b": [
+    "svg",
+    "pub fn SvgBuilder.fe_func_b(mut s: SvgBuilder, opts: SvgChannelOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_func_g": [
+    "svg",
+    "pub fn SvgBuilder.fe_func_g(mut s: SvgBuilder, opts: SvgChannelOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_func_r": [
+    "svg",
+    "pub fn SvgBuilder.fe_func_r(mut s: SvgBuilder, opts: SvgChannelOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_gaussian_blur": [
+    "svg",
+    "pub fn SvgBuilder.fe_gaussian_blur(mut s: SvgBuilder, opts: SvgFeGaussianBlurOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_merge": [
+    "svg",
+    "pub fn SvgBuilder.fe_merge(mut s: SvgBuilder, opts: SvgFeMergeOptions = SvgFeMergeOptions {}, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_merge_node": [
+    "svg",
+    "pub fn SvgBuilder.fe_merge_node(mut s: SvgBuilder, opts: SvgFeMergeNodeOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_morphology": [
+    "svg",
+    "pub fn SvgBuilder.fe_morphology(mut s: SvgBuilder, opts: SvgFeMorphologyOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_offset": [
+    "svg",
+    "pub fn SvgBuilder.fe_offset(mut s: SvgBuilder, opts: SvgFeOffsetOptions = SvgFeOffsetOptions {})",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_point_light": [
+    "svg",
+    "pub fn SvgBuilder.fe_point_light(mut s: SvgBuilder, opts: SvgFePointLightOptions = SvgFePointLightOptions {})",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_specular_lighting": [
+    "svg",
+    "pub fn SvgBuilder.fe_specular_lighting(mut s: SvgBuilder, opts: SvgFeSpecularLightingOptions = SvgFeSpecularLightingOptions {}, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_spot_light": [
+    "svg",
+    "pub fn SvgBuilder.fe_spot_light(mut s: SvgBuilder, opts: SvgFeSpotLightOptions = SvgFeSpotLightOptions {})",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_tile": [
+    "svg",
+    "pub fn SvgBuilder.fe_tile(mut s: SvgBuilder, opts: SvgFeTileOptions = SvgFeTileOptions {})",
+    []
+  ],
+  "html_dsl.SvgBuilder.fe_turbulence": [
+    "svg",
+    "pub fn SvgBuilder.fe_turbulence(mut s: SvgBuilder, opts: SvgFeTurbulenceOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.filter": [
+    "svg",
+    "pub fn SvgBuilder.filter(mut s: SvgBuilder, opts: SvgFilterOptions = SvgFilterOptions {}, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.SvgBuilder.g": [
+    "svg",
+    "pub fn SvgBuilder.g(mut s: SvgBuilder, opts: SvgGOptions = SvgGOptions {}, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.SvgBuilder.line": [
+    "svg",
+    "pub fn SvgBuilder.line(mut s: SvgBuilder, opts: SvgLineOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.linear_gradient": [
+    "svg",
+    "pub fn SvgBuilder.linear_gradient(mut s: SvgBuilder, opts: SvgLinearGradientOptions = SvgLinearGradientOptions {}, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.SvgBuilder.link": [
+    "svg",
+    "pub fn SvgBuilder.link(mut s: SvgBuilder, opts: SvgAOptions, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.SvgBuilder.marker": [
+    "svg",
+    "pub fn SvgBuilder.marker(mut s: SvgBuilder, opts: SvgMarkerOptions = SvgMarkerOptions {}, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.SvgBuilder.mask": [
+    "svg",
+    "pub fn SvgBuilder.mask(mut s: SvgBuilder, opts: SvgMaskOptions = SvgMaskOptions {}, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.SvgBuilder.metadata": [
+    "svg",
+    "pub fn SvgBuilder.metadata(mut s: SvgBuilder, value: str, opts: SvgMetadataOptions = SvgMetadataOptions {})",
+    []
+  ],
+  "html_dsl.SvgBuilder.path": [
+    "svg",
+    "pub fn SvgBuilder.path(mut s: SvgBuilder, opts: SvgPathOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.pattern": [
+    "svg",
+    "pub fn SvgBuilder.pattern(mut s: SvgBuilder, opts: SvgPatternOptions = SvgPatternOptions {}, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.SvgBuilder.polygon": [
+    "svg",
+    "pub fn SvgBuilder.polygon(mut s: SvgBuilder, opts: SvgPolygonOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.polyline": [
+    "svg",
+    "pub fn SvgBuilder.polyline(mut s: SvgBuilder, opts: SvgPolylineOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.radial_gradient": [
+    "svg",
+    "pub fn SvgBuilder.radial_gradient(mut s: SvgBuilder, opts: SvgRadialGradientOptions = SvgRadialGradientOptions {}, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.SvgBuilder.rect": [
+    "svg",
+    "pub fn SvgBuilder.rect(mut s: SvgBuilder, opts: SvgRectOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.run": [
+    "svg",
+    "pub fn SvgBuilder.run(mut s: SvgBuilder, value: str)",
+    []
+  ],
+  "html_dsl.SvgBuilder.stop": [
+    "svg",
+    "pub fn SvgBuilder.stop(mut s: SvgBuilder, opts: SvgStopOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.svg": [
+    "svg",
+    "pub fn SvgBuilder.svg(mut s: SvgBuilder, opts: Svg = Svg {}, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.SvgBuilder.switch_group": [
+    "svg",
+    "pub fn SvgBuilder.switch_group(mut s: SvgBuilder, opts: SvgSwitchOptions = SvgSwitchOptions {}, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.SvgBuilder.symbol": [
+    "svg",
+    "pub fn SvgBuilder.symbol(mut s: SvgBuilder, opts: SvgSymbolOptions = SvgSymbolOptions {}, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.SvgBuilder.text": [
+    "svg",
+    "pub fn SvgBuilder.text(mut s: SvgBuilder, opts: SvgTextOptions = SvgTextOptions {}, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.SvgBuilder.text_path": [
+    "svg",
+    "pub fn SvgBuilder.text_path(mut s: SvgBuilder, opts: SvgTextPathOptions, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.SvgBuilder.title": [
+    "svg",
+    "pub fn SvgBuilder.title(mut s: SvgBuilder, value: str, opts: SvgTitleOptions = SvgTitleOptions {})",
+    []
+  ],
+  "html_dsl.SvgBuilder.tspan": [
+    "svg",
+    "pub fn SvgBuilder.tspan(mut s: SvgBuilder, opts: SvgTspanOptions = SvgTspanOptions {}, body: (mut SvgBuilder) -> ())",
+    []
+  ],
+  "html_dsl.SvgBuilder.use_element": [
+    "svg",
+    "pub fn SvgBuilder.use_element(mut s: SvgBuilder, opts: SvgUseOptions)",
+    []
+  ],
+  "html_dsl.SvgBuilder.view": [
+    "svg",
+    "pub fn SvgBuilder.view(mut s: SvgBuilder, opts: SvgViewOptions = SvgViewOptions {})",
+    []
+  ],
+  "html_dsl.SvgCap": [
+    "svg",
+    "pub enum SvgCap",
+    [
+      "Butt",
+      "Round",
+      "Square"
+    ]
+  ],
+  "html_dsl.SvgChannel": [
+    "svg",
+    "pub enum SvgChannel",
+    [
+      "R",
+      "G",
+      "B",
+      "A"
+    ]
+  ],
+  "html_dsl.SvgChannelOptions": [
+    "svg",
+    "pub struct SvgChannelOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "kind: SvgFunction",
+      "table_values: Option<Vec<f64>> = .None",
+      "slope: Option<f64> = .None",
+      "intercept: Option<f64> = .None",
+      "amplitude: Option<f64> = .None",
+      "exponent: Option<f64> = .None",
+      "offset: Option<f64> = .None"
+    ]
+  ],
+  "html_dsl.SvgCircleOptions": [
+    "svg",
+    "pub struct SvgCircleOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "cx: Option<SvgLength> = .None",
+      "cy: Option<SvgLength> = .None",
+      "r: SvgLength"
+    ]
+  ],
+  "html_dsl.SvgClipPathOptions": [
+    "svg",
+    "pub struct SvgClipPathOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "clip_path_units: Option<SvgUnits> = .None"
+    ]
+  ],
+  "html_dsl.SvgColor": [
+    "svg",
+    "pub enum SvgColor",
+    [
+      "Hex(str)",
+      "Rgb([u8; 3])",
+      "Rgba { rgb: [u8; 3], alpha: f64 }"
+    ]
+  ],
+  "html_dsl.SvgColors": [
+    "svg",
+    "pub enum SvgColors",
+    [
+      "Auto",
+      "SRGB",
+      "LinearRGB"
+    ]
+  ],
+  "html_dsl.SvgCommand": [
+    "svg",
+    "pub enum SvgCommand",
+    [
+      "M([f64; 2])",
+      "L([f64; 2])",
+      "H(f64)",
+      "V(f64)",
+      "C([f64; 6])",
+      "S([f64; 4])",
+      "Q([f64; 4])",
+      "T([f64; 2])",
+      "A([f64; 7])",
+      "Z",
+      "RelM([f64; 2])",
+      "RelL([f64; 2])",
+      "RelH(f64)",
+      "RelV(f64)",
+      "RelC([f64; 6])",
+      "RelS([f64; 4])",
+      "RelQ([f64; 4])",
+      "RelT([f64; 2])",
+      "RelA([f64; 7])",
+      "RelZ"
+    ]
+  ],
+  "html_dsl.SvgComposite": [
+    "svg",
+    "pub enum SvgComposite",
+    [
+      "Over",
+      "In",
+      "Out",
+      "Atop",
+      "Xor",
+      "Lighter",
+      "Arithmetic"
+    ]
+  ],
+  "html_dsl.SvgDefsOptions": [
+    "svg",
+    "pub struct SvgDefsOptions",
+    [
+      "attrs: Vec<SvgAttr> = []"
+    ]
+  ],
+  "html_dsl.SvgDescOptions": [
+    "svg",
+    "pub struct SvgDescOptions",
+    [
+      "attrs: Vec<SvgAttr> = []"
+    ]
+  ],
+  "html_dsl.SvgDisplay": [
+    "svg",
+    "pub enum SvgDisplay",
+    [
+      "Inline",
+      "None"
+    ]
+  ],
+  "html_dsl.SvgEdge": [
+    "svg",
+    "pub enum SvgEdge",
+    [
+      "Duplicate",
+      "Wrap",
+      "None"
+    ]
+  ],
+  "html_dsl.SvgEllipseOptions": [
+    "svg",
+    "pub struct SvgEllipseOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "cx: Option<SvgLength> = .None",
+      "cy: Option<SvgLength> = .None",
+      "rx: SvgLength",
+      "ry: SvgLength"
+    ]
+  ],
+  "html_dsl.SvgFamily": [
+    "svg",
+    "pub enum SvgFamily",
+    [
+      "Serif",
+      "SansSerif",
+      "Monospace",
+      "Cursive",
+      "Fantasy",
+      "SystemUi"
+    ]
+  ],
+  "html_dsl.SvgFeBlendOptions": [
+    "svg",
+    "pub struct SvgFeBlendOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "input: Option<SvgInput> = .None",
+      "input2: SvgInput",
+      "mode: Option<SvgBlend> = .None",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None",
+      "result: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.SvgFeColorMatrixOptions": [
+    "svg",
+    "pub struct SvgFeColorMatrixOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "input: Option<SvgInput> = .None",
+      "kind: SvgMatrix",
+      "values: Option<Vec<f64>> = .None",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None",
+      "result: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.SvgFeComponentTransferOptions": [
+    "svg",
+    "pub struct SvgFeComponentTransferOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "input: Option<SvgInput> = .None",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None",
+      "result: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.SvgFeCompositeOptions": [
+    "svg",
+    "pub struct SvgFeCompositeOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "input: Option<SvgInput> = .None",
+      "input2: SvgInput",
+      "operation: Option<SvgComposite> = .None",
+      "k1: Option<f64> = .None",
+      "k2: Option<f64> = .None",
+      "k3: Option<f64> = .None",
+      "k4: Option<f64> = .None",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None",
+      "result: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.SvgFeConvolveMatrixOptions": [
+    "svg",
+    "pub struct SvgFeConvolveMatrixOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "input: Option<SvgInput> = .None",
+      "order: [u64; 2]",
+      "kernel_matrix: Vec<f64>",
+      "divisor: Option<f64> = .None",
+      "bias: Option<f64> = .None",
+      "target_x: Option<u64> = .None",
+      "target_y: Option<u64> = .None",
+      "edge_mode: Option<SvgEdge> = .None",
+      "preserve_alpha: Option<bool> = .None",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None",
+      "result: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.SvgFeDiffuseLightingOptions": [
+    "svg",
+    "pub struct SvgFeDiffuseLightingOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "input: Option<SvgInput> = .None",
+      "surface_scale: Option<f64> = .None",
+      "diffuse_constant: Option<f64> = .None",
+      "lighting_color: Option<SvgColor> = .None",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None",
+      "result: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.SvgFeDisplacementMapOptions": [
+    "svg",
+    "pub struct SvgFeDisplacementMapOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "input: Option<SvgInput> = .None",
+      "input2: SvgInput",
+      "scale: Option<f64> = .None",
+      "x_channel_selector: Option<SvgChannel> = .None",
+      "y_channel_selector: Option<SvgChannel> = .None",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None",
+      "result: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.SvgFeDistantLightOptions": [
+    "svg",
+    "pub struct SvgFeDistantLightOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "azimuth: Option<f64> = .None",
+      "elevation: Option<f64> = .None"
+    ]
+  ],
+  "html_dsl.SvgFeDropShadowOptions": [
+    "svg",
+    "pub struct SvgFeDropShadowOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "input: Option<SvgInput> = .None",
+      "dx: Option<f64> = .None",
+      "dy: Option<f64> = .None",
+      "std_deviation: Option<Vec<f64>> = .None",
+      "flood_color: Option<SvgColor> = .None",
+      "flood_opacity: Option<f64> = .None",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None",
+      "result: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.SvgFeFloodOptions": [
+    "svg",
+    "pub struct SvgFeFloodOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "flood_color: Option<SvgColor> = .None",
+      "flood_opacity: Option<f64> = .None",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None",
+      "result: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.SvgFeGaussianBlurOptions": [
+    "svg",
+    "pub struct SvgFeGaussianBlurOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "input: Option<SvgInput> = .None",
+      "std_deviation: Vec<f64>",
+      "edge_mode: Option<SvgEdge> = .None",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None",
+      "result: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.SvgFeMergeNodeOptions": [
+    "svg",
+    "pub struct SvgFeMergeNodeOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "input: SvgInput"
+    ]
+  ],
+  "html_dsl.SvgFeMergeOptions": [
+    "svg",
+    "pub struct SvgFeMergeOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None",
+      "result: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.SvgFeMorphologyOptions": [
+    "svg",
+    "pub struct SvgFeMorphologyOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "input: Option<SvgInput> = .None",
+      "operation: Option<SvgMorph> = .None",
+      "radius: Vec<f64>",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None",
+      "result: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.SvgFeOffsetOptions": [
+    "svg",
+    "pub struct SvgFeOffsetOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "input: Option<SvgInput> = .None",
+      "dx: Option<f64> = .None",
+      "dy: Option<f64> = .None",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None",
+      "result: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.SvgFePointLightOptions": [
+    "svg",
+    "pub struct SvgFePointLightOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "x: Option<f64> = .None",
+      "y: Option<f64> = .None",
+      "z: Option<f64> = .None"
+    ]
+  ],
+  "html_dsl.SvgFeSpecularLightingOptions": [
+    "svg",
+    "pub struct SvgFeSpecularLightingOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "input: Option<SvgInput> = .None",
+      "surface_scale: Option<f64> = .None",
+      "specular_constant: Option<f64> = .None",
+      "specular_exponent: Option<f64> = .None",
+      "lighting_color: Option<SvgColor> = .None",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None",
+      "result: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.SvgFeSpotLightOptions": [
+    "svg",
+    "pub struct SvgFeSpotLightOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "x: Option<f64> = .None",
+      "y: Option<f64> = .None",
+      "z: Option<f64> = .None",
+      "points_at_x: Option<f64> = .None",
+      "points_at_y: Option<f64> = .None",
+      "points_at_z: Option<f64> = .None",
+      "specular_exponent: Option<f64> = .None",
+      "limiting_cone_angle: Option<f64> = .None"
+    ]
+  ],
+  "html_dsl.SvgFeTileOptions": [
+    "svg",
+    "pub struct SvgFeTileOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "input: Option<SvgInput> = .None",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None",
+      "result: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.SvgFeTurbulenceOptions": [
+    "svg",
+    "pub struct SvgFeTurbulenceOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "kind: Option<SvgNoise> = .None",
+      "base_frequency: Vec<f64>",
+      "num_octaves: Option<u64> = .None",
+      "seed: Option<f64> = .None",
+      "stitch_tiles: Option<SvgStitch> = .None",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None",
+      "result: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.SvgFilterOptions": [
+    "svg",
+    "pub struct SvgFilterOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None",
+      "filter_units: Option<SvgUnits> = .None",
+      "primitive_units: Option<SvgUnits> = .None",
+      "color_interpolation_filters: Option<SvgColors> = .None"
+    ]
+  ],
+  "html_dsl.SvgFontStyle": [
+    "svg",
+    "pub enum SvgFontStyle",
+    [
+      "Normal",
+      "Italic",
+      "Oblique"
+    ]
+  ],
+  "html_dsl.SvgFunction": [
+    "svg",
+    "pub enum SvgFunction",
+    [
+      "Identity",
+      "Table",
+      "Discrete",
+      "Linear",
+      "Gamma"
+    ]
+  ],
+  "html_dsl.SvgGOptions": [
+    "svg",
+    "pub struct SvgGOptions",
+    [
+      "attrs: Vec<SvgAttr> = []"
+    ]
+  ],
+  "html_dsl.SvgInput": [
+    "svg",
+    "pub enum SvgInput",
+    [
+      "SourceGraphic",
+      "SourceAlpha",
+      "Result(str)"
+    ]
+  ],
+  "html_dsl.SvgJoin": [
+    "svg",
+    "pub enum SvgJoin",
+    [
+      "Miter",
+      "Round",
+      "Bevel"
+    ]
+  ],
+  "html_dsl.SvgLength": [
+    "svg",
+    "pub enum SvgLength",
+    [
+      "Number(f64)",
+      "Percent(f64)",
+      "Px(f64)",
+      "Em(f64)",
+      "Rem(f64)",
+      "Cm(f64)",
+      "Mm(f64)",
+      "Inch(f64)",
+      "Pt(f64)",
+      "Pc(f64)"
+    ]
+  ],
+  "html_dsl.SvgLineOptions": [
+    "svg",
+    "pub struct SvgLineOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "x1: Option<SvgLength> = .None",
+      "y1: Option<SvgLength> = .None",
+      "x2: SvgLength",
+      "y2: SvgLength"
+    ]
+  ],
+  "html_dsl.SvgLinearGradientOptions": [
+    "svg",
+    "pub struct SvgLinearGradientOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "x1: Option<SvgLength> = .None",
+      "y1: Option<SvgLength> = .None",
+      "x2: Option<SvgLength> = .None",
+      "y2: Option<SvgLength> = .None",
+      "gradient_units: Option<SvgUnits> = .None",
+      "gradient_transform: Option<Vec<SvgTransform>> = .None",
+      "spread_method: Option<SvgSpread> = .None",
+      "href: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.SvgMarkerOptions": [
+    "svg",
+    "pub struct SvgMarkerOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "view_box: Option<[f64; 4]> = .None",
+      "preserve_aspect_ratio: Option<SvgAspect> = .None",
+      "marker_width: Option<SvgLength> = .None",
+      "marker_height: Option<SvgLength> = .None",
+      "ref_x: Option<SvgLength> = .None",
+      "ref_y: Option<SvgLength> = .None",
+      "orient: Option<SvgOrient> = .None",
+      "marker_units: Option<SvgMarkerUnits> = .None"
+    ]
+  ],
+  "html_dsl.SvgMarkerUnits": [
+    "svg",
+    "pub enum SvgMarkerUnits",
+    [
+      "StrokeWidth",
+      "UserSpaceOnUse"
+    ]
+  ],
+  "html_dsl.SvgMask": [
+    "svg",
+    "pub enum SvgMask",
+    [
+      "Alpha",
+      "Luminance"
+    ]
+  ],
+  "html_dsl.SvgMaskOptions": [
+    "svg",
+    "pub struct SvgMaskOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None",
+      "mask_units: Option<SvgUnits> = .None",
+      "mask_content_units: Option<SvgUnits> = .None",
+      "mask_type: Option<SvgMask> = .None"
+    ]
+  ],
+  "html_dsl.SvgMatrix": [
+    "svg",
+    "pub enum SvgMatrix",
+    [
+      "Matrix",
+      "Saturate",
+      "HueRotate",
+      "LuminanceToAlpha"
+    ]
+  ],
+  "html_dsl.SvgMetadataOptions": [
+    "svg",
+    "pub struct SvgMetadataOptions",
+    [
+      "attrs: Vec<SvgAttr> = []"
+    ]
+  ],
+  "html_dsl.SvgMorph": [
+    "svg",
+    "pub enum SvgMorph",
+    [
+      "Erode",
+      "Dilate"
+    ]
+  ],
+  "html_dsl.SvgName": [
+    "svg",
+    "pub enum SvgName",
+    [
+      "Label(str)",
+      "LabelledBy(Vec<str>)"
+    ]
+  ],
+  "html_dsl.SvgNoise": [
+    "svg",
+    "pub enum SvgNoise",
+    [
+      "FractalNoise",
+      "Turbulence"
+    ]
+  ],
+  "html_dsl.SvgOrder": [
+    "svg",
+    "pub enum SvgOrder",
+    [
+      "Normal",
+      "Fill",
+      "Stroke",
+      "Markers"
+    ]
+  ],
+  "html_dsl.SvgOrient": [
+    "svg",
+    "pub enum SvgOrient",
+    [
+      "Auto",
+      "AutoStartReverse",
+      "Degrees(f64)",
+      "Radians(f64)",
+      "Gradians(f64)",
+      "Turns(f64)"
+    ]
+  ],
+  "html_dsl.SvgPaint": [
+    "svg",
+    "pub enum SvgPaint",
+    [
+      "None",
+      "CurrentColor",
+      "Color(SvgColor)",
+      "Local(str)"
+    ]
+  ],
+  "html_dsl.SvgPath": [
+    "svg",
+    "pub enum SvgPath",
+    [
+      "Data(str)",
+      "Commands(Vec<SvgCommand>)"
+    ]
+  ],
+  "html_dsl.SvgPathOptions": [
+    "svg",
+    "pub struct SvgPathOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "d: SvgPath",
+      "path_length: Option<f64> = .None"
+    ]
+  ],
+  "html_dsl.SvgPatternOptions": [
+    "svg",
+    "pub struct SvgPatternOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None",
+      "view_box: Option<[f64; 4]> = .None",
+      "preserve_aspect_ratio: Option<SvgAspect> = .None",
+      "pattern_units: Option<SvgUnits> = .None",
+      "pattern_content_units: Option<SvgUnits> = .None",
+      "pattern_transform: Option<Vec<SvgTransform>> = .None",
+      "href: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.SvgPolygonOptions": [
+    "svg",
+    "pub struct SvgPolygonOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "points: Vec<[f64; 2]>"
+    ]
+  ],
+  "html_dsl.SvgPolylineOptions": [
+    "svg",
+    "pub struct SvgPolylineOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "points: Vec<[f64; 2]>"
+    ]
+  ],
+  "html_dsl.SvgRadialGradientOptions": [
+    "svg",
+    "pub struct SvgRadialGradientOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "cx: Option<SvgLength> = .None",
+      "cy: Option<SvgLength> = .None",
+      "r: Option<SvgLength> = .None",
+      "fx: Option<SvgLength> = .None",
+      "fy: Option<SvgLength> = .None",
+      "fr: Option<SvgLength> = .None",
+      "gradient_units: Option<SvgUnits> = .None",
+      "gradient_transform: Option<Vec<SvgTransform>> = .None",
+      "spread_method: Option<SvgSpread> = .None",
+      "href: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.SvgRectOptions": [
+    "svg",
+    "pub struct SvgRectOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: SvgLength",
+      "height: SvgLength",
+      "rx: Option<SvgLength> = .None",
+      "ry: Option<SvgLength> = .None"
+    ]
+  ],
+  "html_dsl.SvgRule": [
+    "svg",
+    "pub enum SvgRule",
+    [
+      "Nonzero",
+      "Evenodd"
+    ]
+  ],
+  "html_dsl.SvgSpread": [
+    "svg",
+    "pub enum SvgSpread",
+    [
+      "Pad",
+      "Reflect",
+      "Repeat"
+    ]
+  ],
+  "html_dsl.SvgStitch": [
+    "svg",
+    "pub enum SvgStitch",
+    [
+      "Stitch",
+      "NoStitch"
+    ]
+  ],
+  "html_dsl.SvgStopOptions": [
+    "svg",
+    "pub struct SvgStopOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "offset: SvgLength",
+      "stop_color: Option<SvgColor> = .None",
+      "stop_opacity: Option<f64> = .None"
+    ]
+  ],
+  "html_dsl.SvgSwitchOptions": [
+    "svg",
+    "pub struct SvgSwitchOptions",
+    [
+      "attrs: Vec<SvgAttr> = []"
+    ]
+  ],
+  "html_dsl.SvgSymbolOptions": [
+    "svg",
+    "pub struct SvgSymbolOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "view_box: Option<[f64; 4]> = .None",
+      "preserve_aspect_ratio: Option<SvgAspect> = .None",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None",
+      "ref_x: Option<SvgLength> = .None",
+      "ref_y: Option<SvgLength> = .None"
+    ]
+  ],
+  "html_dsl.SvgTextOptions": [
+    "svg",
+    "pub struct SvgTextOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "dx: Option<SvgLength> = .None",
+      "dy: Option<SvgLength> = .None",
+      "rotate: Option<Vec<f64>> = .None",
+      "text_length: Option<SvgLength> = .None",
+      "length_adjust: Option<SvgAdjust> = .None"
+    ]
+  ],
+  "html_dsl.SvgTextPathOptions": [
+    "svg",
+    "pub struct SvgTextPathOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "href: str",
+      "start_offset: Option<SvgLength> = .None",
+      "text_length: Option<SvgLength> = .None",
+      "length_adjust: Option<SvgAdjust> = .None"
+    ]
+  ],
+  "html_dsl.SvgTitleOptions": [
+    "svg",
+    "pub struct SvgTitleOptions",
+    [
+      "attrs: Vec<SvgAttr> = []"
+    ]
+  ],
+  "html_dsl.SvgTransform": [
+    "svg",
+    "pub enum SvgTransform",
+    [
+      "Translate(Vec<f64>)",
+      "Scale(Vec<f64>)",
+      "Rotate(Vec<f64>)",
+      "SkewX(f64)",
+      "SkewY(f64)",
+      "Matrix([f64; 6])"
+    ]
+  ],
+  "html_dsl.SvgTspanOptions": [
+    "svg",
+    "pub struct SvgTspanOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "dx: Option<SvgLength> = .None",
+      "dy: Option<SvgLength> = .None",
+      "rotate: Option<Vec<f64>> = .None",
+      "text_length: Option<SvgLength> = .None",
+      "length_adjust: Option<SvgAdjust> = .None"
+    ]
+  ],
+  "html_dsl.SvgUnits": [
+    "svg",
+    "pub enum SvgUnits",
+    [
+      "ObjectBoundingBox",
+      "UserSpaceOnUse"
+    ]
+  ],
+  "html_dsl.SvgUseOptions": [
+    "svg",
+    "pub struct SvgUseOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "href: str",
+      "x: Option<SvgLength> = .None",
+      "y: Option<SvgLength> = .None",
+      "width: Option<SvgLength> = .None",
+      "height: Option<SvgLength> = .None"
+    ]
+  ],
+  "html_dsl.SvgVector": [
+    "svg",
+    "pub enum SvgVector",
+    [
+      "None",
+      "NonScalingStroke"
+    ]
+  ],
+  "html_dsl.SvgViewOptions": [
+    "svg",
+    "pub struct SvgViewOptions",
+    [
+      "attrs: Vec<SvgAttr> = []",
+      "view_box: Option<[f64; 4]> = .None",
+      "preserve_aspect_ratio: Option<SvgAspect> = .None"
+    ]
+  ],
+  "html_dsl.SvgVisible": [
+    "svg",
+    "pub enum SvgVisible",
+    [
+      "Visible",
+      "Hidden",
+      "Collapse"
+    ]
+  ],
+  "html_dsl.SvgWeight": [
+    "svg",
+    "pub enum SvgWeight",
+    [
+      "Normal",
+      "Bold",
+      "Lighter",
+      "Bolder"
+    ]
+  ],
+  "html_dsl.Target": [
+    "elements",
+    "pub enum Target",
+    [
+      "Current",
+      "Blank",
+      "Parent",
+      "Top"
+    ]
+  ],
+  "html_dsl.TextDirection": [
+    "attributes",
+    "pub enum TextDirection",
+    [
+      "Ltr",
+      "Rtl",
+      "Auto"
+    ]
+  ],
+  "html_dsl.Textarea": [
+    "forms",
+    "pub struct Textarea",
+    [
+      "attrs: Attrs = Attrs {}",
+      "name: Option<str> = .None",
+      "form: Option<str> = .None",
+      "rows: Option<u64> = .None",
+      "cols: Option<u64> = .None",
+      "dirname: Option<str> = .None",
+      "disabled: bool = false",
+      "readonly: bool = false",
+      "required: bool = false",
+      "placeholder: Option<str> = .None",
+      "minlength: Option<u64> = .None",
+      "maxlength: Option<u64> = .None",
+      "autocomplete: Option<Autocomplete> = .None",
+      "wrap: Option<Wrap> = .None"
+    ]
+  ],
+  "html_dsl.Time": [
+    "elements",
+    "pub struct Time",
+    [
+      "attrs: Attrs = Attrs {}",
+      "datetime: Option<str> = .None"
+    ]
+  ],
+  "html_dsl.Track": [
+    "elements",
+    "pub struct Track",
+    [
+      "src: str",
+      "kind: TrackKind",
+      "srclang: Option<str> = .None",
+      "label: Option<str> = .None",
+      "default: bool = false",
+      "attrs: Attrs = Attrs {}"
+    ]
+  ],
+  "html_dsl.TrackKind": [
+    "elements",
+    "pub enum TrackKind",
+    [
+      "Subtitles",
+      "Captions",
+      "Descriptions",
+      "Chapters",
+      "Metadata"
+    ]
+  ],
+  "html_dsl.Video": [
+    "elements",
+    "pub struct Video",
+    [
+      "attrs: Attrs = Attrs {}",
+      "src: Option<str> = .None",
+      "poster: Option<str> = .None",
+      "controls: bool = false",
+      "preload: Option<Preload> = .None",
+      "muted: bool = false",
+      "r#loop: bool = false",
+      "autoplay: bool = false",
+      "width: Option<u64> = .None",
+      "height: Option<u64> = .None",
+      "playsinline: bool = false"
+    ]
+  ],
+  "html_dsl.Wrap": [
+    "forms",
+    "pub enum Wrap",
+    [
+      "Soft",
+      "Hard"
+    ]
+  ],
+  "html_dsl.document": [
+    "rendering",
+    "pub fn document(body: (mut Builder) -> ()) -> Result<Html, RenderError>",
+    []
+  ],
+  "html_dsl.document_limited": [
+    "limits",
+    "pub fn document_limited(limits: RenderLimits, body: (mut Builder) -> ()) -> Result<Html, LimitedError>",
+    []
+  ],
+  "html_dsl.document_with": [
+    "rendering",
+    "pub fn document_with(attrs: Attrs, body: (mut Builder) -> ()) -> Result<Html, RenderError>",
+    []
+  ],
+  "html_dsl.document_with_limited": [
+    "limits",
+    "pub fn document_with_limited(limits: RenderLimits, attrs: Attrs, body: (mut Builder) -> ()) -> Result<Html, LimitedError>",
+    []
+  ],
+  "html_dsl.fragment": [
+    "rendering",
+    "pub fn fragment(body: (mut Builder) -> ()) -> Result<Html, RenderError>",
+    []
+  ],
+  "html_dsl.fragment_limited": [
+    "limits",
+    "pub fn fragment_limited(limits: RenderLimits, body: (mut Builder) -> ()) -> Result<Html, LimitedError>",
+    []
+  ],
+  "html_dsl.hx_destination": [
+    "htmx",
+    "pub fn hx_destination(url: str) -> bool",
+    []
+  ],
+  "html_dsl.hx_event_name": [
+    "htmx",
+    "pub fn hx_event_name(s: str) -> bool",
+    []
+  ],
+  "html_dsl.hx_object": [
+    "htmx",
+    "pub fn hx_object(pairs: [HxPair]) -> Option<str>",
+    []
+  ],
+  "html_dsl.version": [
+    "rendering",
+    "pub fn version() -> str",
+    []
+  ],
+  "html_dsl_http.HxError": [
+    "http",
+    "pub enum HxError",
+    [
+      "InvalidRequest",
+      "Duplicate",
+      "InvalidHeader",
+      "Conflict",
+      "UnsafeUrl"
+    ]
+  ],
+  "html_dsl_http.HxHeader": [
+    "http",
+    "pub enum HxHeader",
+    [
+      "Location(str)",
+      "Redirect(str)",
+      "Push(Option<str>)",
+      "Replace(Option<str>)",
+      "Refresh",
+      "Reswap(html_dsl.HxSwap)",
+      "Retarget(html_dsl.HxSelector)",
+      "Reselect(str)",
+      "Trigger(Vec<html_dsl.HxPair>)",
+      "AfterSettle(Vec<html_dsl.HxPair>)",
+      "AfterSwap(Vec<html_dsl.HxPair>)"
+    ]
+  ],
+  "html_dsl_http.HxMetadata": [
+    "http",
+    "pub struct HxMetadata",
+    [
+      "requested: Option<bool> = .None",
+      "boosted: Option<bool> = .None",
+      "restore: Option<bool> = .None",
+      "current_url: Option<str> = .None",
+      "prompt: Option<str> = .None",
+      "target: Option<str> = .None",
+      "trigger: Option<str> = .None",
+      "trigger_name: Option<str> = .None"
+    ]
+  ],
+  "html_dsl_http.inspect_hx": [
+    "http",
+    "pub fn inspect_hx(head: http.RequestHead, rx: [u8]) -> Result<HxMetadata, HxError>",
+    []
+  ],
+  "html_dsl_http.into_safe_html": [
+    "http",
+    "pub fn into_safe_html(move html: html_dsl.Html) -> http.SafeHtml",
+    []
+  ],
+  "html_dsl_http.ok": [
+    "http",
+    "pub fn ok(move html: html_dsl.Html) -> http.Response",
+    []
+  ],
+  "html_dsl_http.response": [
+    "http",
+    "pub fn response(status: u16, move html: html_dsl.Html) -> http.Response",
+    []
+  ],
+  "html_dsl_http.vary_hx": [
+    "http",
+    "pub fn vary_hx(move r: http.Response) -> http.Response",
+    []
+  ],
+  "html_dsl_http.wants_fragment": [
+    "http",
+    "pub fn wants_fragment(metadata: Result<HxMetadata, HxError>) -> bool",
+    []
+  ],
+  "html_dsl_http.with_hx": [
+    "http",
+    "pub fn with_hx(move r: http.Response, directives: [HxHeader]) -> Result<http.Response, HxError>",
+    []
+  ]
+}
