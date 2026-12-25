@@ -1,0 +1,1267 @@
+{
+  "accessible-form": {
+    "assertions": {
+      "attributes accessible-form": 1
+    },
+    "expect": [
+      "attributes accessible-form"
+    ],
+    "group": "attributes",
+    "guide": "attributes",
+    "mode": "check",
+    "selector": "accessible-form",
+    "sources": [
+      "accessible-form"
+    ],
+    "tier": "offline"
+  },
+  "accessible-navigation": {
+    "assertions": {
+      "attributes accessible-navigation": 1
+    },
+    "expect": [
+      "attributes accessible-navigation"
+    ],
+    "group": "attributes",
+    "guide": "attributes",
+    "mode": "check",
+    "selector": "accessible-navigation",
+    "sources": [
+      "accessible-navigation"
+    ],
+    "tier": "offline"
+  },
+  "address-form": {
+    "assertions": {
+      "forms address-form": 1
+    },
+    "expect": [
+      "forms address-form"
+    ],
+    "group": "forms",
+    "guide": "forms",
+    "mode": "check",
+    "selector": "address-form",
+    "sources": [
+      "address-form"
+    ],
+    "tier": "offline"
+  },
+  "article": {
+    "assertions": {
+      "dsl example article": 1
+    },
+    "expect": [
+      "dsl example article"
+    ],
+    "group": "dsl",
+    "guide": "getting-started",
+    "mode": "check",
+    "selector": "article",
+    "sources": [
+      "article"
+    ],
+    "tier": "offline"
+  },
+  "basic": {
+    "assertions": {
+      "consumer version": 1
+    },
+    "expect": [
+      "consumer version"
+    ],
+    "group": "basic",
+    "guide": "getting-started",
+    "mode": "check",
+    "selector": "",
+    "sources": [
+      "basic"
+    ],
+    "tier": "offline"
+  },
+  "blog": {
+    "assertions": {
+      "story blog": 5
+    },
+    "expect": [
+      "story blog"
+    ],
+    "group": "stories",
+    "guide": "applications/blog",
+    "mode": "check",
+    "selector": "blog",
+    "sources": [
+      "blog"
+    ],
+    "tier": "offline"
+  },
+  "checkout-form": {
+    "assertions": {
+      "forms checkout-form": 1
+    },
+    "expect": [
+      "forms checkout-form"
+    ],
+    "group": "forms",
+    "guide": "forms",
+    "mode": "check",
+    "selector": "checkout-form",
+    "sources": [
+      "checkout-form"
+    ],
+    "tier": "offline"
+  },
+  "children": {
+    "assertions": {
+      "component example children": 9
+    },
+    "expect": [
+      "component example children"
+    ],
+    "group": "components",
+    "guide": "component-patterns",
+    "mode": "check",
+    "selector": "children",
+    "sources": [
+      "children"
+    ],
+    "tier": "offline"
+  },
+  "collections": {
+    "assertions": {
+      "component example collections": 10
+    },
+    "expect": [
+      "component example collections"
+    ],
+    "group": "components",
+    "guide": "component-patterns",
+    "mode": "check",
+    "selector": "collections",
+    "sources": [
+      "collections",
+      "components/iteration"
+    ],
+    "tier": "offline"
+  },
+  "component-attrs": {
+    "assertions": {
+      "component example component-attrs": 11
+    },
+    "expect": [
+      "component example component-attrs"
+    ],
+    "group": "components",
+    "guide": "component-patterns",
+    "mode": "check",
+    "selector": "component-attrs",
+    "sources": [
+      "component-attrs"
+    ],
+    "tier": "offline"
+  },
+  "component-errors": {
+    "assertions": {
+      "component example component-errors": 8
+    },
+    "expect": [
+      "component example component-errors"
+    ],
+    "group": "components",
+    "guide": "component-patterns",
+    "mode": "check",
+    "selector": "component-errors",
+    "sources": [
+      "component-errors"
+    ],
+    "tier": "offline"
+  },
+  "components": {
+    "assertions": {
+      "component example components": 3
+    },
+    "expect": [
+      "component example components"
+    ],
+    "group": "components",
+    "guide": "component-patterns",
+    "mode": "check",
+    "selector": "components",
+    "sources": [
+      "components",
+      "components/card"
+    ],
+    "tier": "offline"
+  },
+  "contact": {
+    "expect": [
+      "HTTP loopback checks passed",
+      "Contact flow passed"
+    ],
+    "group": "http",
+    "guide": "applications/contact-form",
+    "mode": "check",
+    "selector": "test",
+    "sources": [
+      "http/server",
+      "http/errors",
+      "validation-errors",
+      "application/models",
+      "application/views",
+      "application/layouts",
+      "application/pages",
+      "http/conversion",
+      "http/contact"
+    ],
+    "tier": "http"
+  },
+  "dashboard": {
+    "assertions": {
+      "component example application": 8
+    },
+    "expect": [
+      "component example application"
+    ],
+    "group": "components",
+    "guide": "applications/dashboard",
+    "mode": "check",
+    "selector": "application",
+    "sources": [
+      "application",
+      "application/models",
+      "application/views",
+      "application/layouts",
+      "application/pages"
+    ],
+    "tier": "offline"
+  },
+  "dashboard-rows": {
+    "assertions": {
+      "dsl example dashboard": 2
+    },
+    "expect": [
+      "dsl example dashboard"
+    ],
+    "group": "dsl",
+    "guide": "getting-started",
+    "mode": "check",
+    "selector": "dashboard",
+    "sources": [
+      "dashboard"
+    ],
+    "tier": "offline"
+  },
+  "data-attributes": {
+    "assertions": {
+      "attributes data-attributes": 1
+    },
+    "expect": [
+      "attributes data-attributes"
+    ],
+    "group": "attributes",
+    "guide": "attributes",
+    "mode": "check",
+    "selector": "data-attributes",
+    "sources": [
+      "data-attributes"
+    ],
+    "tier": "offline"
+  },
+  "disclosure": {
+    "assertions": {
+      "elements disclosure": 3
+    },
+    "expect": [
+      "elements disclosure"
+    ],
+    "group": "elements",
+    "guide": "elements",
+    "mode": "check",
+    "selector": "disclosure",
+    "sources": [
+      "disclosure"
+    ],
+    "tier": "offline"
+  },
+  "disclosure-button": {
+    "assertions": {
+      "attributes disclosure-button": 1
+    },
+    "expect": [
+      "attributes disclosure-button"
+    ],
+    "group": "attributes",
+    "guide": "attributes",
+    "mode": "check",
+    "selector": "disclosure-button",
+    "sources": [
+      "disclosure-button"
+    ],
+    "tier": "offline"
+  },
+  "errors": {
+    "assertions": {
+      "render client checked failures": 3,
+      "render client unfinished callback": 2
+    },
+    "expect": [
+      "render client checked failures",
+      "render client unfinished callback"
+    ],
+    "group": "rendering",
+    "guide": "rendering",
+    "mode": "check",
+    "selector": "",
+    "sources": [
+      "errors"
+    ],
+    "tier": "offline"
+  },
+  "extensions-fields": {
+    "assertions": {
+      "extensions fields": 2
+    },
+    "expect": [
+      "extensions fields"
+    ],
+    "group": "extensions",
+    "guide": "custom-elements",
+    "mode": "check",
+    "selector": "fields",
+    "sources": [
+      "extensions-fields"
+    ],
+    "tier": "offline"
+  },
+  "extensions-host": {
+    "assertions": {
+      "extensions host": 2
+    },
+    "expect": [
+      "extensions host"
+    ],
+    "group": "extensions",
+    "guide": "custom-elements",
+    "mode": "check",
+    "selector": "host",
+    "sources": [
+      "extensions-host"
+    ],
+    "tier": "offline"
+  },
+  "extensions-library": {
+    "assertions": {
+      "extensions library": 2
+    },
+    "expect": [
+      "extensions library"
+    ],
+    "group": "extensions",
+    "guide": "custom-elements",
+    "mode": "check",
+    "selector": "library",
+    "sources": [
+      "extensions-library"
+    ],
+    "tier": "offline"
+  },
+  "extensions-slots": {
+    "assertions": {
+      "extensions slots": 2
+    },
+    "expect": [
+      "extensions slots"
+    ],
+    "group": "extensions",
+    "guide": "custom-elements",
+    "mode": "check",
+    "selector": "slots",
+    "sources": [
+      "extensions-slots"
+    ],
+    "tier": "offline"
+  },
+  "external-controls": {
+    "assertions": {
+      "forms external-controls": 1
+    },
+    "expect": [
+      "forms external-controls"
+    ],
+    "group": "forms",
+    "guide": "forms",
+    "mode": "check",
+    "selector": "external-controls",
+    "sources": [
+      "external-controls"
+    ],
+    "tier": "offline"
+  },
+  "form-actions": {
+    "assertions": {
+      "forms form-actions": 1
+    },
+    "expect": [
+      "forms form-actions"
+    ],
+    "group": "forms",
+    "guide": "forms",
+    "mode": "check",
+    "selector": "form-actions",
+    "sources": [
+      "form-actions"
+    ],
+    "tier": "offline"
+  },
+  "fragment": {
+    "assertions": {
+      "dsl example fragment": 1
+    },
+    "expect": [
+      "dsl example fragment"
+    ],
+    "group": "dsl",
+    "guide": "getting-started",
+    "mode": "check",
+    "selector": "fragment",
+    "sources": [
+      "fragment"
+    ],
+    "tier": "offline"
+  },
+  "fragments": {
+    "assertions": {
+      "render client reusable fragment": 4
+    },
+    "expect": [
+      "render client reusable fragment"
+    ],
+    "group": "rendering",
+    "guide": "rendering",
+    "mode": "check",
+    "selector": "",
+    "sources": [
+      "fragments"
+    ],
+    "tier": "offline"
+  },
+  "global-attributes": {
+    "assertions": {
+      "attributes global-attributes": 1
+    },
+    "expect": [
+      "attributes global-attributes"
+    ],
+    "group": "attributes",
+    "guide": "attributes",
+    "mode": "check",
+    "selector": "global-attributes",
+    "sources": [
+      "global-attributes"
+    ],
+    "tier": "offline"
+  },
+  "glossary": {
+    "assertions": {
+      "elements glossary": 1
+    },
+    "expect": [
+      "elements glossary"
+    ],
+    "group": "elements",
+    "guide": "elements",
+    "mode": "check",
+    "selector": "glossary",
+    "sources": [
+      "glossary"
+    ],
+    "tier": "offline"
+  },
+  "graphql": {
+    "expect": [
+      "GraphQL directory passed"
+    ],
+    "group": "graphql",
+    "guide": "applications/graphql",
+    "mode": "check",
+    "selector": "test",
+    "sources": [
+      "graphql"
+    ],
+    "tier": "graphql"
+  },
+  "homepage": {
+    "assertions": {
+      "dsl example homepage": 2
+    },
+    "expect": [
+      "dsl example homepage"
+    ],
+    "group": "dsl",
+    "guide": "getting-started",
+    "mode": "check",
+    "selector": "homepage",
+    "sources": [
+      "homepage"
+    ],
+    "tier": "offline"
+  },
+  "htmx-basic": {
+    "assertions": {
+      "htmx basic": 1
+    },
+    "expect": [
+      "htmx basic"
+    ],
+    "group": "htmx",
+    "guide": "htmx",
+    "mode": "check",
+    "selector": "basic",
+    "sources": [
+      "htmx-basic"
+    ],
+    "tier": "offline"
+  },
+  "htmx-delete": {
+    "assertions": {
+      "htmx delete": 1
+    },
+    "expect": [
+      "htmx delete"
+    ],
+    "group": "htmx",
+    "guide": "htmx",
+    "mode": "check",
+    "selector": "delete",
+    "sources": [
+      "htmx-delete"
+    ],
+    "tier": "offline"
+  },
+  "htmx-events": {
+    "expect": [
+      "Loopback teardown passed"
+    ],
+    "group": "htmx-http",
+    "guide": "htmx-http",
+    "mode": "check",
+    "selector": "test",
+    "sources": [
+      "htmx-events",
+      "htmx-application/server",
+      "htmx-application/views"
+    ],
+    "tier": "http"
+  },
+  "htmx-form": {
+    "assertions": {
+      "htmx form": 1
+    },
+    "expect": [
+      "htmx form"
+    ],
+    "group": "htmx",
+    "guide": "htmx",
+    "mode": "check",
+    "selector": "form",
+    "sources": [
+      "htmx-form"
+    ],
+    "tier": "offline"
+  },
+  "htmx-indicator": {
+    "assertions": {
+      "htmx indicator": 1
+    },
+    "expect": [
+      "htmx indicator"
+    ],
+    "group": "htmx",
+    "guide": "htmx",
+    "mode": "check",
+    "selector": "indicator",
+    "sources": [
+      "htmx-indicator"
+    ],
+    "tier": "offline"
+  },
+  "htmx-inline-edit": {
+    "assertions": {
+      "htmx inline-edit": 1
+    },
+    "expect": [
+      "htmx inline-edit"
+    ],
+    "group": "htmx",
+    "guide": "htmx",
+    "mode": "check",
+    "selector": "inline-edit",
+    "sources": [
+      "htmx-inline-edit"
+    ],
+    "tier": "offline"
+  },
+  "htmx-load-more": {
+    "assertions": {
+      "htmx load-more": 1
+    },
+    "expect": [
+      "htmx load-more"
+    ],
+    "group": "htmx",
+    "guide": "htmx",
+    "mode": "check",
+    "selector": "load-more",
+    "sources": [
+      "htmx-load-more"
+    ],
+    "tier": "offline"
+  },
+  "htmx-navigation": {
+    "assertions": {
+      "htmx navigation": 1
+    },
+    "expect": [
+      "htmx navigation"
+    ],
+    "group": "htmx",
+    "guide": "htmx",
+    "mode": "check",
+    "selector": "navigation",
+    "sources": [
+      "htmx-navigation"
+    ],
+    "tier": "offline"
+  },
+  "htmx-oob": {
+    "assertions": {
+      "htmx oob": 1
+    },
+    "expect": [
+      "htmx oob"
+    ],
+    "group": "htmx",
+    "guide": "htmx",
+    "mode": "check",
+    "selector": "oob",
+    "sources": [
+      "htmx-oob"
+    ],
+    "tier": "offline"
+  },
+  "htmx-pagination": {
+    "assertions": {
+      "htmx pagination": 1
+    },
+    "expect": [
+      "htmx pagination"
+    ],
+    "group": "htmx",
+    "guide": "htmx",
+    "mode": "check",
+    "selector": "pagination",
+    "sources": [
+      "htmx-pagination"
+    ],
+    "tier": "offline"
+  },
+  "htmx-polling": {
+    "assertions": {
+      "htmx polling": 1
+    },
+    "expect": [
+      "htmx polling"
+    ],
+    "group": "htmx",
+    "guide": "htmx",
+    "mode": "check",
+    "selector": "polling",
+    "sources": [
+      "htmx-polling"
+    ],
+    "tier": "offline"
+  },
+  "htmx-search": {
+    "assertions": {
+      "htmx search": 1
+    },
+    "expect": [
+      "htmx search"
+    ],
+    "group": "htmx",
+    "guide": "htmx",
+    "mode": "check",
+    "selector": "search",
+    "sources": [
+      "htmx-search"
+    ],
+    "tier": "offline"
+  },
+  "htmx-validation": {
+    "assertions": {
+      "htmx validation": 1
+    },
+    "expect": [
+      "htmx validation"
+    ],
+    "group": "htmx",
+    "guide": "htmx",
+    "mode": "check",
+    "selector": "validation",
+    "sources": [
+      "htmx-validation"
+    ],
+    "tier": "offline"
+  },
+  "http": {
+    "expect": [
+      "HTTP loopback checks passed",
+      "Contact flow passed"
+    ],
+    "group": "http",
+    "guide": "http",
+    "mode": "check",
+    "selector": "test",
+    "sources": [
+      "http/server",
+      "http/errors",
+      "validation-errors",
+      "application/models",
+      "application/views",
+      "application/layouts",
+      "application/pages",
+      "http/conversion",
+      "http/contact"
+    ],
+    "tier": "http"
+  },
+  "interactive-controls": {
+    "assertions": {
+      "forms interactive-controls": 1
+    },
+    "expect": [
+      "forms interactive-controls"
+    ],
+    "group": "forms",
+    "guide": "forms",
+    "mode": "check",
+    "selector": "interactive-controls",
+    "sources": [
+      "interactive-controls"
+    ],
+    "tier": "offline"
+  },
+  "layout": {
+    "assertions": {
+      "dsl example layout": 5
+    },
+    "expect": [
+      "dsl example layout"
+    ],
+    "group": "dsl",
+    "guide": "getting-started",
+    "mode": "check",
+    "selector": "layout",
+    "sources": [
+      "layout"
+    ],
+    "tier": "offline"
+  },
+  "limits": {
+    "assertions": {
+      "limit ownership": 4,
+      "limit preset": 5,
+      "limits client": 8
+    },
+    "expect": [
+      "limits client",
+      "limit ownership",
+      "limit preset"
+    ],
+    "group": "limits",
+    "guide": "limits",
+    "mode": "check",
+    "selector": "",
+    "sources": [
+      "limits"
+    ],
+    "tier": "offline"
+  },
+  "localized-document": {
+    "assertions": {
+      "attributes localized-document": 1
+    },
+    "expect": [
+      "attributes localized-document"
+    ],
+    "group": "attributes",
+    "guide": "attributes",
+    "mode": "check",
+    "selector": "localized-document",
+    "sources": [
+      "localized-document"
+    ],
+    "tier": "offline"
+  },
+  "login-form": {
+    "assertions": {
+      "forms login-form": 1
+    },
+    "expect": [
+      "forms login-form"
+    ],
+    "group": "forms",
+    "guide": "forms",
+    "mode": "check",
+    "selector": "login-form",
+    "sources": [
+      "login-form"
+    ],
+    "tier": "offline"
+  },
+  "media": {
+    "assertions": {
+      "elements media": 1
+    },
+    "expect": [
+      "elements media"
+    ],
+    "group": "elements",
+    "guide": "elements",
+    "mode": "check",
+    "selector": "media",
+    "sources": [
+      "media"
+    ],
+    "tier": "offline"
+  },
+  "navigation": {
+    "assertions": {
+      "dsl example navigation": 1
+    },
+    "expect": [
+      "dsl example navigation"
+    ],
+    "group": "dsl",
+    "guide": "getting-started",
+    "mode": "check",
+    "selector": "navigation",
+    "sources": [
+      "navigation"
+    ],
+    "tier": "offline"
+  },
+  "nested-layout": {
+    "assertions": {
+      "component example nested-layout": 11
+    },
+    "expect": [
+      "component example nested-layout"
+    ],
+    "group": "components",
+    "guide": "component-patterns",
+    "mode": "check",
+    "selector": "nested-layout",
+    "sources": [
+      "nested-layout"
+    ],
+    "tier": "offline"
+  },
+  "personal": {
+    "assertions": {
+      "story personal": 4
+    },
+    "expect": [
+      "story personal"
+    ],
+    "group": "stories",
+    "guide": "tutorials/first-component",
+    "mode": "check",
+    "selector": "personal",
+    "sources": [
+      "personal"
+    ],
+    "tier": "offline"
+  },
+  "preferences": {
+    "assertions": {
+      "elements preferences": 1
+    },
+    "expect": [
+      "elements preferences"
+    ],
+    "group": "elements",
+    "guide": "elements",
+    "mode": "check",
+    "selector": "preferences",
+    "sources": [
+      "preferences"
+    ],
+    "tier": "offline"
+  },
+  "preferences-form": {
+    "assertions": {
+      "forms preferences-form": 1
+    },
+    "expect": [
+      "forms preferences-form"
+    ],
+    "group": "forms",
+    "guide": "forms",
+    "mode": "check",
+    "selector": "preferences-form",
+    "sources": [
+      "preferences-form"
+    ],
+    "tier": "offline"
+  },
+  "profile": {
+    "assertions": {
+      "dsl example profile": 1
+    },
+    "expect": [
+      "dsl example profile"
+    ],
+    "group": "dsl",
+    "guide": "getting-started",
+    "mode": "check",
+    "selector": "profile",
+    "sources": [
+      "profile"
+    ],
+    "tier": "offline"
+  },
+  "profile-form": {
+    "assertions": {
+      "forms profile-form": 1
+    },
+    "expect": [
+      "forms profile-form"
+    ],
+    "group": "forms",
+    "guide": "forms",
+    "mode": "check",
+    "selector": "profile-form",
+    "sources": [
+      "profile-form"
+    ],
+    "tier": "offline"
+  },
+  "recipes": {
+    "assertions": {
+      "story recipes": 10
+    },
+    "expect": [
+      "story recipes"
+    ],
+    "group": "stories",
+    "guide": "cookbook",
+    "mode": "check",
+    "selector": "recipes",
+    "sources": [
+      "recipes"
+    ],
+    "tier": "offline"
+  },
+  "regions": {
+    "assertions": {
+      "component example regions": 3
+    },
+    "expect": [
+      "component example regions"
+    ],
+    "group": "components",
+    "guide": "component-patterns",
+    "mode": "check",
+    "selector": "regions",
+    "sources": [
+      "regions"
+    ],
+    "tier": "offline"
+  },
+  "registration": {
+    "assertions": {
+      "dsl example registration": 2
+    },
+    "expect": [
+      "dsl example registration"
+    ],
+    "group": "dsl",
+    "guide": "getting-started",
+    "mode": "check",
+    "selector": "registration",
+    "sources": [
+      "registration"
+    ],
+    "tier": "offline"
+  },
+  "registration-form": {
+    "assertions": {
+      "forms registration-form": 1
+    },
+    "expect": [
+      "forms registration-form"
+    ],
+    "group": "forms",
+    "guide": "forms",
+    "mode": "check",
+    "selector": "registration-form",
+    "sources": [
+      "registration-form"
+    ],
+    "tier": "offline"
+  },
+  "rendering": {
+    "assertions": {
+      "render client message": 3
+    },
+    "expect": [
+      "render client message"
+    ],
+    "group": "rendering",
+    "guide": "rendering",
+    "mode": "check",
+    "selector": "",
+    "sources": [
+      "rendering"
+    ],
+    "tier": "offline"
+  },
+  "search-form": {
+    "assertions": {
+      "forms search-form": 1
+    },
+    "expect": [
+      "forms search-form"
+    ],
+    "group": "forms",
+    "guide": "forms",
+    "mode": "check",
+    "selector": "search-form",
+    "sources": [
+      "search-form"
+    ],
+    "tier": "offline"
+  },
+  "serve-http": {
+    "expect": [],
+    "group": "http",
+    "guide": "http-server",
+    "mode": "serve",
+    "selector": "serve",
+    "sources": [
+      "http/server",
+      "http/errors",
+      "validation-errors",
+      "application/models",
+      "application/views",
+      "application/layouts",
+      "application/pages",
+      "http/contact"
+    ],
+    "tier": "http"
+  },
+  "serve-tasks": {
+    "expect": [],
+    "group": "htmx-browser",
+    "guide": "htmx",
+    "mode": "serve",
+    "selector": "serve",
+    "sources": [
+      "htmx-application/server",
+      "htmx-application/views"
+    ],
+    "tier": "browser"
+  },
+  "svg-accessible": {
+    "assertions": {
+      "svg accessible": 1
+    },
+    "expect": [
+      "svg accessible"
+    ],
+    "group": "svg",
+    "guide": "svg",
+    "mode": "check",
+    "selector": "accessible",
+    "sources": [
+      "svg-accessible"
+    ],
+    "tier": "offline"
+  },
+  "svg-chart": {
+    "assertions": {
+      "svg chart": 1
+    },
+    "expect": [
+      "svg chart"
+    ],
+    "group": "svg",
+    "guide": "svg",
+    "mode": "check",
+    "selector": "chart",
+    "sources": [
+      "svg-chart"
+    ],
+    "tier": "offline"
+  },
+  "svg-icon": {
+    "assertions": {
+      "svg icon": 1
+    },
+    "expect": [
+      "svg icon"
+    ],
+    "group": "svg",
+    "guide": "svg",
+    "mode": "check",
+    "selector": "icon",
+    "sources": [
+      "svg-icon"
+    ],
+    "tier": "offline"
+  },
+  "svg-icon-library": {
+    "assertions": {
+      "svg icon-library": 1
+    },
+    "expect": [
+      "svg icon-library"
+    ],
+    "group": "svg",
+    "guide": "svg",
+    "mode": "check",
+    "selector": "icon-library",
+    "sources": [
+      "svg-icon-library"
+    ],
+    "tier": "offline"
+  },
+  "svg-progress": {
+    "assertions": {
+      "svg progress": 1
+    },
+    "expect": [
+      "svg progress"
+    ],
+    "group": "svg",
+    "guide": "svg",
+    "mode": "check",
+    "selector": "progress",
+    "sources": [
+      "svg-progress"
+    ],
+    "tier": "offline"
+  },
+  "svg-resources": {
+    "assertions": {
+      "svg resources": 1
+    },
+    "expect": [
+      "svg resources"
+    ],
+    "group": "svg",
+    "guide": "svg",
+    "mode": "check",
+    "selector": "resources",
+    "sources": [
+      "svg-resources"
+    ],
+    "tier": "offline"
+  },
+  "table": {
+    "assertions": {
+      "elements table": 3
+    },
+    "expect": [
+      "elements table"
+    ],
+    "group": "elements",
+    "guide": "elements",
+    "mode": "check",
+    "selector": "table",
+    "sources": [
+      "table"
+    ],
+    "tier": "offline"
+  },
+  "tasks": {
+    "expect": [
+      "Task flow passed, JavaScript=True",
+      "Task flow passed, JavaScript=False"
+    ],
+    "group": "htmx-browser",
+    "guide": "applications/tasks",
+    "mode": "check",
+    "selector": "test",
+    "sources": [
+      "htmx-application/server",
+      "htmx-application/views"
+    ],
+    "tier": "browser"
+  },
+  "typography": {
+    "assertions": {
+      "elements typography": 1
+    },
+    "expect": [
+      "elements typography"
+    ],
+    "group": "elements",
+    "guide": "elements",
+    "mode": "check",
+    "selector": "typography",
+    "sources": [
+      "typography"
+    ],
+    "tier": "offline"
+  },
+  "upload-form": {
+    "assertions": {
+      "forms upload-form": 1
+    },
+    "expect": [
+      "forms upload-form"
+    ],
+    "group": "forms",
+    "guide": "forms",
+    "mode": "check",
+    "selector": "upload-form",
+    "sources": [
+      "upload-form"
+    ],
+    "tier": "offline"
+  },
+  "validation-errors": {
+    "assertions": {
+      "forms validation-errors": 2
+    },
+    "expect": [
+      "forms validation-errors"
+    ],
+    "group": "forms",
+    "guide": "forms",
+    "mode": "check",
+    "selector": "validation-errors",
+    "sources": [
+      "validation-errors"
+    ],
+    "tier": "offline"
+  },
+  "view-context": {
+    "assertions": {
+      "component example view-context": 6
+    },
+    "expect": [
+      "component example view-context"
+    ],
+    "group": "components",
+    "guide": "component-patterns",
+    "mode": "check",
+    "selector": "view-context",
+    "sources": [
+      "view-context"
+    ],
+    "tier": "offline"
+  }
+}

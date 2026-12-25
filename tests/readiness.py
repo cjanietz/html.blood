@@ -24,6 +24,11 @@ SUITES = {
     "refusals": ("sh tests/http-rejections.sh", 10),
     "htmx": ("sh tests/htmx-http.sh", 16),
     "browser": ("sh tests/htmx-browser.sh test", 5),
+    "examples": ("sh examples/run.sh --all-offline", 71),
+    "adapter": ("sh tests/reference-http.sh", 1),
+    "servers": ("python3 -B tests/example_servers.py", 2),
+    "graphql": ("sh examples/run.sh graphql", 1),
+    "links": ("python3 -B tools/doc_checks.py --external", 8),
     "stress": ("blood test -k stress", 1),
     "asan": ("blood test --asan", 115),
     "ubsan": ("blood test --ubsan", 115),
@@ -46,7 +51,9 @@ def identity():
     require("0.0.20 (#9858feae, store vintage #c0ae8ad1)" in version, "unexpected toolchain")
     return dict(tree=command("git", "rev-parse", "HEAD^{tree}"), revision=command("git", "rev-parse", "HEAD"),
                 blood=version, inputs={path: digest(path) for path in
-                ("tests/http/package.lock", "tools/htmx-reference.json", "tools/references.sha256",
+                ("tests/http/package.lock", "tests/graphql/package.lock", "tools/examples.json",
+                 "tools/adapter-api.json", "tools/documentation.json", "tools/procedures.json",
+                 "tests/security.json", "tools/htmx-reference.json", "tools/references.sha256",
                  "tests/bench.py", "tests/http/bench.py", "tests/htmx/bench.py")})
 
 
@@ -74,13 +81,52 @@ def api():
     print("API compatible", len(files), "files")
 
 
+def example_ids(name, log, entries):
+    groups = {"http": "http", "htmx-http": "htmx", "htmx-browser": "browser", "graphql": "graphql"}
+    selected = {}
+    for key, entry in entries.items():
+        suite = "servers" if entry["mode"] == "serve" else groups.get(entry["group"], "examples")
+        if suite == name:
+            selected[key] = entry
+    if name in ("examples", "graphql"):
+        for marker in ("Expected", "Verified"):
+            matches = re.findall(rf"^{marker} (.+)$", log, re.M)
+            require(len(matches) == 1 and Counter(matches[0].split()) == Counter(selected.keys()),
+                    f"{name}: {marker} IDs differ")
+    elif name == "servers":
+        require(Counter(re.findall(r"^Server verified (\S+)$", log, re.M)) == Counter(selected.keys()),
+                "live example IDs differ")
+    else:
+        for key, entry in selected.items():
+            for marker in entry["expect"]:
+                require(log.splitlines().count(marker) == 1, f"{key}: missing or duplicate {marker}")
+    return sorted(selected)
+
+
 def observed(name, log, seeds):
+    if name == "adapter":
+        return log.splitlines().count("Adapter API verified")
+    if name == "links":
+        sys.path.insert(0, "tools")
+        from docs import audit, inventory, MAP
+        expected = audit(inventory(), json.loads(MAP.read_text()))
+        urls = re.findall(r"^External link verified (\S+)$", log, re.M)
+        require(Counter(urls) == Counter(expected) and log.count("External links passed") == 1,
+                "missing or duplicate external URL")
+        return len(urls)
+    if name in ("servers", "graphql", "examples", "http", "htmx", "browser"):
+        ids = example_ids(name, log, json.loads(Path("tools/examples.json").read_text()))
+        if name in ("servers", "graphql", "examples"):
+            return len(ids)
+    if name == "install":
+        require(log.count("Git homepage verified") == 2, "Git homepage")
+
     if name in ("core", "http", "htmx", "install", "stress", "asan", "ubsan"):
         expected = SUITES[name][1]
         builds = 1 if name in ("stress", "asan", "ubsan") else 2
         n = expected // builds
         passed = re.findall(rf"^ok listed=0 picked={n} .*passed={n} failed=0 skipped=0 refused=0", log, re.M)
-        for marker in {"core": [f"Seeded runs passed: {seeds} per suite per mode"],
+        for marker in {"core": ["Local workspace verified", "Documentation counts", f"Seeded runs passed: {seeds} per suite per mode"],
                        "install": ["twice with identical lock"], "http": ["HTTP loopback checks passed"],
                        "htmx": ["HTTP loopback checks passed", "Loopback teardown passed"]}.get(name, []):
             require(log.count(marker) == 1, f"{name} missing {marker}")
@@ -114,6 +160,20 @@ def collect(names, event, reuse):
         log = OUT / (name + ".log")
         row = dict(name=name, identity=before, expected=expected, observed=0, status="blocked", event=event)
         path.write_text(json.dumps(row))
+        preparation = {}
+        if name in ("adapter", "http", "refusals", "htmx", "servers", "browser", "http-bench", "htmx-bench"):
+            preparation[".blood/http/pkgs"] = "sh tests/http.sh fetch"
+        if name in ("servers", "browser"):
+            preparation[".tools/htmx/htmx.min.js"] = "sh tests/htmx-browser.sh fetch"
+            preparation[".tools/htmx/bin/python"] = "sh tests/htmx-browser.sh fetch"
+        if name == "graphql":
+            preparation[".blood/graphql/pkgs"] = "sh tests/graphql.sh fetch"
+        for asset, step in preparation.items():
+            if not Path(asset).exists():
+                row["reason"] = f"{name} blocked, run {step}"
+                path.write_text(json.dumps(row, indent=2) + "\n")
+                log.write_text(row["reason"] + "\n")
+                raise ValueError(row["reason"])
         try:
             with log.open("w") as stream:
                 subprocess.run(cmd.split(), stdout=stream, stderr=subprocess.STDOUT, timeout=1800, check=True,
@@ -124,6 +184,7 @@ def collect(names, event, reuse):
             row["log"] = digest(log)
             if name == "core":
                 row["coverage"] = digest("build/conformance.json")
+                row["documentation"] = digest("build/documentation.json")
             if name == "performance":
                 row["measurements"] = {f: digest(OUT / "perf" / f) for f in
                                        ("baseline.json", "current.json", "comparison.json")}
@@ -146,7 +207,7 @@ def validate(rows, candidate, coverage, reviews, comparisons):
             {k: len(v) for k, v in coverage["evidence"].items()} == COVERAGE and
             len(coverage["security"]) == 11 and len(set(coverage["requires_http_suite"])) == 19 and
             len(coverage["error_cases"]) == len(coverage["boundary_cases"]) == 9 and
-            len(coverage["examples_by_suite"]) == 80 and coverage["package_tests_per_build"] == 115, "incomplete coverage")
+            len(coverage["examples_by_suite"]) == 85 and coverage["package_tests_per_build"] == 115, "incomplete coverage")
     require(reviews["tree"] == candidate["tree"] and reviews["critical"] == [] and
             reviews["limitations"], "missing review, stale tree or critical findings")
     for name, result in comparisons.items():
@@ -156,6 +217,22 @@ def validate(rows, candidate, coverage, reviews, comparisons):
             require(note.get("reason", "").strip(), f"unexplained {name}")
             if level == "acceptance":
                 require(note.get("accepted_by", "").strip(), f"requires acceptance {name}")
+
+
+def documentation_summary(recorded, current, logs):
+    require(recorded.keys() == current.keys(), "documentation inventories differ")
+    for key in current:
+        require(recorded[key] == current[key], f"{key}: documentation drift")
+    entries = json.loads(Path("tools/examples.json").read_text())
+    observed_ids = [key for name, log in logs.items() for key in example_ids(name, log, entries)]
+    require(Counter(observed_ids) == Counter(current["examples"].keys()), "unverified example IDs")
+    tiers = {}
+    for tier in sorted(set(current["examples"].values())):
+        expected = sorted(k for k, t in current["examples"].items() if t == tier)
+        actual = sorted(k for k in observed_ids if entries[k]["tier"] == tier)
+        require(expected == actual, f"{tier}: wrong selection")
+        tiers[tier] = dict(expected=expected, observed=actual, status="passed")
+    return dict(inventories=recorded, tiers=tiers, counts={k: len(v) for k, v in recorded.items()})
 
 
 def check():
@@ -178,11 +255,17 @@ def check():
         log = OUT / (name + ".log")
         require(digest(log) == row["log"] and observed(name, log.read_text(), 100000) == row["observed"], name)
         if name == "core":
+            require(digest("build/documentation.json") == row["documentation"], "documentation changed")
             require(digest("build/conformance.json") == row["coverage"], "coverage changed")
         if name == "performance":
             for file in ("baseline.json", "current.json", "comparison.json"):
                 require(digest(perf / file) == row["measurements"][file], file)
-    summary = dict(identity=candidate, suites=rows, review=review, coverage=coverage, performance=comparisons,
+    sys.path.insert(0, "tools")
+    from doc_checks import report
+    documentation = documentation_summary(json.loads(Path("build/documentation.json").read_text()), report(),
+        {name: (OUT / (name + ".log")).read_text() for name in
+         ("examples", "http", "htmx", "browser", "graphql", "servers")})
+    summary = dict(documentation=documentation, identity=candidate, suites=rows, review=review, coverage=coverage, performance=comparisons,
                    unavailable=["line coverage", "branch coverage", "allocation counts"])
     target.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
     print("Qualified", candidate["tree"], len(rows), "suites")

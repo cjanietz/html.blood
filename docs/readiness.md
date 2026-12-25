@@ -7,14 +7,15 @@ Run the [offline verifier](conformance.md) before preparing optional packages.
 
 ```sh
 python3 -B tests/test_readiness.py
-python3 -B tests/readiness.py run core install api references stress asan ubsan
+python3 -B tests/readiness.py run core install api references stress asan ubsan examples
 sh tests/http.sh fetch
 sh tests/htmx-browser.sh fetch
-python3 -B tests/readiness.py run http refusals htmx browser http-bench htmx-bench
+sh tests/graphql.sh fetch
+python3 -B tests/readiness.py run http refusals htmx browser adapter servers graphql links http-bench htmx-bench
 python3 -B tests/readiness.py run performance
 ```
 
-Preparation is the only network step. Existing verified caches can be reused.
+Preparation and the external link audit use the network. Existing verified caches can be reused.
 After preparation, `python3 -B tests/readiness.py run` runs all suites.
 The checker records the revision, Git tree, compiler and store, HTTP lock,
 reference manifest, benchmark drivers, exit status, counts and log digests.
@@ -23,25 +24,33 @@ the Chromium version. Inspect failing logs before rerunning a named suite.
 
 | Suite | Evidence required |
 | --- | --- |
-| core | 115 package tests twice, 111 client pass lines, 164 rejection lines, [seed tiers](fuzzing.md) and [fixture coverage](conformance.md) |
-| install | Three tests twice using the same Git revision and lock, including an offline lock check |
+| core | 115 package tests twice, 114 client pass lines, 164 rejection lines, [seed tiers](fuzzing.md) and [fixture coverage](conformance.md) |
+| install | Three limit tests and the homepage twice using the same Git revision and lock, including an offline lock check |
 | api | Earlier public signatures, version, grants and lock unchanged, limited API additions only |
 | references | Five pinned input checksums and six catalog checks, refreshed separately per the [reference guide](../tools/README.md) |
 | stress, asan, ubsan | One stress selection and 115 tests under each separate sanitizer |
 | http, refusals, htmx | 11 and 8 tests per build, ten isolated refusals, loopback and teardown |
 | browser | DOM probes, integrity control, both interaction modes and successful loopback completion |
 | http-bench, htmx-bench | 18 and 9 checked release measurements |
+| examples | All 71 offline IDs and their expected case labels |
+| adapter | Fresh compiler inventory from the prepared HTTP workspace |
+| servers | Both live selectors, HTTP status, content and closed listeners |
+| graphql | Directory, changed data and rejected input under the independent lock |
+| links | Eight external destinations checked with bounded retries |
 | performance | 74 original and 30 runtime measurements, three runs and seven samples each |
 
-Pull requests and main pushes run core, HTTP, refusals, HTMX and browser.
-Weekly and manual runs add the other nine suites. CI uploads separate
-evidence artifacts. Timing review remains separate from the workflow.
+Pull requests and main pushes run core, HTTP, refusals, HTMX, adapter,
+browser, live servers and GraphQL. Main also installs the pinned checkout.
+The Monday 03:17 UTC and manual workflows run all 19 suites. CI uploads
+separate evidence artifacts including `build/documentation.json` for core. Timing review remains separate from the workflow.
 Only a manual candidate tier with 100,000 seeds per suite per build can
 qualify. Suite runners use private temporary directories and reap servers.
 The HTTP and browser caches remain under `.blood/http` and `.tools/htmx`.
 Missing prerequisites, stale locks and mismatched assets block their suites.
 To discard evidence remove only the generated `build/qualification` directory
-and `build/conformance.json` in the disposable checkout.
+and both `build/conformance.json` and `build/documentation.json` in the disposable checkout.
+The separate GraphQL cache is under `.blood/graphql`. See the
+[guide checks](documentation.md#diagnosing-a-failure) for standalone runs.
 
 ## Review and decision
 
@@ -64,6 +73,10 @@ a review with no findings or required dispositions has this shape.
 
 Run `python3 -B tests/readiness.py check`. Success writes
 `build/qualification/summary.json` with all suite counts, coverage,
-performance and review. A failed check removes the old summary.
+performance and review. The documentation section compares the saved inventories
+with a fresh audit and records expected and observed example IDs by tier.
+It counts declarations and members, reference entries, excluded owners, example
+sources, runnable IDs, checked blocks, procedures, links, installation routes and
+security labels separately. Local Git evidence covers this revision only. A failed check removes the old summary.
 The report only describes this checkout and its reviewed inputs.
 Publishing and tagging remain separate maintainer decisions.

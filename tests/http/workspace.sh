@@ -25,6 +25,7 @@ copy_server() {
     done
     cp "$root/examples/validation-errors.blood.example" client/validation.blood
     cp "$root/examples/http/errors.blood.example" client/errors.blood
+    cp "$root/examples/http/contact.blood.example" client/contact.blood
     cp "$root/examples/http/server.blood.example" client/server.blood
 }
 

@@ -22,6 +22,7 @@ blood test --release
 sh tests/consumer.sh
 sh tests/experiments.sh
 sh tests/rendering-consumer.sh
+sh tests/stories-consumer.sh
 sh tests/dsl-consumer.sh
 sh tests/dsl-rejections.sh
 python3 -B tools/elements.py
@@ -59,7 +60,10 @@ A cached result can report `executed=0` with `passed=1`. The client script
 copies the library into a temporary workspace beside a client with `caps: []`
 and runs the [version example](../examples/basic.blood.example).
 
-Pull requests and pushes to `main` run the shared verification script.
+The [documentation checks](documentation.md) also compare the catalog,
+reference, commands, links and excerpts after the client runs.
+Pull requests and pushes to `main` run the shared verification script
+and independent [integration checks](readiness.md).
 The weekly workflow also runs these commands.
 
 ```sh

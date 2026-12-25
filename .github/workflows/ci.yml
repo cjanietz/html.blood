@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [core, http, browser]
+        suite: [core, http, browser, graphql]
     runs-on: macos-15
     env:
       EVENT: ${{ github.event_name }}
@@ -42,9 +42,12 @@ jobs:
         run: |
           python3 -B tests/test_readiness.py
           python3 -B tests/readiness.py run core --event "$EVENT"
-      - name: Check installation, API, pinned references and stress
+      - name: Install the pinned checkout twice
+        if: matrix.suite == 'core' && github.event_name != 'pull_request'
+        run: python3 -B tests/readiness.py run install --event "$EVENT"
+      - name: Check API, pinned references, examples, links and stress
         if: matrix.suite == 'core' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-        run: python3 -B tests/readiness.py run install api references stress --event "$EVENT"
+        run: python3 -B tests/readiness.py run api references stress examples links --event "$EVENT"
       - name: Address sanitizer
         if: matrix.suite == 'core' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: python3 -B tests/readiness.py run asan --event "$EVENT"
@@ -55,11 +58,11 @@ jobs:
         if: matrix.suite == 'core' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: python3 -B tests/readiness.py run performance --event "$EVENT"
       - name: Fetch pinned HTTP packages
-        if: matrix.suite != 'core'
+        if: matrix.suite == 'http' || matrix.suite == 'browser'
         run: sh tests/http.sh fetch
       - name: HTTP clients, permissions, HTMX and teardown
         if: matrix.suite == 'http'
-        run: python3 -B tests/readiness.py run http refusals htmx --event "$EVENT"
+        run: python3 -B tests/readiness.py run http refusals htmx adapter --event "$EVENT"
       - name: Record response measurements
         if: matrix.suite == 'http' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: python3 -B tests/readiness.py run http-bench htmx-bench --event "$EVENT"
@@ -69,12 +72,18 @@ jobs:
       - name: Exercise enhanced and native interactions
         if: matrix.suite == 'browser'
         timeout-minutes: 5
-        run: python3 -B tests/readiness.py run browser --event "$EVENT"
+        run: python3 -B tests/readiness.py run browser servers --event "$EVENT"
+      - name: Verify the independent GraphQL directory
+        if: matrix.suite == 'graphql'
+        run: |
+          sh tests/graphql.sh fetch
+          python3 -B tests/readiness.py run graphql --event "$EVENT"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: evidence-${{ matrix.suite }}
           path: |
+            build/documentation.json
             build/conformance.json
             build/qualification
           if-no-files-found: error

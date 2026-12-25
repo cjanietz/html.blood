@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Guides and examples
+
+- Added [four tutorials](docs/README.md), a [public API reference](docs/reference/README.md)
+  and a [runnable catalog](examples/README.md) with a blog, contact form
+  and an isolated GraphQL directory.
+- Added offline guide checks and [candidate evidence](docs/readiness.md)
+  for prepared examples, live server cleanup and external links.
+
 ### Opt-in rendering limits
 
 - Added [RenderLimits.web()](docs/limits.md), LimitedBuilder, limited

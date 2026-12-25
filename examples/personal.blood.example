@@ -1,0 +1,21 @@
+namespace client
+
+fn homepage(name: str, interests: [str]) -> Result<html_dsl.Html, html_dsl.RenderError> {
+    html_dsl.document { h =>
+        h.head { h => h.title(name) }
+        h.body { h => h.main_block { h =>
+            h.h1(name)
+            if interests.len() == 0 { h.p("No interests yet"); return }
+            h.ul { h => for item in interests { h.li_text(item) } }
+        } }
+    }
+}
+
+test "story personal" {
+    let interests = ["Food & drink", "<code>"]
+    let result = homepage("Ada & Jo", interests)
+    assert result is .Ok(v) && v.read() == "<!doctype html><html><head><title>Ada &amp; Jo</title></head><body><main><h1>Ada &amp; Jo</h1><ul><li>Food &amp; drink</li><li>&lt;code&gt;</li></ul></main></body></html>"
+    assert interests[0] == "Food & drink"
+    assert homepage("Ada", []) is .Ok(v) && v.read().contains("<main><h1>Ada</h1><p>No interests yet</p></main>")
+    assert homepage("\x00", []) is .Err(.InvalidText)
+}

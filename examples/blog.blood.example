@@ -1,0 +1,50 @@
+namespace client
+
+struct Post { title: str, body: str, href: str }
+
+fn shell(mut h: html_dsl.Builder, title: str, content: (mut html_dsl.Builder) -> ()) {
+    h.head { h => h.title(title) }
+    h.body { h =>
+        h.nav { h => h.link(.{ href: "/" }, "Journal") }
+        h.main_block(content)
+    }
+}
+
+fn listing(posts: [Post], page: u64) -> Result<html_dsl.Html, html_dsl.RenderError> {
+    html_dsl.document { h => shell(mut h, "Journal") { h =>
+        if page >= posts.len() { h.p("No posts"); return }
+        let post = posts[page]
+        h.link(.{ href: post.href.clone() }, post.title)
+        if page + 1 < posts.len() {
+            let next = page + 1
+            h.link(.{ href: "/?page=${next}" }, "Next")
+        }
+    } }
+}
+
+fn detail(posts: [Post], path: str) -> Result<html_dsl.Html, html_dsl.RenderError> {
+    html_dsl.document { h =>
+        for post in posts {
+            if path == post.href {
+                shell(mut h, post.title) { h => h.article { h =>
+                    h.h1(post.title)
+                    h.p(post.body)
+                } }
+                return
+            }
+        }
+        shell(mut h, "Missing") { h => h.p("Post not found") }
+    }
+}
+
+test "story blog" {
+    let posts = [Post { title: "A&B", body: "<draft>", href: "/a" }, Post { title: "Tea", body: "Green", href: "/b" }]
+    let head = "<!doctype html><html><head><title>"
+    let nav = "</title></head><body><nav><a href=\"/\">Journal</a></nav><main>"
+    let end = "</main></body></html>"
+    assert listing(posts, 0) is .Ok(v) && v.read() == "${head}Journal${nav}<a href=\"/a\">A&amp;B</a><a href=\"/?page=1\">Next</a>${end}"
+    assert listing(posts, 1) is .Ok(v) && v.read() == "${head}Journal${nav}<a href=\"/b\">Tea</a>${end}"
+    assert listing([], 0) is .Ok(v) && v.read() == "${head}Journal${nav}<p>No posts</p>${end}"
+    assert detail(posts, "/a") is .Ok(v) && v.read() == "${head}A&amp;B${nav}<article><h1>A&amp;B</h1><p>&lt;draft&gt;</p></article>${end}"
+    assert detail(posts, "/unknown") is .Ok(v) && v.read() == "${head}Missing${nav}<p>Post not found</p>${end}"
+}

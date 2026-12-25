@@ -1,0 +1,10 @@
+{
+  "docs/applications/graphql.md:7": "sh tests/graphql.sh fetch\nsh examples/run.sh graphql",
+  "docs/installation.md:11": "sh tests/dsl-consumer.sh homepage",
+  "docs/installation.md:23": "root=$PWD\nwork=$(mktemp -d)\nmkdir \"$work/html_dsl\" \"$work/client\"\ncp ./*.blood \"$work/html_dsl/\"\ncp examples/homepage.blood.example \"$work/client/page_tests.blood\"\necho 'Workspace { members: [\"html_dsl\", \"client\"] }' > \"$work/workspace.blood\"\necho 'Package { name: \"client\", deps: [Dep { name: \"html_dsl\", caps: [] }] }' > \"$work/client/package.blood\"\necho \"$work\"\n(cd \"$work\" && blood test -k 'dsl example homepage')",
+  "docs/installation.md:44": "sh tests/git-consumer.sh",
+  "docs/tutorials/first-component.md:8": "sh examples/run.sh personal",
+  "docs/tutorials/first-htmx-app.md:7": "sh tests/htmx-browser.sh fetch\nsh examples/run.sh tasks\nsh examples/run.sh serve-tasks",
+  "docs/tutorials/first-page.md:8": "sh examples/run.sh homepage",
+  "docs/tutorials/first-server.md:8": "sh tests/http.sh fetch\nsh examples/run.sh http\nsh examples/run.sh serve-http"
+}

@@ -6,6 +6,8 @@ a separate consumer in the [experiment register](compiler-experiments.md).
 
 ## Elements and closures
 
+Illustration of the experimental recorder only.
+
 ```blood
 h.div(.class("card")) { h =>
     h.h2("hello")

@@ -4,7 +4,7 @@ import unittest
 
 from measure import compare
 from seeds import batches, shards
-from readiness import COVERAGE, INVENTORY, SUITES, TIERS, validate
+from readiness import COVERAGE, INVENTORY, SUITES, TIERS, validate, example_ids, documentation_summary
 
 
 class Evidence(unittest.TestCase):
@@ -16,7 +16,7 @@ class Evidence(unittest.TestCase):
                              evidence={key: list(range(n)) for key, n in COVERAGE.items()},
                              security=list(range(11)), requires_http_suite=list(range(19)),
                              package_tests_per_build=115, error_cases=list(range(9)),
-                             boundary_cases=list(range(9)), examples_by_suite=list(range(80)))
+                             boundary_cases=list(range(9)), examples_by_suite=list(range(85)))
         self.review = dict(tree="a", critical=[], limitations=["no line coverage"], dispositions={})
         self.comparisons = {}
 
@@ -78,6 +78,16 @@ class Evidence(unittest.TestCase):
                     width = 100 if label == "batch " else 1
                     actual.extend(range(offset * width, (offset + n) * width))
             self.assertEqual(actual, list(range(start, start + count)))
+
+    def test_documentation_ids(self):
+        items = {"a": dict(group="dsl", mode="check"), "b": dict(group="dsl", mode="check")}
+        for result in ("a", "a a", "a c", "b b a", "a b\nVerified a b"):
+            with self.assertRaises(ValueError):
+                example_ids("examples", "Expected a b\nVerified " + result, items)
+        self.assertEqual(example_ids("examples", "Expected a b\nVerified a b", items), ["a", "b"])
+        for drift in (["a"], ["a", "a"], ["a", "c"], []):
+            with self.assertRaisesRegex(ValueError, "symbols"):
+                documentation_summary({"symbols": drift}, {"symbols": ["a", "b"]}, {})
 
     def test_events(self):
         self.assertEqual(list(TIERS.values()), [256, 1024, 10000, 100000])

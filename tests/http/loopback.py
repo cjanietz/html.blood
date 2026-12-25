@@ -1,5 +1,7 @@
 """Check actual HTTP/1.1 bytes, including payloads that HEAD clients discard."""
 from email.parser import BytesHeaderParser
+import http.client
+from urllib.parse import urlencode
 import os
 import re
 import select
@@ -60,7 +62,33 @@ DASHBOARD = page(
 LARGE = '<!doctype html><html><body>' + '<p>0123456789</p>' * 8192 + '</body></html>'
 
 
+def contact_flow(port):
+    def send(message=None):
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=4)
+        try:
+            if message is None:
+                conn.request("GET", "/contact")
+            else:
+                conn.request("POST", "/contact", urlencode({"message": message}),
+                             {"Content-Type": "application/x-www-form-urlencoded"})
+            response = conn.getresponse()
+            return response.status, response.read().decode(), response.getheader("Location")
+        finally:
+            conn.close()
+
+    status, page_body, _ = send()
+    assert status == 200 and '<label for="message">Message</label>' in page_body
+    status, error, _ = send("<b>&")
+    assert status == 422 and 'aria-describedby="reason"' in error and 'id="reason"' in error
+    assert 'aria-invalid="true"' in error and 'value="&lt;b&gt;&amp;"' in error and "<b>" not in error
+    assert send("Hello there") == (303, "", "/contact")
+    for _ in range(2):
+        assert "Messages accepted: 1" in send()[1]
+    print("Contact flow passed")
+
+
 def verify(port):
+    contact_flow(port)
     request(port, "/", page("Home", "<h1>Welcome</h1>"))
     for head in (False, True):
         headers = request(port, "/dashboard", DASHBOARD, head=head)

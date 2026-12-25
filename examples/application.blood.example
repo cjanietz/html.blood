@@ -18,6 +18,17 @@ test "component example application" {
     let full = dashboard(user, data)
     assert full is .Ok(v) && v.read() == "${start}Dashboard${nav}${sidebar}<main>${card}${table}${pages}${news}${end}"
 
+    let .Ok(page) = full else { assert false; return }
+    let limited = html_dsl.document_limited(.web()) { h =>
+        site(mut h, "Dashboard") { h => workspace_layout(mut h) { h =>
+            profile(mut h, user)
+            orders(mut h, data)
+            notifications(mut h, data.notices)
+        } }
+    }
+    assert limited is .Ok(v) && v.read() == page.read()
+    let chart = html_dsl.fragment_limited(.web(), summary_chart)
+    assert chart is .Ok(v) && v.read() == "<svg role=\"img\" aria-label=\"Two orders\"><rect width=\"20\" height=\"8\"></rect></svg>"
     let empty = dashboard(user, .{ next: .Some("/stale") })
     let quiet = "<section id=\"notifications\"><h2>Notifications</h2><p>All caught up</p></section>"
     assert empty is .Ok(v) && v.read() == "${start}Dashboard${nav}${sidebar}<main>${card}<p>No orders</p>${quiet}${end}"
@@ -25,4 +36,10 @@ test "component example application" {
     assert missing() is .Ok(v) && v.read() == "${start}Missing${nav}<main><p class=\"alert\">Page not found</p>${end}"
     let partial = html_dsl.fragment { h => notifications(mut h, data.notices) }
     assert partial is .Ok(v) && v.read() == news
+}
+
+fn summary_chart(mut h: html_dsl.Builder) {
+    h.svg(.{ access: .Informative(.Label("Two orders")) }) { s =>
+        s.rect(.{ width: .Number(20.0), height: .Number(8.0) })
+    }
 }

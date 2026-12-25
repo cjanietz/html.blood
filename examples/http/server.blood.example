@@ -1,7 +1,7 @@
 namespace client
 
 @derive(Copy)
-struct Site {}
+struct Site { accepted: u64 = 0 }
 
 fn sample_data() -> Dashboard {
     Dashboard {
@@ -49,10 +49,17 @@ impl http.Handler for Site {
     }
 
     fn handle(mut app: Self, req: http.WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) {
-        let reply = match req.head.method {
-            .Get | .Head => route(http.path(rx, req.head))
+        let path = http.path(rx, req.head)
+        let reply = if path == "/contact" {
+            match req.head.method {
+                .Get | .Head => contact("", false, app.accepted)
+                .Post => submit_contact(mut app, req, rx)
+                _ => http.Response.wrong_method("GET, HEAD, POST")
+            }
+        } else { match req.head.method {
+            .Get | .Head => route(path)
             _ => http.Response.wrong_method("GET, HEAD")
-        }
+        } }
         let mode = if req.head.method is .Head { http.BodyMode.HeadOnly } else { http.BodyMode.Full }
         http.write_response(mut tx, move reply, date, close, mode)
     }

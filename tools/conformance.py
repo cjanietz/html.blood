@@ -108,7 +108,9 @@ def verify(log):
     companions = {"components/card": "components", "components/iteration": "collections"}
     for path in (ROOT / "examples").rglob("*.blood.example"):
         key = str(path.relative_to(ROOT / "examples")).removesuffix(".blood.example")
-        if key.startswith("http/"):
+        if key == "graphql":
+            suite = "graphql"
+        elif key.startswith("http/"):
             suite = "http"
         elif key.startswith("htmx-application/") or key == "htmx-events":
             suite = "htmx"
@@ -124,10 +126,10 @@ def verify(log):
             require(labels and all(label + " passed" in passed for label in labels), f"Missing example {key}")
             suite = "core"
         examples[key] = suite
-    require(len(examples) == 80, "Review example inventory")
+    require(len(examples) == 85, "Review example inventory")
     controls = {"client_passes": len(re.findall(r"^.* passed$", log, re.M)),
                 "rejections": len(re.findall(r"^.* rejected", log, re.M))}
-    require(controls == {"client_passes": 111, "rejections": 164}, f"Incorrect client counts {controls}")
+    require(controls == {"client_passes": 114, "rejections": 164}, f"Incorrect client counts {controls}")
     report = {
         "controls": controls, "examples_by_suite": examples,
         "error_cases": error_cases, "boundary_cases": sorted(limits),
@@ -155,7 +157,7 @@ def main():
         print(run([sys.executable, "-B", f"tools/{tool}.py"]), end="", flush=True)
     results = [run(["blood", "test"]), run(["blood", "test", "--release"])]
     # Only disposable clients run concurrently. They never share a Blood store.
-    clients = ["consumer", "experiments", "rendering-consumer"]
+    clients = ["consumer", "experiments", "rendering-consumer", "stories-consumer"]
     for group in ("dsl", "elements", "attributes", "components", "forms", "htmx", "svg", "extensions", "limits"):
         clients.extend([group + "-consumer", group + "-rejections"])
     for log in results:

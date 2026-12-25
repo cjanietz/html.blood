@@ -1,0 +1,70 @@
+namespace client
+
+@derive(std.Json)
+struct Directory { ada: str, jo: str }
+
+struct People {}
+impl graphql_server.Resolver<str> for People {
+    fn resolve(mut app: Self, first: str, id: u64, key: str, parent: graphql.Node, args: graphql_server.Variables) -> Result<Option<graphql.Node>, graphql_server.Problem> {
+        if first == "" { return .Err(.{ message: "private resolver error" }) }
+        .Ok(.Some(graphql_server.string_value(if key == "ada" { first } else { "Jo" })))
+    }
+}
+
+fn lookup(first: str) -> graphql_server.Response {
+    let .Ok(schema) = graphql_server.compile_schema("type Query { ada: String!, jo: String! }") else {
+        return graphql_server.Response {}
+    }
+    let .Ok(query) = graphql_server.prepare(schema, "{ ada jo }") else { return graphql_server.Response {} }
+    let app = People {}
+    graphql_server.execute(schema, query, "", "", graphql_server.Variables {}, first, mut app)
+}
+
+fn decode_people(reply: graphql_server.Response) -> Option<Directory> {
+    if reply.errors.len() != 0 { return .None }
+    let .Some(data) = reply.data else { return .None }
+    let model = std.json.decode<Directory>(data) ?? return .None
+    .Some(move model)
+}
+
+fn directory(reply: graphql_server.Response, search: str, profile: Option<str>) -> Result<html_dsl.Html, html_dsl.RenderError> {
+    html_dsl.fragment { h =>
+        let .Some(people) = decode_people(reply) else { h.p("Directory unavailable"); return }
+        if profile is .Some(id) {
+            match id {
+                "ada" => h.h1(people.ada)
+                "jo" => h.h1(people.jo)
+                _ => h.p("Profile not found")
+            }
+            return
+        }
+        let a = search == "" || people.ada.contains(search)
+        let b = search == "" || people.jo.contains(search)
+        if !a && !b { h.p("No matches"); return }
+        h.ul { h =>
+            if a { h.li_text(people.ada) }
+            if b { h.li_text(people.jo) }
+        }
+    }
+}
+
+test "directory view" {
+    let reply = lookup("Ada")
+    assert directory(reply, "", .None) is .Ok(v) && v.read() == "<ul><li>Ada</li><li>Jo</li></ul>"
+    assert directory(reply, "xyz", .None) is .Ok(v) && v.read() == "<p>No matches</p>"
+    assert directory(reply, "", .Some("missing")) is .Ok(v) && v.read() == "<p>Profile not found</p>"
+}
+
+test "directory escaped query" {
+    let reply = lookup("<A&B>")
+    assert directory(reply, "A&", .None) is .Ok(v) && v.read() == "<ul><li>&lt;A&amp;B&gt;</li></ul>"
+    assert directory(reply, "", .Some("ada")) is .Ok(v) && v.read() == "<h1>&lt;A&amp;B&gt;</h1>"
+}
+
+test "directory failures" {
+    let bad = graphql_server.Response { data: .Some("{private") }
+    let failed = lookup("")
+    assert failed.errors.len() > 0
+    assert directory(failed, "", .None) is .Ok(v) && v.read() == "<p>Directory unavailable</p>"
+    assert directory(bad, "", .None) is .Ok(v) && v.read() == "<p>Directory unavailable</p>"
+}

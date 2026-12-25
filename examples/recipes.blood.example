@@ -1,0 +1,56 @@
+namespace client
+
+test "story recipes" {
+    snippet3()
+    snippet2()
+    snippet1()
+    snippet0()
+    let result = html_dsl.fragment { h =>
+        h.nav { h => h.link(.{ href: "/", attrs: html_dsl.Attrs.new().aria_current(.Page) }, "Home") }
+        h.dialog { h => h.p("Continue?"); h.button("OK") }
+    }
+    assert result is .Ok(v) && v.read() == "<nav><a aria-current=\"page\" href=\"/\">Home</a></nav><dialog><p>Continue?</p><button>OK</button></dialog>"
+    let legacy = html_dsl.Attrs.new().extension("hx-get", "/tasks")
+    let typed = html_dsl.Attrs.new().hx_get("/tasks")
+    let before = html_dsl.fragment { h => h.div(legacy) { _ => } }
+    let after = html_dsl.fragment { h => h.div(typed) { _ => } }
+    assert before is .Ok(a) && after is .Ok(b) && a.read() == b.read()
+    assert html_dsl.fragment { h => h.div(html_dsl.Attrs.combine(typed, legacy)) { _ => } } is .Err(.DuplicateAttribute)
+    let .Ok(child) = html_dsl.fragment { h => h.p("A&B") } else { assert false; return }
+    assert html_dsl.fragment_limited(.{ max_fragment_bytes: 2 }) { h => h.insert(child) } is .Err(.Limit(.FragmentBytes))
+    assert html_dsl.fragment_limited(.web()) { h => h.insert(child) } is .Ok(v) && v.read() == "<p>A&amp;B</p>"
+}
+
+fn snippet0() {
+    let web = html_dsl.RenderLimits.web()
+    let result = html_dsl.fragment_limited(web) { h => h.p("A&B") }
+    assert result is .Ok(v) && v.read() == "<p>A&amp;B</p>"
+}
+
+fn snippet1() {
+    let result = html_dsl.fragment { h =>
+        h.text("Alice & Bob <3 ")
+        h.u64(42)
+    }
+    assert result is .Ok(html) && html.read() == "Alice &amp; Bob &lt;3 42"
+}
+
+fn snippet2() {
+    let icon = html_dsl.fragment { h =>
+        h.svg(.{ view_box: .Some([0.0, 0.0, 24.0, 24.0]), access: .Decorative }) { s =>
+            s.circle(.{ cx: .Some(.Number(12.0)), cy: .Some(.Number(12.0)),
+                        r: .Number(10.0), attrs: [.Fill(.None), .Stroke(.CurrentColor),
+                        .StrokeWidth(.Px(1.0))] })
+        }
+    }
+    assert icon is .Ok(v) && v.read().contains("<circle")
+}
+
+fn snippet3() {
+    let list = html_dsl.fragment { h =>
+        h.ol_with(.{ start: .Some(-2), reversed: true, numbering: .Some(.UpperRoman) }) { h =>
+            h.li_text_with("End", .{ value: .Some(0) })
+        }
+    }
+    assert list is .Ok(v) && v.read().contains("End</li>")
+}

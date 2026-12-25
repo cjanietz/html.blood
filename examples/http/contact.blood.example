@@ -1,0 +1,36 @@
+namespace client
+
+// Local feedback only. Never persist or deliver the submitted message.
+fn contact(message: str, invalid: bool, accepted: u64) -> http.Response {
+    answer(if invalid { 422 } else { 200 }, html_dsl.document { h =>
+        h.head { h => h.title("Contact") }
+        h.body { h =>
+            h.h1("Contact")
+            if accepted > 0 { h.p("Messages accepted: ${accepted}") }
+            h.form(.{ method: .Some(.Post), action: .Some("/contact") }) { h =>
+                h.label("message", "Message")
+                let attrs = html_dsl.Attrs.new()
+                if invalid {
+                    attrs = attrs.aria_invalid(.True).aria_describedby(["reason"])
+                    h.p("Enter 8 to 200 bytes.", .id("reason"))
+                }
+                h.input("message", .Text, .{ name: .Some("message"), attrs: move attrs,
+                    value: .Some(message.clone()), required: true })
+                h.button("Submit")
+            }
+        }
+    })
+}
+
+fn submit_contact(mut app: Site, req: http.WireRequest, rx: [u8]) -> http.Response {
+    let start = req.body.off.to_u64()
+    let body = std.text.from_utf8_slice(rx[start..start + req.body.len.to_u64()]) ?? return http.Response.text(400, "Invalid form")
+    let pairs = http.Form.parse(body)
+    let message = http.Form.get_cloned(pairs, "message") ?? ""
+    let text = std.text.trim(message)
+    if text.len() < 8 || text.len() > 200 || text.contains("\x00") {
+        return contact(if text.len() <= 200 && !text.contains("\x00") { text } else { "" }, true, app.accepted)
+    }
+    app.accepted += 1
+    http.Response.text(303, "").with_header("Location", "/contact")
+}

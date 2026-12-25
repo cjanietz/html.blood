@@ -1,0 +1,2167 @@
+{
+  "CHANGELOG.md": {
+    "anchors": [
+      "changelog",
+      "unreleased",
+      "guides-and-examples",
+      "opt-in-rendering-limits",
+      "inline-svg-and-custom-elements",
+      "htmx-support",
+      "native-http-for-the-060-candidate",
+      "forms-for-the-050-candidate",
+      "components-and-layouts-for-the-040-candidate",
+      "element-expansion-for-the-020-candidate",
+      "initial-dsl"
+    ],
+    "links": [
+      "docs/README.md",
+      "docs/component-patterns.md",
+      "docs/conformance.md",
+      "docs/custom-elements.md",
+      "docs/development.md#dsl-clients",
+      "docs/element-coverage.md",
+      "docs/fuzzing.md",
+      "docs/htmx-http.md",
+      "docs/htmx.md",
+      "docs/http-server.md",
+      "docs/http.md",
+      "docs/input-types.md",
+      "docs/limits.md",
+      "docs/performance.md",
+      "docs/performance.md#m6-component-comparisons",
+      "docs/readiness.md",
+      "docs/reference/README.md",
+      "docs/svg-coverage.md",
+      "examples/README.md"
+    ],
+    "blocks": []
+  },
+  "CONTRIBUTING.md": {
+    "anchors": [
+      "contributing-to-htmlblood"
+    ],
+    "links": [
+      "CHANGELOG.md",
+      "SECURITY.md",
+      "docs/conformance.md",
+      "docs/development.md",
+      "docs/development.md#element-maintenance",
+      "docs/fuzzing.md",
+      "docs/limits.md",
+      "docs/readiness.md"
+    ],
+    "blocks": []
+  },
+  "README.md": {
+    "anchors": [
+      "htmlblood",
+      "try-it-locally",
+      "build-a-page-from-components",
+      "render-a-form",
+      "serve-a-page-with-blood-http",
+      "more-examples",
+      "attributes-and-accessibility",
+      "inline-svg-and-web-components",
+      "rendering-limits",
+      "development"
+    ],
+    "links": [
+      "CHANGELOG.md",
+      "CONTRIBUTING.md",
+      "SECURITY.md",
+      "docs/README.md",
+      "docs/accessibility.md",
+      "docs/compatibility.md",
+      "docs/component-patterns.md",
+      "docs/custom-elements.md",
+      "docs/development.md",
+      "docs/form-accessibility.md",
+      "docs/forms.md",
+      "docs/getting-started.md",
+      "docs/getting-started.md#set-the-page-language",
+      "docs/htmx.md",
+      "docs/http.md",
+      "docs/installation.md",
+      "docs/layouts.md",
+      "docs/limits.md",
+      "docs/reference/README.md",
+      "docs/security.md",
+      "docs/svg.md",
+      "docs/tables.md",
+      "docs/tutorials/first-page.md",
+      "examples/README.md",
+      "examples/homepage.blood.example",
+      "examples/profile.blood.example"
+    ],
+    "blocks": [
+      "sh:969cc15b1400aed3",
+      "blood:7145c3cc9a3b6b00"
+    ]
+  },
+  "SECURITY.md": {
+    "anchors": [
+      "security-reporting"
+    ],
+    "links": [],
+    "blocks": []
+  },
+  "docs/README.md": {
+    "anchors": [
+      "html-for-blood",
+      "build-a-page",
+      "collect-input",
+      "serve-and-update",
+      "reference-and-operations",
+      "contribute",
+      "tutorials-and-examples"
+    ],
+    "links": [
+      "../examples/README.md",
+      "accessibility.md",
+      "api-design.md",
+      "applications/blog.md",
+      "applications/contact-form.md",
+      "applications/dashboard.md",
+      "applications/graphql.md",
+      "applications/tasks.md",
+      "architecture.md",
+      "aria.md",
+      "attribute-coverage.md",
+      "attributes.md",
+      "autocomplete.md",
+      "compatibility.md",
+      "compiler-experiments.md",
+      "component-patterns.md",
+      "components.md",
+      "composition.md",
+      "conformance.md",
+      "cookbook.md",
+      "custom-elements.md",
+      "development.md",
+      "documentation.md",
+      "element-coverage.md",
+      "elements.md",
+      "form-accessibility.md",
+      "form-constraints.md",
+      "form-security.md",
+      "forms.md",
+      "fuzzing.md",
+      "getting-started.md",
+      "htmx-attributes.md",
+      "htmx-coverage.md",
+      "htmx-forms.md",
+      "htmx-http.md",
+      "htmx-security.md",
+      "htmx-swaps.md",
+      "htmx-triggers.md",
+      "htmx.md",
+      "http-errors.md",
+      "http-responses.md",
+      "http-server.md",
+      "http-streaming.md",
+      "http.md",
+      "input-types.md",
+      "installation.md",
+      "layouts.md",
+      "limits.md",
+      "media.md",
+      "migration.md",
+      "performance.md",
+      "production.md",
+      "readiness.md",
+      "reference/README.md",
+      "rendering-contract.md",
+      "rendering.md",
+      "roles.md",
+      "security.md",
+      "svg-coverage.md",
+      "svg-filters.md",
+      "svg-paths.md",
+      "svg.md",
+      "tables.md",
+      "troubleshooting.md",
+      "tutorials/first-component.md",
+      "tutorials/first-htmx-app.md",
+      "tutorials/first-page.md",
+      "tutorials/first-server.md"
+    ],
+    "blocks": []
+  },
+  "docs/accessibility.md": {
+    "anchors": [
+      "accessible-markup"
+    ],
+    "links": [
+      "../examples/accessible-form.blood.example",
+      "../examples/accessible-navigation.blood.example",
+      "../examples/disclosure-button.blood.example",
+      "aria.md",
+      "roles.md"
+    ],
+    "blocks": []
+  },
+  "docs/api-design.md": {
+    "anchors": [
+      "m1-experimental-api",
+      "elements-and-closures",
+      "attributes",
+      "components",
+      "entry-points-and-extensions",
+      "five-independent-clients"
+    ],
+    "links": [
+      "../tests/experiments/dashboard.blood.example",
+      "../tests/experiments/entry.blood.example",
+      "../tests/experiments/fragment.blood.example",
+      "../tests/experiments/layout.blood.example",
+      "../tests/experiments/profile.blood.example",
+      "../tests/experiments/prototype.blood.example",
+      "../tests/experiments/registration.blood.example",
+      "attributes.md",
+      "compiler-experiments.md",
+      "elements.md",
+      "rendering-contract.md"
+    ],
+    "blocks": [
+      "blood:f924b1c9e452b0a4"
+    ]
+  },
+  "docs/applications/blog.md": {
+    "anchors": [
+      "a-two-page-journal"
+    ],
+    "links": [
+      "../../examples/blog.blood.example",
+      "../tutorials/first-component.md"
+    ],
+    "blocks": []
+  },
+  "docs/applications/contact-form.md": {
+    "anchors": [
+      "submit-a-contact-form"
+    ],
+    "links": [
+      "../../examples/http/contact.blood.example",
+      "../../examples/http/server.blood.example",
+      "../form-security.md",
+      "../http.md"
+    ],
+    "blocks": []
+  },
+  "docs/applications/dashboard.md": {
+    "anchors": [
+      "dashboard-and-account-pages"
+    ],
+    "links": [
+      "../../examples/application.blood.example",
+      "../../examples/application/layouts.blood.example",
+      "../../examples/application/models.blood.example",
+      "../../examples/application/pages.blood.example",
+      "../../examples/application/views.blood.example",
+      "../http-server.md"
+    ],
+    "blocks": []
+  },
+  "docs/applications/graphql.md": {
+    "anchors": [
+      "a-graphql-user-directory"
+    ],
+    "links": [
+      "../../examples/graphql.blood.example",
+      "../../tests/graphql/package.blood.example",
+      "../../tests/graphql/package.lock"
+    ],
+    "blocks": [
+      "sh:9d12a3ff10cefbe1"
+    ]
+  },
+  "docs/applications/tasks.md": {
+    "anchors": [
+      "native-and-enhanced-tasks"
+    ],
+    "links": [
+      "../../examples/htmx-application/server.blood.example",
+      "../../examples/htmx-application/views.blood.example",
+      "../../tests/htmx/browser.py",
+      "../htmx-security.md",
+      "../htmx.md#run-the-task-application"
+    ],
+    "blocks": []
+  },
+  "docs/architecture.md": {
+    "anchors": [
+      "m1-backend-comparison",
+      "m2-choice",
+      "production-ownership",
+      "optional-native-http"
+    ],
+    "links": [
+      "../http/lib.blood",
+      "../tests/experiments/granted.blood.example",
+      "../tests/experiments/package.lock",
+      "http-responses.md",
+      "http.md",
+      "rendering-contract.md"
+    ],
+    "blocks": []
+  },
+  "docs/aria.md": {
+    "anchors": [
+      "aria-values"
+    ],
+    "links": [
+      "../tests/attribute-forms.blood.example",
+      "attribute-coverage.md",
+      "https://www.w3.org/TR/wai-aria-1.2/",
+      "https://www.w3.org/TR/wai-aria-1.3/#aria-description"
+    ],
+    "blocks": []
+  },
+  "docs/attribute-coverage.md": {
+    "anchors": [
+      "attribute-coverage"
+    ],
+    "links": [
+      "../tests/attribute-forms.blood.example",
+      "../tests/form-attributes.blood.example",
+      "../tools/README.md",
+      "attributes.md",
+      "security.md"
+    ],
+    "blocks": []
+  },
+  "docs/attributes.md": {
+    "anchors": [
+      "attributes",
+      "links-and-images",
+      "global-options",
+      "application-data"
+    ],
+    "links": [
+      "../examples/dashboard.blood.example",
+      "../examples/data-attributes.blood.example",
+      "../examples/fragment.blood.example",
+      "../examples/global-attributes.blood.example",
+      "../globals.blood",
+      "../media.blood",
+      "../tests/attribute-forms.blood.example",
+      "accessibility.md",
+      "attribute-coverage.md",
+      "composition.md",
+      "elements.md",
+      "media.md",
+      "security.md",
+      "tables.md"
+    ],
+    "blocks": []
+  },
+  "docs/autocomplete.md": {
+    "anchors": [
+      "autofill"
+    ],
+    "links": [
+      "../examples/address-form.blood.example",
+      "../examples/login-form.blood.example",
+      "../examples/registration-form.blood.example",
+      "https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#autofill"
+    ],
+    "blocks": []
+  },
+  "docs/compatibility.md": {
+    "anchors": [
+      "compatibility"
+    ],
+    "links": [
+      "../.github/workflows/ci.yml",
+      "../tests/graphql/package.lock",
+      "../tests/htmx/browser.py",
+      "../tests/http/package.lock",
+      "architecture.md",
+      "composition.md",
+      "development.md#toolchain",
+      "htmx.md",
+      "http.md",
+      "performance.md"
+    ],
+    "blocks": []
+  },
+  "docs/compiler-experiments.md": {
+    "anchors": [
+      "m1-compiler-experiments"
+    ],
+    "links": [
+      "../tests/experiments/",
+      "../tests/experiments/inventory"
+    ],
+    "blocks": []
+  },
+  "docs/component-patterns.md": {
+    "anchors": [
+      "component-patterns",
+      "rendering-collections",
+      "choosing-a-public-helper",
+      "handling-a-fallible-child",
+      "runnable-catalog"
+    ],
+    "links": [
+      "../examples/application.blood.example",
+      "../examples/application/layouts.blood.example",
+      "../examples/application/models.blood.example",
+      "../examples/application/pages.blood.example",
+      "../examples/application/views.blood.example",
+      "../examples/collections.blood.example",
+      "../examples/component-attrs.blood.example",
+      "../examples/component-errors.blood.example",
+      "../examples/components/card.blood.example",
+      "../examples/components/iteration.blood.example",
+      "../examples/regions.blood.example",
+      "../examples/view-context.blood.example",
+      "composition.md",
+      "layouts.md",
+      "performance.md#m6-component-comparisons"
+    ],
+    "blocks": []
+  },
+  "docs/components.md": {
+    "anchors": [
+      "function-components",
+      "sharing-application-context"
+    ],
+    "links": [
+      "../examples/components.blood.example",
+      "../examples/components/card.blood.example",
+      "../examples/view-context.blood.example",
+      "composition.md"
+    ],
+    "blocks": []
+  },
+  "docs/composition.md": {
+    "anchors": [
+      "components-and-layouts",
+      "combine-defaults-and-local-options",
+      "several-live-regions",
+      "reuse-across-renders",
+      "choose-the-target-element"
+    ],
+    "links": [
+      "../examples/children.blood.example",
+      "../examples/component-attrs.blood.example",
+      "../examples/dashboard.blood.example",
+      "../examples/layout.blood.example",
+      "../examples/regions.blood.example",
+      "../tests/attribute-forms.blood.example",
+      "../tests/dsl_tests.blood",
+      "rendering-contract.md"
+    ],
+    "blocks": []
+  },
+  "docs/conformance.md": {
+    "anchors": [
+      "what-the-checks-establish"
+    ],
+    "links": [
+      "../tests/security.json",
+      "../tools/README.md",
+      "development.md#htmx-integration"
+    ],
+    "blocks": []
+  },
+  "docs/cookbook.md": {
+    "anchors": [
+      "recipes",
+      "offline",
+      "prepared"
+    ],
+    "links": [
+      "../examples/README.md",
+      "applications/blog.md",
+      "applications/graphql.md",
+      "applications/tasks.md",
+      "aria.md",
+      "components.md",
+      "elements.md",
+      "form-accessibility.md",
+      "htmx.md",
+      "http-errors.md",
+      "http.md",
+      "layouts.md",
+      "limits.md",
+      "svg.md",
+      "tables.md"
+    ],
+    "blocks": []
+  },
+  "docs/custom-elements.md": {
+    "anchors": [
+      "autonomous-custom-elements",
+      "validation-order",
+      "component-fields",
+      "run-the-clients"
+    ],
+    "links": [
+      "../examples/extensions-fields.blood.example",
+      "../examples/extensions-host.blood.example",
+      "../examples/extensions-library.blood.example",
+      "../examples/extensions-slots.blood.example",
+      "https://html.spec.whatwg.org/multipage/custom-elements.html#valid-custom-element-name",
+      "security.md",
+      "svg.md"
+    ],
+    "blocks": [
+      "blood:348c3c267d701762"
+    ]
+  },
+  "docs/development.md": {
+    "anchors": [
+      "development",
+      "toolchain",
+      "offline-checks",
+      "local-openspec-exclusions",
+      "m1-compiler-experiments",
+      "rendering-regression-seeds",
+      "dsl-clients",
+      "element-maintenance",
+      "attribute-checks",
+      "component-checks",
+      "form-checks",
+      "optional-http-checks",
+      "htmx-core",
+      "htmx-integration",
+      "m10-compatibility-baseline",
+      "m10-verification",
+      "m11-compatibility-baseline",
+      "runtime-stress-and-generated-inputs"
+    ],
+    "links": [
+      "../.github/workflows/ci.yml",
+      "../examples/basic.blood.example",
+      "../tests/element-forms.blood.example",
+      "../tools/README.md",
+      "../tools/README.md#inline-svg-reference",
+      "../tools/elements.json",
+      "attribute-coverage.md",
+      "compiler-experiments.md",
+      "component-patterns.md",
+      "custom-elements.md",
+      "documentation.md",
+      "fuzzing.md",
+      "htmx.md",
+      "http-server.md",
+      "http.md",
+      "performance.md",
+      "performance.md#m6-component-comparisons",
+      "performance.md#m7-form-workloads",
+      "readiness.md",
+      "svg.md",
+      "svg.md#parser-evidence"
+    ],
+    "blocks": [
+      "sh:532ac81a751c1299",
+      "sh:b8a2ccb5e3846825",
+      "sh:07baab788941871b",
+      "sh:c4ee19c50fdec315",
+      "sh:5d6a3a2286cdbb98",
+      "sh:4c6bbee7ee8cdf95",
+      "sh:9a76a1c007f52f81"
+    ]
+  },
+  "docs/documentation.md": {
+    "anchors": [
+      "maintaining-the-guides",
+      "api-reference",
+      "diagnosing-a-failure"
+    ],
+    "links": [
+      "../examples/README.md",
+      "../tests/doc_negative.py",
+      "../tests/local-client.sh",
+      "../tests/security.json",
+      "../tools/README.md",
+      "../tools/doc_checks.py",
+      "../tools/examples.json",
+      "../tools/procedures.json",
+      "conformance.md",
+      "http.md",
+      "limits.md",
+      "readiness.md"
+    ],
+    "blocks": []
+  },
+  "docs/element-coverage.md": {
+    "anchors": [
+      "html-element-coverage"
+    ],
+    "links": [
+      "../tests/element-forms.blood.example",
+      "../tools/README.md",
+      "attributes.md",
+      "elements.md",
+      "security.md"
+    ],
+    "blocks": []
+  },
+  "docs/elements.md": {
+    "anchors": [
+      "element-reference",
+      "pages-and-sections",
+      "text-lists-and-media",
+      "controls",
+      "additional-elements",
+      "grouping",
+      "text-and-edits",
+      "disclosure-and-templates",
+      "selection-and-measurements",
+      "external-scripts"
+    ],
+    "links": [
+      "../examples/article.blood.example",
+      "../examples/disclosure.blood.example",
+      "../examples/glossary.blood.example",
+      "../examples/homepage.blood.example",
+      "../examples/navigation.blood.example",
+      "../examples/preferences.blood.example",
+      "../examples/profile.blood.example",
+      "../examples/registration.blood.example",
+      "../examples/svg-accessible.blood.example",
+      "../examples/typography.blood.example",
+      "../tests/dsl-control.blood.example",
+      "../tests/element-forms.blood.example",
+      "attributes.md",
+      "attributes.md#links-and-images",
+      "custom-elements.md",
+      "element-coverage.md",
+      "forms.md",
+      "forms.md#declarative-interactions",
+      "forms.md#submission-controls",
+      "input-types.md",
+      "media.md",
+      "security.md",
+      "security.md#external-scripts",
+      "svg.md",
+      "tables.md"
+    ],
+    "blocks": [
+      "blood:4af03997090d3632",
+      "blood:8b20e05d30399662",
+      "blood:6fcec1a75d3ffe0c"
+    ]
+  },
+  "docs/form-accessibility.md": {
+    "anchors": [
+      "accessible-forms"
+    ],
+    "links": [
+      "../examples/preferences-form.blood.example",
+      "../examples/validation-errors.blood.example",
+      "aria.md"
+    ],
+    "blocks": []
+  },
+  "docs/form-constraints.md": {
+    "anchors": [
+      "form-constraints"
+    ],
+    "links": [
+      "../examples/preferences-form.blood.example",
+      "../tools/form-reference.json"
+    ],
+    "blocks": []
+  },
+  "docs/form-security.md": {
+    "anchors": [
+      "form-security"
+    ],
+    "links": [
+      "../examples/registration-form.blood.example",
+      "../examples/upload-form.blood.example",
+      "../tests/form_security_tests.blood",
+      "security.md"
+    ],
+    "blocks": []
+  },
+  "docs/forms.md": {
+    "anchors": [
+      "forms",
+      "selection-and-multiline-text",
+      "submission-controls",
+      "owners-and-results",
+      "declarative-interactions",
+      "runnable-examples"
+    ],
+    "links": [
+      "../examples/address-form.blood.example",
+      "../examples/checkout-form.blood.example",
+      "../examples/external-controls.blood.example",
+      "../examples/form-actions.blood.example",
+      "../examples/interactive-controls.blood.example",
+      "../examples/login-form.blood.example",
+      "../examples/preferences-form.blood.example",
+      "../examples/profile-form.blood.example",
+      "../examples/registration-form.blood.example",
+      "../examples/search-form.blood.example",
+      "../examples/upload-form.blood.example",
+      "../examples/validation-errors.blood.example",
+      "autocomplete.md",
+      "form-constraints.md",
+      "input-types.md"
+    ],
+    "blocks": []
+  },
+  "docs/fuzzing.md": {
+    "anchors": [
+      "replaying-generated-cases"
+    ],
+    "links": [],
+    "blocks": []
+  },
+  "docs/getting-started.md": {
+    "anchors": [
+      "render-a-page",
+      "set-the-page-language"
+    ],
+    "links": [
+      "../examples/homepage.blood.example",
+      "../examples/localized-document.blood.example",
+      "../examples/profile.blood.example",
+      "attributes.md",
+      "elements.md",
+      "security.md"
+    ],
+    "blocks": [
+      "blood:7145c3cc9a3b6b00",
+      "html:e6ca68bc2bdfeb44"
+    ]
+  },
+  "docs/htmx-attributes.md": {
+    "anchors": [
+      "htmx-selectors-and-navigation",
+      "navigation"
+    ],
+    "links": [
+      "../examples/htmx-load-more.blood.example",
+      "../examples/htmx-pagination.blood.example"
+    ],
+    "blocks": []
+  },
+  "docs/htmx-coverage.md": {
+    "anchors": [
+      "htmx-2011-coverage"
+    ],
+    "links": [
+      "../tests/htmx-attributes.blood.example",
+      "../tests/htmx/http.blood.example",
+      "../tools/README.md#htmx-2011"
+    ],
+    "blocks": []
+  },
+  "docs/htmx-forms.md": {
+    "anchors": [
+      "forms-with-htmx"
+    ],
+    "links": [
+      "../examples/htmx-delete.blood.example",
+      "../examples/htmx-form.blood.example",
+      "../examples/htmx-inline-edit.blood.example",
+      "../examples/htmx-validation.blood.example",
+      "../tests/htmx-attributes.blood.example"
+    ],
+    "blocks": []
+  },
+  "docs/htmx-http.md": {
+    "anchors": [
+      "htmx-and-native-http",
+      "response-controls"
+    ],
+    "links": [
+      "../examples/htmx-events.blood.example",
+      "../tests/htmx/http.blood.example",
+      "http.md",
+      "https://htmx.org/docs/#response-handling"
+    ],
+    "blocks": []
+  },
+  "docs/htmx-security.md": {
+    "anchors": [
+      "trust-boundaries-for-htmx"
+    ],
+    "links": [
+      "../examples/htmx-application/server.blood.example",
+      "htmx-http.md",
+      "security.md"
+    ],
+    "blocks": []
+  },
+  "docs/htmx-swaps.md": {
+    "anchors": [
+      "choosing-a-swap",
+      "secondary-regions"
+    ],
+    "links": [
+      "../examples/htmx-oob.blood.example",
+      "../tests/htmx-attributes.blood.example"
+    ],
+    "blocks": []
+  },
+  "docs/htmx-triggers.md": {
+    "anchors": [
+      "events-and-concurrent-requests"
+    ],
+    "links": [
+      "../examples/htmx-polling.blood.example",
+      "../examples/htmx-search.blood.example",
+      "../tests/htmx-attributes.blood.example"
+    ],
+    "blocks": []
+  },
+  "docs/htmx.md": {
+    "anchors": [
+      "htmx-with-blood",
+      "run-the-task-application"
+    ],
+    "links": [
+      "../examples/htmx-application/server.blood.example",
+      "../examples/htmx-application/views.blood.example",
+      "../examples/htmx-basic.blood.example",
+      "htmx-attributes.md",
+      "htmx-coverage.md",
+      "htmx-forms.md",
+      "htmx-http.md",
+      "htmx-security.md",
+      "htmx-swaps.md",
+      "htmx-triggers.md",
+      "security.md"
+    ],
+    "blocks": [
+      "sh:686e29aafdee5edd",
+      "sh:ee67e4794e3a3844"
+    ]
+  },
+  "docs/http-errors.md": {
+    "anchors": [
+      "handling-rendering-failure",
+      "result-helper-experiment"
+    ],
+    "links": [
+      "../examples/http/errors.blood.example",
+      "../tests/http/errors.blood.example",
+      "http.md"
+    ],
+    "blocks": []
+  },
+  "docs/http-responses.md": {
+    "anchors": [
+      "serving-completed-html",
+      "http11-framing-on-blood-0020"
+    ],
+    "links": [
+      "../examples/http/conversion.blood.example",
+      "../tests/http/response.blood.example",
+      "http.md"
+    ],
+    "blocks": [
+      "blood:a93fd9abebc34dd0"
+    ]
+  },
+  "docs/http-server.md": {
+    "anchors": [
+      "run-the-native-http-example"
+    ],
+    "links": [
+      "../examples/http/server.blood.example",
+      "http.md"
+    ],
+    "blocks": [
+      "sh:b21c73259d00a4e8",
+      "sh:f93b554f63d03f97"
+    ]
+  },
+  "docs/http-streaming.md": {
+    "anchors": [
+      "buffered-delivery-and-native-streams",
+      "blood-0020-boundaries"
+    ],
+    "links": [
+      "../examples/http/errors.blood.example",
+      "http.md",
+      "performance.md"
+    ],
+    "blocks": []
+  },
+  "docs/http.md": {
+    "anchors": [
+      "optional-blood-http-adapter",
+      "workspace-permissions",
+      "installation-evidence"
+    ],
+    "links": [
+      "../tests/http/package.blood.example",
+      "../tests/http/package.lock",
+      "../tests/http/workspace.blood.example",
+      "../tests/http/workspace.sh",
+      "http-errors.md",
+      "http-responses.md",
+      "http-server.md"
+    ],
+    "blocks": [
+      "sh:1eb2cac5755984d4"
+    ]
+  },
+  "docs/input-types.md": {
+    "anchors": [
+      "input-types",
+      "choosing-a-type",
+      "migrating-exhaustive-matches",
+      "special-controls"
+    ],
+    "links": [
+      "../examples/upload-form.blood.example",
+      "../tools/form-reference.json",
+      "autocomplete.md",
+      "form-constraints.md",
+      "form-security.md",
+      "forms.md#submission-controls"
+    ],
+    "blocks": []
+  },
+  "docs/installation.md": {
+    "anchors": [
+      "install-html_dsl",
+      "try-the-checkout",
+      "keep-a-local-client",
+      "pin-a-local-git-revision",
+      "optional-clients"
+    ],
+    "links": [
+      "../tests/git-consumer.sh",
+      "applications/graphql.md",
+      "htmx.md",
+      "http.md",
+      "troubleshooting.md",
+      "tutorials/first-page.md"
+    ],
+    "blocks": [
+      "sh:8afc9fce545ab576",
+      "sh:920a25c282c4c3b1",
+      "sh:873104202b6492da"
+    ]
+  },
+  "docs/layouts.md": {
+    "anchors": [
+      "composing-a-page"
+    ],
+    "links": [
+      "../examples/nested-layout.blood.example"
+    ],
+    "blocks": []
+  },
+  "docs/limits.md": {
+    "anchors": [
+      "opt-in-rendering-limits",
+      "web-preset",
+      "failure-and-ordering",
+      "choosing-a-route-policy"
+    ],
+    "links": [
+      "../examples/limits.blood.example"
+    ],
+    "blocks": [
+      "blood:1b659264669a56af"
+    ]
+  },
+  "docs/media.md": {
+    "anchors": [
+      "media-markup"
+    ],
+    "links": [
+      "../examples/media.blood.example",
+      "security.md"
+    ],
+    "blocks": []
+  },
+  "docs/migration.md": {
+    "anchors": [
+      "adopting-checked-rendering"
+    ],
+    "links": [
+      "../examples/recipes.blood.example",
+      "architecture.md",
+      "http.md",
+      "limits.md",
+      "rendering.md"
+    ],
+    "blocks": []
+  },
+  "docs/performance.md": {
+    "anchors": [
+      "m2-rendering-baseline",
+      "local-measurements",
+      "m4-element-comparisons",
+      "m5-data-attributes",
+      "m6-component-comparisons",
+      "m7-form-workloads",
+      "m8-native-http-handoff",
+      "htmx-2011-workloads",
+      "m11-comparison-baseline",
+      "runtime-workloads",
+      "reviewing-performance"
+    ],
+    "links": [
+      "../examples/components/iteration.blood.example",
+      "../tests/bench.py",
+      "../tests/htmx/bench.py",
+      "../tests/http/bench.py",
+      "development.md#m11-compatibility-baseline",
+      "http.md",
+      "limits.md#choosing-a-route-policy"
+    ],
+    "blocks": []
+  },
+  "docs/production.md": {
+    "anchors": [
+      "before-serving-a-page",
+      "decide-who-controls-the-input",
+      "set-a-per-route-budget",
+      "deployment-checklist"
+    ],
+    "links": [
+      "../tests/http/errors.blood.example",
+      "../tests/security.json",
+      "accessibility.md",
+      "conformance.md",
+      "form-security.md",
+      "htmx-security.md",
+      "http-responses.md",
+      "http-streaming.md",
+      "limits.md#web-preset",
+      "performance.md",
+      "readiness.md",
+      "security.md",
+      "security.md#external-scripts",
+      "svg.md"
+    ],
+    "blocks": []
+  },
+  "docs/readiness.md": {
+    "anchors": [
+      "qualifying-a-local-candidate",
+      "review-and-decision"
+    ],
+    "links": [
+      "../tools/README.md",
+      "conformance.md",
+      "development.md#toolchain",
+      "documentation.md#diagnosing-a-failure",
+      "fuzzing.md",
+      "performance.md#reviewing-performance"
+    ],
+    "blocks": [
+      "sh:7be2579574c442d8"
+    ]
+  },
+  "docs/reference/README.md": {
+    "anchors": [
+      "public-api"
+    ],
+    "links": [
+      "accessibility.md",
+      "attributes.md",
+      "builder.md",
+      "custom-elements.md",
+      "elements.md",
+      "errors.md",
+      "forms.md",
+      "html.md",
+      "htmx.md",
+      "http.md",
+      "limits.md",
+      "rendering.md",
+      "svg.md"
+    ],
+    "blocks": []
+  },
+  "docs/reference/accessibility.md": {
+    "anchors": [
+      "roles-and-aria",
+      "html_dslariaautocomplete",
+      "html_dslariachecked",
+      "html_dslariacurrent",
+      "html_dslariahaspopup",
+      "html_dslariainvalid",
+      "html_dslarialive",
+      "html_dslariaorientation",
+      "html_dslariapressed",
+      "html_dslariasort",
+      "html_dslattrsaria_activedescendant",
+      "html_dslattrsaria_atomic",
+      "html_dslattrsaria_autocomplete",
+      "html_dslattrsaria_busy",
+      "html_dslattrsaria_checked",
+      "html_dslattrsaria_colcount",
+      "html_dslattrsaria_colindex",
+      "html_dslattrsaria_colspan",
+      "html_dslattrsaria_controls",
+      "html_dslattrsaria_current",
+      "html_dslattrsaria_describedby",
+      "html_dslattrsaria_description",
+      "html_dslattrsaria_details",
+      "html_dslattrsaria_disabled",
+      "html_dslattrsaria_errormessage",
+      "html_dslattrsaria_expanded",
+      "html_dslattrsaria_expanded_undefined",
+      "html_dslattrsaria_flowto",
+      "html_dslattrsaria_haspopup",
+      "html_dslattrsaria_hidden",
+      "html_dslattrsaria_hidden_undefined",
+      "html_dslattrsaria_invalid",
+      "html_dslattrsaria_keyshortcuts",
+      "html_dslattrsaria_label",
+      "html_dslattrsaria_labelledby",
+      "html_dslattrsaria_level",
+      "html_dslattrsaria_live",
+      "html_dslattrsaria_modal",
+      "html_dslattrsaria_multiline",
+      "html_dslattrsaria_multiselectable",
+      "html_dslattrsaria_orientation",
+      "html_dslattrsaria_owns",
+      "html_dslattrsaria_placeholder",
+      "html_dslattrsaria_posinset",
+      "html_dslattrsaria_pressed",
+      "html_dslattrsaria_readonly",
+      "html_dslattrsaria_relevant",
+      "html_dslattrsaria_required",
+      "html_dslattrsaria_roledescription",
+      "html_dslattrsaria_rowcount",
+      "html_dslattrsaria_rowindex",
+      "html_dslattrsaria_rowspan",
+      "html_dslattrsaria_selected",
+      "html_dslattrsaria_selected_undefined",
+      "html_dslattrsaria_setsize",
+      "html_dslattrsaria_sort",
+      "html_dslattrsaria_valuemax",
+      "html_dslattrsaria_valuemin",
+      "html_dslattrsaria_valuenow",
+      "html_dslattrsaria_valuetext",
+      "html_dslattrswith_role",
+      "html_dslrelevant",
+      "html_dslrole"
+    ],
+    "links": [
+      "../../tests/attribute-forms.blood.example",
+      "../accessibility.md",
+      "README.md"
+    ],
+    "blocks": []
+  },
+  "docs/reference/attributes.md": {
+    "anchors": [
+      "global-attributes",
+      "html_dslattrs",
+      "html_dslattrsaccesskey",
+      "html_dslattrsadd_class",
+      "html_dslattrsautocapitalize",
+      "html_dslattrsautofocus",
+      "html_dslattrsclass",
+      "html_dslattrsclass_if",
+      "html_dslattrsclasses",
+      "html_dslattrsclasses_if",
+      "html_dslattrscombine",
+      "html_dslattrscontenteditable",
+      "html_dslattrsdata",
+      "html_dslattrsdir",
+      "html_dslattrsdraggable",
+      "html_dslattrsenterkeyhint",
+      "html_dslattrsextension",
+      "html_dslattrshidden",
+      "html_dslattrshidden_until_found",
+      "html_dslattrsid",
+      "html_dslattrsinert",
+      "html_dslattrsinputmode",
+      "html_dslattrslang",
+      "html_dslattrsmerge",
+      "html_dslattrsnew",
+      "html_dslattrsoptional_lang",
+      "html_dslattrsoptional_title",
+      "html_dslattrspopover",
+      "html_dslattrsrole",
+      "html_dslattrsslot",
+      "html_dslattrsspellcheck",
+      "html_dslattrstabindex",
+      "html_dslattrstitle",
+      "html_dslattrstranslate",
+      "html_dslattrswith_id",
+      "html_dslcapitalization",
+      "html_dslediting",
+      "html_dslenterkeyhint",
+      "html_dslinputmode",
+      "html_dslpopover",
+      "html_dsltextdirection"
+    ],
+    "links": [
+      "../../tests/attribute-forms.blood.example",
+      "../attributes.md",
+      "README.md"
+    ],
+    "blocks": []
+  },
+  "docs/reference/builder.md": {
+    "anchors": [
+      "writing-to-a-builder",
+      "html_dslbuilder",
+      "html_dslbuilderexternal_script",
+      "html_dslbuilderfinish",
+      "html_dslbuilderi64",
+      "html_dslbuilderinsert",
+      "html_dslbuildernew",
+      "html_dslbuildertext",
+      "html_dslbuilderu64",
+      "html_dslbuilderwith_capacity",
+      "html_dsleq_for_rendererror"
+    ],
+    "links": [
+      "../../examples/rendering.blood.example",
+      "../rendering-contract.md",
+      "README.md"
+    ],
+    "blocks": []
+  },
+  "docs/reference/custom-elements.md": {
+    "anchors": [
+      "custom-hosts",
+      "html_dslbuildercustom",
+      "html_dslcustomfield",
+      "html_dslcustomfields",
+      "html_dslcustomoptions",
+      "html_dslcustomvalue"
+    ],
+    "links": [
+      "../../examples/extensions-fields.blood.example",
+      "../custom-elements.md",
+      "README.md"
+    ],
+    "blocks": []
+  },
+  "docs/reference/elements.md": {
+    "anchors": [
+      "html-elements",
+      "html_dslaudio",
+      "html_dslbuilderabbr",
+      "html_dslbuilderabbr_block",
+      "html_dslbuilderaddress",
+      "html_dslbuilderarticle",
+      "html_dslbuilderaside",
+      "html_dslbuilderaudio",
+      "html_dslbuilderb",
+      "html_dslbuilderb_block",
+      "html_dslbuilderbdi",
+      "html_dslbuilderbdi_block",
+      "html_dslbuilderbdo",
+      "html_dslbuilderbdo_block",
+      "html_dslbuilderblockquote",
+      "html_dslbuilderbody",
+      "html_dslbuilderbr",
+      "html_dslbuildercanvas",
+      "html_dslbuildercaption",
+      "html_dslbuildercaption_block",
+      "html_dslbuildercite",
+      "html_dslbuildercite_block",
+      "html_dslbuildercode",
+      "html_dslbuildercode_block",
+      "html_dslbuildercol",
+      "html_dslbuildercolgroup",
+      "html_dslbuildercolgroup_span",
+      "html_dslbuilderdata",
+      "html_dslbuilderdata_block",
+      "html_dslbuilderdatalist",
+      "html_dslbuilderdd",
+      "html_dslbuilderdd_block",
+      "html_dslbuilderdel",
+      "html_dslbuilderdel_block",
+      "html_dslbuilderdetails",
+      "html_dslbuilderdfn",
+      "html_dslbuilderdfn_block",
+      "html_dslbuilderdialog",
+      "html_dslbuilderdiv",
+      "html_dslbuilderdl",
+      "html_dslbuilderdt",
+      "html_dslbuilderdt_block",
+      "html_dslbuilderem",
+      "html_dslbuilderem_block",
+      "html_dslbuilderfigcaption",
+      "html_dslbuilderfigcaption_block",
+      "html_dslbuilderfigure",
+      "html_dslbuilderfooter",
+      "html_dslbuilderh1",
+      "html_dslbuilderh1_block",
+      "html_dslbuilderh2",
+      "html_dslbuilderh2_block",
+      "html_dslbuilderh3",
+      "html_dslbuilderh3_block",
+      "html_dslbuilderh4",
+      "html_dslbuilderh4_block",
+      "html_dslbuilderh5",
+      "html_dslbuilderh5_block",
+      "html_dslbuilderh6",
+      "html_dslbuilderh6_block",
+      "html_dslbuilderhead",
+      "html_dslbuilderheader",
+      "html_dslbuilderhgroup",
+      "html_dslbuilderhr",
+      "html_dslbuilderi",
+      "html_dslbuilderi_block",
+      "html_dslbuilderimage",
+      "html_dslbuilderins",
+      "html_dslbuilderins_block",
+      "html_dslbuilderkbd",
+      "html_dslbuilderkbd_block",
+      "html_dslbuilderlegend",
+      "html_dslbuilderlegend_block",
+      "html_dslbuilderli",
+      "html_dslbuilderli_text",
+      "html_dslbuilderli_text_with",
+      "html_dslbuilderli_with",
+      "html_dslbuilderlink",
+      "html_dslbuilderlink_block",
+      "html_dslbuilderlink_resource",
+      "html_dslbuildermain_block",
+      "html_dslbuildermark",
+      "html_dslbuildermark_block",
+      "html_dslbuildermenu",
+      "html_dslbuildermeta",
+      "html_dslbuildermeta_charset",
+      "html_dslbuildermeter",
+      "html_dslbuildernav",
+      "html_dslbuilderol",
+      "html_dslbuilderol_with",
+      "html_dslbuilderoutput",
+      "html_dslbuilderoutput_block",
+      "html_dslbuilderp",
+      "html_dslbuilderp_block",
+      "html_dslbuilderpre",
+      "html_dslbuilderpre_block",
+      "html_dslbuilderprogress",
+      "html_dslbuilderq",
+      "html_dslbuilderq_block",
+      "html_dslbuilderrp",
+      "html_dslbuilderrp_block",
+      "html_dslbuilderrt",
+      "html_dslbuilderrt_block",
+      "html_dslbuilderruby",
+      "html_dslbuilders",
+      "html_dslbuilders_block",
+      "html_dslbuildersamp",
+      "html_dslbuildersamp_block",
+      "html_dslbuildersearch",
+      "html_dslbuildersection",
+      "html_dslbuilderslot",
+      "html_dslbuildersmall",
+      "html_dslbuildersmall_block",
+      "html_dslbuildersource",
+      "html_dslbuilderspan",
+      "html_dslbuilderspan_block",
+      "html_dslbuilderstrong",
+      "html_dslbuilderstrong_block",
+      "html_dslbuildersub",
+      "html_dslbuildersub_block",
+      "html_dslbuildersummary",
+      "html_dslbuildersummary_block",
+      "html_dslbuildersup",
+      "html_dslbuildersup_block",
+      "html_dslbuildertable",
+      "html_dslbuildertbody",
+      "html_dslbuildertd",
+      "html_dslbuildertd_block",
+      "html_dslbuildertemplate",
+      "html_dslbuildertextarea",
+      "html_dslbuildertfoot",
+      "html_dslbuilderth",
+      "html_dslbuilderth_block",
+      "html_dslbuilderthead",
+      "html_dslbuildertime",
+      "html_dslbuildertime_block",
+      "html_dslbuildertitle",
+      "html_dslbuildertr",
+      "html_dslbuildertrack",
+      "html_dslbuilderu",
+      "html_dslbuilderu_block",
+      "html_dslbuilderul",
+      "html_dslbuildervar",
+      "html_dslbuildervar_block",
+      "html_dslbuildervideo",
+      "html_dslbuilderwbr",
+      "html_dslcanvas",
+      "html_dslcell",
+      "html_dslcolumn",
+      "html_dslcrossorigin",
+      "html_dsldecoding",
+      "html_dsldetails",
+      "html_dsldialog",
+      "html_dsldirection",
+      "html_dsldownload",
+      "html_dsledit",
+      "html_dslexternalscript",
+      "html_dslfetchpriority",
+      "html_dslheadercell",
+      "html_dslimage",
+      "html_dsllink",
+      "html_dsllistitem",
+      "html_dslloading",
+      "html_dslmeta",
+      "html_dslmeter",
+      "html_dslnumbering",
+      "html_dslorderedlist",
+      "html_dslpreload",
+      "html_dslprogress",
+      "html_dslquotation",
+      "html_dslreferrerpolicy",
+      "html_dslresource",
+      "html_dslscope",
+      "html_dslslot",
+      "html_dslsource",
+      "html_dsltarget",
+      "html_dsltime",
+      "html_dsltrack",
+      "html_dsltrackkind",
+      "html_dslvideo"
+    ],
+    "links": [
+      "../../tests/element-forms.blood.example",
+      "../element-coverage.md",
+      "README.md"
+    ],
+    "blocks": []
+  },
+  "docs/reference/errors.md": {
+    "anchors": [
+      "rendering-errors",
+      "html_dslrendererror"
+    ],
+    "links": [
+      "../../examples/errors.blood.example",
+      "../rendering-contract.md",
+      "README.md"
+    ],
+    "blocks": []
+  },
+  "docs/reference/forms.md": {
+    "anchors": [
+      "form-controls",
+      "html_dslaccept",
+      "html_dsladdressgroup",
+      "html_dslautocomplete",
+      "html_dslautofill",
+      "html_dslautofillfield",
+      "html_dslbuilderbutton",
+      "html_dslbuilderbutton_block",
+      "html_dslbuilderfieldset",
+      "html_dslbuilderform",
+      "html_dslbuilderinput",
+      "html_dslbuilderlabel",
+      "html_dslbuilderoptgroup",
+      "html_dslbuilderoption",
+      "html_dslbuilderoutput_block_with",
+      "html_dslbuilderoutput_with",
+      "html_dslbuilderselect",
+      "html_dslbuildertextarea_with",
+      "html_dslbutton",
+      "html_dslbuttonkind",
+      "html_dslchoice",
+      "html_dslcolorspace",
+      "html_dslcommand",
+      "html_dslcontacthint",
+      "html_dsleq_for_colorspace",
+      "html_dsleq_for_inputkind",
+      "html_dslfieldset",
+      "html_dslform",
+      "html_dslformautocomplete",
+      "html_dslformcharset",
+      "html_dslformencoding",
+      "html_dslformmethod",
+      "html_dslinput",
+      "html_dslinputkind",
+      "html_dsloptgroup",
+      "html_dsloutput",
+      "html_dslpopoveraction",
+      "html_dslselect",
+      "html_dslstep",
+      "html_dslsubmitoverrides",
+      "html_dsltextarea",
+      "html_dslwrap"
+    ],
+    "links": [
+      "../../tests/form-attributes.blood.example",
+      "../forms.md",
+      "README.md"
+    ],
+    "blocks": []
+  },
+  "docs/reference/html.md": {
+    "anchors": [
+      "completed-html",
+      "html_dslhtml",
+      "html_dslhtmlis_empty",
+      "html_dslhtmllen",
+      "html_dslhtmlread",
+      "html_dslhtmltake"
+    ],
+    "links": [
+      "../../examples/fragments.blood.example",
+      "../composition.md",
+      "README.md"
+    ],
+    "blocks": []
+  },
+  "docs/reference/htmx.md": {
+    "anchors": [
+      "htmx-options",
+      "html_dslattrshx_boost",
+      "html_dslattrshx_confirm",
+      "html_dslattrshx_delete",
+      "html_dslattrshx_disable",
+      "html_dslattrshx_disabled_elt",
+      "html_dslattrshx_disinherit",
+      "html_dslattrshx_encoding",
+      "html_dslattrshx_get",
+      "html_dslattrshx_headers",
+      "html_dslattrshx_history",
+      "html_dslattrshx_history_elt",
+      "html_dslattrshx_include",
+      "html_dslattrshx_indicator",
+      "html_dslattrshx_inherit",
+      "html_dslattrshx_params",
+      "html_dslattrshx_patch",
+      "html_dslattrshx_poll_ms",
+      "html_dslattrshx_post",
+      "html_dslattrshx_preserve",
+      "html_dslattrshx_prompt",
+      "html_dslattrshx_push_url",
+      "html_dslattrshx_put",
+      "html_dslattrshx_replace_url",
+      "html_dslattrshx_request",
+      "html_dslattrshx_select",
+      "html_dslattrshx_select_oob",
+      "html_dslattrshx_swap",
+      "html_dslattrshx_swap_oob",
+      "html_dslattrshx_swap_oob_with",
+      "html_dslattrshx_swap_with",
+      "html_dslattrshx_sync",
+      "html_dslattrshx_target",
+      "html_dslattrshx_trigger",
+      "html_dslattrshx_triggers",
+      "html_dslattrshx_validate",
+      "html_dslattrshx_vals",
+      "html_dslhxedge",
+      "html_dslhxevent",
+      "html_dslhxhistory",
+      "html_dslhxinheritance",
+      "html_dslhxoob",
+      "html_dslhxpair",
+      "html_dslhxparams",
+      "html_dslhxposition",
+      "html_dslhxqueue",
+      "html_dslhxrequest",
+      "html_dslhxselector",
+      "html_dslhxselectorvalue",
+      "html_dslhxswap",
+      "html_dslhxswapvalue",
+      "html_dslhxswapoptions",
+      "html_dslhxsync",
+      "html_dslhxtrigger",
+      "html_dslhxvalue",
+      "html_dslhx_destination",
+      "html_dslhx_event_name",
+      "html_dslhx_object"
+    ],
+    "links": [
+      "../../tests/htmx-attributes.blood.example",
+      "../htmx-attributes.md",
+      "README.md"
+    ],
+    "blocks": []
+  },
+  "docs/reference/http.md": {
+    "anchors": [
+      "native-http-adapter",
+      "html_dsl_httphxerror",
+      "html_dsl_httphxheader",
+      "html_dsl_httphxmetadata",
+      "html_dsl_httpinspect_hx",
+      "html_dsl_httpinto_safe_html",
+      "html_dsl_httpok",
+      "html_dsl_httpresponse",
+      "html_dsl_httpvary_hx",
+      "html_dsl_httpwants_fragment",
+      "html_dsl_httpwith_hx"
+    ],
+    "links": [
+      "../../tests/http/response.blood.example",
+      "../http.md",
+      "README.md"
+    ],
+    "blocks": []
+  },
+  "docs/reference/limits.md": {
+    "anchors": [
+      "resource-limits",
+      "html_dsleq_for_limitkind",
+      "html_dsleq_for_limitederror",
+      "html_dsleq_for_renderlimits",
+      "html_dsllimitkind",
+      "html_dsllimitedbuilder",
+      "html_dsllimitedbuilderfinish",
+      "html_dsllimitedbuildernew",
+      "html_dsllimitedbuilderrender",
+      "html_dsllimitederror",
+      "html_dslrenderlimits",
+      "html_dslrenderlimitsweb",
+      "html_dsldocument_limited",
+      "html_dsldocument_with_limited",
+      "html_dslfragment_limited"
+    ],
+    "links": [
+      "../../examples/limits.blood.example",
+      "../limits.md",
+      "README.md"
+    ],
+    "blocks": []
+  },
+  "docs/reference/rendering.md": {
+    "anchors": [
+      "documents-and-fragments",
+      "html_dsldocument",
+      "html_dsldocument_with",
+      "html_dslfragment",
+      "html_dslversion"
+    ],
+    "links": [
+      "../../examples/homepage.blood.example",
+      "../rendering.md",
+      "README.md"
+    ],
+    "blocks": []
+  },
+  "docs/reference/svg.md": {
+    "anchors": [
+      "inline-svg",
+      "html_dslbuildersvg",
+      "html_dslsvg",
+      "html_dslsvgaoptions",
+      "html_dslsvgaccess",
+      "html_dslsvgadjust",
+      "html_dslsvgalign",
+      "html_dslsvganchor",
+      "html_dslsvgaspect",
+      "html_dslsvgattr",
+      "html_dslsvgbaseline",
+      "html_dslsvgblend",
+      "html_dslsvgbuilder",
+      "html_dslsvgbuildercircle",
+      "html_dslsvgbuilderclip_path",
+      "html_dslsvgbuilderdefs",
+      "html_dslsvgbuilderdesc",
+      "html_dslsvgbuilderellipse",
+      "html_dslsvgbuilderfe_blend",
+      "html_dslsvgbuilderfe_color_matrix",
+      "html_dslsvgbuilderfe_component_transfer",
+      "html_dslsvgbuilderfe_composite",
+      "html_dslsvgbuilderfe_convolve_matrix",
+      "html_dslsvgbuilderfe_diffuse_lighting",
+      "html_dslsvgbuilderfe_displacement_map",
+      "html_dslsvgbuilderfe_distant_light",
+      "html_dslsvgbuilderfe_drop_shadow",
+      "html_dslsvgbuilderfe_flood",
+      "html_dslsvgbuilderfe_func_a",
+      "html_dslsvgbuilderfe_func_b",
+      "html_dslsvgbuilderfe_func_g",
+      "html_dslsvgbuilderfe_func_r",
+      "html_dslsvgbuilderfe_gaussian_blur",
+      "html_dslsvgbuilderfe_merge",
+      "html_dslsvgbuilderfe_merge_node",
+      "html_dslsvgbuilderfe_morphology",
+      "html_dslsvgbuilderfe_offset",
+      "html_dslsvgbuilderfe_point_light",
+      "html_dslsvgbuilderfe_specular_lighting",
+      "html_dslsvgbuilderfe_spot_light",
+      "html_dslsvgbuilderfe_tile",
+      "html_dslsvgbuilderfe_turbulence",
+      "html_dslsvgbuilderfilter",
+      "html_dslsvgbuilderg",
+      "html_dslsvgbuilderline",
+      "html_dslsvgbuilderlinear_gradient",
+      "html_dslsvgbuilderlink",
+      "html_dslsvgbuildermarker",
+      "html_dslsvgbuildermask",
+      "html_dslsvgbuildermetadata",
+      "html_dslsvgbuilderpath",
+      "html_dslsvgbuilderpattern",
+      "html_dslsvgbuilderpolygon",
+      "html_dslsvgbuilderpolyline",
+      "html_dslsvgbuilderradial_gradient",
+      "html_dslsvgbuilderrect",
+      "html_dslsvgbuilderrun",
+      "html_dslsvgbuilderstop",
+      "html_dslsvgbuildersvg",
+      "html_dslsvgbuilderswitch_group",
+      "html_dslsvgbuildersymbol",
+      "html_dslsvgbuildertext",
+      "html_dslsvgbuildertext_path",
+      "html_dslsvgbuildertitle",
+      "html_dslsvgbuildertspan",
+      "html_dslsvgbuilderuse_element",
+      "html_dslsvgbuilderview",
+      "html_dslsvgcap",
+      "html_dslsvgchannel",
+      "html_dslsvgchanneloptions",
+      "html_dslsvgcircleoptions",
+      "html_dslsvgclippathoptions",
+      "html_dslsvgcolor",
+      "html_dslsvgcolors",
+      "html_dslsvgcommand",
+      "html_dslsvgcomposite",
+      "html_dslsvgdefsoptions",
+      "html_dslsvgdescoptions",
+      "html_dslsvgdisplay",
+      "html_dslsvgedge",
+      "html_dslsvgellipseoptions",
+      "html_dslsvgfamily",
+      "html_dslsvgfeblendoptions",
+      "html_dslsvgfecolormatrixoptions",
+      "html_dslsvgfecomponenttransferoptions",
+      "html_dslsvgfecompositeoptions",
+      "html_dslsvgfeconvolvematrixoptions",
+      "html_dslsvgfediffuselightingoptions",
+      "html_dslsvgfedisplacementmapoptions",
+      "html_dslsvgfedistantlightoptions",
+      "html_dslsvgfedropshadowoptions",
+      "html_dslsvgfefloodoptions",
+      "html_dslsvgfegaussianbluroptions",
+      "html_dslsvgfemergenodeoptions",
+      "html_dslsvgfemergeoptions",
+      "html_dslsvgfemorphologyoptions",
+      "html_dslsvgfeoffsetoptions",
+      "html_dslsvgfepointlightoptions",
+      "html_dslsvgfespecularlightingoptions",
+      "html_dslsvgfespotlightoptions",
+      "html_dslsvgfetileoptions",
+      "html_dslsvgfeturbulenceoptions",
+      "html_dslsvgfilteroptions",
+      "html_dslsvgfontstyle",
+      "html_dslsvgfunction",
+      "html_dslsvggoptions",
+      "html_dslsvginput",
+      "html_dslsvgjoin",
+      "html_dslsvglength",
+      "html_dslsvglineoptions",
+      "html_dslsvglineargradientoptions",
+      "html_dslsvgmarkeroptions",
+      "html_dslsvgmarkerunits",
+      "html_dslsvgmask",
+      "html_dslsvgmaskoptions",
+      "html_dslsvgmatrix",
+      "html_dslsvgmetadataoptions",
+      "html_dslsvgmorph",
+      "html_dslsvgname",
+      "html_dslsvgnoise",
+      "html_dslsvgorder",
+      "html_dslsvgorient",
+      "html_dslsvgpaint",
+      "html_dslsvgpath",
+      "html_dslsvgpathoptions",
+      "html_dslsvgpatternoptions",
+      "html_dslsvgpolygonoptions",
+      "html_dslsvgpolylineoptions",
+      "html_dslsvgradialgradientoptions",
+      "html_dslsvgrectoptions",
+      "html_dslsvgrule",
+      "html_dslsvgspread",
+      "html_dslsvgstitch",
+      "html_dslsvgstopoptions",
+      "html_dslsvgswitchoptions",
+      "html_dslsvgsymboloptions",
+      "html_dslsvgtextoptions",
+      "html_dslsvgtextpathoptions",
+      "html_dslsvgtitleoptions",
+      "html_dslsvgtransform",
+      "html_dslsvgtspanoptions",
+      "html_dslsvgunits",
+      "html_dslsvguseoptions",
+      "html_dslsvgvector",
+      "html_dslsvgviewoptions",
+      "html_dslsvgvisible",
+      "html_dslsvgweight"
+    ],
+    "links": [
+      "../../tests/svg-forms.blood.example",
+      "../svg.md",
+      "README.md"
+    ],
+    "blocks": []
+  },
+  "docs/rendering-contract.md": {
+    "anchors": [
+      "rendering-contract-for-m2",
+      "completion-and-ownership",
+      "errors",
+      "production-rules",
+      "extension-routing",
+      "m2-ownership-checks",
+      "production-failure-precedence"
+    ],
+    "links": [
+      "../examples/errors.blood.example",
+      "../tests/builder_tests.blood",
+      "../tests/error_tests.blood",
+      "../tests/url_tests.blood"
+    ],
+    "blocks": []
+  },
+  "docs/rendering.md": {
+    "anchors": [
+      "render-html-with-blood",
+      "attribute-order",
+      "structural-boundary",
+      "reusing-fragments",
+      "when-a-helper-fails",
+      "validation-order"
+    ],
+    "links": [
+      "../builder.blood",
+      "../examples/fragments.blood.example",
+      "../examples/rendering.blood.example",
+      "../tests/attribute_tests.blood",
+      "../tests/element_tests.blood",
+      "../tests/global_tests.blood",
+      "../tests/url_tests.blood",
+      "attributes.md",
+      "composition.md",
+      "elements.md",
+      "elements.md#external-scripts"
+    ],
+    "blocks": [
+      "blood:5576144970c481be"
+    ]
+  },
+  "docs/roles.md": {
+    "anchors": [
+      "typed-roles"
+    ],
+    "links": [
+      "../roles.blood",
+      "attribute-coverage.md"
+    ],
+    "blocks": []
+  },
+  "docs/security.md": {
+    "anchors": [
+      "rendering-untrusted-data",
+      "element-and-attribute-policies",
+      "serving-html",
+      "external-scripts",
+      "static-svg",
+      "custom-hosts",
+      "runtime-controls"
+    ],
+    "links": [
+      "../SECURITY.md",
+      "../tests/attribute_tests.blood",
+      "../tests/dsl_url_tests.blood",
+      "../tests/http/handler.blood.example",
+      "../tests/security.json",
+      "../tests/url_tests.blood",
+      "conformance.md",
+      "custom-elements.md",
+      "elements.md#external-scripts",
+      "form-security.md",
+      "http-errors.md",
+      "http.md",
+      "limits.md",
+      "rendering.md",
+      "svg-filters.md",
+      "svg.md"
+    ],
+    "blocks": []
+  },
+  "docs/svg-coverage.md": {
+    "anchors": [
+      "inline-svg-coverage",
+      "common-options",
+      "presentation-properties",
+      "supplemental-contexts"
+    ],
+    "links": [
+      "../tools/README.md#inline-svg-reference",
+      "svg-policy.tsv"
+    ],
+    "blocks": []
+  },
+  "docs/svg-filters.md": {
+    "anchors": [
+      "static-svg-filters"
+    ],
+    "links": [
+      "../examples/svg-chart.blood.example",
+      "svg-coverage.md"
+    ],
+    "blocks": []
+  },
+  "docs/svg-paths.md": {
+    "anchors": [
+      "svg-path-data"
+    ],
+    "links": [
+      "../examples/svg-icon-library.blood.example"
+    ],
+    "blocks": []
+  },
+  "docs/svg.md": {
+    "anchors": [
+      "inline-svg",
+      "blood-0020-scope-experiment",
+      "writing-a-graphic",
+      "resources-and-accessibility",
+      "parser-evidence"
+    ],
+    "links": [
+      "../examples/svg-accessible.blood.example",
+      "../examples/svg-chart.blood.example",
+      "../examples/svg-icon-library.blood.example",
+      "../examples/svg-icon.blood.example",
+      "../examples/svg-progress.blood.example",
+      "../examples/svg-resources.blood.example",
+      "../tests/svg-forms.blood.example",
+      "../tools/README.md#inline-svg-reference",
+      "svg-coverage.md",
+      "svg-filters.md",
+      "svg-paths.md"
+    ],
+    "blocks": [
+      "blood:11964a2e952f4497"
+    ]
+  },
+  "docs/tables.md": {
+    "anchors": [
+      "tables"
+    ],
+    "links": [
+      "../examples/table.blood.example",
+      "../tests/table_tests.blood"
+    ],
+    "blocks": []
+  },
+  "docs/troubleshooting.md": {
+    "anchors": [
+      "diagnose-a-failed-example"
+    ],
+    "links": [
+      "compatibility.md",
+      "http.md",
+      "http.md#workspace-permissions",
+      "rendering-contract.md"
+    ],
+    "blocks": []
+  },
+  "docs/tutorials/first-component.md": {
+    "anchors": [
+      "2-add-a-reusable-view"
+    ],
+    "links": [
+      "../../examples/personal.blood.example",
+      "../applications/blog.md",
+      "first-page.md",
+      "first-server.md"
+    ],
+    "blocks": [
+      "sh:fe254fe96411bf29"
+    ]
+  },
+  "docs/tutorials/first-htmx-app.md": {
+    "anchors": [
+      "4-enhance-a-native-form"
+    ],
+    "links": [
+      "../applications/tasks.md",
+      "../htmx-security.md",
+      "first-server.md"
+    ],
+    "blocks": [
+      "sh:ec1fac64788087f1"
+    ]
+  },
+  "docs/tutorials/first-page.md": {
+    "anchors": [
+      "1-render-your-first-page"
+    ],
+    "links": [
+      "../../examples/homepage.blood.example",
+      "../getting-started.md",
+      "../installation.md#keep-a-local-client",
+      "first-component.md"
+    ],
+    "blocks": [
+      "sh:7d33298425332f8e"
+    ]
+  },
+  "docs/tutorials/first-server.md": {
+    "anchors": [
+      "3-serve-a-page"
+    ],
+    "links": [
+      "../../examples/http/errors.blood.example",
+      "../../examples/http/server.blood.example",
+      "../applications/contact-form.md",
+      "../http.md#workspace-permissions",
+      "first-component.md",
+      "first-htmx-app.md"
+    ],
+    "blocks": [
+      "sh:245fbf23f3bdd19a"
+    ]
+  },
+  "examples/README.md": {
+    "anchors": [
+      "run-an-example",
+      "offline",
+      "http",
+      "browser",
+      "graphql"
+    ],
+    "links": [
+      "../docs/applications/blog.md",
+      "../docs/applications/contact-form.md",
+      "../docs/applications/dashboard.md",
+      "../docs/applications/graphql.md",
+      "../docs/applications/tasks.md",
+      "../docs/attributes.md",
+      "../docs/component-patterns.md",
+      "../docs/cookbook.md",
+      "../docs/custom-elements.md",
+      "../docs/elements.md",
+      "../docs/forms.md",
+      "../docs/getting-started.md",
+      "../docs/htmx-http.md",
+      "../docs/htmx.md",
+      "../docs/http-server.md",
+      "../docs/http.md",
+      "../docs/limits.md",
+      "../docs/rendering.md",
+      "../docs/svg.md",
+      "../docs/tutorials/first-component.md",
+      "accessible-form.blood.example",
+      "accessible-navigation.blood.example",
+      "address-form.blood.example",
+      "application.blood.example",
+      "application/layouts.blood.example",
+      "application/models.blood.example",
+      "application/pages.blood.example",
+      "application/views.blood.example",
+      "article.blood.example",
+      "basic.blood.example",
+      "blog.blood.example",
+      "checkout-form.blood.example",
+      "children.blood.example",
+      "collections.blood.example",
+      "component-attrs.blood.example",
+      "component-errors.blood.example",
+      "components.blood.example",
+      "components/card.blood.example",
+      "components/iteration.blood.example",
+      "dashboard.blood.example",
+      "data-attributes.blood.example",
+      "disclosure-button.blood.example",
+      "disclosure.blood.example",
+      "errors.blood.example",
+      "extensions-fields.blood.example",
+      "extensions-host.blood.example",
+      "extensions-library.blood.example",
+      "extensions-slots.blood.example",
+      "external-controls.blood.example",
+      "form-actions.blood.example",
+      "fragment.blood.example",
+      "fragments.blood.example",
+      "global-attributes.blood.example",
+      "glossary.blood.example",
+      "graphql.blood.example",
+      "homepage.blood.example",
+      "htmx-application/server.blood.example",
+      "htmx-application/views.blood.example",
+      "htmx-basic.blood.example",
+      "htmx-delete.blood.example",
+      "htmx-events.blood.example",
+      "htmx-form.blood.example",
+      "htmx-indicator.blood.example",
+      "htmx-inline-edit.blood.example",
+      "htmx-load-more.blood.example",
+      "htmx-navigation.blood.example",
+      "htmx-oob.blood.example",
+      "htmx-pagination.blood.example",
+      "htmx-polling.blood.example",
+      "htmx-search.blood.example",
+      "htmx-validation.blood.example",
+      "http/contact.blood.example",
+      "http/conversion.blood.example",
+      "http/errors.blood.example",
+      "http/server.blood.example",
+      "interactive-controls.blood.example",
+      "layout.blood.example",
+      "limits.blood.example",
+      "localized-document.blood.example",
+      "login-form.blood.example",
+      "media.blood.example",
+      "navigation.blood.example",
+      "nested-layout.blood.example",
+      "personal.blood.example",
+      "preferences-form.blood.example",
+      "preferences.blood.example",
+      "profile-form.blood.example",
+      "profile.blood.example",
+      "recipes.blood.example",
+      "regions.blood.example",
+      "registration-form.blood.example",
+      "registration.blood.example",
+      "rendering.blood.example",
+      "search-form.blood.example",
+      "svg-accessible.blood.example",
+      "svg-chart.blood.example",
+      "svg-icon-library.blood.example",
+      "svg-icon.blood.example",
+      "svg-progress.blood.example",
+      "svg-resources.blood.example",
+      "table.blood.example",
+      "typography.blood.example",
+      "upload-form.blood.example",
+      "validation-errors.blood.example",
+      "view-context.blood.example"
+    ],
+    "blocks": []
+  },
+  "tools/README.md": {
+    "anchors": [
+      "html-inventory",
+      "attributes-and-accessibility",
+      "forms",
+      "htmx-2011",
+      "inline-svg-reference",
+      "custom-fields",
+      "evidence-and-refresh"
+    ],
+    "links": [
+      "../custom_elements.blood",
+      "../custom_reference.blood",
+      "../docs/conformance.md",
+      "../docs/svg.md#parser-evidence",
+      "form-reference.json",
+      "html-names.txt",
+      "htmx-reference.json",
+      "https://github.com/bigskysoftware/htmx/tree/fa978b24e75fb03c137bf2cdae4fef0e711cf8a1",
+      "https://html.spec.whatwg.org/multipage/indices.html#elements-3",
+      "https://html.spec.whatwg.org/multipage/input.html",
+      "svg-namespaces.mjs",
+      "svg_catalog.py",
+      "svg_codegen.py"
+    ],
+    "blocks": [
+      "sh:3045d206c7f6c9b0",
+      "sh:61adf713878fe48e",
+      "sh:a76e07bdc1abd824"
+    ]
+  }
+}
