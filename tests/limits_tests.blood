@@ -34,10 +34,12 @@ priv fn boundary(kind: LimitKind, n: u64, body: (mut Builder) -> ()) {
 
 test "limit boundary matrix" {
     boundary(.OutputBytes, 7) { h => h.text("é&") }
+    boundary(.OutputBytes, 21) { h => h.text("0123456789abcdef&") }
     boundary(.Depth, 2) { h => h.div { h => h.br() } }
     boundary(.Elements, 3) { h => h.title("x"); h.br(); h.external_script(.{ src: "/a" }) }
     boundary(.Attributes, 2) { h => h.input("id", .Text) }
     boundary(.AttributeBytes, 3) { h => h.div(Attrs.class("A").class_if(false, "long").add_class("B")) { _ => } }
+    boundary(.AttributeBytes, 22) { h => h.br(.id("0123456789abcdef\"")) }
     boundary(.TextBytes, 4) { h => h.text("🙂"); h.text("123") }
     let .Ok(child) = fragment { h => h.text("é&") } else { assert false; return }
     boundary(.FragmentBytes, 7) { h => h.insert(child); h.insert(child) }

@@ -287,3 +287,19 @@ and text-only insertion. Private fragment summaries still travel with
 the completed value. Compare the reuse workload and process RSS before
 changing that representation. The web values were retained after testing
 the representative workloads and [independent boundaries](limits.md#choosing-a-route-policy).
+
+During 1.0.0 qualification, the scalar scan varied considerably even when
+both callbacks took the same single-pass path. The writer now checks
+16 bytes at a time for a null or one of the five HTML escape characters.
+It switches to the existing byte loop at the first matching block or
+partial tail. Size checks near a limit still run before writing.
+
+On the M4 Max above, three paired runs of the plain 10 KB, plain 1 MB,
+Unicode and dense escape cases used the same inputs and seven-sample
+settings as the full driver. Compared with the scalar writer in
+`d16aed2`, median reserved 10 KB time fell from 6.17 to 0.92 µs and
+web-limited 1 MB time fell from 638 to 96 µs. Unlimited 1 MB fragments
+took 96 µs after the change. Dense escape medians rose by 0.5% to 6.7%
+across the four modes. These focused measurements isolate the writer
+change. The release comparison still uses the full workload sets and
+the thresholds above.

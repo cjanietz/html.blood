@@ -110,9 +110,23 @@ test "completed byte length and ownership" {
     assert v.take() == "é"
 }
 
+// A clean block needs no per-byte work. Leave the first suspect block
+// and the tail to the scalar loop, which also handles dense escapes.
+priv fn plain_prefix(bytes: [u8]) -> u64 {
+    let i = 0u64
+    while bytes.len() - i >= 16 {
+        let v = std.simd.u8x16.load(bytes, i)
+        let special = (v == 0u8) | (v == '&') | (v == '<') |
+            (v == '>') | (v == '"') | (v == 39u8)
+        if special.any() { break }
+        i += 16
+    }
+    i
+}
+
 priv fn append_escaped(mut b: std.bytes.Bytes, bytes: [u8]) -> bool {
     let start = 0u64
-    for i in 0..bytes.len() {
+    for i in plain_prefix(bytes)..bytes.len() {
         let entity = match bytes[i] {
             '&' => "&amp;"
             '<' => "&lt;"

@@ -16,6 +16,24 @@ test "literal text escapes and preserves UTF-8 runs" {
     assert value is .Ok(v) && v.read() == "&amp;&lt;&gt;&quot;&#39;&amp;amp;é🙂 中文\t\n"
     let bad = fragment { h => h.text("before\x00after") }
     assert bad is .Err(.InvalidText)
+
+    // Each special byte must stop the scan on its own in any lane,
+    // even when a UTF-8 code point straddles the previous block.
+    let raw = ["&", "<", ">", "\"", "'"]
+    let encoded = ["&amp;", "&lt;", "&gt;", "&quot;", "&#39;"]
+    let prefix = "0123456789abcde🙂"
+    let suffix = "0123456789abcdef"
+    for _ in 0..16 {
+        for i in 0..raw.len() {
+            let input = "${prefix}${raw[i]}${suffix}"
+            let expected = "${prefix}${encoded[i]}${suffix}"
+            let result = fragment_limited(.web()) { h => h.text(input) }
+            assert result is .Ok(v) && v.read() == expected
+        }
+        let nul = "${prefix}\x00${suffix}"
+        assert fragment { h => h.text(nul) } is .Err(.InvalidText)
+        prefix.push("x")
+    }
 }
 
 test "decimal boundaries" {
