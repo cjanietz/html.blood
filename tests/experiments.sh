@@ -54,11 +54,17 @@ run_case() (
             cp "$src/granted.blood.example" package.blood
             blood pkg fetch
         else
-            echo 'Package { name: "client", deps: [Dep { name: "http", source: .Blood, caps: [] }] }' > package.blood
-            if blood pkg lock --offline > "$tmp/log" 2>&1; then fail "unexpected grant-free resolution"; fi
+            # Validate the locked edges without a pre-existing Git mirror.
+            # Keep the direct grants so only the schedule edge is missing.
+            mkdir home cache
+            export HOME="$PWD/home" XDG_CACHE_HOME="$PWD/cache"
+            sed '/via: \["http", "schedule"\]/d' "$src/granted.blood.example" > package.blood
+            if blood --frozen pkg lock --offline > "$tmp/log" 2>&1; then fail "unexpected schedule grant"; fi
             grep -Fq 'via: ["http", "schedule"], caps: [.Clock]' "$tmp/log" || fail "wrong transitive refusal"
+            echo 'Package { name: "client", deps: [Dep { name: "http", source: .Blood, caps: [] }] }' > package.blood
             if blood test --no-color > "$tmp/log" 2>&1; then fail "unexpected grant-free HTTP"; fi
             grep -Fq 'exceeds its package.blood edge: capability Clock' "$tmp/log" || fail "wrong direct refusal"
+            cmp "$src/package.lock" package.lock || fail "offline probe changed the fixture lock"
             echo "E02 HTTP requires Clock (optional granted comparison: sh tests/experiments.sh http-granted)"
             exit 0
         fi

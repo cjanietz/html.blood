@@ -110,7 +110,9 @@ fails verification. See the [experiment register](compiler-experiments.md).
 Only the optional `sh tests/experiments.sh http-granted` command fetches
 the four locked Blood dependencies into a temporary workspace. It tests
 the HTTP buffer with explicit grants and needs no running server. The
-offline E02 check exercises the refusals using the lock alone.
+offline E02 check starts with empty caches. It uses the frozen lock to
+check the missing schedule grant, then removes the direct HTTP grants
+and checks the loader refusal. Neither probe may change the lock.
 
 ## Rendering regression seeds
 
