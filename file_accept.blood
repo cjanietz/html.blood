@@ -47,10 +47,13 @@ priv fn accept_list(values: [Accept]) -> Option<str> {
         // Avoid allocating a set for short lists and early rejections.
         if seen.is_empty() {
             if prefix.contains(folded) { return .None }
-            prefix.push(move folded)
-            if prefix_size < values.len() && prefix.len() == prefix_size {
-                seen.reserve(values.len())
+            if prefix.len() < prefix_size {
+                prefix.push(move folded)
+            } else {
+                // Grow with validated tokens rather than an unchecked list length.
+                seen.reserve(std.num.min(values.len(), 128u64))
                 for previous in move std.mem.take(mut prefix) { let _ = seen.insert(move previous) }
+                let _ = seen.insert(move folded)
             }
         } else if !seen.insert(move folded) { return .None }
         if out.len() > 0 { out.push(",") }

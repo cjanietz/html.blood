@@ -11,7 +11,7 @@ test "file token validation" {
     }
     assert fragment { h => h.input("f", .File, .{ accept: .Some([]) }) } is .Err(.InvalidText)
 
-    for n in [8u64, 9, 128] {
+    for n in [8u64, 9, 128, 512] {
         let values: Vec<Accept> = [.Image, .Mime("Application/Vnd.Example+Json"), .Extension(".É"), .Extension(".é")]
         let expected = "image/*,Application/Vnd.Example+Json,.É,.é"
         for i in values.len()..n {
@@ -26,6 +26,19 @@ test "file token validation" {
             assert fragment_limited(.web()) { h => h.input("f", .File, input) } is .Err(.Render(.InvalidText))
         }
     }
+
+    // An early duplicate should not reserve space for the unvisited suffix.
+    let tokens: Vec<Accept> = []
+    for i in 0..16 { tokens.push(.Extension(".format${i}")) }
+    tokens.push(.Extension(".FORMAT0"))
+    for _ in 17..256 { tokens.push(.Image) }
+    let start = std.perf.heap_bytes()
+    assert accept_list(tokens) is .None
+    let rejected = std.perf.heap_bytes() - start
+    for _ in 256..4096 { tokens.push(.Image) }
+    let again = std.perf.heap_bytes()
+    assert accept_list(tokens) is .None
+    assert std.perf.heap_bytes() - again == rejected
 }
 
 test "restricted input options" {
