@@ -12,6 +12,18 @@ test "form submission options" {
     assert fragment { h => h.form(.{ action: .Some("tel:x"), novalidate: true }) { _ => } } is .Err(.UnsafeUrl)
 }
 
+priv fn output_failure(options: Output, count: u64, reason: RenderError) {
+    let calls = 0u64
+    for cap in [count - 1, count] {
+        let result = fragment_limited(.{ max_attributes: cap, max_depth: 0 }) { h =>
+            h.output_block_with(options) { h => calls += 1; h.text("ignored") }
+        }
+        if cap < count { assert result is .Err(.Limit(.Attributes)) }
+        else { assert result is .Err(.Render(e)) && e == reason }
+    }
+    assert calls == 2
+}
+
 test "associated outputs" {
     let opts = Output { name: .Some("total"), r#for: .Some(["price", "quantity"]) }
     let a = fragment { h => h.output_with("A&B", opts) }
@@ -23,6 +35,44 @@ test "associated outputs" {
         assert fragment { h => h.output_with("", .{ r#for: .Some([id.clone()]) }) } is .Err(.InvalidText)
         assert fragment { h => h.button("a", .{ form: .Some(id.clone()) }) } is .Err(.InvalidText)
     }
+
+    let ids: Vec<str> = ["Z", "z", "é&", "a\"b"]
+    let escaped = "Z z é&amp; a&quot;b"
+    for i in 0..64 {
+        ids.push("k$i")
+        escaped.push(" k$i")
+    }
+    let long = Output { r#for: .Some(ids.clone()) }
+    let valid = fragment_limited(.{ max_attributes: 1, max_attribute_bytes: escaped.len() }) { h =>
+        h.output_with("A&B", long)
+    }
+    assert valid is .Ok(v) && v.read() == "<output for=\"$escaped\">A&amp;B</output>"
+    assert fragment_limited(.{ max_attribute_bytes: escaped.len() - 1 }) { h =>
+        h.output_with("", long)
+    } is .Err(.Limit(.AttributeBytes))
+    ids.push("Z")
+    output_failure(.{ r#for: .Some(ids.clone()) }, 2, .InvalidText)
+    ids.push("z")
+    ids.push("Z")
+    output_failure(.{ r#for: .Some(move ids) }, 5, .InvalidText)
+
+    // Three equal invalid tokens and two equal valid ones add four pairs
+    // to the merged class, name, form and for attributes.
+    output_failure(.{ attrs: Attrs.class("a").add_class("b").hidden(false),
+        name: .Some("sum"), form: .Some("cart"),
+        r#for: .Some(["bad id", "x", "bad id", "x", "bad id"]) }, 8, .InvalidText)
+    output_failure(.{ attrs: Attrs.id("a").with_id("b"), r#for: .Some(["x", "x"]) }, 4, .DuplicateAttribute)
+
+    let repeated: Vec<str> = []
+    for _ in 0..64 { repeated.push("x") }
+    let same = Output { r#for: .Some(move repeated) }
+    output_failure(same, 1 + 64 * 63 / 2, .InvalidText)
+    let called = false
+    let previous = fragment_limited(.web()) { h =>
+        h.link(.{ href: "javascript:x" }, "!")
+        h.output_block_with(same) { _ => called = true }
+    }
+    assert called && previous is .Err(.Render(.UnsafeUrl))
 }
 
 test "meter thresholds" {
