@@ -26,7 +26,9 @@ priv fn valid_mime(s: str) -> bool {
 priv fn accept_list(values: [Accept]) -> Option<str> {
     if values.len() == 0 { return .None }
     let out = ""
-    let seen: Vec<str> = []
+    let prefix_size = std.num.min(values.len(), 8u64)
+    let prefix = Vec.with_capacity<str>(prefix_size)
+    let seen = Set.new<str>()
     for value in values {
         let token = match value {
             .Audio => "audio/*"
@@ -42,10 +44,15 @@ priv fn accept_list(values: [Accept]) -> Option<str> {
             }
         }
         let folded = std.text.ascii_lower_str(token)
-        for previous in seen {
-            if previous == folded { return .None }
-        }
-        seen.push(move folded)
+        // Avoid allocating a set for short lists and early rejections.
+        if seen.is_empty() {
+            if prefix.contains(folded) { return .None }
+            prefix.push(move folded)
+            if prefix_size < values.len() && prefix.len() == prefix_size {
+                seen.reserve(values.len())
+                for previous in move std.mem.take(mut prefix) { let _ = seen.insert(move previous) }
+            }
+        } else if !seen.insert(move folded) { return .None }
         if out.len() > 0 { out.push(",") }
         out.push(token)
     }
