@@ -206,16 +206,30 @@ pub fn Builder.i64(mut h: Builder, value: i64) {
     } else { h.write { b => b.push_i64(value) } }
 }
 
-priv fn Builder.unsigned_attr(mut h: Builder, n: u64) {
-    let s = ""
-    std.text.push_u64(mut s, n)
-    h.escaped(s, true, 0)
-}
-
-priv fn Builder.signed_attr(mut h: Builder, n: i64) {
-    let s = ""
-    std.text.push_i64(mut s, n)
-    h.escaped(s, true, 0)
+// A decimal value uses at most 20 bytes, including a possible sign.
+// Near either limit, check each byte in order to preserve the first error.
+priv fn Builder.decimal_attr(mut h: Builder, prefix: str, value: u64, negative: bool) {
+    if h.error is .Some(_) { return }
+    if h.limits is .Some(l) && (l.max_attribute_bytes < 20 ||
+        exceeds(written(h), prefix.len() + 21, l.max_output_bytes)) {
+        let s = ""
+        if negative { s.push("-") }
+        std.text.push_u64(mut s, value)
+        h.emit(prefix)
+        h.escaped(s, true, 0)
+        h.emit("\"")
+        return
+    }
+    let width = 0u64
+    h.write { b =>
+        b.push_str(prefix)
+        let start = b.len()
+        if negative { b.push_byte('-') }
+        b.push_u64(value)
+        width = b.len() - start
+        b.push_byte('"')
+    }
+    peak(mut h.usage.attribute_bytes, width)
 }
 
 // A mutable callback can replace the whole builder. Neither the displaced
@@ -295,9 +309,9 @@ priv fn attributes(mut h: Builder, attrs: [Attribute]) {
             .Invalid(reason) => h.reject(reason)
             .Dir(s) => h.quoted("dir", s)
             .Datetime(s) => h.quoted("datetime", s)
-            .Span(n) => { h.emit(" span=\""); h.unsigned_attr(n); h.emit("\"") }
-            .Colspan(n) => { h.emit(" colspan=\""); h.unsigned_attr(n); h.emit("\"") }
-            .Rowspan(n) => { h.emit(" rowspan=\""); h.unsigned_attr(n); h.emit("\"") }
+            .Span(n) => h.decimal_attr(" span=\"", n, false)
+            .Colspan(n) => h.decimal_attr(" colspan=\"", n, false)
+            .Rowspan(n) => h.decimal_attr(" rowspan=\"", n, false)
             .Scope(s) => h.quoted("scope", s)
             .Open(_) => h.emit(" open")
             .Poster(s) => h.quoted("poster", s)
@@ -307,24 +321,20 @@ priv fn attributes(mut h: Builder, attrs: [Attribute]) {
             .SourceLang(s) => h.quoted("srclang", s)
             .CaptionLabel(s) => h.quoted("label", s)
             .Default(_) => h.emit(" default")
-            .Width(n) => { h.emit(" width=\""); h.unsigned_attr(n); h.emit("\"") }
-            .Height(n) => { h.emit(" height=\""); h.unsigned_attr(n); h.emit("\"") }
+            .Width(n) => h.decimal_attr(" width=\"", n, false)
+            .Height(n) => h.decimal_attr(" height=\"", n, false)
             .Multiple(_) => h.emit(" multiple")
             .Selected(_) => h.emit(" selected")
-            .ProgressValue(n) => { h.emit(" value=\""); h.unsigned_attr(n); h.emit("\"") }
-            .ProgressMax(n) => { h.emit(" max=\""); h.unsigned_attr(n); h.emit("\"") }
-            .MeterValue(n) => { h.emit(" value=\""); h.signed_attr(n); h.emit("\"") }
-            .MeterMin(n) => { h.emit(" min=\""); h.signed_attr(n); h.emit("\"") }
-            .MeterMax(n) => { h.emit(" max=\""); h.signed_attr(n); h.emit("\"") }
+            .ProgressValue(n) => h.decimal_attr(" value=\"", n, false)
+            .ProgressMax(n) => h.decimal_attr(" max=\"", n, false)
+            .MeterValue(n) => h.decimal_attr(" value=\"", n.unsigned_abs(), n < 0)
+            .MeterMin(n) => h.decimal_attr(" min=\"", n.unsigned_abs(), n < 0)
+            .MeterMax(n) => h.decimal_attr(" max=\"", n.unsigned_abs(), n < 0)
             .Hidden(_) => h.emit(" hidden")
             .Disabled(_) => h.emit(" disabled")
             .Expanded(on) => h.quoted("aria-expanded", if on { "true" } else { "false" })
             .InputType(kind) => h.quoted("type", input_type(kind))
-            .Size(n) => {
-                h.emit(" size=\"")
-                h.unsigned_attr(n)
-                h.emit("\"")
-            }
+            .Size(n) => h.decimal_attr(" size=\"", n, false)
             .Method(m) => h.quoted("method", method_name(m))
             .Value(s) | .For(s) | .Rel(s) | .Charset(s) | .Name(s) | .Content(s) => h.quoted(attr_name(a), s)
             .Cite(s) | .Href(s) | .Src(s) | .Action(s) | .FormAction(s) => h.quoted(attr_name(a), s)
@@ -369,6 +379,22 @@ priv fn element_error(tag: str, kind: Content, attrs: [Attribute]) -> Option<Ren
     validate_attrs(tag, attrs)
 }
 
+// Write the tag name and delimiters together. Attributes, when present,
+// still go through their own validators and output checks.
+priv fn Builder.tag_markup(mut h: Builder, prefix: str, tag: str, end: bool) {
+    if h.error is .Some(_) { return }
+    let size = prefix.len() + tag.len() + (if end { 1u64 } else { 0u64 })
+    if h.limits is .Some(l) && exceeds(written(h), size, l.max_output_bytes) {
+        exhaust(mut h, .OutputBytes)
+        return
+    }
+    h.write { b =>
+        b.push_str(prefix)
+        b.push_str(tag)
+        if end { b.push_byte('>') }
+    }
+}
+
 priv fn Builder.open(mut h: Builder, tag: str, kind: Content, attrs: [Attribute]) {
     if h.error is .Some(_) { return }
     check_count(mut h, count_names(attrs))
@@ -378,17 +404,15 @@ priv fn Builder.open(mut h: Builder, tag: str, kind: Content, attrs: [Attribute]
         return
     }
     enter_tag(mut h)
-    h.emit("<")
-    h.emit(tag)
+    h.tag_markup("<", tag, attrs.len() == 0)
+    if attrs.len() == 0 { return }
     attributes(mut h, attrs)
     h.emit(">")
 }
 
 priv fn Builder.close(mut h: Builder, tag: str) {
     leave_tag(mut h)
-    h.emit("</")
-    h.emit(tag)
-    h.emit(">")
+    h.tag_markup("</", tag, true)
 }
 
 priv fn element(mut h: Builder, tag: str, attrs: [Attribute], body: (mut Builder) -> ()) {

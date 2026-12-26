@@ -71,6 +71,24 @@ test "limit overflow and output edges" {
     assert document_limited(.{ max_output_bytes: size - 1 }) { _ => } is .Err(.Limit(.OutputBytes))
     assert document_limited(.{ max_output_bytes: size }) { _ => } is .Ok(v) && v.len() == size
     assert document_limited(.{ max_depth: 0 }) { _ => } is .Err(.Limit(.Depth))
+    let meter = "<meter value=\"-9223372036854775808\" min=\"-9223372036854775808\"></meter>"
+    let result = fragment { h => h.meter(.{ value: std.i64.MIN, min: .Some(std.i64.MIN) }) }
+    let .Ok(child) = result else { assert false; return }
+    assert child.read() == meter
+    boundary(.AttributeBytes, 20) { h => h.insert(child) }
+    boundary(.AttributeBytes, 20) { h => h.meter(.{ value: std.i64.MIN, min: .Some(std.i64.MIN) }) }
+    boundary(.OutputBytes, meter.len()) { h => h.meter(.{ value: std.i64.MIN, min: .Some(std.i64.MIN) }) }
+    boundary(.AttributeBytes, 20) { h => h.progress(.{ max: .Some(max) }) }
+    boundary(.OutputBytes, 11) { h => h.div { _ => } }
+    // Both budgets run out at the second digit. Attribute errors win ties.
+    let prefix = "<progress max=\"".len()
+    for room in 0..2 {
+        let r = fragment_limited(.{ max_output_bytes: prefix + room, max_attribute_bytes: 1 }) { h =>
+            h.progress(.{ max: .Some(10) })
+        }
+        if room == 0 { assert r is .Err(.Limit(.OutputBytes)) }
+        else { assert r is .Err(.Limit(.AttributeBytes)) }
+    }
     boundary(.OutputBytes, 40) { h => h.i64(-9223372036854775808); h.u64(max) }
     boundary(.OutputBytes, 19) { h => h.text("\"'<>") }
     boundary(.AttributeBytes, 5) { h => h.br(.id("&")) }
