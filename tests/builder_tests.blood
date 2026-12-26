@@ -24,14 +24,23 @@ test "literal text escapes and preserves UTF-8 runs" {
     let prefix = "0123456789abcde🙂"
     let suffix = "0123456789abcdef"
     for _ in 0..16 {
+        // After adjacent escapes, cross a block boundary inside an emoji
+        // and several clean blocks before the next special byte.
+        let gap = "0123456789abc🙂${suffix}${prefix}"
         for i in 0..raw.len() {
             let input = "${prefix}${raw[i]}${suffix}"
             let expected = "${prefix}${encoded[i]}${suffix}"
             let result = fragment_limited(.web()) { h => h.text(input) }
             assert result is .Ok(v) && v.read() == expected
+
+            let sparse = "&<${gap}${raw[i]}${suffix}${suffix}>\""
+            let escaped = "&amp;&lt;${gap}${encoded[i]}${suffix}${suffix}&gt;&quot;"
+            assert fragment { h => h.text(sparse) } is .Ok(v) && v.read() == escaped
         }
         let nul = "${prefix}\x00${suffix}"
         assert fragment { h => h.text(nul) } is .Err(.InvalidText)
+        let late_nul = "&<${gap}\x00${suffix}"
+        assert fragment { h => h.text(late_nul) } is .Err(.InvalidText)
         prefix.push("x")
     }
 }

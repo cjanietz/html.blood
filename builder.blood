@@ -124,21 +124,34 @@ priv fn plain_prefix(bytes: [u8]) -> u64 {
     i
 }
 
+// Inline the byte slices so each branch can copy a fixed-size entity.
+@inline(always)
+priv fn append_entity(mut b: std.bytes.Bytes, plain: [u8], entity: [u8]) {
+    b.push_bytes(plain)
+    b.push_bytes(entity)
+}
+
 priv fn append_escaped(mut b: std.bytes.Bytes, bytes: [u8]) -> bool {
     let start = 0u64
-    for i in plain_prefix(bytes)..bytes.len() {
-        let entity = match bytes[i] {
-            '&' => "&amp;"
-            '<' => "&lt;"
-            '>' => "&gt;"
-            '"' => "&quot;"
-            39 => "&#39;"
-            0 => return false
-            _ => continue
+    let scan = plain_prefix(bytes)
+    while scan < bytes.len() {
+        // Resume scanning only if another full block follows this one.
+        // Keep plain bytes pending across blocks until the next escape.
+        let end = if bytes.len() - scan >= 32 { scan + 16 } else { bytes.len() }
+        for i in scan..end {
+            match bytes[i] {
+                '&' => append_entity(mut b, bytes[start..i], "&amp;")
+                '<' => append_entity(mut b, bytes[start..i], "&lt;")
+                '>' => append_entity(mut b, bytes[start..i], "&gt;")
+                '"' => append_entity(mut b, bytes[start..i], "&quot;")
+                39 => append_entity(mut b, bytes[start..i], "&#39;")
+                0 => return false
+                _ => continue
+            }
+            start = i + 1
         }
-        b.push_bytes(bytes[start..i])
-        b.push_str(entity)
-        start = i + 1
+        if end == bytes.len() { break }
+        scan = end + plain_prefix(bytes[end..])
     }
     b.push_bytes(bytes[start..])
     true
