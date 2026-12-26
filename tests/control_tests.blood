@@ -45,6 +45,18 @@ test "dsl input kinds and presence" {
         else { assert rejected is .Err(.Limit(.Elements)) }
     }
     assert calls == 2
+
+    // A suppressed input still has the same nesting effects as other void tags.
+    let failed = fragment { h =>
+        h.div { h => h.section { h =>
+            h.text("\x00")
+            h.input("ignored", .Text)
+            assert h.level == 1
+            h.input("ignored", .Text)
+            h.form { h => assert h.level == 0 }
+        } }
+    }
+    assert failed is .Err(.InvalidText)
 }
 
 test "dsl button states" {
