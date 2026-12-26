@@ -10,7 +10,8 @@ import tempfile
 
 BASE = "b0f3af976e9d0eecc13873c19882055f101d2430"
 GROUPS = {"default": 50, "components": 16, "forms": 8, "runtime": 30}
-ROW = re.compile(r"^html_dsl\.bench_(\S+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+) MiB$", re.M)
+ROW = re.compile(r"^html_dsl\.bench_(\S+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+) (\S+)$", re.M)
+RSS_TO_MIB = {"B": 1 / 1024**2, "KiB": 1 / 1024, "MiB": 1, "GiB": 1024}
 
 
 def command(*args):
@@ -22,9 +23,27 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
+def cpu_model():
+    system = platform.system()
+    if system == "Darwin":
+        model = command("sysctl", "-n", "machdep.cpu.brand_string")
+        require(model, "empty macOS CPU model")
+        return model
+    require(system == "Linux", f"unsupported benchmark host {system}")
+    try:
+        lines = Path("/proc/cpuinfo").read_text().splitlines()
+    except OSError as error:
+        raise ValueError("cannot read CPU model from /proc/cpuinfo") from error
+    for line in lines:
+        key, _, value = line.partition(":")
+        if key.strip() == "model name" and value.strip():
+            return value.strip()
+    raise ValueError("missing CPU model in /proc/cpuinfo")
+
+
 def environment():
     return dict(toolchain=command("blood", "-V"), os=platform.platform(),
-                cpu=command("sysctl", "-n", "machdep.cpu.brand_string"),
+                cpu=cpu_model(),
                 compiler=command("clang", "--version").splitlines()[0],
                 samples=7, warmup_ms=50, min_ms=50, optimization="-O3")
 
@@ -34,8 +53,9 @@ def parse(log, count):
             f"bench: {count} benchmarks (-O3)" in log, "incomplete measurement")
     rows = ROW.findall(log)
     require(len(rows) == len(set(r[0] for r in rows)) == count, "missing or duplicate benchmark")
-    return {name: dict(ns=float(ns), p95_ns=float(p95), process_peak_rss_mib=float(rss))
-            for name, ns, p95, rss in rows}
+    require(all(row[-1] in RSS_TO_MIB for row in rows), "unexpected peak RSS unit")
+    return {name: dict(ns=float(ns), p95_ns=float(p95), process_peak_rss_mib=float(rss) * RSS_TO_MIB[unit])
+            for name, ns, p95, rss, unit in rows}
 
 
 def collect(root, rev, groups, out):
@@ -78,6 +98,8 @@ def summarize(report, key):
 def compare(base, current):
     require(base["environment"] == current["environment"] and current["environment"]["samples"] >= 7,
             "incompatible environments")
+    cpu = current["environment"].get("cpu")
+    require(isinstance(cpu, str) and cpu.strip(), "missing CPU model")
     for report in (base, current):
         require(len(report["runs"]) >= 3 and all(run.keys() == report["runs"][0].keys()
                 for run in report["runs"]), "missing runs or mismatched workload sizes")
@@ -117,6 +139,7 @@ def main():
         base = json.loads(file.read_text())
         require(base["revision"] == BASE and base["tree"] == command("git", "rev-parse", BASE+"^{tree}"),
                 "wrong baseline")
+        require(base["environment"] == environment(), "incompatible environments")
     else:
         with tempfile.TemporaryDirectory() as work:
             subprocess.run(["tar", "-xf", "-", "-C", work], check=True,

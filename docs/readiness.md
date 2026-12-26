@@ -1,8 +1,10 @@
 # Qualifying a local candidate
 
 Start in a clean public Git checkout with the M10 baseline in its history.
-Use the [development toolchain](development.md#toolchain) on Apple silicon.
-This checks one revision locally. It changes no version, tag or remote.
+Use the [development toolchain](development.md#toolchain) for Linux x86-64
+or macOS ARM64. Local qualification checks one revision without changing
+any version, tag or remote. Hosted validation requires separate GitHub
+Actions results for the same revision.
 Run the [offline verifier](conformance.md) before preparing optional packages.
 
 ```sh
@@ -23,6 +25,13 @@ reference manifest, benchmark drivers, exit status, counts and log digests.
 Review the API file list for unintended additions and the browser log for
 the Chromium version. Inspect failing logs before rerunning a named suite.
 
+Measure the baseline and candidate on the same host. The benchmark driver
+reads the CPU model from `/proc/cpuinfo` on Linux and from `sysctl` on macOS.
+It rejects an empty CPU model or a mismatch in CPU, operating system,
+toolchain, compiler or measurement settings. Collect a fresh baseline
+when switching hosts. Reports record peak process RSS in MiB regardless
+of the binary unit Blood displays.
+
 | Suite | Evidence required |
 | --- | --- |
 | core | 115 package tests twice, 114 client pass lines, 164 rejection lines, [seed tiers](fuzzing.md) and [fixture coverage](conformance.md) |
@@ -40,6 +49,8 @@ the Chromium version. Inspect failing logs before rerunning a named suite.
 | links | Eight independent destinations with bounded retries. First-party URLs have [separate gates](releasing.md) |
 | performance | 74 original and 30 runtime measurements, three runs and seven samples each |
 
+All four CI jobs target Ubuntu 24.04 x86-64 for every event. Check the
+runner labels and the `Linux x86_64` setup output for each job.
 Pull requests and main pushes run core, HTTP, refusals, HTMX, adapter,
 browser, live servers and GraphQL. Main also installs the pinned checkout.
 The Monday 03:17 UTC and manual workflows run all 19 suites. CI uploads

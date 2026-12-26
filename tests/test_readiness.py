@@ -1,10 +1,83 @@
 """Negative controls for release evidence. No Blood or prepared cache needed."""
 import copy
+from pathlib import Path
 import unittest
+from unittest.mock import patch
 
-from measure import compare
+from measure import compare, cpu_model, parse
 from seeds import batches, shards
-from readiness import COVERAGE, INVENTORY, SUITES, TIERS, validate, example_ids, documentation_summary
+from readiness import (COVERAGE, INVENTORY, SUITES, TIERS, documentation_summary,
+                       example_ids, toolchain_version, validate)
+
+
+class Toolchain(unittest.TestCase):
+    def test_build_and_store_match_host(self):
+        linux = "blood 0.0.20 (#46d1449e, store vintage #c0ae8ad1)"
+        mac = "blood 0.0.20 (#9858feae, store vintage #c0ae8ad1)"
+        for system, machine, expected, other in [
+            ("Linux", "x86_64", linux, mac), ("Darwin", "arm64", mac, linux)
+        ]:
+            with self.subTest(system=system), patch("readiness.platform") as host, patch("readiness.command") as cmd:
+                host.system.return_value = system
+                host.machine.return_value = machine
+                cmd.return_value = expected
+                self.assertEqual(toolchain_version(), expected)
+                cmd.assert_called_once_with("blood", "-V")
+                for version in (other, expected.replace("c0ae8ad1", "deadbeef"),
+                                expected.replace("0.0.20", "0.0.21")):
+                    cmd.return_value = version
+                    with self.assertRaises(ValueError):
+                        toolchain_version()
+
+    def test_unpinned_host(self):
+        with patch("readiness.platform") as host:
+            host.system.return_value = "Linux"
+            host.machine.return_value = "aarch64"
+            with self.assertRaisesRegex(ValueError, "no pinned Blood build"):
+                toolchain_version()
+
+
+class BenchmarkHost(unittest.TestCase):
+    def test_peak_rss_units(self):
+        log = """ok listed=0 picked=4 executed=4 passed=4 failed=0 skipped=0 refused=0
+html_dsl.bench_small      10  11  512 B
+html_dsl.bench_medium     20  21  512.0 KiB
+html_dsl.bench_large      30  31  934.8 MiB
+html_dsl.bench_largest    40  41  1.14 GiB
+bench: 4 benchmarks (-O3)
+"""
+        rows = parse(log, 4)
+        self.assertEqual({name: row["process_peak_rss_mib"] for name, row in rows.items()},
+                         {"small": 1 / 2048, "medium": 0.5, "large": 934.8, "largest": 1.14 * 1024})
+        for bad in (log.replace("GiB", "GB"), log.replace("1.14 GiB", "-"),
+                    log.replace("bench_largest", "bench_large")):
+            with self.assertRaises(ValueError):
+                parse(bad, 4)
+
+    @patch("measure.platform.system", return_value="Linux")
+    def test_linux_cpu_model(self, _system):
+        with patch.object(Path, "read_text", autospec=True) as read, patch("measure.command") as cmd:
+            read.return_value = ("model : 1\nmodel name : \t\n model name\t: Example: CPU  \n"
+                                 "model name : Another CPU\n")
+            self.assertEqual(cpu_model(), "Example: CPU")
+            read.assert_called_once_with(Path("/proc/cpuinfo"))
+            read.return_value = "model : 1\nmodel name : \t\n"
+            with self.assertRaisesRegex(ValueError, "missing CPU model"):
+                cpu_model()
+            read.side_effect = PermissionError()
+            with self.assertRaisesRegex(ValueError, "cannot read CPU model"):
+                cpu_model()
+            cmd.assert_not_called()
+
+    @patch("measure.platform.system", return_value="Darwin")
+    def test_mac_cpu_model(self, _system):
+        with patch.object(Path, "read_text") as read, patch("measure.command", return_value="Apple M4") as cmd:
+            self.assertEqual(cpu_model(), "Apple M4")
+            cmd.assert_called_once_with("sysctl", "-n", "machdep.cpu.brand_string")
+            cmd.return_value = ""
+            with self.assertRaisesRegex(ValueError, "empty macOS CPU model"):
+                cpu_model()
+            read.assert_not_called()
 
 
 class Evidence(unittest.TestCase):
@@ -50,9 +123,16 @@ class Evidence(unittest.TestCase):
     def test_timings(self):
         name = "default/rows_default_100"
         def report(ns):
-            return dict(environment=dict(samples=7), runs=[
+            return dict(environment=dict(samples=7, cpu="Example CPU"), runs=[
                 {name: dict(ns=n, process_peak_rss_mib=2)} for n in (ns - 1, ns, ns + 1)])
         base = report(100)
+        for missing in ({}, {"cpu": ""}, {"cpu": "  "}, {"cpu": None}):
+            incomplete = dict(base, environment=dict(samples=7, **missing))
+            with self.assertRaisesRegex(ValueError, "missing CPU model"):
+                compare(incomplete, incomplete)
+        with self.assertRaisesRegex(ValueError, "incompatible environments"):
+            compare(dict(base, environment=dict(base["environment"], os="Darwin")),
+                    dict(base, environment=dict(base["environment"], os="Linux")))
         bad = copy.deepcopy(base)
         bad["environment"]["cpu"] = "other"
         wrong_size = report(100)

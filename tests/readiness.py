@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import platform
 import re
 import subprocess
 import sys
@@ -39,16 +40,25 @@ SUITES = {
     "api": ("python3 -B tests/readiness.py api", 1),
 }
 TIERS = {"pull_request": 256, "push": 1024, "schedule": 10000, "workflow_dispatch": 100000}
+BLOOD_BUILDS = {("Linux", "x86_64"): "46d1449e", ("Darwin", "arm64"): "9858feae"}
 
 
 def digest(file):
     return hashlib.sha256(Path(file).read_bytes()).hexdigest()
 
 
+def toolchain_version():
+    host = platform.system(), platform.machine()
+    require(host in BLOOD_BUILDS, f"no pinned Blood build for {host}")
+    expected = f"blood 0.0.20 (#{BLOOD_BUILDS[host]}, store vintage #c0ae8ad1)"
+    version = command("blood", "-V")
+    require(version == expected, f"expected {expected} on {host}, got {version}")
+    return version
+
+
 def identity():
     require(not command("git", "status", "--porcelain"), "dirty candidate")
-    version = command("blood", "-V")
-    require("0.0.20 (#9858feae, store vintage #c0ae8ad1)" in version, "unexpected toolchain")
+    version = toolchain_version()
     return dict(tree=command("git", "rev-parse", "HEAD^{tree}"), revision=command("git", "rev-parse", "HEAD"),
                 blood=version, inputs={path: digest(path) for path in
                 ("tests/http/package.lock", "tests/graphql/package.lock", "tools/examples.json", "tools/stable-api.json",

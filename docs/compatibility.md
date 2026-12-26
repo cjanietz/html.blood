@@ -5,11 +5,17 @@ for how to verify the published revision separately from a local build.
 
 | Area | Verified configuration | Evidence |
 | --- | --- | --- |
-| Core | Blood 0.0.20, build 9858feae, store c0ae8ad1, Clang 16+ prerequisite | [Toolchain](development.md#toolchain) |
-| Host | Apple silicon macOS, POSIX sh and Python 3.9+ for the check tools | [Local measurements](performance.md) and [CI configuration](../.github/workflows/ci.yml) |
+| Core | Blood 0.0.20, store c0ae8ad1, Clang 16+ prerequisite | [Toolchain](development.md#toolchain) |
+| Local host | Apple silicon macOS, POSIX sh and Python 3.9+ for the check tools | [Local measurements](performance.md) |
 | HTTP | Native 0.1.0 from the v0.0.20 source, one workspace | [Pinned dependency graph](../tests/http/package.lock) |
 | Browser | HTMX 2.0.11, Playwright 1.58.0 and Chromium 145.0.7632.6 in the M11 run | [Preparation](htmx.md) and [interaction assertions](../tests/htmx/browser.py) |
 | GraphQL | Independent Git client with parser and server 0.1.0 | [Fixture lock](../tests/graphql/package.lock) |
+
+The [CI configuration](../.github/workflows/ci.yml) targets Ubuntu 24.04
+x86-64. Readiness requires Blood build `46d1449e` on Linux x86-64 and
+`9858feae` on macOS ARM64. Both use the same standard store. Check the
+workflow results for the revision under review. Earlier macOS measurements
+apply to that host only.
 
 Other environments need independent checks. [E01](architecture.md) used
 a stand-in for the standalone HTML package. Actual coexistence with a

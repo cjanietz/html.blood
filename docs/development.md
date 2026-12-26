@@ -4,9 +4,12 @@
 
 Use Blood 0.0.20 with its matching `std-store` directory beside the compiler,
 Clang 16 or newer and a POSIX shell. Put the compiler directory on `PATH`.
-The [CI workflow](../.github/workflows/ci.yml) shows how to download and
-verify the macOS Apple Silicon archive. Run `blood -V` and `clang --version`
-to check your installation.
+The [CI workflow](../.github/workflows/ci.yml) targets Ubuntu 24.04 x86-64
+for every job and verifies the Linux archive's SHA-256 before extraction.
+For local work, use the Blood archive for your host, including the macOS
+arm64 archive on Apple silicon. Check `blood -V` and `clang --version`.
+Expect build `46d1449e` on Linux x86-64 or `9858feae` on macOS ARM64,
+with store `c0ae8ad1` on both.
 
 ## Offline checks
 
@@ -229,7 +232,7 @@ asset is needed by these steps.
 
 ## HTMX integration
 
-CI splits the core, HTTP and browser jobs on pull requests and main pushes.
+CI runs the core, HTTP, browser and GraphQL jobs independently.
 Reproduce HTTP checks with the three commands above followed by
 `sh tests/htmx-http.sh`. This compiles eight selected checks in both builds,
 including the event example. The native application serves a local fixture
@@ -237,7 +240,7 @@ in this job. The loopback supervisor also exercises assertion failure,
 request timeout and termination. Startup waits five seconds and termination
 escalates to a kill after two seconds.
 
-The browser job runs these commands in a separate checkout.
+To reproduce the browser checks locally, run these commands.
 
 ```sh
 sh tests/http.sh fetch
@@ -245,8 +248,12 @@ sh tests/htmx-browser.sh fetch
 sh tests/htmx-browser.sh test
 ```
 
-Preparation uses Python 3, venv, pip, curl and network access. The runner
-checks the runtime digest before serving it. Chromium uses fresh contexts,
+Preparation uses Python 3, venv, pip, curl and network access. After both
+fetches, only the CI browser job runs
+`.tools/htmx/bin/python -m playwright install-deps chromium` to install
+Chromium's Ubuntu dependencies. Local fetches leave system packages alone.
+
+The runner checks the runtime digest before serving it. Chromium uses fresh contexts,
 blocks off-origin requests and exercises the [task flow](htmx.md) and
 compiled examples on loopback. Test-only routes handle example submissions
 and inspect a known multipart fixture. Controlled delays and HTTP failures
