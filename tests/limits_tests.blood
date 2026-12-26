@@ -89,6 +89,9 @@ test "limit overflow and output edges" {
         if room == 0 { assert r is .Err(.Limit(.OutputBytes)) }
         else { assert r is .Err(.Limit(.AttributeBytes)) }
     }
+    boundary(.OutputBytes, 20) { h => h.i64(std.i64.MIN) }
+    boundary(.OutputBytes, 20) { h => h.u64(max) }
+    boundary(.OutputBytes, 6) { h => h.i64(-42); h.i64(17); h.u64(0) }
     boundary(.OutputBytes, 40) { h => h.i64(-9223372036854775808); h.u64(max) }
     boundary(.OutputBytes, 19) { h => h.text("\"'<>") }
     boundary(.AttributeBytes, 5) { h => h.br(.id("&")) }

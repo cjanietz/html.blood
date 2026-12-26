@@ -188,21 +188,25 @@ pub fn Builder.text(mut h: Builder, value: str) {
     h.escaped(value, false, 0)
 }
 
-pub fn Builder.u64(mut h: Builder, value: u64) {
+// Keep temporary formatting out of the ordinary integer write path.
+@cold
+priv fn Builder.bounded_integer(mut h: Builder, magnitude: u64, negative: bool) {
     if h.error is .Some(_) { return }
+    let s = ""
+    if negative { s.push("-") }
+    std.text.push_u64(mut s, magnitude)
+    h.emit(s)
+}
+
+pub fn Builder.u64(mut h: Builder, value: u64) {
     if h.limits is .Some(l) && exceeds(written(h), 20, l.max_output_bytes) {
-        let s = ""
-        std.text.push_u64(mut s, value)
-        h.emit(s)
+        h.bounded_integer(value, false)
     } else { h.write { b => b.push_u64(value) } }
 }
 
 pub fn Builder.i64(mut h: Builder, value: i64) {
-    if h.error is .Some(_) { return }
     if h.limits is .Some(l) && exceeds(written(h), 20, l.max_output_bytes) {
-        let s = ""
-        std.text.push_i64(mut s, value)
-        h.emit(s)
+        h.bounded_integer(value.unsigned_abs(), value < 0)
     } else { h.write { b => b.push_i64(value) } }
 }
 
