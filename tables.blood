@@ -54,18 +54,22 @@ pub fn Builder.th(mut h: Builder, value: str, options: HeaderCell = HeaderCell {
 }
 
 pub fn Builder.th_block(mut h: Builder, options: HeaderCell = HeaderCell {}, body: (mut Builder) -> ()) {
-    let items = options.attrs.items.clone()
-    if options.scope is .Some(scope) {
-        items.push(.Scope(match scope {
-            .Row => "row"
-            .Col => "col"
-            .RowGroup => "rowgroup"
-            .ColGroup => "colgroup"
-        }))
+    // After an error, open ignores attributes. Keep the body scope and close for both cell types.
+    let attrs: Vec<Attribute> = if h.error is .Some(_) { [] } else {
+        let items = options.attrs.items.clone()
+        if options.scope is .Some(scope) {
+            items.push(.Scope(match scope {
+                .Row => "row"
+                .Col => "col"
+                .RowGroup => "rowgroup"
+                .ColGroup => "colgroup"
+            }))
+        }
+        cell_fields(mut items, options.colspan, options.rowspan, options.headers)
+        if options.abbr is .Some(s) { items.push(.Field { name: "abbr", value: s.clone() }) }
+        move items
     }
-    cell_fields(mut items, options.colspan, options.rowspan, options.headers)
-    if options.abbr is .Some(s) { items.push(.Field { name: "abbr", value: s.clone() }) }
-    element(mut h, "th", items, body)
+    element(mut h, "th", attrs, body)
 }
 
 pub fn Builder.td(mut h: Builder, value: str, options: Cell = Cell {}) {
@@ -73,7 +77,10 @@ pub fn Builder.td(mut h: Builder, value: str, options: Cell = Cell {}) {
 }
 
 pub fn Builder.td_block(mut h: Builder, options: Cell = Cell {}, body: (mut Builder) -> ()) {
-    let items = options.attrs.items.clone()
-    cell_fields(mut items, options.colspan, options.rowspan, options.headers)
-    element(mut h, "td", items, body)
+    let attrs: Vec<Attribute> = if h.error is .Some(_) { [] } else {
+        let items = options.attrs.items.clone()
+        cell_fields(mut items, options.colspan, options.rowspan, options.headers)
+        move items
+    }
+    element(mut h, "td", attrs, body)
 }

@@ -12,6 +12,36 @@ test "direct rows and explicit sections" {
         }
     }
     assert r is .Ok(v) && v.read() == "<table><caption>Stats</caption><colgroup><col></colgroup><tr><th>Kind</th><td><em>A&amp;B</em></td></tr></table>"
+
+    let calls = 0u64
+    let failed = fragment_limited(.{ max_text_bytes: 0 }) { h =>
+        h.table { t => t.tr { row =>
+            row.text("stop")
+            let stop = written(row)
+            row.th_block(.{ scope: .Some(.Col), headers: .Some(["bad id"]) }) { cell =>
+                calls += 1
+                assert cell.depth == 4 && cell.level == 2
+                cell.text("ignored")
+            }
+            assert calls == 1 && row.depth == 3 && row.level == 1
+            row.td_block(.{ attrs: .id("a"), colspan: .Some(0) }) { cell =>
+                calls += 1
+                assert cell.depth == 4 && cell.level == 1
+            }
+            assert calls == 2 && row.depth == 3 && row.level == 0
+            row.td(cell_argument(mut calls), .{ headers: .Some(["a", "b"]) })
+            assert calls == 3
+            row.th("ignored", .{ abbr: .Some(cell_argument(mut calls)) })
+            assert written(row) == stop && row.usage.elements == 2 && row.usage.depth == 2
+            assert row.usage.attributes == 0 && row.usage.text_bytes == 0
+        } }
+    }
+    assert calls == 4 && failed is .Err(.Limit(.TextBytes))
+}
+
+priv fn cell_argument(mut calls: u64) -> str {
+    calls += 1
+    "ignored"
 }
 
 test "scope and span boundaries" {
@@ -34,4 +64,11 @@ test "scope and span boundaries" {
     h.td("no", .{ rowspan: .Some(65535) })
     assert written(h) == 0
     assert h.finish() is .Err(.InvalidContext)
+
+    let owner = Builder.new()
+    let spare = Builder.new()
+    owner.text("\x00")
+    owner.th_block(.{ headers: .Some(["a"]) }) { cell => std.mem.swap(mut cell, mut spare) }
+    assert spare.finish() is .Err(.InvalidText)
+    assert owner.finish() is .Err(.InvalidContext)
 }
