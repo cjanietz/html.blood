@@ -14,7 +14,7 @@ pub struct SvgBuilder {
     priv state: SvgScope
     priv token: u64
     priv frame: SvgFrame = SvgFrame {}
-    priv results: Vec<str> = []
+    priv results: SvgResults = SvgResults {}
 }
 
 priv struct SvgField { name: str, value: str }
@@ -146,13 +146,13 @@ priv fn svg_element(mut s: SvgBuilder, tag: str, kind: str, a: SvgFields, body: 
         if end.error is .None { end.error = .Some(.InvalidContext) }
     }
     svg_close(mut end, tag)
+    if tag == "filter" { s.results = SvgResults {} }
+    if parent.kind == "effects" && end.error is .None {
+        for item in a.items { if item.name == "result" { svg_record(mut s.results, item.value) } }
+    }
     s.state = .Active(move end)
     s.frame = move parent
     s.token = old
-    if tag == "filter" { s.results = [] }
-    if s.frame.kind == "effects" {
-        for item in a.items { if item.name == "result" { s.results.push(item.value.clone()) } }
-    }
 }
 
 pub fn SvgBuilder.run(mut s: SvgBuilder, value: str) {

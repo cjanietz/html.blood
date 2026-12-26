@@ -15,10 +15,26 @@ priv fn svg_input(v: SvgInput) -> str {
     }
 }
 
-priv fn svg_known(results: [str], name: str) -> bool {
+priv struct SvgResults {
+    small: Vec<str> = []
+    index: Set<str> = Set.new<str>()
+}
+
+priv fn svg_known(results: SvgResults, name: str) -> bool {
     if name == "SourceGraphic" || name == "SourceAlpha" { return true }
-    for result in results { if result == name { return true } }
-    false
+    if results.index.is_empty() { return results.small.contains(name) }
+    results.index.contains(name)
+}
+
+priv fn svg_record(mut results: SvgResults, name: str) {
+    // Keep short filters on the vector and move larger ones into the set once.
+    if results.index.is_empty() {
+        if results.small.len() < 16 { results.small.push(name.clone()); return }
+        let names = std.mem.take(mut results.small)
+        results.index.reserve(names.len() + 1)
+        for prior in move names { let _ = results.index.insert(move prior) }
+    }
+    let _ = results.index.insert(name.clone())
 }
 
 priv fn check_fe_composite(mut a: SvgFields, opts: SvgFeCompositeOptions) {
