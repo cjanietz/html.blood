@@ -48,15 +48,16 @@ pub enum SvgAccess {
     Described { name: SvgName, descriptions: Vec<str> }
 }
 
-priv fn svg_ids(ids: [str]) -> str {
-    let out = ""
+priv fn svg_ids(ids: Vec<str>) -> str {
+    // Grow the set only for long lists and only as IDs pass validation.
+    let seen = Set.new<str>()
     for i in 0..ids.len() {
         if !hx_ident(ids[i]) { return "" }
-        for j in 0..i { if ids[i] == ids[j] { return "" } }
-        if i > 0 { out.push(" ") }
-        out.push(ids[i])
+        if ids.len() <= 16 {
+            for j in 0..i { if ids[i] == ids[j] { return "" } }
+        } else if !seen.insert_str_view(ids[i]) { return "" }
     }
-    out
+    std.text.join(ids, " ")
 }
 
 priv fn svg_name(mut a: SvgFields, name: SvgName) {
