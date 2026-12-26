@@ -29,8 +29,10 @@ priv fn svg_fail(mut a: SvgFields, reason: RenderError) {
 
 priv fn svg_put(mut a: SvgFields, name: str, move value: str) {
     if a.error is .Some(_) { return }
-    for field in a.items {
-        if field.name == name && name != "class" { svg_fail(mut a, .DuplicateAttribute); return }
+    if name != "class" {
+        for field in a.items {
+            if field.name == name { svg_fail(mut a, .DuplicateAttribute); return }
+        }
     }
     if value.len() == 0 {
         svg_fail(mut a, if name == "href" || name == "mask" || name == "filter" || name == "clip-path" || name.starts_with("marker-") { .UnsafeUrl } else { .InvalidContext })
