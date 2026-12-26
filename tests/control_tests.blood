@@ -29,6 +29,22 @@ test "dsl input kinds and presence" {
     assert bad is .Err(.InvalidText)
     let dup = fragment { h => h.input("id", .Text, .{ attrs: .id("other") }) }
     assert dup is .Err(.DuplicateAttribute)
+
+    let calls = 0u64
+    for invalid in [false, true] {
+        let rejected = fragment_limited(.{ max_elements: 0 }) { h =>
+            h.input("first", .Text, .{ checked: invalid })
+            let later = Input { attrs: .id("duplicate"), required: true }
+            let before = std.perf.heap_allocs()
+            h.input("ignored", .Text, std.mem.replace(mut later, Input {}))
+            assert std.perf.heap_allocs() == before
+            assert !later.required
+            h.form { _ => calls += 1 }
+        }
+        if invalid { assert rejected is .Err(.Render(.UnsupportedAttribute)) }
+        else { assert rejected is .Err(.Limit(.Elements)) }
+    }
+    assert calls == 2
 }
 
 test "dsl button states" {
