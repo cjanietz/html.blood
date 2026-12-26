@@ -1,7 +1,9 @@
 namespace client
 
-@derive(Copy)
-struct Site { accepted: u64 = 0 }
+struct Site {
+    accepted: u64 = 0
+    large: Option<html_dsl.Html> = .None
+}
 
 fn sample_data() -> Dashboard {
     Dashboard {
@@ -17,7 +19,7 @@ fn large_page() -> Result<html_dsl.Html, html_dsl.RenderError> {
     }
 }
 
-fn route(path: str) -> http.Response {
+fn route(mut app: Site, path: str) -> http.Response {
     let user = User { name: "A&B" }
     match path {
         "/" => answer(200, html_dsl.document { h =>
@@ -37,7 +39,12 @@ fn route(path: str) -> http.Response {
             h.p("<script>&\"'\r\nX-Fake: yes", html_dsl.Attrs.new().title("\"<&>'"))
         })
         "/failure" => answer(200, rejected_page())
-        "/large" => answer(200, large_page())
+        "/large" => {
+            if app.large is .Some(page) { return html_dsl_http.ok(page.clone()) }
+            let .Ok(page) = large_page() else { return plain_failure() }
+            app.large = .Some(page.clone())
+            html_dsl_http.ok(move page)
+        }
         "/validation" => answer(422, html_dsl.fragment { h => email_field(mut h, .Some("A&B <bad>")) })
         _ => answer(404, missing())
     }
@@ -57,7 +64,7 @@ impl http.Handler for Site {
                 _ => http.Response.wrong_method("GET, HEAD, POST")
             }
         } else { match req.head.method {
-            .Get | .Head => route(path)
+            .Get | .Head => route(mut app, path)
             _ => http.Response.wrong_method("GET, HEAD")
         } }
         let mode = if req.head.method is .Head { http.BodyMode.HeadOnly } else { http.BodyMode.Full }

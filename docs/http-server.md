@@ -31,10 +31,16 @@ terminal to stop it. The runner removes its temporary workspace.
 | `/validation` | 422 with the accessible email error from the forms example |
 | `/large` | A 139,305-byte document |
 | `/failure` | A generic plain 500 after a late rendering failure |
+| `/contact` | A contact form that shows the local message count after a submission |
 | Unknown path | The missing-page view with status 404 |
 
+Each `Site` keeps the first successful render of `/large` and clones it
+for later GET and HEAD requests. This retains 139,305 bytes of HTML and
+is safe only because the page has no user or request data. If rendering
+fails, the server returns 500 and tries again on the next request.
+
 The application selects the view, status and response headers. It passes
-the native request date and connection policy to the writer. It accepts
-GET and HEAD and returns 405 for other methods. The example uses fixed
-data and does not receive form submissions. Keep authentication, routing
-and input handling in the host application.
+the native request date and connection policy to the writer on every
+request. All routes accept GET and HEAD. Only `/contact` also accepts
+POST. Other methods return 405. Keep authentication, routing and input
+handling in the host application.
