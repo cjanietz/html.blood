@@ -14,11 +14,15 @@ The [client manifest](../../tests/graphql/package.blood.example) pins
 Inspect [the lock](../../tests/graphql/package.lock) before changing either.
 An offline mismatch stops the runner. A passing run verifies three tests.
 
-In [the directory](../../examples/graphql.blood.example) two fixed keys
-keep the schema small. The server compiles the schema and prepares
-`{ ada jo }`. The resolver supplies the names at execution. The client
-rejects execution errors before decoding data into a typed Directory.
-Search filters those names locally. A missing profile and no search
-matches have separate messages. Try changing the first resolver value
-to `<A&B>`. The profile contains `&lt;A&amp;B&gt;`. An execution error
-or malformed response yields only `Directory unavailable`.
+In [the directory](../../examples/graphql.blood.example), call
+`prepare_directory()` once per client to compile the schema and prepare
+`{ ada jo }`. Pass the result to each `lookup`. Each lookup runs the
+resolver again and returns its own reply. In the `directory failures`
+test, the resolver accepts `Ada`, rejects an empty name, then accepts
+`<A&B>`. The new profile contains `&lt;A&amp;B&gt;` and the first reply
+still shows `Ada`.
+
+The client rejects execution errors before decoding data into a typed
+`Directory`. Search filters the names locally. A missing profile and no
+search matches have separate messages. If setup or execution fails or
+the response is malformed, the page shows only `Directory unavailable`.
