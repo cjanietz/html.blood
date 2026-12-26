@@ -1,5 +1,8 @@
 namespace html_dsl
 
+// Compare short lists in place. Grow larger sets only as names pass validation.
+priv const HX_LINEAR_NAMES: u64 = 16
+
 pub enum HxParams { All, None, Include(Vec<str>), Exclude(Vec<str>) }
 
 pub fn Attrs.hx_params(move a: Attrs, params: HxParams) -> Attrs {
@@ -7,15 +10,19 @@ pub fn Attrs.hx_params(move a: Attrs, params: HxParams) -> Attrs {
     match params {
         .All => out.push("*")
         .None => out.push("none")
-        .Include(names) | .Exclude(names) => {
+        .Include(items) | .Exclude(items) => {
+            let names = items.view_of()
             if names.len() == 0 { return hx_bad(move a) }
             if params is .Exclude(_) { out.push("not ") }
+            let seen = Set.new<str>()
             for i in 0..names.len() {
-                let name = names.view_of()[i]
+                let name = names[i]
                 if !hx_text(name) || name.contains(" ") || name.contains(",") || name == "*" || name == "none" || name == "not" { return hx_bad(move a) }
-                for j in 0..i {
-                    if names.view_of()[j] == name { return hx_bad(move a) }
-                }
+                if names.len() <= HX_LINEAR_NAMES {
+                    for j in 0..i {
+                        if names[j] == name { return hx_bad(move a) }
+                    }
+                } else if !seen.insert_str_view(name) { return hx_bad(move a) }
                 if i > 0 { out.push(",") }
                 out.push(name)
             }
@@ -59,18 +66,32 @@ priv fn hx_json_value(mut out: str, item: HxValue) -> bool {
     true
 }
 
+priv fn hx_json_key(mut out: str, i: u64, key: str) {
+    if i > 0 { out.push(",") }
+    out.push(std.json.encode(key))
+    out.push(":")
+}
+
 priv fn hx_json_fields(mut out: str, pairs: [HxPair]) -> bool {
     out.push("{")
-    for i in 0..pairs.len() {
-        let k = pairs[i].key
-        if !json_key_ok(k) { return false }
-        for j in 0..i {
-            if pairs[j].key == k { return false }
+    if pairs.len() <= HX_LINEAR_NAMES {
+        for i in 0..pairs.len() {
+            let k = pairs[i].key
+            if !json_key_ok(k) { return false }
+            for j in 0..i {
+                if pairs[j].key == k { return false }
+            }
+            hx_json_key(mut out, i, k)
+            if !hx_json_value(mut out, pairs[i].value) { return false }
         }
-        if i > 0 { out.push(",") }
-        out.push(std.json.encode(k))
-        out.push(":")
-        if !hx_json_value(mut out, pairs[i].value) { return false }
+    } else {
+        let seen = Set.new<str>()
+        for i in 0..pairs.len() {
+            let k = pairs[i].key
+            if !json_key_ok(k) || !seen.insert_str_view(k) { return false }
+            hx_json_key(mut out, i, k)
+            if !hx_json_value(mut out, pairs[i].value) { return false }
+        }
     }
     out.push("}")
     true
@@ -100,22 +121,33 @@ priv fn header_key(s: str) -> bool {
     true
 }
 
-pub fn Attrs.hx_headers(move a: Attrs, headers: [(str, str)]) -> Attrs {
-    let pairs: Vec<HxPair> = []
+priv fn hx_headers_valid(headers: [(str, str)]) -> bool {
+    let seen = Set.new<str>()
     for i in 0..headers.len() {
         let k = headers[i].0
         let v = headers[i].1
-        if !header_key(k) { return hx_bad(move a) }
+        if !header_key(k) { return false }
         for j in 0..v.len() {
-            if v.byte(j) < 32 || v.byte(j) == 127 { return hx_bad(move a) }
+            if v.byte(j) < 32 || v.byte(j) == 127 { return false }
         }
-        for j in 0..i {
-            if std.text.ascii_lower_str(k) == std.text.ascii_lower_str(headers[j].0) { return hx_bad(move a) }
-        }
-        pairs.push(HxPair { key: k.clone(), value: .Text(v.clone()) })
+        if headers.len() <= HX_LINEAR_NAMES {
+            for j in 0..i {
+                if std.text.eq_ignore_ascii_case(k, headers[j].0) { return false }
+            }
+        } else if !seen.insert(std.text.ascii_lower_str(k)) { return false }
     }
-    let .Some(s) = hx_object(pairs) else { return hx_bad(move a) }
-    hx(move a, "hx-headers", move s)
+    true
+}
+
+pub fn Attrs.hx_headers(move a: Attrs, headers: [(str, str)]) -> Attrs {
+    if !hx_headers_valid(headers) { return hx_bad(move a) }
+    let out = "{"
+    for i in 0..headers.len() {
+        hx_json_key(mut out, i, headers[i].0)
+        out.push(std.json.encode(headers[i].1))
+    }
+    out.push("}")
+    hx(move a, "hx-headers", move out)
 }
 
 @derive(Copy)
