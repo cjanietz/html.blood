@@ -88,6 +88,18 @@ test "htmx native directives" {
     let .Ok(refresh) = html_dsl_http.with_hx(html_dsl_http.ok(small()?), [.Refresh]) else { assert false
         return }
     assert wire(move refresh).contains("HX-Refresh: true\r\n")
+
+    let pad = std.text.repeat("ab ~", 32)
+    let .Ok(events) = html_dsl_http.with_hx(html_dsl_http.ok(small()?), [
+        .Trigger([.{ key: "saved", value: .Text("${pad}\"a\\b\r\n\t${pad}") }]),
+        .AfterSwap([.{ key: "done", value: .Text("${pad}\x7f${pad}") }]),
+        .AfterSettle([.{ key: "ready", value: .Text("${pad}茶🍵/é${pad}") }])
+    ]) else { assert false
+        return }
+    let expected = "HX-Trigger: {\"saved\":\"${pad}\\\"a\\\\b\\r\\n\\t${pad}\"}\r\n"
+    expected.push("HX-Trigger-After-Swap: {\"done\":\"${pad}\\u007f${pad}\"}\r\n")
+    expected.push("HX-Trigger-After-Settle: {\"ready\":\"${pad}\\u8336\\ud83c\\udf75/\\u00e9${pad}\"}\r\n")
+    assert events.headers == expected
 }
 
 test "htmx atomic directive rejection" {
@@ -97,7 +109,9 @@ test "htmx atomic directive rejection" {
     assert html_dsl_http.with_hx(base.clone(), [.Refresh, .Redirect("/")]) is .Err(.Conflict)
     assert html_dsl_http.with_hx(base.clone(), [.Push(.None), .Replace(.None)]) is .Err(.Conflict)
     assert html_dsl_http.with_hx(base.clone(), [.Push(.Some("false"))]) is .Err(.UnsafeUrl)
-    for s in ["a\rb", "a\nb", "a\x00b", " ", "茶"] {
+    let prefix = std.text.repeat("x", 31)
+    for s in ["", " a", "a ", "a\rb", "a\nb", "a\x00b", " ", "茶",
+              "${prefix}\t", "${prefix}\x7f", "${prefix}茶", "${prefix}x\x7f"] {
         assert html_dsl_http.with_hx(base.clone(), [.Reselect(s.clone())]) is .Err(.InvalidHeader)
     }
     for s in ["//host", "javascript:x", "{\"path\":\"/bad\"}"] {
