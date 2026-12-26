@@ -48,14 +48,20 @@ pub enum SvgAccess {
     Described { name: SvgName, descriptions: Vec<str> }
 }
 
+// The input vector owns every identifier until this check returns.
+priv fn svg_record_id(mut seen: Set<view str>, value: str) -> bool {
+    let name: view str = value
+    seen.insert(name)
+}
+
 priv fn svg_ids(ids: Vec<str>) -> str {
     // Grow the set only for long lists and only as IDs pass validation.
-    let seen = Set.new<str>()
+    let seen = Set.new<view str>()
     for i in 0..ids.len() {
         if !hx_ident(ids[i]) { return "" }
         if ids.len() <= 16 {
             for j in 0..i { if ids[i] == ids[j] { return "" } }
-        } else if !seen.insert_str_view(ids[i]) { return "" }
+        } else if !svg_record_id(mut seen, ids[i]) { return "" }
     }
     std.text.join(ids, " ")
 }
