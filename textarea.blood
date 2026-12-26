@@ -34,7 +34,7 @@ pub fn Builder.textarea_with(mut h: Builder, value: str, options: Textarea) {
     if options.rows is .Some(n) { unsigned_field(mut items, "rows", n) }
     if options.cols is .Some(n) { unsigned_field(mut items, "cols", n) }
     direction_name(mut items, options.dirname)
-    items.push(.Disabled(options.disabled))
+    if options.disabled { items.push(.Disabled(true)) }
     if options.readonly { items.push(.Flag("readonly")) }
     text_states(mut items, options.required, false, options.placeholder)
     lengths(mut items, options.minlength, options.maxlength)
