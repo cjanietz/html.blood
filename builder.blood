@@ -188,6 +188,16 @@ pub fn Builder.text(mut h: Builder, value: str) {
     h.escaped(value, false, 0)
 }
 
+// Common counts and indices fit in one or two decimal digits.
+priv fn append_decimal(mut b: std.bytes.Bytes, magnitude: u64, negative: bool) {
+    if negative { b.push_byte('-') }
+    if magnitude < 100 {
+        let n = magnitude.to_u8()
+        if n >= 10 { b.push_byte('0' + n / 10) }
+        b.push_byte('0' + n % 10)
+    } else { b.push_u64(magnitude) }
+}
+
 // Keep temporary formatting out of the ordinary integer write path.
 @cold
 priv fn Builder.bounded_integer(mut h: Builder, magnitude: u64, negative: bool) {
@@ -201,13 +211,13 @@ priv fn Builder.bounded_integer(mut h: Builder, magnitude: u64, negative: bool) 
 pub fn Builder.u64(mut h: Builder, value: u64) {
     if h.limits is .Some(l) && exceeds(written(h), 20, l.max_output_bytes) {
         h.bounded_integer(value, false)
-    } else { h.write { b => b.push_u64(value) } }
+    } else { h.write { b => append_decimal(mut b, value, false) } }
 }
 
 pub fn Builder.i64(mut h: Builder, value: i64) {
     if h.limits is .Some(l) && exceeds(written(h), 20, l.max_output_bytes) {
         h.bounded_integer(value.unsigned_abs(), value < 0)
-    } else { h.write { b => b.push_i64(value) } }
+    } else { h.write { b => append_decimal(mut b, value.unsigned_abs(), value < 0) } }
 }
 
 // A decimal value uses at most 20 bytes, including a possible sign.
@@ -228,8 +238,7 @@ priv fn Builder.decimal_attr(mut h: Builder, prefix: str, value: u64, negative: 
     h.write { b =>
         b.push_str(prefix)
         let start = b.len()
-        if negative { b.push_byte('-') }
-        b.push_u64(value)
+        append_decimal(mut b, value, negative)
         width = b.len() - start
         b.push_byte('"')
     }

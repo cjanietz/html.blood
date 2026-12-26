@@ -37,6 +37,24 @@ test "literal text escapes and preserves UTF-8 runs" {
 }
 
 test "decimal boundaries" {
+    // Check every short decimal and both transitions to the general writer.
+    for n in 0u64..102 {
+        let expected = ""
+        std.text.push_i64(mut expected, -n.to_i64())
+        expected.push("/")
+        std.text.push_u64(mut expected, n)
+        let h = Builder.new()
+        h.i64(-n.to_i64())
+        h.text("/")
+        h.u64(n)
+        assert h.finish() is .Ok(v) && v.read() == expected
+        let limited = fragment_limited(.{ max_output_bytes: expected.len() }) { h =>
+            h.i64(-n.to_i64())
+            h.text("/")
+            h.u64(n)
+        }
+        assert limited is .Ok(v) && v.read() == expected
+    }
     for capacity in [1u64, 1024u64] {
         let h = Builder.with_capacity(capacity)
         h.u64(0)
