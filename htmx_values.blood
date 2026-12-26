@@ -3,6 +3,12 @@ namespace html_dsl
 // Compare short lists in place. Grow larger sets only as names pass validation.
 priv const HX_LINEAR_NAMES: u64 = 16
 
+// The source slice owns the names for the duration of this check.
+priv fn hx_insert_name(mut seen: Set<view str>, name: str) -> bool {
+    let key: view str = name
+    seen.insert(key)
+}
+
 pub enum HxParams { All, None, Include(Vec<str>), Exclude(Vec<str>) }
 
 pub fn Attrs.hx_params(move a: Attrs, params: HxParams) -> Attrs {
@@ -14,7 +20,7 @@ pub fn Attrs.hx_params(move a: Attrs, params: HxParams) -> Attrs {
             let names = items.view_of()
             if names.len() == 0 { return hx_bad(move a) }
             if params is .Exclude(_) { out.push("not ") }
-            let seen = Set.new<str>()
+            let seen = Set.new<view str>()
             for i in 0..names.len() {
                 let name = names[i]
                 if !hx_text(name) || name.contains(" ") || name.contains(",") || name == "*" || name == "none" || name == "not" { return hx_bad(move a) }
@@ -22,7 +28,7 @@ pub fn Attrs.hx_params(move a: Attrs, params: HxParams) -> Attrs {
                     for j in 0..i {
                         if names[j] == name { return hx_bad(move a) }
                     }
-                } else if !seen.insert_str_view(name) { return hx_bad(move a) }
+                } else if !hx_insert_name(mut seen, names[i]) { return hx_bad(move a) }
                 if i > 0 { out.push(",") }
                 out.push(name)
             }
@@ -85,10 +91,10 @@ priv fn hx_json_fields(mut out: str, pairs: [HxPair]) -> bool {
             if !hx_json_value(mut out, pairs[i].value) { return false }
         }
     } else {
-        let seen = Set.new<str>()
+        let seen = Set.new<view str>()
         for i in 0..pairs.len() {
             let k = pairs[i].key
-            if !json_key_ok(k) || !seen.insert_str_view(k) { return false }
+            if !json_key_ok(k) || !hx_insert_name(mut seen, pairs[i].key) { return false }
             hx_json_key(mut out, i, k)
             if !hx_json_value(mut out, pairs[i].value) { return false }
         }
