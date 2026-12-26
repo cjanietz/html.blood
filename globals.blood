@@ -33,8 +33,45 @@ priv fn token_list(values: [str], keys: bool) -> Option<str> {
     .Some(move out)
 }
 
+priv fn access_key_scalar(s: str) -> Option<u32> {
+    if !token_valid(s) { return .None }
+    let key = std.text.decode_char(s, 0)
+    if key.len != s.len() { return .None }
+    let scalar: u32 = key.c
+    .Some(scalar)
+}
+
+priv fn access_keys(keys: [str]) -> Option<str> {
+    let first: [u32; 16] = [0; 16]
+    if keys.len() <= first.len() { return token_list(keys, true) }
+
+    // Validate the prefix on the stack before allocating for a potentially invalid list.
+    let bytes = keys.len() - 1 // spaces between keys
+    for i in 0..first.len() {
+        let .Some(scalar) = access_key_scalar(keys[i]) else { return .None }
+        for prior in first[0..i] { if prior == scalar { return .None } }
+        first[i] = scalar
+        bytes += keys[i].len()
+    }
+    let seen = Set.with_capacity<u32>(if keys.len() < 128 { keys.len() } else { 128 })
+    for prior in first { let _ = seen.insert(prior) }
+    for s in keys[first.len()..] {
+        let .Some(scalar) = access_key_scalar(s) else { return .None }
+        if !seen.insert(scalar) { return .None }
+        bytes += s.len()
+    }
+
+    let out = ""
+    std.text.reserve(mut out, bytes)
+    for i in 0..keys.len() {
+        if i > 0 { out.push(" ") }
+        out.push(keys[i])
+    }
+    .Some(move out)
+}
+
 pub fn Attrs.accesskey(move a: Attrs, keys: [str]) -> Attrs {
-    let .Some(s) = token_list(keys, true) else { return append_attr(move a, .Invalid(.InvalidText)) }
+    let .Some(s) = access_keys(keys) else { return append_attr(move a, .Invalid(.InvalidText)) }
     append_attr(move a, .Shared { name: "accesskey", value: move s })
 }
 

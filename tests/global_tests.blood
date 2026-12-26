@@ -29,6 +29,24 @@ test "M5 invalid access keys and suppressed writes" {
         assert h.finish() is .Err(.InvalidText)
     }
     assert fragment { h => h.br(Attrs.new().accesskey(["🌎"])) } is .Ok(v) && v.read() == "<br accesskey=\"🌎\">"
+
+    // Keep U+00C5 distinct from U+212B and allow U+000B (vertical tab).
+    let order = "🌎 a b c d e f g h i j k l m n o p q r s t u v w x y z A Å Å é \x0b 界"
+    let keys = order.split(" ")
+    keys.push("&")
+    let valid = fragment_limited(.web()) { h => h.br(Attrs.new().accesskey(keys)) }
+    assert valid is .Ok(v) && v.read() == "<br accesskey=\"${order} &amp;\">"
+    let early = "🌎 ${order}".split(" ")
+    assert fragment { h => h.br(Attrs.new().accesskey(early)) } is .Err(.InvalidText)
+    for bad in ["🌎", "界", "&", "", "é", "\x00", "\t", "\n", "\x0c", "\r", " "] {
+        let invalid = keys.clone()
+        invalid.push(bad.clone())
+        assert fragment_limited(.web()) { h => h.br(Attrs.new().accesskey(invalid)) } is .Err(.Render(.InvalidText))
+    }
+    keys.push("item")
+    keys.push("item")
+    let refs = fragment { h => h.div(Attrs.new().aria_controls(keys)) { _ => } }
+    assert refs is .Ok(v) && v.read() == "<div aria-controls=\"${order} &amp; item item\"></div>"
 }
 
 test "M5 groups preserve collisions and order" {
