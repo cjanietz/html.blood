@@ -15,26 +15,23 @@ priv fn svg_input(v: SvgInput) -> str {
     }
 }
 
-priv struct SvgResults {
-    small: Vec<str> = []
-    index: Set<str> = Set.new<str>()
-}
-
-priv fn svg_known(results: SvgResults, name: str) -> bool {
+priv fn svg_known(s: SvgBuilder, name: str) -> bool {
     if name == "SourceGraphic" || name == "SourceAlpha" { return true }
-    if results.index.is_empty() { return results.small.contains(name) }
-    results.index.contains(name)
+    if s.result_index.is_empty() { return s.results.contains(name) }
+    s.result_index.contains(name)
 }
 
-priv fn svg_record(mut results: SvgResults, name: str) {
-    // Keep short filters on the vector and move larger ones into the set once.
-    if results.index.is_empty() {
-        if results.small.len() < 16 { results.small.push(name.clone()); return }
-        let names = std.mem.take(mut results.small)
-        results.index.reserve(names.len() + 1)
-        for prior in move names { let _ = results.index.insert(move prior) }
+priv fn svg_record(mut s: SvgBuilder, name: str, active: bool) {
+    // Blood permits reads of private fields. Keep results in callback order
+    // even after an error, but stop growing the lookup index on failure.
+    if active && s.results.len() >= 16 {
+        if s.results.len() == 16 {
+            s.result_index.reserve(17)
+            for prior in s.results { let _ = s.result_index.insert(prior.clone()) }
+        }
+        let _ = s.result_index.insert(name.clone())
     }
-    let _ = results.index.insert(name.clone())
+    s.results.push(name.clone())
 }
 
 priv fn check_fe_composite(mut a: SvgFields, opts: SvgFeCompositeOptions) {

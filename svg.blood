@@ -14,7 +14,8 @@ pub struct SvgBuilder {
     priv state: SvgScope
     priv token: u64
     priv frame: SvgFrame = SvgFrame {}
-    priv results: SvgResults = SvgResults {}
+    priv results: Vec<str> = []
+    priv result_index: Set<str> = Set.new<str>()
 }
 
 priv struct SvgField { name: str, value: str }
@@ -120,15 +121,16 @@ priv fn svg_element(mut s: SvgBuilder, tag: str, kind: str, a: SvgFields, body: 
         for name in s.frame.channels { if name == tag { valid = false } }
         s.frame.channels.push(tag.clone())
     }
+    let h = svg_take(mut s)
     for item in a.items {
         if item.name == "aria-hidden" { inner.decorative = true }
+        if h.error is .Some(_) { continue }
         if s.frame.decorative && item.name == "role" { valid = false }
         if item.name == "in" || item.name == "in2" {
-            if !svg_known(s.results, item.value) { valid = false }
+            if !svg_known(s, item.value) { valid = false }
         }
-        if item.name == "result" && svg_known(s.results, item.value) { valid = false }
+        if item.name == "result" && svg_known(s, item.value) { valid = false }
     }
-    let h = svg_take(mut s)
     if s.frame.kind == "effects" && valid {
         if h.limits is .Some(l) && h.usage.primitives >= l.max_filter_primitives { exhaust(mut h, .FilterPrimitives) }
         if h.error is .None { h.usage.primitives += 1 }
@@ -146,9 +148,14 @@ priv fn svg_element(mut s: SvgBuilder, tag: str, kind: str, a: SvgFields, body: 
         if end.error is .None { end.error = .Some(.InvalidContext) }
     }
     svg_close(mut end, tag)
-    if tag == "filter" { s.results = SvgResults {} }
-    if parent.kind == "effects" && end.error is .None {
-        for item in a.items { if item.name == "result" { svg_record(mut s.results, item.value) } }
+    if tag == "filter" {
+        s.results = []
+        s.result_index = Set.new<str>()
+    }
+    if parent.kind == "effects" {
+        for item in a.items {
+            if item.name == "result" { svg_record(mut s, item.value, end.error is .None) }
+        }
     }
     s.state = .Active(move end)
     s.frame = move parent

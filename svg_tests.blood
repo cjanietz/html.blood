@@ -130,13 +130,17 @@ test "svg filter dependencies" {
     let ok = fragment_limited(.web()) { h => h.svg { s =>
         s.filter { f =>
             for i in 0..125 { f.fe_flood(.{ result: .Some("layer${i}") }) }
+            assert f.results.len() == 125 && f.results[0] == "layer0" && f.results[124] == "layer124"
             f.fe_merge(.{ result: .Some("Layer0") }) { m =>
+                assert m.results.len() == 125
                 m.fe_merge_node(.{ input: .Result("layer0") })
                 m.fe_merge_node(.{ input: .Result("layer124") })
                 m.fe_merge_node(.{ input: .SourceGraphic })
             }
             f.fe_blend(.{ input: .Some(.Result("Layer0")), input2: .Result("layer63") })
+            assert f.results.len() == 126 && f.results[125] == "Layer0"
         }
+        assert s.results.is_empty()
         s.filter { f => f.fe_tile(.{ input: .Some(.SourceAlpha), result: .Some("layer0") }) }
     } }
     assert ok is .Ok(_)
@@ -150,6 +154,7 @@ test "svg filter dependencies" {
                 calls += 1
                 m.fe_merge_node(.{ input: .Result("unknown") })
             }
+            assert f.results.len() == 129 && f.results[128] == name
         } } }
         assert calls == 1
         if name == "layer0" { assert bad is .Err(.Render(.InvalidContext)) }
