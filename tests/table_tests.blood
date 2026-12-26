@@ -37,6 +37,21 @@ test "direct rows and explicit sections" {
         } }
     }
     assert calls == 4 && failed is .Err(.Limit(.TextBytes))
+
+    let data = Cell { colspan: .Some(2), headers: .Some(["a", "b"]) }
+    let header = HeaderCell { scope: .Some(.Col), abbr: .Some("column") }
+    let stopped = fragment { h =>
+        h.table { t => t.tbody { b => b.tr { row =>
+            row.text("\x00")
+            let before = std.perf.heap_allocs()
+            row.td("ignored", data)
+            assert row.level == 2 && row.depth == 4
+            row.th("ignored", header)
+            assert row.level == 1 && row.depth == 4
+            assert std.perf.heap_allocs() == before
+        } } }
+    }
+    assert stopped is .Err(.InvalidText)
 }
 
 priv fn cell_argument(mut calls: u64) -> str {
