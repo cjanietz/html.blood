@@ -27,18 +27,22 @@ test "file token validation" {
         }
     }
 
-    // An early duplicate should not reserve space for the unvisited suffix.
-    let tokens: Vec<Accept> = []
-    for i in 0..16 { tokens.push(.Extension(".format${i}")) }
-    tokens.push(.Extension(".FORMAT0"))
-    for _ in 17..256 { tokens.push(.Image) }
-    let start = std.perf.heap_bytes()
-    assert accept_list(tokens) is .None
-    let rejected = std.perf.heap_bytes() - start
-    for _ in 256..4096 { tokens.push(.Image) }
-    let again = std.perf.heap_bytes()
-    assert accept_list(tokens) is .None
-    assert std.perf.heap_bytes() - again == rejected
+    // Token nine can fail before the index is allocated. A later duplicate
+    // should charge the same bounded reservation on either long suffix.
+    for prefix in [8u64, 16] {
+        let short = if prefix == 8 { 9u64 } else { 256u64 }
+        let tokens: Vec<Accept> = []
+        for i in 0..prefix { tokens.push(.Extension(".format${i}")) }
+        tokens.push(.Extension(".FORMAT0"))
+        for _ in tokens.len()..short { tokens.push(.Image) }
+        let start = std.perf.heap_bytes()
+        assert accept_list(tokens) is .None
+        let rejected = std.perf.heap_bytes() - start
+        for _ in short..4096 { tokens.push(.Image) }
+        let again = std.perf.heap_bytes()
+        assert accept_list(tokens) is .None
+        assert std.perf.heap_bytes() - again == rejected
+    }
 }
 
 test "restricted input options" {
