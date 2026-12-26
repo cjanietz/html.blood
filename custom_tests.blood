@@ -34,7 +34,57 @@ priv fn field_bad(name: str, value: CustomValue, reason: RenderError) {
     host_bad("my-card", reason, .{ groups: [.{ host: "my-card", fields: [.{ name: name.clone(), value: value.clone() }] }] })
 }
 
+priv fn custom_field_order() {
+    let pair = CustomFields { host: "my-card", fields: [
+        .{ name: "badge", value: .Flag(true) },
+        .{ name: "badge", value: .Literal("\x00") }
+    ] }
+    host_bad("my-card", .DuplicateAttribute, .{ groups: [pair.clone()] })
+    pair.fields[0].value = .Identifier("2x")
+    host_bad("my-card", .InvalidContext, .{ groups: [move pair] })
+
+    // One host attribute and 127 present fields fit the web preset exactly.
+    let fields: Vec<CustomField> = [.{ name: "featured", value: .Flag(false) }]
+    let expected = "<my-card id=\"card\""
+    for i in 0..120 {
+        fields.push(.{ name: "configuration-option-name-$i", value: .Literal("v") })
+        expected.push(" configuration-option-name-$i=\"v\"")
+    }
+    let opts = CustomOptions { attrs: .id("card"), groups: [
+        .{ host: "my-card", fields: move fields },
+        .{ host: "my-card", fields: [
+            .{ name: "configuration-option-name-0", value: .Flag(false) },
+            .{ name: "featured", value: .Flag(true) },
+            .{ name: "caption", value: .Literal("A&B") },
+            .{ name: "rank", value: .Integer(-3) },
+            .{ name: "badges", value: .Tokens(["pro", "staff"]) },
+            .{ name: "mode", value: .Choice { value: "full", allowed: ["full"] } },
+            .{ name: "owner-key", value: .Identifier("user_1") },
+            .{ name: "avatar", value: .Resource("/a?x=1&y=2") }
+        ] }
+    ] }
+    expected.push(" featured caption=\"A&amp;B\" rank=\"-3\" badges=\"pro staff\" mode=\"full\" owner-key=\"user_1\" avatar=\"/a?x=1&amp;y=2\"></my-card>")
+    let ok = fragment_limited(.web()) { h => h.custom("my-card", opts) { _ => } }
+    assert ok is .Ok(v) && v.read() == expected
+
+    opts.groups[1].fields.push(.{ name: "extra", value: .Flag(true) })
+    assert fragment_limited(.web()) { h => h.custom("my-card", opts) { _ => } } is .Err(.Limit(.Attributes))
+    opts.groups[1].fields.push(.{ name: "configuration-option-name-0", value: .Resource("javascript:x") })
+    opts.groups.push(.{ host: "wrong-card", fields: [] })
+    let calls = 0u64
+    let bad = fragment_limited(.web()) { h =>
+        h.custom("my-card", opts) { c => calls += 1; c.text("\x00") }
+        h.p_block { _ => calls += 1 }
+    }
+    assert calls == 2 && bad is .Err(.Render(.DuplicateAttribute))
+    opts.groups[1].host = "wrong-card"
+    host_bad("my-card", .UnsupportedAttribute, opts)
+    opts.groups[0].fields[1].value = .Literal("\x00")
+    host_bad("my-card", .InvalidText, opts)
+}
+
 test "custom field policy" {
+    custom_field_order()
     for name in ["", "0-x", "Bad", "x:y", "a--b", "-x", "x-", "@click", "bad name", "bad\x00", "hé"] {
         field_bad(name, .Flag(false), .InvalidAttributeName)
     }
