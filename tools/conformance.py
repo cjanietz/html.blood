@@ -23,6 +23,8 @@ def require(ok, message):
 
 
 def verify(log):
+    from receipts import executions
+
     passed = set(log.splitlines())
     evidence = {}
 
@@ -85,8 +87,8 @@ def verify(log):
             require(name not in tests, f"duplicate test {name}")
             tests[name] = body
     count = len(tests)
-    pattern = rf"^ok listed=0 picked={count} executed={count} passed={count} failed=0 skipped=0 refused=0$"
-    require(len(re.findall(pattern, log, re.M)) == 2, f"Expected both builds of {count} package tests")
+    # The two package builds, standalone version client and rendering client.
+    executions(log, count, count, 1, 5)
     corpus = json.loads((ROOT / "tests/security.json").read_text())
     require(set(corpus) == set("text attributes destinations scripts restricted forms htmx svg custom ownership isolation".split()),
             "Missing security category")
@@ -116,9 +118,6 @@ def verify(log):
         elif key.startswith("htmx-application/") or key == "htmx-events":
             suite = "htmx"
         elif key in ("basic", "rendering", "fragments", "errors"):
-            n = 1 if key == "basic" else 5
-            require(re.search(rf"^ok listed=0 picked={n} .*passed={n} failed=0 skipped=0 refused=0", log, re.M),
-                    f"Missing client {key}")
             suite = "core"
         else:
             labels = re.findall(r'^test "([^"]+)"', path.read_text(), re.M)

@@ -5,6 +5,10 @@ import sys
 
 
 def executions(log, *sizes):
+    # Some shells can return success after a failed expansion in a script
+    # with an EXIT trap. A preceding valid Blood summary cannot excuse it.
+    if "unbound variable" in log or "parameter not set" in log:
+        raise ValueError("shell error in execution log")
     expected = [f"ok listed=0 picked={n} executed={n} passed={n} failed=0 skipped=0 refused=0"
                 for n in sizes]
     rows = [line for line in log.splitlines() if re.search(r"\b(?:listed|picked|executed|cached|passed|failed|skipped|refused)=", line)]

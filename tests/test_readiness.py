@@ -233,7 +233,8 @@ class Evidence(unittest.TestCase):
             for bad in (row.replace(f"executed={n}", f"executed=0 cached={n}"),
                         row.replace("skipped=0", "skipped=1"), row.replace("refused=0", "refused=1"),
                         row.replace("failed=0", "failed=1"), row.replace(f"picked={n}", "picked=0"),
-                        row + "\n" + row, ""):
+                        row + "\n" + row, row + "\ntests/consumer.sh: line 18: root: unbound variable",
+                        row + "\ntests/consumer.sh: 18: root: parameter not set", ""):
                 with self.assertRaises(ValueError):
                     observed(suite, bad, 100000)
         for log in ("Measurements passed 104\nMeasurements passed 103\n",

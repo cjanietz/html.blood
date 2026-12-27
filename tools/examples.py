@@ -10,6 +10,9 @@ import sys
 import tempfile
 from docs import ROOT, require
 
+sys.path.insert(0, str(ROOT / "tests"))
+from receipts import executions
+
 CAT = ROOT / "tools/examples.json"
 INDEX = ROOT / "examples/README.md"
 PREP = {
@@ -154,7 +157,7 @@ def execute(item):
     for label in e["expect"]:
         if e["group"] in ("rendering", "basic"):
             n = 5 if e["group"] == "rendering" else 1
-            require(f" passed={n} failed=0 skipped=0 refused=0" in r.stdout, key)
+            executions(r.stdout, n)
         else:
             marker = label + " passed" if tier == "offline" else label
             require(marker in r.stdout.splitlines(), f"{key}: missing {marker}")
