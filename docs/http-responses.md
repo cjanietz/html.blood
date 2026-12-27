@@ -1,7 +1,7 @@
 # Serving completed HTML
 
 The [conversion example](../examples/http/conversion.blood.example)
-returns a checked result containing native `http.SafeHtml`. After you match a successful
+returns a checked result containing native `html.Html`. After you match a successful
 render, `html_dsl_http.into_safe_html(move page)` transfers the finished
 bytes. Read or reuse the original before conversion. Use
 `html_dsl_http.ok(move page)` for a 200 response or
@@ -20,7 +20,9 @@ Documents and fragments use the same path. An empty fragment gives a zero-byte
 200. Content-Type defaults to `text/html; charset=utf-8`. The application
 selects a valid final status and controls the headers.
 
-## HTTP/1.1 framing on Blood 0.0.20
+<a id="http11-framing-on-blood-0020"></a>
+
+## HTTP/1.1 framing on Blood 0.0.25
 
 The native writer decides which body bytes reach the connection. For HEAD
 pass `http.BodyMode.HeadOnly` with the same representation as GET. For example,

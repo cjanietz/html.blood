@@ -1,6 +1,7 @@
 # Shared disposable workspace for public DSL examples and diagnostics.
 set -eu
 cd "$(dirname "$0")/.."
+python3 -B tests/toolchain.py check
 root=$PWD
 work=$(mktemp -d "${TMPDIR:-/tmp}/html-dsl.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
@@ -13,7 +14,7 @@ echo 'Package { name: "client", deps: [Dep { name: "html_dsl", caps: [] }] }' > 
 
 pass_one() {
     blood test --no-color -k "$1" >log 2>&1 &&
-        grep -Eq ' picked=1 .*passed=1 failed=0 skipped=0 refused=0' log ||
+        python3 -B "$root/tests/receipts.py" log 1 ||
         { echo "Failed: $1" >&2; cat log >&2; exit 1; }
     echo "$1 passed"
 }

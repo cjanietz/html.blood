@@ -6,7 +6,7 @@ prepare_http
 probe=client/probe_tests.blood
 cp "$root/examples/http/conversion.blood.example" client/control_tests.blood
 blood test --no-color -k 'adapter conversion' >log 2>&1 || { cat log; exit 1; }
-grep -Eq ' picked=1 .*passed=1 failed=0 skipped=0 refused=0' log || { cat log; exit 1; }
+python3 -B "$root/tests/receipts.py" log 1 || { cat log; exit 1; }
 
 expect_refusal() {
     label=$1

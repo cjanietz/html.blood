@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+python3 -B tests/toolchain.py check
 dir="$PWD/.tools/htmx"
 python="$dir/bin/python"
 asset="$dir/htmx.min.js"

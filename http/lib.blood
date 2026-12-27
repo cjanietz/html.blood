@@ -2,8 +2,12 @@ namespace html_dsl_http
 
 /// Transfer only checked renderer output. Html.take consumes the completed
 /// value, so native HTTP receives the original bytes with no second escape.
-pub fn into_safe_html(move html: html_dsl.Html) -> http.SafeHtml {
-    http.SafeHtml.raw_trusted(html.take())
+pub fn into_safe_html(move html: html_dsl.Html) -> html.Html {
+    transfer(move html)
+}
+
+priv fn transfer(move page: html_dsl.Html) -> html.Html {
+    html.Html.raw_trusted(page.take())
 }
 
 /// Return a buffered native response. The application chooses status and headers.

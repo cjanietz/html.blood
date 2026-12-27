@@ -59,7 +59,7 @@ Read and validate request metadata.
 
 Transfer the bytes to the native safe HTML type without another escape.
 
-`pub fn into_safe_html(move html: html_dsl.Html) -> http.SafeHtml`
+`pub fn into_safe_html(move html: html_dsl.Html) -> html.Html`
 
 ## html_dsl_http.ok
 

@@ -17,9 +17,11 @@ See the [versioned coverage](htmx-coverage.md). No runtime loads by default.
 
 The [native server](../examples/htmx-application/server.blood.example)
 and [shared views](../examples/htmx-application/views.blood.example) use the
-optional HTTP workspace. With Blood 0.0.20, Python 3, venv and curl installed,
+optional HTTP workspace. With Blood 0.0.25, Python 3, venv and curl installed,
 prepare the pinned dependencies once. The browser preparation also installs
-Playwright 1.58.0 and its Chromium headless shell.
+Playwright 1.58.0 and its Chromium 145.0.7632.6 headless shell. Use the same
+[verified session](development.md#toolchain) for preparation and checks.
+Run `sh tests/htmx-browser.sh test` for the five automated checks.
 
 ```sh
 sh tests/http.sh fetch

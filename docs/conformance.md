@@ -1,6 +1,6 @@
 # What the checks establish
 
-Run `sh tests/verify.sh` from the root with Blood 0.0.20 and Python 3.
+Run `sh tests/verify.sh` from the root with Blood 0.0.25 and Python 3.
 The offline report in `build/conformance.json` joins the audited catalogs
 to passing consumer labels and the two complete package runs. It counts
 call forms separately from tag names and attribute contexts separately

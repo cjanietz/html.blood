@@ -1,27 +1,36 @@
 # Compatibility
 
-Both packages declare `1.0.0`. Check the [release record](releasing.md)
+Both packages declare `2.0.0`. Check the [release record](releasing.md)
 for how to verify the published revision separately from a local build.
 
 | Area | Verified configuration | Evidence |
 | --- | --- | --- |
-| Core | Blood 0.0.20, store c0ae8ad1, Clang 16+ prerequisite | [Toolchain](development.md#toolchain) |
+| Core | Blood 0.0.25, store e480e909, Clang 16+ prerequisite | [Toolchain](development.md#toolchain) |
 | Local host | Apple silicon macOS, POSIX sh and Python 3.9+ for the check tools | [Local measurements](performance.md) |
-| HTTP | Native 0.1.0 from the v0.0.20 source, one workspace | [Pinned dependency graph](../tests/http/package.lock) |
-| Browser | HTMX 2.0.11, Playwright 1.58.0 and Chromium 145.0.7632.6 in the M11 run | [Preparation](htmx.md) and [interaction assertions](../tests/htmx/browser.py) |
-| GraphQL | Independent Git client with parser and server 0.1.0 | [Fixture lock](../tests/graphql/package.lock) |
+| HTTP | Native 0.1.0 from the v0.0.25 source, one workspace | [Pinned dependency graph](../tests/http/package.lock) |
+| Browser | HTMX 2.0.11, Playwright 1.58.0 and Chromium 145.0.7632.6 | [Preparation](htmx.md) and [interaction assertions](../tests/htmx/browser.py) |
+| GraphQL | Independent Git client with parser and server 0.1.1 | [Fixture lock](../tests/graphql/package.lock) |
 
 The [CI configuration](../.github/workflows/ci.yml) targets Ubuntu 24.04
-x86-64. Readiness requires Blood build `46d1449e` on Linux x86-64 and
-`9858feae` on macOS ARM64. Both use the same standard store. Check the
-workflow results for the revision under review. Earlier macOS measurements
-apply to that host only.
+x86-64. [Toolchain verification](../tests/toolchain.py) checks the host
+archive, binary, bundled store, all distribution contents and full vintage.
+The 0.0.25 binaries report no compiler hash. Earlier macOS measurements
+and Linux runs describe their original hosts and revisions only.
 
-Other environments need independent checks. [E01](architecture.md) used
-a stand-in for the standalone HTML package. Actual coexistence with a
-future native HTML store remains unverified. Blood 0.0.20 rejects stored
-trailing callbacks and nested selection of the adapter from the root Git
-layout. Use [forwarded children](composition.md) and the [single checkout](http.md).
+The [E01 simulation](architecture.md) remains a namespace control. The
+prepared HTTP workspace also verifies the real native `html` package
+alongside `html_dsl`. Use [forwarded children](composition.md) and
+[one checkout](http.md) for the two renderer packages.
+
+## The 2.x contract
+
+Both packages move together. The only approved change from 1.0 is the
+result of `html_dsl_http.into_safe_html`. See the [typed client migration](migration.md).
+All other supported signatures, ownership, grants, members and observable
+behavior retain the guarantees below. The same patch, minor and major
+rules apply to new releases. Compare the [current adapter](../tools/adapter-api-v2.json)
+and live core against the [original declarations](../tools/stable-api.json).
+A fresh adapter comparison is required for qualification.
 
 ## The 1.x contract
 

@@ -2,7 +2,7 @@ Package {
     name: "client"
     deps: [
         Dep { name: "html_dsl", caps: [] }
-        Dep { name: "graphql", source: .Git { url: "https://github.com/cjanietz/graphql.blood.git", rev: "95299a033f2f51950d8b1d82413a66bfbc24420e" }, caps: [] }
-        Dep { name: "graphql_server", source: .Git { url: "https://github.com/cjanietz/graphql-server.blood.git", rev: "b80c201eda2c75e2100c08a3eb8c5e5684352728" }, caps: [] }
+        Dep { name: "graphql", source: .Git { url: "https://github.com/cjanietz/graphql.blood.git", rev: "30fbbfd4ea0c5a1f53e56c1f64cb845a2b76735c" }, caps: [] }
+        Dep { name: "graphql_server", source: .Git { url: "https://github.com/cjanietz/graphql-server.blood.git", rev: "74f0b71f16eb5286da243d953582e4373364e44c" }, caps: [] }
     ]
 }

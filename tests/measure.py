@@ -1,14 +1,16 @@
 """Measure checked workloads and compare independent runs on one host."""
 import argparse
+import hashlib
+import os
 import json
 from pathlib import Path
 import platform
 import re
 from statistics import median
 import subprocess
-import tempfile
 
-BASE = "b0f3af976e9d0eecc13873c19882055f101d2430"
+from reference_core import BASE, SELECTION, TREE
+from receipts import benchmarks
 GROUPS = {"default": 50, "components": 16, "forms": 8, "runtime": 30}
 ROW = re.compile(r"^html_dsl\.bench_(\S+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+) (\S+)$", re.M)
 RSS_TO_MIB = {"B": 1 / 1024**2, "KiB": 1 / 1024, "MiB": 1, "GiB": 1024}
@@ -42,15 +44,17 @@ def cpu_model():
 
 
 def environment():
-    return dict(toolchain=command("blood", "-V"), os=platform.platform(),
+    import toolchain
+    pair = toolchain.identity()
+    return dict(toolchain=pair["plain"], distribution=pair, os=platform.platform(),
+                harness=hashlib.sha256(Path("tests/bench.py").read_bytes()).hexdigest(),
                 cpu=cpu_model(),
                 compiler=command("clang", "--version").splitlines()[0],
                 samples=7, warmup_ms=50, min_ms=50, optimization="-O3")
 
 
 def parse(log, count):
-    require(f" passed={count} failed=0 skipped=0 refused=0" in log and
-            f"bench: {count} benchmarks (-O3)" in log, "incomplete measurement")
+    benchmarks(log, count, count)
     rows = ROW.findall(log)
     require(len(rows) == len(set(r[0] for r in rows)) == count, "missing or duplicate benchmark")
     require(all(row[-1] in RSS_TO_MIB for row in rows), "unexpected peak RSS unit")
@@ -58,9 +62,11 @@ def parse(log, count):
             for name, ns, p95, rss, unit in rows}
 
 
-def collect(root, rev, groups, out):
+def collect(rev, groups, out):
     report = dict(revision=rev, tree=command("git", "rev-parse", rev + "^{tree}"),
-                  environment=environment(), allocations="unavailable", runs=[])
+                  environment=environment(), allocations="unavailable", runs=[], workloads={})
+    if rev == BASE:
+        report["reference"] = dict(selection=SELECTION, tree=TREE, offline=True)
     for run in range(3):
         data = {}
         for group in groups:
@@ -68,13 +74,34 @@ def collect(root, rev, groups, out):
             print(out.stem, run + 1, group, flush=True)
             log = out.with_name(f"{out.stem}-{group}-{run + 1}.log")
             with log.open("w") as stream:
-                subprocess.run(["python3", "-B", "tests/bench.py", *args], cwd=root,
+                if rev == BASE:
+                    args.insert(0, "--m10")
+                subprocess.run(["python3", "-B", "tests/bench.py", *args],
+                               env=dict(os.environ, BLOOD_OFFLINE="1"),
                                stdout=stream, stderr=subprocess.STDOUT, check=True, timeout=600)
-            for name, row in parse(log.read_text(), GROUPS[group]).items():
+            output = log.read_text()
+            hashes = re.findall(r"^Workload SHA256 ([a-f0-9]{64})$", output, re.M)
+            require(len(hashes) == 1 and report["workloads"].setdefault(group, hashes[0]) == hashes[0],
+                    f"workload definitions changed for {group}")
+            for name, row in parse(output, GROUPS[group]).items():
                 data[group + "/" + name] = row
         report["runs"].append(data)
     out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     return report
+
+
+def verify_logs(report, directory, label):
+    """Reconstruct every timing row from all three runs, including reused references."""
+    groups = list(GROUPS)[:-1] if label == "baseline" else list(GROUPS)
+    require(len(report["runs"]) == 3 and set(report["workloads"]) == set(groups), "incomplete timing groups")
+    for run, recorded in enumerate(report["runs"], 1):
+        data = {}
+        for group in groups:
+            text = (directory / f"{label}-{group}-{run}.log").read_text()
+            hashes = re.findall(r"^Workload SHA256 ([a-f0-9]{64})$", text, re.M)
+            require(hashes == [report["workloads"][group]], f"changed {label} {group} workload")
+            data.update({group + "/" + key: row for key, row in parse(text, GROUPS[group]).items()})
+        require(data == recorded, f"changed {label} timing rows for run {run}")
 
 
 def size_of(name):
@@ -96,16 +123,22 @@ def summarize(report, key):
 
 
 def compare(base, current):
-    require(base["environment"] == current["environment"] and current["environment"]["samples"] >= 7,
+    require(base["environment"] == current["environment"] and current["environment"]["samples"] == 7,
             "incompatible environments")
     cpu = current["environment"].get("cpu")
     require(isinstance(cpu, str) and cpu.strip(), "missing CPU model")
     for report in (base, current):
-        require(len(report["runs"]) >= 3 and all(run.keys() == report["runs"][0].keys()
+        require(len(report["runs"]) == 3 and all(run.keys() == report["runs"][0].keys()
                 for run in report["runs"]), "missing runs or mismatched workload sizes")
     keys = current["runs"][0].keys()
     require(set(base["runs"][0]) == {k for k in keys if not k.startswith("runtime/")},
             "incompatible workloads")
+    if base.get("revision") == BASE:
+        require(base.get("reference") == dict(selection=SELECTION, tree=TREE, offline=True)
+                and set(base["workloads"]) == set(GROUPS) - {"runtime"}
+                and set(current["workloads"]) == set(GROUPS)
+                and all(current["workloads"][k] == v for k, v in base["workloads"].items()),
+                "unverified or different reference workloads")
     results = {}
     for key in sorted(keys):
         summary = summarize(current, key)
@@ -127,6 +160,8 @@ def compare(base, current):
 
 
 def main():
+    import toolchain
+    toolchain.identity()
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path)
     parser.add_argument("--baseline-only", action="store_true")
@@ -141,15 +176,14 @@ def main():
                 "wrong baseline")
         require(base["environment"] == environment(), "incompatible environments")
     else:
-        with tempfile.TemporaryDirectory() as work:
-            subprocess.run(["tar", "-xf", "-", "-C", work], check=True,
-                           input=subprocess.check_output(["git", "archive", BASE]))
-            base = collect(work, BASE, list(GROUPS)[:-1], file)
+        base = collect(BASE, list(GROUPS)[:-1], file)
+    verify_logs(base, d, "baseline")
     if args.baseline_only:
         return
     require(not command("git", "status", "--porcelain"), "expected clean checkout")
     head = command("git", "rev-parse", "HEAD")
-    current = collect(".", head, GROUPS, d / "current.json")
+    current = collect(head, GROUPS, d / "current.json")
+    verify_logs(current, d, "current")
     results = compare(base, current)
     (d / "comparison.json").write_text(json.dumps(results, indent=2, sort_keys=True) + "\n")
     for key, row in results.items():

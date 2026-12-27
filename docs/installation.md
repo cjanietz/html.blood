@@ -1,6 +1,6 @@
 # Install html_dsl
 
-Use Blood 0.0.20 with its matching `std-store` beside the executable,
+Use the [isolated Blood 0.0.25 shell](development.md#toolchain) with its matching store,
 Clang 16+ and POSIX sh. Check `blood -V` and `clang --version`. Python
 3.9+ is needed for the catalog and contributor checks. The core itself
 needs no grants, HTTP cache or scripting runtime. Start each path in the
@@ -52,8 +52,8 @@ Run `blood pkg add "file://$root" --name=html_dsl --rev="$revision"` then
 
 ## Install from GitHub
 
-For version 1.0.0, use the full commit from the
-[release notes](https://github.com/cjanietz/html.blood/releases/tag/v1.0.0)
+For version 2.0.0, use the full commit from the
+[release notes](https://github.com/cjanietz/html.blood/releases/tag/v2.0.0)
 once published. In an independent package containing
 `Package { name: "client" }`, set `revision` to that SHA and run
 
@@ -71,13 +71,13 @@ only when the branch still points to the same SHA.
 
 To check out both packages after publication, clone
 `https://github.com/cjanietz/html.blood.git` and run
-`git checkout --detach v1.0.0` inside the clone. Compare
+`git checkout --detach v2.0.0` inside the clone. Compare
 `git rev-parse HEAD` with the release commit before continuing.
 See the [verification stages](releasing.md) for what the local checks establish.
 
 ## Optional clients
 
-- [HTTP](http.md) uses the core and nested adapter from one checkout at the same revision. Blood 0.0.20 cannot resolve this layout via `--path=http` alone. Copy the documented workspace grants, including the schedule and TLS edges. Run `sh tests/http.sh fetch` once and `sh tests/http.sh test` for the local response and contact checks.
+- [HTTP](http.md) uses the core and nested adapter from one checkout at the same revision. Use the tested workspace layout for the nested adapter. Copy the documented workspace grants, including the schedule and TLS edges. Run `sh tests/http.sh fetch` once and `sh tests/http.sh test` for the local response and contact checks.
 - [Browser](htmx.md) adds `sh tests/htmx-browser.sh fetch` then `sh tests/htmx-browser.sh test`. Only the preparation needs external assets. Test listeners shut down automatically.
 - [GraphQL](applications/graphql.md) has its own lock. Run `sh tests/graphql.sh fetch` then `sh tests/graphql.sh test`. It executes in process without a listener.
 

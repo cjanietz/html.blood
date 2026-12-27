@@ -59,7 +59,7 @@ def observations(stage, record, identity, directory):
         hosted(record["runs"], sha)
         require(record["main"] == sha, "unexpected main")
     else:
-        require(record["tag_name"] == "v1.0.0" and record["stable"] is True and
+        require(record["tag_name"] == "v2.0.0" and record["stable"] is True and
                 tag_action(sha, record["main_at_tag"], record["tag"], True) == "verify",
                 "release mismatch")
 

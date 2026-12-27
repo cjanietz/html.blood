@@ -10,6 +10,23 @@ Start with one view and compare the emitted bytes on real input.
 
 These examples compare supported approaches within the development tree.
 
+## Moving from 1.x to 2.0
+
+Use [Blood 0.0.25](development.md#toolchain) with **both** packages at 2.0.0.
+The core remains dependency-free. Native HTTP no longer defines
+`http.SafeHtml`. For [typed conversion](../examples/http/conversion.blood.example)
+add `Dep { name: "html", source: .Blood, caps: [] }` to the client and change
+`Result<http.SafeHtml, html_dsl.RenderError>` to
+`Result<html.Html, html_dsl.RenderError>`. Keep the consuming call
+`html_dsl_http.into_safe_html(move page)`. A checked value transfers its bytes
+once. Both `ok` and `response` still return `http.Response`.
+For native buffers the corresponding names are `html.Buffer`, `element`
+and `html`. Compare response bytes before deployment.
+
+Refresh the [native graph](http.md) and your application lock together.
+Retain the previous lock, both 1.x packages and their toolchain as a
+single rollback set. Keep their caches separate.
+
 ## Upgrading within 1.x
 
 Pin the reviewed revision, save the old lock and repeat the application

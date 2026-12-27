@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+python3 -B tests/toolchain.py check
 trap 'if test -n "${work:-}"; then rm -rf "$work"; fi' EXIT
 work=
 # Begin installation procedure

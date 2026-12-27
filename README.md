@@ -1,7 +1,7 @@
 # html.blood
 
 Render HTML in Blood with a single buffer, automatic escaping and checked
-completion. This source targets `html_dsl` and `html_dsl_http` version `1.0.0`.
+completion. This source targets `html_dsl` and `html_dsl_http` version `2.0.0`.
 The core runs offline without external dependencies or capability grants.
 
 [Read the guides](docs/README.md) · [Examples](examples/README.md) · [Start here](docs/getting-started.md)
@@ -10,8 +10,8 @@ The core runs offline without external dependencies or capability grants.
 
 ## Try it locally
 
-Use Blood 0.0.20 with its matching `std-store`, Clang 16 or newer and a
-POSIX shell. Run these commands from the repository root.
+Open a [verified Blood 0.0.25 shell](docs/development.md#toolchain) with its
+matching store and Clang 16 or newer. Run these commands from the repository root.
 
 ```sh
 blood -V

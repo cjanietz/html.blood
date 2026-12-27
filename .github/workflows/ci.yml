@@ -25,23 +25,25 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Install Blood 0.0.20 for Linux x86-64
-        env:
-          SHA256: 84c56ebaf9043debfb346ecb1e1463bfe58f95ad533884f2b26b890d7d7d91c7
+      - name: Install isolated Blood 0.0.25 for Linux x86-64
         run: |
           host=$(uname -sm)
           echo "$host"
           test "$host" = "Linux x86_64"
           clang --version
-          cd "$RUNNER_TEMP"
-          curl -fsSL --retry 3 https://github.com/anomalyco/blood/releases/download/v0.0.20/blood-0.0.20-linux-x86_64.tar.gz -o blood.tar.gz
-          echo "$SHA256  blood.tar.gz" | sha256sum -c -
-          mkdir toolchain
-          tar -xzf blood.tar.gz -C toolchain
-          test -x toolchain/blood
-          test -f toolchain/std-store/sysroot.k2
-          echo "$RUNNER_TEMP/toolchain" >> "$GITHUB_PATH"
-      - run: blood -V
+          session=$(mktemp -d "$RUNNER_TEMP/html-blood.XXXXXXXX")
+          python3 -B tests/toolchain.py install "$session"
+          echo "$session/toolchain" >> "$GITHUB_PATH"
+          {
+            echo "BLOOD_STD_STORE=$session/toolchain/std-store"
+            echo "BLOOD_TOOLCHAIN=local"
+            echo "BLOOD_TOOLCHAIN_AUTO=0"
+            echo "BLOOD_NO_VERDICT_CACHE=1"
+            echo "BLOOD_CACHE_DIR=$session/cache"
+            echo "PLAYWRIGHT_BROWSERS_PATH=$session/browsers"
+          } >> "$GITHUB_ENV"
+      - name: Verify compiler and bundled standard store
+        run: python3 -B tests/toolchain.py verify
       - name: Check offline clients and evidence rules
         if: matrix.suite == 'core'
         run: |

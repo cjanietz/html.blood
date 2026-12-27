@@ -107,7 +107,8 @@ def audit(rev):
         git("merge-base", "--is-ancestor", base, rev)
     history(rev)
     notices({name: git("show", f"{rev}:{name}") for name in NOTICES})
-    required = {"tests/http/package.lock", "tests/graphql/package.lock", "tools/stable-api.json",
+    required = {"tests/http/package.lock", "tests/experiments/package.lock", "tests/graphql/package.lock",
+                "tools/adapter-api.json", "tools/adapter-api-v2.json", "tools/stable-api.json",
                 "tests/verify.sh", ".github/workflows/ci.yml", "svg_elements.blood"}
     require(required <= export(rev).keys(), "missing public inputs")
 

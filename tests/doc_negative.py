@@ -1,6 +1,7 @@
 """Fault injection for docs, using isolated copies and controlled network results."""
 
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -37,7 +38,7 @@ class Evidence(unittest.TestCase):
                 self.assertEqual(path.read_text(), changed)
 
     def test_compiler_input(self):
-        with patch.object(
+        with patch("toolchain.identity"), patch.object(
             api.subprocess,
             "check_output",
             return_value=b'{"sigs": [], "ok":true,"count":0}',
@@ -87,7 +88,10 @@ class Evidence(unittest.TestCase):
 
     def test_preparation(self):
         with tempfile.TemporaryDirectory() as d:
-            dest = Path(d)
+            dest = Path(d) / "checkout"
+            dest.mkdir()
+            empty = Path(d).resolve() / "empty"
+            env = dict(os.environ, BLOOD_CACHE_DIR=str(empty), BLOOD_OFFLINE="1")
             for name in ("examples", "http", "tests", "tools", "docs"):
                 shutil.copytree(ROOT / name, dest / name)
             for p in ROOT.glob("*.blood"):
@@ -99,11 +103,38 @@ class Evidence(unittest.TestCase):
                 (["sh", "examples/run.sh", "graphql"], "graphql.sh fetch"),
             ]:
                 result = subprocess.run(
-                    args, cwd=dest, capture_output=True, text=True, timeout=15
+                    args, cwd=dest, env=env, capture_output=True, text=True, timeout=15
                 )
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(marker, result.stderr)
             self.assertFalse((dest / ".blood").exists())
+
+            # A directory, a legacy cache and another suite's contents are
+            # never proof of preparation. Do not fetch anything in this test.
+            import packages
+            (dest / ".blood/http/pkgs").mkdir(parents=True)
+            with patch.dict(os.environ, env):
+                http = packages.cache_dir("http")
+                graphql = packages.cache_dir("graphql")
+            for scenario in ("legacy", "stale", "cross-suite", "incomplete"):
+                if scenario == "stale":
+                    (http.with_name(http.name + "-stale") / "v1/pkgs").mkdir(parents=True)
+                if scenario == "cross-suite":
+                    (graphql / "v1/pkgs").mkdir(parents=True, exist_ok=True)
+                if scenario == "incomplete":
+                    (http / "v1/pkgs").mkdir(parents=True, exist_ok=True)
+                    (http / "v1/pkgs/.git-incomplete").write_text("missing receipt")
+                result = subprocess.run(["sh", "examples/run.sh", "http"], cwd=dest, env=env,
+                                        capture_output=True, text=True, timeout=20)
+                self.assertNotEqual(result.returncode, 0, scenario)
+                self.assertIn("sh tests/http.sh fetch", result.stderr)
+            # Even same-version upstream drift must fail before any resolver call.
+            lock = dest / "tests/graphql/package.lock"
+            lock.write_text(lock.read_text().replace('deps: ["graphql"]', 'deps: []'))
+            result = subprocess.run(["sh", "tests/graphql.sh", "fetch"], cwd=dest, env=env,
+                                    capture_output=True, text=True, timeout=15)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("unreviewed input tests/graphql/package.lock", result.stderr)
 
 
 if __name__ == "__main__":

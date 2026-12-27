@@ -3,6 +3,7 @@
     "anchors": [
       "changelog",
       "unreleased",
+      "200",
       "100",
       "guides-and-examples",
       "opt-in-rendering-limits",
@@ -21,6 +22,7 @@
       "docs/conformance.md",
       "docs/custom-elements.md",
       "docs/development.md#dsl-clients",
+      "docs/development.md#toolchain",
       "docs/element-coverage.md",
       "docs/fuzzing.md",
       "docs/htmx-http.md",
@@ -30,6 +32,7 @@
       "docs/input-types.md",
       "docs/installation.md",
       "docs/limits.md",
+      "docs/migration.md",
       "docs/performance.md",
       "docs/performance.md#m6-component-comparisons",
       "docs/readiness.md",
@@ -84,6 +87,7 @@
       "docs/component-patterns.md",
       "docs/custom-elements.md",
       "docs/development.md",
+      "docs/development.md#toolchain",
       "docs/form-accessibility.md",
       "docs/forms.md",
       "docs/getting-started.md",
@@ -280,7 +284,8 @@
     "links": [
       "../../examples/graphql.blood.example",
       "../../tests/graphql/package.blood.example",
-      "../../tests/graphql/package.lock"
+      "../../tests/graphql/package.lock",
+      "../development.md#toolchain"
     ],
     "blocks": [
       "sh:9d12a3ff10cefbe1"
@@ -307,9 +312,11 @@
       "optional-native-http"
     ],
     "links": [
+      "../examples/http/conversion.blood.example",
       "../http/lib.blood",
       "../tests/experiments/granted.blood.example",
       "../tests/experiments/package.lock",
+      "../tests/http/package.lock",
       "http-responses.md",
       "http.md",
       "rendering-contract.md"
@@ -381,6 +388,7 @@
   "docs/compatibility.md": {
     "anchors": [
       "compatibility",
+      "the-2x-contract",
       "the-1x-contract"
     ],
     "links": [
@@ -390,6 +398,8 @@
       "../tests/graphql/package.lock",
       "../tests/htmx/browser.py",
       "../tests/http/package.lock",
+      "../tests/toolchain.py",
+      "../tools/adapter-api-v2.json",
       "../tools/stable-api.json",
       "architecture.md",
       "composition.md",
@@ -399,6 +409,7 @@
       "http-responses.md",
       "http.md",
       "limits.md",
+      "migration.md",
       "performance.md",
       "reference/README.md",
       "releasing.md"
@@ -411,7 +422,8 @@
     ],
     "links": [
       "../tests/experiments/",
-      "../tests/experiments/inventory"
+      "../tests/experiments/inventory",
+      "http.md"
     ],
     "blocks": []
   },
@@ -556,6 +568,8 @@
       "../.github/workflows/ci.yml",
       "../examples/basic.blood.example",
       "../tests/element-forms.blood.example",
+      "../tests/toolchain.py",
+      "../tests/with-blood.sh",
       "../tools/README.md",
       "../tools/README.md#inline-svg-reference",
       "../tools/elements.json",
@@ -573,9 +587,11 @@
       "performance.md#m7-form-workloads",
       "readiness.md",
       "svg.md",
-      "svg.md#parser-evidence"
+      "svg.md#parser-evidence",
+      "troubleshooting.md"
     ],
     "blocks": [
+      "sh:8d71ac66885803ac",
       "sh:532ac81a751c1299",
       "sh:b8a2ccb5e3846825",
       "sh:07baab788941871b",
@@ -597,9 +613,12 @@
       "../tests/local-client.sh",
       "../tests/security.json",
       "../tools/README.md",
+      "../tools/adapter-api-v2.json",
+      "../tools/adapter-api.json",
       "../tools/doc_checks.py",
       "../tools/examples.json",
       "../tools/procedures.json",
+      "../tools/stable-api.json",
       "conformance.md",
       "http.md",
       "limits.md",
@@ -745,6 +764,7 @@
       "../examples/localized-document.blood.example",
       "../examples/profile.blood.example",
       "attributes.md",
+      "development.md#toolchain",
       "elements.md",
       "security.md"
     ],
@@ -843,6 +863,7 @@
       "../examples/htmx-application/server.blood.example",
       "../examples/htmx-application/views.blood.example",
       "../examples/htmx-basic.blood.example",
+      "development.md#toolchain",
       "htmx-attributes.md",
       "htmx-coverage.md",
       "htmx-forms.md",
@@ -872,7 +893,8 @@
   "docs/http-responses.md": {
     "anchors": [
       "serving-completed-html",
-      "http11-framing-on-blood-0020"
+      "http11-framing-on-blood-0020",
+      "http11-framing-on-blood-0025"
     ],
     "links": [
       "../examples/http/conversion.blood.example",
@@ -919,6 +941,8 @@
       "../tests/http/package.lock",
       "../tests/http/workspace.blood.example",
       "../tests/http/workspace.sh",
+      "../tests/packages.py",
+      "development.md#toolchain",
       "http-errors.md",
       "http-responses.md",
       "http-server.md",
@@ -957,9 +981,10 @@
     "links": [
       "../tests/git-consumer.sh",
       "applications/graphql.md",
+      "development.md#toolchain",
       "htmx.md",
       "http.md",
-      "https://github.com/cjanietz/html.blood/releases/tag/v1.0.0",
+      "https://github.com/cjanietz/html.blood/releases/tag/v2.0.0",
       "releasing.md",
       "troubleshooting.md",
       "tutorials/first-page.md"
@@ -1007,12 +1032,15 @@
   "docs/migration.md": {
     "anchors": [
       "adopting-checked-rendering",
+      "moving-from-1x-to-20",
       "upgrading-within-1x"
     ],
     "links": [
+      "../examples/http/conversion.blood.example",
       "../examples/recipes.blood.example",
       "architecture.md",
       "compatibility.md#the-1x-contract",
+      "development.md#toolchain",
       "http.md",
       "limits.md",
       "rendering.md"
@@ -1038,6 +1066,7 @@
       "../tests/bench.py",
       "../tests/htmx/bench.py",
       "../tests/http/bench.py",
+      "../tests/reference_core.py",
       "development.md#m11-compatibility-baseline",
       "http.md",
       "limits.md#choosing-a-route-policy"
@@ -1849,7 +1878,7 @@
       "htmx.md",
       "http.md",
       "https://github.com/cjanietz/html.blood",
-      "https://github.com/cjanietz/html.blood/releases/tag/v1.0.0",
+      "https://github.com/cjanietz/html.blood/releases/tag/v2.0.0",
       "installation.md#install-from-github",
       "limits.md",
       "migration.md",
@@ -2019,6 +2048,7 @@
     ],
     "links": [
       "compatibility.md",
+      "development.md#toolchain",
       "http.md",
       "http.md#workspace-permissions",
       "rendering-contract.md"

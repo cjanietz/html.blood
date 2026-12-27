@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+python3 -B tests/toolchain.py check
 
 workspace=$(mktemp -d)
 trap 'rm -rf "$workspace"' EXIT
@@ -14,4 +15,4 @@ echo 'Package { name: "client", deps: [Dep { name: "html_dsl", caps: [] }] }' > 
 # A filter that matches no tests must fail this check.
 blood test -k 'consumer version' > results || { cat results; exit 1; }
 cat results
-grep -q ' passed=1 ' results
+python3 -B "$root/tests/receipts.py" results 1

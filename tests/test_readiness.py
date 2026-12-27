@@ -1,40 +1,111 @@
-"""Negative controls for release evidence. No Blood or prepared cache needed."""
+"""Negative controls for release evidence without remote package acquisition."""
 import copy
+import json
+import os
+import subprocess
+import tempfile
+import toolchain
+import packages
 from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from measure import compare, cpu_model, parse
-from seeds import batches, shards
+from measure import compare, cpu_model, parse, verify_logs
+from seeds import batches, shards, verify_batch, verify_series
 from readiness import (COVERAGE, INVENTORY, SUITES, TIERS, documentation_summary,
-                       example_ids, toolchain_version, validate)
+                       example_ids, observed, prerequisites, validate)
 
 
 class Toolchain(unittest.TestCase):
-    def test_build_and_store_match_host(self):
-        linux = "blood 0.0.20 (#46d1449e, store vintage #c0ae8ad1)"
-        mac = "blood 0.0.20 (#9858feae, store vintage #c0ae8ad1)"
-        for system, machine, expected, other in [
-            ("Linux", "x86_64", linux, mac), ("Darwin", "arm64", mac, linux)
-        ]:
-            with self.subTest(system=system), patch("readiness.platform") as host, patch("readiness.command") as cmd:
-                host.system.return_value = system
-                host.machine.return_value = machine
-                cmd.return_value = expected
-                self.assertEqual(toolchain_version(), expected)
-                cmd.assert_called_once_with("blood", "-V")
-                for version in (other, expected.replace("c0ae8ad1", "deadbeef"),
-                                expected.replace("0.0.20", "0.0.21")):
-                    cmd.return_value = version
-                    with self.assertRaises(ValueError):
-                        toolchain_version()
+    def test_host_versions(self):
+        for host, pin in toolchain.PINS.items():
+            with self.subTest(host=host), patch("toolchain.platform") as platform, \
+                    patch("toolchain.command") as cmd, patch("toolchain.verify_files") as files, \
+                    patch("toolchain.shutil.which", return_value="/isolated/blood"), \
+                    patch.dict(os.environ, self.environment(Path("/isolated")), clear=True):
+                platform.system.return_value, platform.machine.return_value = host
+                plain = "blood 0.0.25 (store vintage #e480e909)"
+                details = dict(ok=True, version="0.0.25", compiler="",
+                               store_vintage="e480e909ff3ee1f9b5d59b2ac315f2281f30f8afe0da5bac00010e0267188aee")
+                for line, data in [(plain, details), (plain.replace("0.0.25", "0.0.26"), details),
+                                   (plain, dict(details, compiler="unexpected")),
+                                   (plain, dict(details, version="0.0.24")),
+                                   (plain, dict(details, store_vintage=details["store_vintage"][:-1]))]:
+                    cmd.side_effect = ["clang version 18.1", line, json.dumps(data)]
+                    if line == plain and data == details:
+                        self.assertEqual(toolchain.identity(), dict(**pin, plain=plain, details=details))
+                        files.assert_called_with(Path("/isolated"), pin)
+                    else:
+                        with self.assertRaises(ValueError):
+                            toolchain.identity()
+                cmd.side_effect = ["clang version 15.0"]
+                with self.assertRaisesRegex(ValueError, "Clang"):
+                    toolchain.host_pin()
+        with patch("toolchain.platform.machine", return_value="unknown"):
+            with self.assertRaisesRegex(ValueError, "no pinned Blood"):
+                toolchain.host_pin()
 
-    def test_unpinned_host(self):
-        with patch("readiness.platform") as host:
-            host.system.return_value = "Linux"
-            host.machine.return_value = "aarch64"
-            with self.assertRaisesRegex(ValueError, "no pinned Blood build"):
-                toolchain_version()
+    @staticmethod
+    def environment(root):
+        return dict(BLOOD_STD_STORE=str(root / "std-store"), BLOOD_TOOLCHAIN="local",
+                    BLOOD_TOOLCHAIN_AUTO="0", BLOOD_NO_VERDICT_CACHE="1",
+                    BLOOD_CACHE_DIR=str(root.parent / "cache"))
+
+    def test_before_extraction_and_reuse(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve()
+            pin = toolchain.host_pin()
+            (root / f"blood-0.0.25-{pin['target']}.tar.gz").write_bytes(b"corrupt")
+            with patch("toolchain.host_pin", return_value=pin), patch("toolchain.subprocess.run") as extract:
+                with self.assertRaisesRegex(ValueError, "archive digest"):
+                    toolchain.install(root)
+                extract.assert_not_called()
+                self.assertFalse((root / "toolchain").exists())
+            binary = root / "blood"
+            binary.write_bytes(b"incorrect")
+            binary.chmod(0o700)
+            with self.assertRaisesRegex(ValueError, "binary"):
+                toolchain.verify_files(root, pin)
+            fixture = dict(pin, executable=toolchain.digest(binary))
+            (root / "std-store").mkdir()
+            store = root / "std-store/sysroot.k2"
+            for data in (None, b"foreign"):
+                if data:
+                    store.write_bytes(data)
+                with self.assertRaisesRegex(ValueError, "store"):
+                    toolchain.verify_files(root, fixture)
+            with self.assertRaisesRegex(ValueError, "incomplete"):
+                toolchain.verify_files(root, dict(fixture, sysroot=toolchain.digest(store)))
+
+    def test_no_dispatch_before_verification(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve()
+            stub = root / "blood"
+            marker = root / "called"
+            stub.write_text(f'#!/bin/sh\necho called > "{marker}"\n')
+            stub.chmod(0o700)
+            env = dict(self.environment(root / "expected"), PATH=f"{root}:{os.environ['PATH']}")
+            for override in ({}, {"BLOOD_TOOLCHAIN": "latest"}, {"BLOOD_TOOLCHAIN_AUTO": "1"},
+                             {"BLOOD_OFFICIAL_REPO": "unreviewed"}, {"BLOOD_PKG_CACHE": str(root)}):
+                with self.subTest(override=override), patch.dict(os.environ, {**env, **override}, clear=True):
+                    for graph in packages.INPUTS:
+                        with self.assertRaisesRegex(ValueError, "redirected|selection|overrides"):
+                            packages.prepare(graph, fetch=True)
+                    self.assertFalse(marker.exists())
+            for graph in packages.INPUTS:
+                result = subprocess.run(["python3", "-B", "tests/packages.py", graph, "fetch"],
+                                        env=dict(PATH=env["PATH"], BLOOD_CACHE_DIR=str(root / "empty")),
+                                        capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(packages.PREP[graph], result.stderr)
+                self.assertFalse(marker.exists())
+
+    def test_preparation_failures(self):
+        with patch("packages.prepare", side_effect=ValueError("incomplete")):
+            for name in ("adapter", "refusals", "http", "servers", "browser", "graphql"):
+                with self.assertRaisesRegex(ValueError, ("graphql" if name == "graphql" else "http") + ".sh fetch"):
+                    prerequisites(name)
+            prerequisites("core")
 
 
 class BenchmarkHost(unittest.TestCase):
@@ -86,6 +157,7 @@ class Evidence(unittest.TestCase):
         self.rows = [dict(name=name, identity=self.identity, observed=n, expected=n,
                           event="workflow_dispatch", status="passed") for name, (_, n) in SUITES.items()]
         self.coverage = dict(passing=COVERAGE.copy(), inventory=INVENTORY,
+                             controls=dict(client_passes=114, rejections=164),
                              evidence={key: list(range(n)) for key, n in COVERAGE.items()},
                              security=list(range(11)), requires_http_suite=list(range(19)),
                              package_tests_per_build=115, error_cases=list(range(9)),
@@ -153,6 +225,80 @@ class Evidence(unittest.TestCase):
             self.check(self.rows)
         self.review["dispositions"][name]["accepted_by"] = "fixture"
         self.check(self.rows)
+
+    def test_receipts_require_actual_execution(self):
+        for suite, n in [("stress", 1), ("asan", 115), ("ubsan", 115)]:
+            row = f"ok listed=0 picked={n} executed={n} passed={n} failed=0 skipped=0 refused=0"
+            self.assertEqual(observed(suite, row, 100000), n)
+            for bad in (row.replace(f"executed={n}", f"executed=0 cached={n}"),
+                        row.replace("skipped=0", "skipped=1"), row.replace("refused=0", "refused=1"),
+                        row.replace("failed=0", "failed=1"), row.replace(f"picked={n}", "picked=0"),
+                        row + "\n" + row, ""):
+                with self.assertRaises(ValueError):
+                    observed(suite, bad, 100000)
+        for log in ("Measurements passed 104\nMeasurements passed 103\n",
+                    "Measurements passed 104\nMeasurements passed 104\n", "Measurements passed 103\n"):
+            with self.assertRaises(ValueError):
+                observed("performance", log, 100000)
+
+    def test_preflight(self):
+        receipt = "ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0\n"
+        row = "html_dsl.bench_a 1 2 3 MiB\nbench: 1 benchmarks (-O3)\n"
+        self.assertIn("a", parse(receipt + row, 1))
+        for bad in [receipt.replace("executed=1", "executed=0 cached=1") + row,
+                    receipt + receipt + row, row, receipt + row + "bench: 2 benchmarks (-O3)\n"]:
+            with self.assertRaises(ValueError):
+                parse(bad, 1)
+
+    @patch("readiness.command", return_value="a\nb")
+    def test_api_receipt(self, _command):
+        receipt = "API compatible 2 files\n"
+        self.assertEqual(observed("api", receipt, 100000), 1)
+        for bad in [receipt + receipt, "", receipt.replace("2", "1")]:
+            with self.assertRaises(ValueError):
+                observed("api", bad, 100000)
+
+    @patch.dict("measure.GROUPS", {"default": 1, "runtime": 1}, clear=True)
+    def test_raw_measurements(self):
+        digest = "a" * 64
+        log = (f"Workload SHA256 {digest}\n"
+               "ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0\n"
+               "html_dsl.bench_a 1 2 3 MiB\nbench: 1 benchmarks (-O3)\n")
+        report = {"workloads": {"default": digest}, "runs": [{"default/a": parse(log, 1)["a"]}] * 3}
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            for run in range(1, 4):
+                path = root / f"baseline-default-{run}.log"
+                path.write_text(log)
+            verify_logs(report, root, "baseline")
+            for bad in [log.replace(digest, "b" * 64), log.replace("1 2 3", "2 2 3"),
+                        log.replace("executed=1", "executed=0 cached=1"), log + log]:
+                path.write_text(bad)
+                with self.assertRaises(ValueError):
+                    verify_logs(report, root, "baseline")
+            path.unlink()
+            with self.assertRaises(FileNotFoundError):
+                verify_logs(report, root, "baseline")
+
+    def test_seed_evidence(self):
+        output = ("query-v2 test scope=declarations\n"
+                  "html_dsl.batch budget trees (depth 0, Direct) native\n  pass cases=1\n"
+                  "html_dsl.batch rendering (depth 0, Direct) native\n  pass cases=1\n"
+                  "ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0\n")
+        verify_batch(output, "batch ", 1, "--dev")
+        for bad in [output.replace("executed=2", "executed=0 cached=2"),
+                    output.replace("rendering", "budget trees"), output + output,
+                    output.replace("pass cases=1", "pass cases=0")]:
+            with self.assertRaises(ValueError):
+                verify_batch(bad, "batch ", 1, "--dev")
+        series = ("Seeds 0:100\nblood test -k batch  --dev --seeds 0:1\n" + output +
+                  "blood test -k batch  --release --seeds 0:1\n" + output.replace("native", "release") +
+                  "Seeded runs passed: 100 per suite per mode\n")
+        self.assertEqual(verify_series(series, 100), 2)
+        for bad in [series + series, series.replace("--release", "--dev"), series.replace("0:1", "1:1"),
+                    series.replace("Seeded runs passed: 100", "Seeded runs passed: 1")]:
+            with self.assertRaises(ValueError):
+                verify_series(bad, 100)
 
     def test_seed_ranges(self):
         for start, count, size in [(23, 100000, 10000), (0, 256, 7), (8, 1024, 321), (2**64 - 110, 110, 110)]:

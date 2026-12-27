@@ -27,9 +27,10 @@ cp "$root/tests/htmx/http.blood.example" client/hx_tests.blood
 cp "$root/examples/htmx-events.blood.example" client/events_tests.blood
 blood check
 check_client() {
-    blood test --no-color "$@" -k 'htmx ' >log 2>&1 || { cat log; exit 1; }
+    blood --frozen test --no-color "$@" -k 'htmx ' >log 2>&1 || { cat log; exit 1; }
+    cmp "$lock" package.lock
     cat log
-    grep -Eq ' picked=8 .*passed=8 failed=0 skipped=0 refused=0' log
+    python3 -B "$root/tests/receipts.py" log 8
 }
 check_client
 check_client --release

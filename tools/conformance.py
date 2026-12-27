@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import tempfile
 
 import attributes
 import elements
@@ -84,7 +85,7 @@ def verify(log):
             require(name not in tests, f"duplicate test {name}")
             tests[name] = body
     count = len(tests)
-    pattern = rf"^ok listed=0 picked={count} .*passed={count} failed=0 skipped=0 refused=0"
+    pattern = rf"^ok listed=0 picked={count} executed={count} passed={count} failed=0 skipped=0 refused=0$"
     require(len(re.findall(pattern, log, re.M)) == 2, f"Expected both builds of {count} package tests")
     corpus = json.loads((ROOT / "tests/security.json").read_text())
     require(set(corpus) == set("text attributes destinations scripts restricted forms htmx svg custom ownership isolation".split()),
@@ -145,14 +146,21 @@ def verify(log):
 
 
 def run(command):
-    result = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT, text=True, timeout=600)
+    with tempfile.TemporaryDirectory() as cache:
+        env = dict(os.environ, BLOOD_OFFLINE="1")
+        if command[0] == "sh":
+            env["BLOOD_CACHE_DIR"] = cache
+        result = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, env=env,
+                                stderr=subprocess.STDOUT, text=True, timeout=600)
     if result.returncode:
         raise SystemExit(f"Failed {command}\n{result.stdout}")
     return result.stdout
 
 
 def main():
+    sys.path.insert(0, str(ROOT / "tests"))
+    import toolchain
+    toolchain.identity()
     for tool in ("elements", "roles", "attributes", "htmx", "svg", "extensions"):
         print(run([sys.executable, "-B", f"tools/{tool}.py"]), end="", flush=True)
     results = [run(["blood", "test"]), run(["blood", "test", "--release"])]
@@ -162,7 +170,7 @@ def main():
         clients.extend([group + "-consumer", group + "-rejections"])
     for log in results:
         print(log, end="", flush=True)
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=int(os.environ.get("HTML_TEST_WORKERS", "4"))) as pool:
         for log in pool.map(run, [["sh", "tests/" + name + ".sh"] for name in clients]):
             print(log, end="", flush=True)
             results.append(log)

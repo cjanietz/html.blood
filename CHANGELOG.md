@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 2.0.0
+
+- Both packages target Blood 0.0.25 with its bundled store. The core retains
+  its grant-free API, checked completion and escaping behavior.
+- **Breaking for typed HTTP clients.** The result of
+  `html_dsl_http.into_safe_html` changes from `http.SafeHtml` to `html.Html`.
+  Add native `html` with empty grants to clients that name it. The adapter
+  still takes one completed value. The `ok` and `response` helpers still
+  return `http.Response`. See [migration steps](docs/migration.md).
+- HTTP and its experiment use the v0.0.25 graph. The optional directory
+  example uses GraphQL and GraphQL Server 0.1.1 with one parser.
+  [Setup](docs/development.md#toolchain) verifies the compiler, store
+  and private cache before qualification.
+
 ## 1.0.0
 
 First stable target for `html_dsl` and `html_dsl_http`. See the

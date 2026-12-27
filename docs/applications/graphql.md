@@ -1,7 +1,7 @@
 # A GraphQL user directory
 
-From the checkout root with Blood 0.0.20 and Git, prepare the two published
-dependencies once. Subsequent runs use the local cache and a disposable
+From the checkout root with Blood 0.0.25 and Git, prepare the two published
+dependencies once in a [verified session](../development.md#toolchain). Subsequent runs use the private GraphQL cache and a disposable
 workspace. No HTTP adapter, running server or sibling checkout is needed.
 
 ```sh
@@ -12,7 +12,13 @@ sh examples/run.sh graphql
 The [client manifest](../../tests/graphql/package.blood.example) pins
 `graphql_server` and the same `graphql` parser revision that server uses.
 Inspect [the lock](../../tests/graphql/package.lock) before changing either.
-An offline mismatch stops the runner. A passing run verifies three tests.
+Both packages are 0.1.1 with empty grants. The parser is pinned at
+`30fbbfd4ea0c5a1f53e56c1f64cb845a2b76735c` and the server at
+`74f0b71f16eb5286da243d953582e4373364e44c`. Both edges resolve one
+parser. The runner compares lock bytes offline with Git disabled in
+the GraphQL cache below `BLOOD_CACHE_DIR/graphs`. For missing packages
+or receipts repeat `sh tests/graphql.sh fetch` in a fresh session.
+A passing run verifies three tests.
 
 In [the directory](../../examples/graphql.blood.example) two fixed keys
 keep the schema small. The server compiles the schema and prepares

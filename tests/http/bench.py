@@ -2,6 +2,10 @@
 import json
 from pathlib import Path
 import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from receipts import executions, benchmarks
 
 from loopback import DASHBOARD, LARGE
 
@@ -35,7 +39,7 @@ test "http preflight {name}" {{
         return }}
     assert value.read() == want && value.len() == {size}
     assert html_dsl_http.into_safe_html(value.clone()).into_str() == want
-    let native = http.Response.html(200, http.SafeHtml.raw_trusted(value.clone().take()))
+    let native = http.Response.html(200, html.Html.raw_trusted(value.clone().take()))
     let adapter = html_dsl_http.ok(move value)
     assert native.body == adapter.body && native.body == http.Body.Text(want)
     assert wire(move native) == wire(move adapter)
@@ -47,7 +51,7 @@ test "http preflight {name}" {{
         if name in ("convert", "response", "wire"):
             prepare = f'let .Ok(seed) = {render} else {{ assert false; return 0 }}'
             create = 'let item = seed.clone()'
-        native = "http.SafeHtml.raw_trusted(item.take())"
+        native = "html.Html.raw_trusted(item.take())"
         safe = native if mode == "native" else "html_dsl_http.into_safe_html(move item)"
         reply = f"http.Response.html(200, {native})" if mode == "native" else "html_dsl_http.ok(move item)"
         consume = f"{reply}.body.len()"
@@ -73,7 +77,7 @@ pub fn bench_http_{name}_{mode}_{size}(mut b: std.perf.Bencher) -> u64 {{
 
 def native_render():
     for mode, body in [
-        ("htmlbuf", 'let h = http.HtmlBuf.new()\n    for _ in 0..1000 { h.elem("p", [], "A&B") }\n    h.finish().into_str()'),
+        ("htmlbuf", 'let h = html.Buffer.new()\n    for _ in 0..1000 { h.element("p", [], "A&B") }\n    h.finish().into_str()'),
         ("dsl", '''let r = html_dsl.fragment { h => for _ in 0..1000 { h.p("A&B") } }
     let .Ok(v) = r else { assert false; return "" }
     v.take()'''),
@@ -101,13 +105,13 @@ result = subprocess.run(["blood", "test", "--release", "-k", "http preflight"],
                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 print(result.stdout, flush=True)
 result.check_returncode()
-if f"passed={len(rows) + 2} failed=0 skipped=0 refused=0" not in result.stdout:
-    raise SystemExit("missing HTTP benchmark preflight")
+executions(result.stdout, len(rows) + 2)
 bench = subprocess.run(["blood", "bench", "-k", "http_", "--samples", "7",
                         "--warmup-ms", "50", "--min-ms", "50"],
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 print(bench.stdout, flush=True)
 bench.check_returncode()
+benchmarks(result.stdout + "\n" + bench.stdout, len(rows) + 2, 18)
 for name, _, expected in rows:
     for mode in ("native", "adapter"):
         label = f"bench_http_{name}_{mode}_{len(expected.encode())}"

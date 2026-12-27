@@ -2,6 +2,10 @@
 import json
 from pathlib import Path
 import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from receipts import executions, benchmarks
 
 
 def workloads():
@@ -69,13 +73,13 @@ result = subprocess.run(["blood", "test", "--release", "--no-color", "-k", "hx p
                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 print(result.stdout, flush=True)
 result.check_returncode()
-if f"passed={len(rows)} failed=0 skipped=0 refused=0" not in result.stdout:
-    raise SystemExit("Missing HTMX benchmark preflight")
+executions(result.stdout, len(rows))
 bench = subprocess.run(["blood", "bench", "-k", "hx_", "--samples", "7",
                         "--warmup-ms", "50", "--min-ms", "50"],
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 print(bench.stdout, flush=True)
 bench.check_returncode()
+benchmarks(result.stdout + "\n" + bench.stdout, len(rows), 9)
 for name, _, expected in rows:
     label = f"bench_hx_{name}_{len(expected.encode())}"
     if bench.stdout.count(label) != 1:

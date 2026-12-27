@@ -1,6 +1,12 @@
 # M1 compiler experiments
 
 Recorded with Blood 0.0.20 (#9858feae, store #c0ae8ad1) on Apple silicon.
+The original results below remain historical. On Blood 0.0.25 the E01–E24
+controls also passed, including both offline Clock refusals. E01 still
+uses a stand-in. The [HTTP client](http.md) checks native coexistence.
+The current granted E02 control builds the escaped paragraph with
+`html.Buffer` and verifies the body of `http.Response.html`.
+
 Run `sh tests/experiments.sh ID` with the first column as ID. The
 [inventory](../tests/experiments/inventory) gives every input stem under
 [experiments](../tests/experiments/) with the suffix `.blood.example`.

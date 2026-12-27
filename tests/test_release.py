@@ -17,7 +17,7 @@ class Contract(unittest.TestCase):
         text = f"""Lock {{ deps: [ LockedDep {{
         name: "html_dsl"
         url: "{url}"
-        version: "1.0.0"
+        version: "2.0.0"
         commit: "{rev}"
         hash: "blake3:{'a' * 64}"
         }} ] }}"""
@@ -29,8 +29,15 @@ class Contract(unittest.TestCase):
 
     def test_api(self):
         original = json.loads(stable.BASELINE.read_text())
-        self.assertEqual(len(stable.compare(original)) + len(original), 1782)
+        self.assertEqual(len(stable.compare(original, original)) + len(original), 1782)
+        current = stable.approved()
+        self.assertEqual([k for k in current if current[k] != original[k]], ["html_dsl_http.into_safe_html"])
+        with self.assertRaisesRegex(ValueError, "into_safe_html"):
+            stable.compare(original)
+        self.assertEqual(len(stable.compare(current)) + len(current), 1782)
+        original = current
         for key, change in [
+            ("html_dsl_http.into_safe_html", lambda row: row.__setitem__(1, row[1].replace("html.Html", "str"))),
             ("html_dsl.Html.take", lambda row: row.__setitem__(1, row[1].replace("move ", ""))),
             ("html_dsl.RenderError", lambda row: row[2].__setitem__(0, "Different")),
             ("html_dsl.Builder", lambda row: row.__setitem__(0, "unclassified")),
@@ -40,19 +47,45 @@ class Contract(unittest.TestCase):
             change(changed[key])
             with self.assertRaisesRegex(ValueError, key):
                 stable.compare(changed)
+        changed = copy.deepcopy(original)
+        key = "html_dsl.LimitedBuilder.new"
+        changed[key][1] = changed[key][1].replace("= 0", "= 1")
+        with self.assertRaisesRegex(ValueError, key):
+            stable.compare(changed)
         del original["html_dsl.version"]
         with self.assertRaisesRegex(ValueError, "html_dsl.version"):
             stable.compare(original)
+
+    def test_reference_selection(self):
+        import reference_core as ref
+        import subprocess
+        listing = subprocess.check_output(["git", "ls-tree", "-r", ref.BASE])
+        names = ref.select(ref.TREE, listing)
+        self.assertEqual(len(names), 42)
+        self.assertTrue(all("/" not in name or name == ref.COMPONENT for name in names))
+        for tree, data in [("0" * 40, listing), (ref.TREE, listing.replace(b"package.blood", b"package.lock")),
+                           (ref.TREE, listing.replace(b"100644 blob", b"120000 blob")),
+                           (ref.TREE, listing + b"100644 blob injected\textra.blood\n")]:
+            with self.assertRaises(ValueError):
+                ref.select(tree, data)
 
     def test_release_inputs(self):
         import readiness
         readiness.release_inputs()
         for name, old, new in [
             ("http/package.blood", b"caps: []", b"caps: [.Fs]"),
-            ("lib.blood", b'"1.0.0"', b'"1.0.0" + "rc"'),
-            ("package.blood", b"1.0.0", b"0.1.0"),
-            ("tests/http/package.lock", b"0.1.0", b"1.0.0"),
-            ("tests/graphql/package.lock", b"0.1.0", b"1.0.0"),
+            ("lib.blood", b'"2.0.0"', b'"2.0.0" + "rc"'),
+            ("package.blood", b"2.0.0", b"0.1.0"),
+            ("tests/http/package.lock", b"0.1.0", b"2.0.0"),
+            ("tests/graphql/package.lock", b"0.1.1", b"0.1.2"),
+            ("tests/graphql/package.lock", b"30fbbfd4", b"30fbbfd5"),
+            ("tests/graphql/package.lock", b'deps: ["graphql"]', b'deps: []'),
+            ("tests/graphql/package.blood.example", b"74f0b71f", b"74f0b71e"),
+            ("tests/http/package.lock", b"v0.0.25", b"v0.0.24"),
+            ("tests/experiments/package.lock", b"blake3:e81", b"blake3:e82"),
+            ("tests/http/workspace.blood.example", b".Clock", b".Clock, .Net"),
+            ("tests/experiments/granted.blood.example", b"caps: []", b"caps: [.Fs]"),
+            ("tests/http/package.blood.example", b"deps: [", b'deps: [Dep { name: "extra" }'),
         ]:
             with self.assertRaisesRegex(ValueError, name):
                 readiness.release_inputs(lambda p: p.read_bytes().replace(old, new)
@@ -72,7 +105,7 @@ class Contract(unittest.TestCase):
             for name in ("lib.blood", "http/package.blood"):
                 p = root / name
                 original = p.read_text()
-                p.write_text(original.replace("1.0.0", "0.1.0"))
+                p.write_text(original.replace("2.0.0", "0.1.0"))
                 with self.assertRaisesRegex(ValueError, name):
                     doc_checks.versions(root)
                 p.write_text(original)
@@ -152,9 +185,9 @@ class Decisions(unittest.TestCase):
             git("commit", "-qm", "test", "--allow-empty")
             sha = git("rev-parse", "HEAD")
             self.assertEqual(release.tag_action(sha, sha, None, False), "tag")
-            git("tag", "-a", "v1.0.0", "-m", "stable")
-            original = git("rev-parse", "v1.0.0")
-            tag = dict(type=git("cat-file", "-t", "v1.0.0"), commit=git("rev-parse", "v1.0.0^{}"))
+            git("tag", "-a", "v2.0.0", "-m", "stable")
+            original = git("rev-parse", "v2.0.0")
+            tag = dict(type=git("cat-file", "-t", "v2.0.0"), commit=git("rev-parse", "v2.0.0^{}"))
             self.assertEqual(release.tag_action(sha, sha, tag, False), "publish")
             self.assertEqual(release.tag_action(sha, sha, tag, True), "verify")
             git("commit", "-qm", "change", "--allow-empty")
@@ -163,7 +196,7 @@ class Decisions(unittest.TestCase):
                                          (sha, sha, dict(tag, type="commit"))]:
                 with self.assertRaises(ValueError):
                     release.tag_action(candidate, main, ref, False)
-            self.assertEqual(git("rev-parse", "v1.0.0"), original)
+            self.assertEqual(git("rev-parse", "v2.0.0"), original)
 
     def test_destinations(self):
         from doc_checks import local_urls, DESTINATIONS

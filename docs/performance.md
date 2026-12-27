@@ -253,15 +253,19 @@ output. A failure workload has no successful output throughput.
 `sh tests/http.sh bench` adds two native rendering preflights and timings
 to the eight response preflights and sixteen response timings. Both
 renderers escape 1,000 paragraphs into exactly 14,000 bytes. Only this
-pair measures independent http.HtmlBuf rendering. The response comparisons
+pair measures independent native `html.Buffer` rendering on 0.0.25. The response comparisons
 start with the same DSL content. Invalid dynamic attributes, checked
 errors, budgets, typed SVG and custom fields have no equivalent contract
-in HtmlBuf. They are excluded from native comparisons.
+in the native buffer. They are excluded from native comparisons.
 
 ## Reviewing performance
 
 On a clean checkout run `python3 -B tests/measure.py build/qualification/perf`.
-The driver exports M10 locally, uses the same host and Blood toolchain and
+The [reference reader](../tests/reference_core.py) selects only the audited
+dependency-free M10 core and verifies the component example. Both sides
+use the current harness, the same offline Blood 0.0.25 pair and matching
+generated workload hashes. No older toolchain, lock or script runs.
+The driver uses the same host and
 records three independent runs per group at -O3 with seven samples, 50 ms
 warmup and a 50 ms minimum. Each row gives the median of run medians and
 their minimum and maximum. Throughput uses successful UTF-8 output bytes.

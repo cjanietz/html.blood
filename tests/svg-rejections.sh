@@ -20,5 +20,4 @@ reject type_mismatch 'h.svg(.{ attrs: [.Transform([.Matrix([1.0, 0.0])])] }) { _
 for name in animate animate_motion animate_transform mpath set script style foreign_object image fe_image; do
     reject dot_call "h.svg { s => s.$name() }"
 done
-# This diagnostic is attached to the enclosing function on Blood 0.0.20.
-reject privacy_violation 'h.svg { s => if s.state is .Active(doc) { let _ = doc.finish() } }' 2
+reject sealed_field_read 'h.svg { s => if s.state is .Active(doc) { let _ = doc.finish() } }' 4

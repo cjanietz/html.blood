@@ -65,7 +65,7 @@ CSRF fields and upload handling.
 
 Only pass a completed renderer value to the [optional adapter](http.md).
 Its conversion transfers the original bytes. Calling native
-`http.SafeHtml.raw_trusted` yourself bypasses the renderer's checks.
+`html.Html.raw_trusted` yourself bypasses the renderer's checks.
 Keep any such use restricted to trusted program markup. The application
 chooses Content-Security-Policy, Cache-Control, X-Content-Type-Options
 (e.g. nosniff), Referrer-Policy and Vary. Include the relevant request

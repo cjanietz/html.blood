@@ -1,6 +1,6 @@
 # Render a page
 
-From the checkout, use Blood 0.0.20 with its matching standard store,
+From the checkout, use the [Blood 0.0.25 shell](development.md#toolchain) with its matching standard store,
 Clang 16 or newer and a POSIX shell. Run `sh tests/dsl-consumer.sh homepage`.
 This compiles the following [client](../examples/homepage.blood.example)
 with only a local dependency on `html_dsl` and no grants.

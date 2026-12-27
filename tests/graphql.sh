@@ -10,26 +10,21 @@ cp tests/graphql/package.blood.example "$work/client/package.blood"
 cp examples/graphql.blood.example "$work/client/directory_tests.blood"
 cd "$work"
 echo 'Workspace { members: ["html_dsl", "client"] }' >workspace.blood
-cache=$root/.blood/graphql
-lock=$root/tests/graphql/package.lock
-cp "$lock" package.lock
 case "${1:-test}" in
-    fetch)
-        blood pkg fetch
-        cmp "$lock" package.lock
-        mkdir -p "$cache"
-        cp -Rf .blood/pkgs "$cache/"
-        exit ;;
+    fetch) python3 -B "$root/tests/packages.py" graphql fetch; exit ;;
     test) ;;
     *) exit 2 ;;
 esac
-mkdir .blood
-cp -R "$cache/pkgs" .blood/ || { echo 'Run sh tests/graphql.sh fetch' >&2; exit 1; }
-blood pkg lock --offline
+lock=$root/tests/graphql/package.lock
+BLOOD_CACHE_DIR=$(python3 -B "$root/tests/packages.py" graphql check)
+export BLOOD_CACHE_DIR BLOOD_OFFLINE=1
+cp "$lock" package.lock
+BLOOD_GIT=/usr/bin/false blood pkg lock --offline
 cmp "$lock" package.lock
 test "$(grep -c 'name:' package.lock)" = 2
 blood check
 blood --frozen test -k 'directory ' >log || { cat log; exit 1; }
 cat log
-grep -Eq ' picked=3 .*passed=3 failed=0 skipped=0 refused=0' log
+python3 -B "$root/tests/receipts.py" log 3
+cmp "$lock" package.lock
 echo 'GraphQL directory passed'

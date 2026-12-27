@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+python3 -B tests/toolchain.py check
 root=$PWD
 src=$root/tests/experiments
 selection=${1:-all}
@@ -48,22 +49,27 @@ run_case() (
     mkdir "$tmp/$case_name"
     cd "$tmp/$case_name"
     if test "$id" = E02; then
+        python3 -B "$root/tests/packages.py" experiments review
         cp "$src/package.lock" .
         cp "$fixture" http_tests.blood
         if test "$selection" = http-granted; then
             cp "$src/granted.blood.example" package.blood
-            blood pkg fetch
+            BLOOD_CACHE_DIR=$(python3 -B "$root/tests/packages.py" experiments fetch)
+            export BLOOD_CACHE_DIR BLOOD_OFFLINE=1
+            BLOOD_GIT=/usr/bin/false blood pkg lock --offline
+            cmp "$src/package.lock" package.lock
         else
             # Validate the locked edges without a pre-existing Git mirror.
             # Keep the direct grants so only the schedule edge is missing.
             mkdir home cache
+            export BLOOD_CACHE_DIR="$tmp/empty" BLOOD_OFFLINE=1 BLOOD_GIT=/usr/bin/false
             export HOME="$PWD/home" XDG_CACHE_HOME="$PWD/cache"
             sed '/via: \["http", "schedule"\]/d' "$src/granted.blood.example" > package.blood
             if blood --frozen pkg lock --offline > "$tmp/log" 2>&1; then fail "unexpected schedule grant"; fi
             grep -Fq 'via: ["http", "schedule"], caps: [.Clock]' "$tmp/log" || fail "wrong transitive refusal"
-            echo 'Package { name: "client", deps: [Dep { name: "http", source: .Blood, caps: [] }] }' > package.blood
+            sed '/name: "http"/s/caps: \[.*\]/caps: []/' "$src/granted.blood.example" > package.blood
             if blood test --no-color > "$tmp/log" 2>&1; then fail "unexpected grant-free HTTP"; fi
-            grep -Fq 'exceeds its package.blood edge: capability Clock' "$tmp/log" || fail "wrong direct refusal"
+            grep -Fq '`http` exceeds its package.blood edge: capabilities Clock, Fs, Net, Process, Random, Scheduler' "$tmp/log" || fail "wrong direct refusal"
             cmp "$src/package.lock" package.lock || fail "offline probe changed the fixture lock"
             echo "E02 HTTP requires Clock (optional granted comparison: sh tests/experiments.sh http-granted)"
             exit 0
@@ -84,8 +90,13 @@ run_case() (
             echo "$id $case_name rejected ($code)"
             ;;
         *)
-            blood test --no-color -k "$id" > "$tmp/log" 2>&1 || fail "client failed"
-            grep -Eq ' picked=1 .*passed=1 failed=0 skipped=0 refused=0' "$tmp/log" || fail "expected exactly one passing test"
+            if test "$id" = E02; then
+                blood --frozen test --no-color -k "$id" > "$tmp/log" 2>&1 || fail "client failed"
+            else
+                blood test --no-color -k "$id" > "$tmp/log" 2>&1 || fail "client failed"
+            fi
+            python3 -B "$root/tests/receipts.py" "$tmp/log" 1 || fail "expected exactly one passing test"
+            if test "$id" = E02; then cmp "$src/package.lock" package.lock; fi
             echo "$id $case_name passed"
             ;;
     esac

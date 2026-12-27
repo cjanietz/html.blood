@@ -14,6 +14,20 @@ test "literal text escapes and preserves UTF-8 runs" {
         h.text("é🙂 中文\t\n")
     }
     assert value is .Ok(v) && v.read() == "&amp;&lt;&gt;&quot;&#39;&amp;amp;é🙂 中文\t\n"
+    let raw_text = "茶&<>\"'&amp;é"
+    let escaped = "茶&amp;&lt;&gt;&quot;&#39;&amp;amp;é"
+    for capacity in [0u64, 15u64, 16u64, 17u64] {
+        let h = Builder.with_capacity(capacity)
+        h.p(raw_text, Attrs.new().title(raw_text))
+        assert h.finish() is .Ok(v) && v.read() == "<p title=\"${escaped}\">${escaped}</p>"
+    }
+    let late = fragment { h =>
+        h.text("valid")
+        h.text("\x00")
+        h.link(.{ href: "javascript:x" }, "suppressed")
+    }
+    assert late is .Err(.InvalidText)
+    assert fragment { h => h.text("茶"); h.text("&"); h.text("é") } is .Ok(v) && v.read() == "茶&amp;é"
     let bad = fragment { h => h.text("before\x00after") }
     assert bad is .Err(.InvalidText)
 

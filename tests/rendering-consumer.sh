@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+python3 -B tests/toolchain.py check
 root=$PWD
 work=$(mktemp -d "${TMPDIR:-/tmp}/html-client.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
@@ -17,7 +18,7 @@ cp "$root/examples/fragments.blood.example" client/fragments_tests.blood
 cp "$root/examples/errors.blood.example" client/errors_tests.blood
 blood test --no-color -k 'render client' >log 2>&1 || { cat log; exit 1; }
 cat log
-grep -Eq ' picked=5 .*passed=5 failed=0 skipped=0 refused=0' log
+python3 -B "$root/tests/receipts.py" log 5
 
 reject() {
     cp "$root/tests/rendering/$1.blood.example" client/probe_tests.blood
@@ -25,12 +26,12 @@ reject() {
         echo "Unexpected acceptance of $1" >&2
         exit 1
     fi
-    grep -E " rejected $2[: ]" log | grep -Fq 'client/probe_tests.blood' || { cat log; exit 1; }
+    grep -E " rejected $2[: ]" log | grep -Fq "client/probe_tests.blood:$3:" || { cat log; exit 1; }
     echo "$1 rejected ($2)"
 }
-reject forge privacy_violation
-reject spent use_after_move
-reject taken use_after_move
-reject unfinished privacy_violation
-reject string type_mismatch
-reject internal unbound_name
+reject forge privacy_violation 3
+reject spent use_after_move 5
+reject taken use_after_move 7
+reject unfinished sealed_field_read 5
+reject string type_mismatch 4
+reject internal unbound_name 4

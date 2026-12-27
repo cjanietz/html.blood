@@ -1,8 +1,9 @@
 Package {
     name: "html_dsl_http"
-    version: "1.0.0"
+    version: "2.0.0"
     deps: [
         Dep { name: "html_dsl", caps: [] }
+        Dep { name: "html", source: .Blood, caps: [] }
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]
 }

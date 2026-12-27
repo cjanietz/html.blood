@@ -9,7 +9,7 @@ A layout can forward a trailing callback to another helper while the
 call is active. The [layout example](../examples/layout.blood.example)
 passes its body through a panel and into a section. The header, main,
 section and footer all use one builder. Run `sh tests/dsl-consumer.sh layout`
-to check the order and invocation count. Blood 0.0.20 rejects storing
+to check the order and invocation count. Blood 0.0.25 rejects storing
 these closures in a local variable.
 
 For content you intend to use repeatedly, finish a fragment and borrow

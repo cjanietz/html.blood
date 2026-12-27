@@ -1,6 +1,6 @@
 namespace client
 
-fn convert_page() -> Result<http.SafeHtml, html_dsl.RenderError> {
+fn convert_page() -> Result<html.Html, html_dsl.RenderError> {
     let result = html_dsl.document { h => h.p("café & <茶>") }
     match result {
         .Ok(page) => .Ok(html_dsl_http.into_safe_html(move page))

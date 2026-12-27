@@ -15,8 +15,8 @@ passes its check only when the expected diagnostic matches.
 | Limit exceeded | Inspect the exhausted dimension. Reduce work and retry with a fresh owner. | `sh examples/run.sh recipes` |
 | Missing Clock or schedule grant | Copy both the direct and transitive [HTTP grants](http.md#workspace-permissions). | `sh tests/http-rejections.sh` then `sh tests/http.sh test` |
 | Nested Git selection fails | The root lies outside the nested member. Use both members from one revision. | [Workspace steps](http.md) |
-| Missing standard store or unbound Option in an unchanged checkout | Restore the matching std-store beside Blood. | `blood -V` then `blood check` |
-| Stale lock or package cache | Compare revisions and restore the reviewed lock. Fetch the appropriate fixture again. | `sh tests/graphql.sh test` or `sh tests/http.sh test` |
+| Missing standard store or unbound Option in an unchanged checkout | Start a fresh [verified session](development.md#toolchain). | `python3 -B tests/toolchain.py verify` |
+| Stale lock or package cache | Keep the reviewed lock. In a fresh session run `sh tests/http.sh fetch` or `sh tests/graphql.sh fetch` for the failed graph. A local Git mirror alone is insufficient. | `sh tests/graphql.sh test` or `sh tests/http.sh test` |
 | Missing runtime, browser or integrity mismatch | Prepare the pinned assets with `sh tests/htmx-browser.sh fetch`. | `sh examples/run.sh tasks` |
 
 See [compatibility](compatibility.md) for the verified toolchain and

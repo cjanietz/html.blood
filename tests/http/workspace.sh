@@ -10,12 +10,11 @@ cp tests/http/package.blood.example "$work/client/package.blood"
 cp tests/http/workspace.blood.example "$work/workspace.blood"
 cd "$work"
 lock="$root/tests/http/package.lock"
-cache="$root/.blood/http"
 prepare_http() {
+    BLOOD_CACHE_DIR=$(python3 -B "$root/tests/packages.py" http check)
+    export BLOOD_CACHE_DIR BLOOD_OFFLINE=1
     cp "$lock" package.lock
-    mkdir .blood
-    cp -R "$cache/pkgs" .blood/ || { echo "Run sh tests/http.sh fetch first" >&2; exit 1; }
-    blood pkg lock --offline
+    BLOOD_GIT=/usr/bin/false blood pkg lock --offline
     cmp "$lock" package.lock
 }
 

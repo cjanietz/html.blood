@@ -5,10 +5,10 @@ The reference baseline is the integrated M11 tree
 disposable commit with that same tree. Recheck the public files for each
 candidate. Do not reuse the previous tree's pass results.
 
-Use Blood 0.0.20 with the build for your host and store `c0ae8ad1`.
-The root `html_dsl` 1.0.0 has no dependencies or grants.
+Use Blood 0.0.25 with the build for your host and store `e480e909`.
+The root `html_dsl` 2.0.0 has no dependencies or grants.
 Inspect it with `blood map --sig html_dsl`.
-Inspect `html_dsl_http` 1.0.0 in the [prepared workspace](http.md).
+Inspect `html_dsl_http` 2.0.0 in the [prepared workspace](http.md).
 It grants nothing to the core and grants Clock, Fs, Net, Process, Random
 and Scheduler to native HTTP. Change package versions together during [release preparation](releasing.md).
 Keep fixture locks independent of the package version.
@@ -37,7 +37,10 @@ core comparison. The compiler lists declarations with `blood map --sig`.
 The checker reads structured type bodies with `blood show --json` to retain
 fields and alternatives. Inspect ambiguous access with the corresponding
 [client](../examples/README.md) and compiler rejection suite. Private
-storage is omitted. The tracked adapter snapshot supports offline lookup.
+storage is omitted. The [2.0 snapshot](../tools/adapter-api-v2.json) supports
+offline lookup. Preserve both the [stable declarations](../tools/stable-api.json)
+and [1.0 adapter](../tools/adapter-api.json). Only the reviewed native HTML
+result differs in the new inventory.
 It never qualifies the adapter without `sh tests/reference-http.sh` after
 HTTP preparation.
 

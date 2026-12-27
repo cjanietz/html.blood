@@ -20,7 +20,7 @@ python3 -B tests/readiness.py run performance
 
 Preparation and the external link audit use the network. Existing verified caches can be reused.
 After preparation, `python3 -B tests/readiness.py run` runs all suites.
-The checker records the revision, Git tree, compiler and store, HTTP lock,
+The checker records the revision, Git tree, compiler and store, HTTP, experiment and GraphQL locks,
 reference manifest, benchmark drivers, exit status, counts and log digests.
 Review the API file list for unintended additions and the browser log for
 the Chromium version. Inspect failing logs before rerunning a named suite.
@@ -36,7 +36,7 @@ of the binary unit Blood displays.
 | --- | --- |
 | core | 115 package tests twice, 114 client pass lines, 164 rejection lines, [seed tiers](fuzzing.md) and [fixture coverage](conformance.md) |
 | install | Version, three limit tests and the homepage twice using the same Git revision and lock, including an offline lock check |
-| api | Earlier public signatures, synchronized release versions, unchanged grants and locks, limited API additions only |
+| api | M10 core plus limited API, original 1.0 declarations, reviewed 2.0 result, synchronized versions and exact grants and locks |
 | references | Five pinned input checksums and six catalog checks, refreshed separately per the [reference guide](../tools/README.md) |
 | stress, asan, ubsan | One stress selection and 115 tests under each separate sanitizer |
 | http, refusals, htmx | 11 and 8 tests per build, ten isolated refusals, loopback and teardown |
@@ -57,11 +57,14 @@ The Monday 03:17 UTC and manual workflows run all 19 suites. CI uploads
 separate evidence artifacts including `build/documentation.json` for core. Timing review remains separate from the workflow.
 Only a manual candidate tier with 100,000 seeds per suite per build can
 qualify. Suite runners use private temporary directories and reap servers.
-The HTTP and browser caches remain under `.blood/http` and `.tools/htmx`.
+Use a private session for each job. Under `BLOOD_CACHE_DIR/graphs`, each
+integration has a separate platform and lock-specific directory with
+`v1/pkgs` and workspace stores. Offline checks disable Git for lock replay.
+Browser assets live under `.tools/htmx` and the session browser directory.
 Missing prerequisites, stale locks and mismatched assets block their suites.
 To discard evidence remove only the generated `build/qualification` directory
 and both `build/conformance.json` and `build/documentation.json` in the disposable checkout.
-The separate GraphQL cache is under `.blood/graphql`. See the
+Repeat the affected fetch command in a new session to recover. See the
 [guide checks](documentation.md#diagnosing-a-failure) for standalone runs.
 
 ## Review and decision

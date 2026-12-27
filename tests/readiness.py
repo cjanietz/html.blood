@@ -5,13 +5,17 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import platform
+import packages
+import reference_core
+from receipts import benchmarks, executions
+from seeds import verify_series
+import toolchain
 import re
 import subprocess
 import sys
 import tempfile
 
-from measure import BASE, command, compare, environment, require
+from measure import BASE, command, compare, environment, require, verify_logs
 
 OUT = Path("build/qualification")
 COVERAGE = {"html": 159, "attribute": 202, "role": 81, "aria": 47, "htmx": 32,
@@ -40,59 +44,73 @@ SUITES = {
     "api": ("python3 -B tests/readiness.py api", 1),
 }
 TIERS = {"pull_request": 256, "push": 1024, "schedule": 10000, "workflow_dispatch": 100000}
-BLOOD_BUILDS = {("Linux", "x86_64"): "46d1449e", ("Darwin", "arm64"): "9858feae"}
 
 
 def digest(file):
     return hashlib.sha256(Path(file).read_bytes()).hexdigest()
 
 
-def toolchain_version():
-    host = platform.system(), platform.machine()
-    require(host in BLOOD_BUILDS, f"no pinned Blood build for {host}")
-    expected = f"blood 0.0.20 (#{BLOOD_BUILDS[host]}, store vintage #c0ae8ad1)"
-    version = command("blood", "-V")
-    require(version == expected, f"expected {expected} on {host}, got {version}")
-    return version
-
-
 def identity():
     require(not command("git", "status", "--porcelain"), "dirty candidate")
-    version = toolchain_version()
+    distribution = toolchain.identity()
+    release_inputs()
     return dict(tree=command("git", "rev-parse", "HEAD^{tree}"), revision=command("git", "rev-parse", "HEAD"),
-                blood=version, inputs={path: digest(path) for path in
-                ("tests/http/package.lock", "tests/graphql/package.lock", "tools/examples.json", "tools/stable-api.json",
+                blood=distribution["plain"], distribution=distribution, inputs={path: digest(path) for path in
+                ("tests/http/package.lock", "tests/experiments/package.lock", "tests/graphql/package.lock",
+                 "tools/examples.json", "tools/stable-api.json", "tools/adapter-api-v2.json",
                  "tools/adapter-api.json", "tools/documentation.json", "tools/procedures.json",
                  "tests/security.json", "tools/htmx-reference.json", "tools/references.sha256",
-                 "tests/bench.py", "tests/http/bench.py", "tests/htmx/bench.py")})
+                 "tests/bench.py", "tests/http/bench.py", "tests/htmx/bench.py", "tests/toolchain.py",
+                 "tests/packages.py", "tests/reference_core.py", "tests/measure.py", "tests/readiness.py",
+                 "tests/receipts.py", "tests/seeds.py")})
 
 
 M12 = "ea08aef31e3cf8e69d46f180d9118a13d20ee3bc"
 
 
 def release_inputs(read=Path.read_bytes):
-    for name in ("package.blood", "http/package.blood", "lib.blood",
-                 "tests/http/package.lock", "tests/graphql/package.lock"):
+    # Keep M12 as the independent source anchor. Only the two version fields,
+    # accessor and grant-free native HTML edge may change in these sources.
+    require(command("git", "rev-parse", M12 + "^{tree}") ==
+            "335b4e0975858064bce5c9d44da593a8499a5a2c", "wrong M12 tree")
+    for name in ("package.blood", "http/package.blood", "lib.blood"):
         expected = subprocess.check_output(["git", "show", f"{M12}:{name}"])
-        if name.endswith(".blood"):
-            marker = b'"0.1.0"' if name == "lib.blood" else b'version: "0.1.0"'
-            require(expected.count(marker) == 1, name)
-            expected = expected.replace(marker, marker.replace(b"0.1.0", b"1.0.0"))
-        require(read(Path(name)) == expected, f"unexpected version, grants, logic or lock in {name}")
+        marker = b'"0.1.0"' if name == "lib.blood" else b'version: "0.1.0"'
+        require(expected.count(marker) == 1, name)
+        expected = expected.replace(marker, marker.replace(b"0.1.0", b"2.0.0"))
+        if name == "http/package.blood":
+            edge = b'        Dep { name: "http",'
+            expected = expected.replace(edge, b'        Dep { name: "html", source: .Blood, caps: [] }\n' + edge)
+        require(read(Path(name)) == expected, f"unexpected version, grants or logic in {name}")
+    for graph in packages.INPUTS:
+        path = f"tests/{graph}/package.lock"
+        original = subprocess.check_output(["git", "show", f"{M12}:{path}"])
+        old = ("802c585bc86efccaf06733137f1a07b4dcb717f587562723bd99458870b750ce" if graph == "graphql"
+               else "08d1884e8da81a82baf76e810dd9b56a6f3d1f4c6aba8c13fbdfa5d16450b306")
+        require(hashlib.sha256(original).hexdigest() == old, f"unexpected M12 lock {path}")
+        packages.review(graph, lambda p: read(p.relative_to(packages.ROOT)))
+    require(not Path("package.lock").exists(), "unexpected root lock")
 
 
 def api():
+    toolchain.identity()
     files = command("git", "ls-files").splitlines()
     require(not any(re.search(r"(^|/)(\.?openspec|\.blood|\.tools|build|\.agents|\.codex)/", f)
                     for f in files), "local artifacts in tree")
     release_inputs()
+    sys.path.insert(0, "tools")
+    import api_reference
+    import stable
+    surface = api_reference.inspect("html_dsl")
+    surface.update(json.loads(api_reference.ADAPTER.read_text()))
+    require(len(surface) == 575 and len(stable.compare(surface)) == 1207, "unexpected API counts")
     for path in files:
         if path.endswith(("package.blood", "package.blood.example", "package.lock")):
             require(not re.search(r'\.\./|file://|/Volumes/|/Users/', Path(path).read_text()), path)
     with tempfile.TemporaryDirectory() as work:
-        subprocess.run(["tar", "-xf", "-", "-C", work], check=True,
-                       input=subprocess.check_output(["git", "archive", BASE]))
-        original = subprocess.check_output(["blood", "map", "--sig", "html_dsl"], cwd=work, text=True)
+        reference_core.materialize(work)
+        original = subprocess.check_output(["blood", "map", "--sig", "html_dsl"], cwd=work, text=True,
+                                           env=dict(os.environ, BLOOD_OFFLINE="1"))
     current = command("blood", "map", "--sig", "html_dsl")
     extra = current.split("limits.blood:\n", 1)[1].split("lists.blood:", 1)[0]
     require(current.replace("limits.blood:\n" + extra, "") == original.strip(), "legacy API changed")
@@ -140,6 +158,8 @@ def observed(name, log, seeds):
         return len(urls)
     if name in ("servers", "graphql", "examples", "http", "htmx", "browser"):
         ids = example_ids(name, log, json.loads(Path("tools/examples.json").read_text()))
+        if name == "graphql":
+            executions(log, 3)
         if name in ("servers", "graphql", "examples"):
             return len(ids)
     if name == "install":
@@ -149,32 +169,68 @@ def observed(name, log, seeds):
         expected = SUITES[name][1]
         builds = 1 if name in ("stress", "asan", "ubsan") else 2
         n = expected // builds
-        passed = re.findall(rf"^ok listed=0 picked={n} .*passed={n} failed=0 skipped=0 refused=0", log, re.M)
+        if name == "core":
+            # Both package builds, version and rendering clients, the seed
+            # requests and a final independent local installation.
+            requests = verify_series(log, seeds)
+            executions(log, n, n, 1, 5, *([2] * requests), 1)
+        else:
+            executions(log, *([n] * builds))
         for marker in {"core": ["Local workspace verified", "Documentation counts", f"Seeded runs passed: {seeds} per suite per mode"],
                        "install": ["twice with identical lock"], "http": ["HTTP loopback checks passed"],
                        "htmx": ["HTTP loopback checks passed", "Loopback teardown passed"]}.get(name, []):
             require(log.count(marker) == 1, f"{name} missing {marker}")
         require(not re.search("runtime error:|ERROR: AddressSanitizer|UndefinedBehaviorSanitizer:", log), name)
-        return len(passed) * n
+        return builds * n
     if name == "browser":
-        require("Chromium " in log, "browser identity")
+        require(re.findall(r"^Chromium .+$", log, re.M) == ["Chromium 145.0.7632.6"], "browser identity")
         return sum(log.count(x) == 1 for x in ("DOM checks passed", "Integrity mismatch blocked",
                    "Task flow passed, JavaScript=True", "Task flow passed, JavaScript=False", "HTTP loopback checks passed"))
     if name == "refusals":
-        return len(set(re.findall(r"^(\S+) rejected$", log, re.M)))
+        labels = re.findall(r"^(\S+) rejected$", log, re.M)
+        require(labels == "http html_dsl_http schedule spent string bytes unfinished forged unchecked trace".split(),
+                "unexpected HTTP refusals")
+        return len(labels)
     if name == "references":
-        return len(re.findall(r"^tools/.*: OK$", log, re.M))
+        paths = [line.split()[1] for line in Path("tools/references.sha256").read_text().splitlines()]
+        require(re.findall(r"^(tools/.*): OK$", log, re.M) == paths, "incorrect reference checks")
+        return len(paths)
     if name.endswith("-bench"):
-        return len(set(re.findall(r"^client\.bench_(\S+)", log, re.M)))
+        expected = SUITES[name][1]
+        benchmarks(log, 10 if name == "http-bench" else 9, expected)
+        rows = re.findall(r"^client\.bench_(\S+)\s+[\d.]+\s+[\d.]+\s+[\d.]+ (?:B|KiB|MiB|GiB)$", log, re.M)
+        require(len(rows) == len(set(rows)) == expected, "missing or duplicate integration timing")
+        return len(rows)
     if name == "performance":
-        return int(re.search(r"^Measurements passed (\d+)$", log, re.M)[1])
-    return log.count("API compatible ")
+        require(re.findall(r"^Measurements passed.*$", log, re.M) == ["Measurements passed 104"],
+                "missing or conflicting performance summary")
+        return 104
+    file_count = len(command("git", "ls-files").splitlines())
+    require(name == "api" and file_count and re.findall(r"^API compatible.*$", log, re.M)
+            == [f"API compatible {file_count} files"], "bad API summary")
+    return 1
 
 
 def invalidate():
     for stage in ("local", "remote", "released"):
         (OUT / "release" / (stage + ".json")).unlink(missing_ok=True)
     (OUT / "summary.json").unlink(missing_ok=True)
+
+
+def prerequisites(name):
+    graph = None
+    if name in ("adapter", "http", "refusals", "htmx", "servers", "browser", "http-bench", "htmx-bench"):
+        graph = "http"
+    elif name == "graphql":
+        graph = "graphql"
+    if graph:
+        try:
+            packages.prepare(graph)
+        except (ValueError, OSError, subprocess.CalledProcessError) as error:
+            raise ValueError(f"run {packages.PREP[graph]} ({error})") from error
+    if name in ("servers", "browser"):
+        for asset in ("htmx.min.js", "bin/python"):
+            require((Path(".tools/htmx") / asset).is_file(), "run sh tests/htmx-browser.sh fetch")
 
 
 def collect(names, event, reuse):
@@ -190,20 +246,13 @@ def collect(names, event, reuse):
         log = OUT / (name + ".log")
         row = dict(name=name, identity=before, expected=expected, observed=0, status="blocked", event=event)
         path.write_text(json.dumps(row))
-        preparation = {}
-        if name in ("adapter", "http", "refusals", "htmx", "servers", "browser", "http-bench", "htmx-bench"):
-            preparation[".blood/http/pkgs"] = "sh tests/http.sh fetch"
-        if name in ("servers", "browser"):
-            preparation[".tools/htmx/htmx.min.js"] = "sh tests/htmx-browser.sh fetch"
-            preparation[".tools/htmx/bin/python"] = "sh tests/htmx-browser.sh fetch"
-        if name == "graphql":
-            preparation[".blood/graphql/pkgs"] = "sh tests/graphql.sh fetch"
-        for asset, step in preparation.items():
-            if not Path(asset).exists():
-                row["reason"] = f"{name} blocked, run {step}"
-                path.write_text(json.dumps(row, indent=2) + "\n")
-                log.write_text(row["reason"] + "\n")
-                raise ValueError(row["reason"])
+        try:
+            prerequisites(name)
+        except (ValueError, OSError, subprocess.CalledProcessError) as error:
+            row["reason"] = f"{name} blocked, {error}"
+            path.write_text(json.dumps(row, indent=2) + "\n")
+            log.write_text(row["reason"] + "\n")
+            raise ValueError(row["reason"]) from error
         try:
             with log.open("w") as stream:
                 subprocess.run(cmd.split(), stdout=stream, stderr=subprocess.STDOUT, timeout=1800, check=True,
@@ -233,6 +282,7 @@ def validate(rows, candidate, coverage, reviews, comparisons):
         key = row["name"]
         require(row["status"] == "passed" and row["event"] == "workflow_dispatch" and
                 row["expected"] == row["observed"] == SUITES[key][1] and row["identity"] == candidate, key)
+    require(coverage["controls"] == {"client_passes": 114, "rejections": 164}, "wrong client evidence")
     require(coverage["passing"] == COVERAGE and coverage["inventory"] == INVENTORY and
             {k: len(v) for k, v in coverage["evidence"].items()} == COVERAGE and
             len(coverage["security"]) == 11 and len(set(coverage["requires_http_suite"])) == 19 and
@@ -276,6 +326,8 @@ def check():
     perf = OUT / "perf"
     base, current, comparisons = [json.loads((perf / file).read_text()) for file in
                                   ("baseline.json", "current.json", "comparison.json")]
+    verify_logs(base, perf, "baseline")
+    verify_logs(current, perf, "current")
     require(current["revision"] == candidate["revision"] and current["tree"] == candidate["tree"] and
             base["revision"] == BASE and base["tree"] == command("git", "rev-parse", BASE + "^{tree}") and
             current["environment"] == environment() and len(comparisons) == 104 and

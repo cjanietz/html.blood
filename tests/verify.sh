@@ -1,6 +1,8 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+python3 -B tests/toolchain.py check
+export BLOOD_OFFLINE=1
 mkdir -p build
 rm -f build/conformance.json build/documentation.json
 blood check

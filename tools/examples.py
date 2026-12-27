@@ -7,12 +7,13 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 from docs import ROOT, require
 
 CAT = ROOT / "tools/examples.json"
 INDEX = ROOT / "examples/README.md"
 PREP = {
-    "offline": "Blood 0.0.20, Clang 16+, Python 3.9+ and POSIX sh",
+    "offline": "Blood 0.0.25, Clang 16+, Python 3.9+ and POSIX sh",
     "http": "sh tests/http.sh fetch",
     "browser": "sh tests/http.sh fetch && sh tests/htmx-browser.sh fetch",
     "graphql": "sh tests/graphql.sh fetch",
@@ -133,21 +134,23 @@ def execute(item):
     if e["selector"]:
         args.append(e["selector"])
     tier = e["tier"]
-    if (
-        tier in ("http", "browser")
-        and not Path(".blood/http/pkgs").is_dir()
-        or tier == "browser"
-        and not Path(".tools/htmx/htmx.min.js").is_file()
-        or tier == "graphql"
-        and not Path(".blood/graphql/pkgs").is_dir()
-    ):
-        raise ValueError(f"{key}: prepare with {PREP[tier]}")
+    if tier != "offline":
+        graph = "http" if tier == "browser" else tier
+        if (tier == "browser" and not Path(".tools/htmx/htmx.min.js").is_file()
+                or subprocess.run([sys.executable, "-B", "tests/packages.py", graph, "check"],
+                                  stdout=subprocess.DEVNULL).returncode):
+            raise ValueError(f"{key}: prepare with {PREP[tier]}")
     if e["mode"] == "serve":
         os.execvp("sh", args)
-    r = subprocess.run(
-        args, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600
-    )
+    # Offline clients use one-shot workspaces. Reclaim their private build
+    # stores on exit without touching a prepared integration or the root.
+    with tempfile.TemporaryDirectory() as cache:
+        env = dict(os.environ, BLOOD_CACHE_DIR=cache, BLOOD_OFFLINE="1") if tier == "offline" else None
+        r = subprocess.run(args, text=True, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, timeout=600, env=env)
     require(r.returncode == 0, f"{key}: {r.stdout}")
+    if tier == "graphql":
+        print(r.stdout, end="")
     for label in e["expect"]:
         if e["group"] in ("rendering", "basic"):
             n = 5 if e["group"] == "rendering" else 1
@@ -180,7 +183,7 @@ def main(args):
     if len(selected) == 1:
         observed = [execute(next(iter(selected.items())))]
     else:
-        with ThreadPoolExecutor(max_workers=4) as pool:
+        with ThreadPoolExecutor(max_workers=int(os.environ.get("HTML_TEST_WORKERS", "4"))) as pool:
             observed = list(pool.map(execute, selected.items()))
     require(observed == list(selected), "missing example result")
     print("Verified", *observed)

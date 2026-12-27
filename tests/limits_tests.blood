@@ -34,6 +34,8 @@ priv fn boundary(kind: LimitKind, n: u64, body: (mut Builder) -> ()) {
 
 test "limit boundary matrix" {
     boundary(.OutputBytes, 7) { h => h.text("é&") }
+    assert fragment_limited(.{ max_output_bytes: 7 }) { h => h.text("é&") } is .Ok(v) && v.read() == "é&amp;"
+    assert fragment_limited(.{ max_output_bytes: 6 }) { h => h.text("é&") } is .Err(.Limit(.OutputBytes))
     boundary(.OutputBytes, 21) { h => h.text("0123456789abcdef&") }
     boundary(.Depth, 2) { h => h.div { h => h.br() } }
     boundary(.Elements, 3) { h => h.title("x"); h.br(); h.external_script(.{ src: "/a" }) }

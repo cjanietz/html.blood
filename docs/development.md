@@ -2,14 +2,40 @@
 
 ## Toolchain
 
-Use Blood 0.0.20 with its matching `std-store` directory beside the compiler,
-Clang 16 or newer and a POSIX shell. Put the compiler directory on `PATH`.
-The [CI workflow](../.github/workflows/ci.yml) targets Ubuntu 24.04 x86-64
-for every job and verifies the Linux archive's SHA-256 before extraction.
-For local work, use the Blood archive for your host, including the macOS
-arm64 archive on Apple silicon. Check `blood -V` and `clang --version`.
-Expect build `46d1449e` on Linux x86-64 or `9858feae` on macOS ARM64,
-with store `c0ae8ad1` on both.
+Start in a clean checkout on Ubuntu 24.04 x86-64 or macOS ARM64 with
+Clang 16+, Python 3.9+, Git, curl, tar and a POSIX shell. Blood discovers
+sources recursively. Old .blood files in ignored build directories can
+introduce duplicate declarations. Keep earlier evidence in its own checkout.
+
+Run the following from the project root. The last command opens a child
+shell for the checks below. Exit that shell to restore the previous
+selection. No machine-wide installation or automatic update is needed.
+
+~~~sh
+session=$(mktemp -d)
+session=$(cd "$session" && pwd -P)
+python3 -B tests/toolchain.py install "$session"
+sh tests/with-blood.sh "$session" sh
+~~~
+
+The [installer](../tests/toolchain.py) verifies the host-specific Blood
+0.0.25 archive before extracting it into a new directory. The
+[launcher](../tests/with-blood.sh) clears inherited Blood overrides, puts
+the verified binary first on PATH and selects its absolute sibling
+`std-store` with `BLOOD_TOOLCHAIN=local` and `BLOOD_TOOLCHAIN_AUTO=0`.
+It disables verdict reuse. `blood -V` reports `blood 0.0.25 (store vintage #e480e909)`.
+Both hosts report an empty compiler field in `blood version --json`.
+Verification pins the executable, manifest, complete archive contents and
+full vintage and runs a native client against the standard library.
+The [Linux workflow](../.github/workflows/ci.yml) verifies the same pair.
+
+Keep `BLOOD_CACHE_DIR` private and outside every checkout. It contains
+workspace stores in `v1/ws` and separate graph caches under `graphs`
+keyed by toolchain, platform, integration and lock digest. Each graph
+has its own `v1/pkgs` and receipts. Keep one session across preparation
+and replay. Discard only your disposable session after saving evidence.
+For a bad digest, wrong host, redirected tool or incomplete store, stop
+and repeat setup in a new directory. See [recovery](troubleshooting.md).
 
 ## Offline checks
 
@@ -111,8 +137,8 @@ and store versions. A missing case, unexpected diagnostic or zero matches
 fails verification. See the [experiment register](compiler-experiments.md).
 
 Only the optional `sh tests/experiments.sh http-granted` command fetches
-the four locked Blood dependencies into a temporary workspace. It tests
-the HTTP buffer with explicit grants and needs no running server. The
+the five locked Blood dependencies into the private experiment cache. It tests
+the native HTML buffer and HTTP response with explicit grants and needs no running server. The
 offline E02 check starts with empty caches. It uses the frozen lock to
 check the missing schedule grant, then removes the direct HTTP grants
 and checks the loader refusal. Neither probe may change the lock.

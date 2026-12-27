@@ -7,9 +7,9 @@ import sys
 def check(text, url, revision, mode):
     if not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("expected full commit")
-    fields = dict(name="html_dsl", url=url, version="1.0.0", commit=revision)
+    fields = dict(name="html_dsl", url=url, version="2.0.0", commit=revision)
     if mode in ("main", "tag"):
-        fields["ref"] = "refs/heads/main" if mode == "main" else "refs/tags/v1.0.0"
+        fields["ref"] = "refs/heads/main" if mode == "main" else "refs/tags/v2.0.0"
     match = re.fullmatch(r'\s*Lock\s*\{\s*deps:\s*\[\s*LockedDep\s*\{([^{}]*)\}\s*\]\s*\}\s*', text)
     if not match:
         raise ValueError("expected exactly one dependency")

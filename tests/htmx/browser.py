@@ -290,6 +290,7 @@ def verify(port):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(timeout=15000)
         try:
+            assert browser.version == "145.0.7632.6", browser.version
             print("Chromium", browser.version)
             with session(browser, base) as page:
                 parsed_output(page, base)

@@ -1,10 +1,16 @@
 """Generate standalone Blood benchmarks in a temporary copy of the package."""
+import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 import sys
+
+import reference_core
+from receipts import executions
+import toolchain
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -301,10 +307,19 @@ pub fn bench_{name}_budget(mut b: std.perf.Bencher) -> u64 {{
 '''
 
 
-with tempfile.TemporaryDirectory() as work:
-    for source in ROOT.glob("*.blood"):
-        if source.is_file():
-            shutil.copy(source, work)
+toolchain.identity()
+os.environ["BLOOD_OFFLINE"] = "1"
+with tempfile.TemporaryDirectory() as work, tempfile.TemporaryDirectory() as cache:
+    os.environ["BLOOD_CACHE_DIR"] = cache
+    if sys.argv[1:2] == ["--m10"]:
+        del sys.argv[1]
+        if sys.argv[1:] not in ([], ["--components"], ["--forms"]):
+            raise SystemExit("unknown reference workload")
+        reference_core.materialize(work)
+    else:
+        for source in ROOT.glob("*.blood"):
+            if source.is_file():
+                shutil.copy(source, work)
     if sys.argv[1:] == ["--runtime"]:
         HELPERS += component_helpers()
         cases = list(runtime_cases())
@@ -322,11 +337,12 @@ with tempfile.TemporaryDirectory() as work:
             cases.extend(generate(*case, False) for case in element_workloads())
         cases.extend(attribute_cases())
     Path(work, "workloads.blood").write_text(HELPERS + "".join(cases))
+    print("Workload SHA256", hashlib.sha256(Path(work, "workloads.blood").read_bytes()).hexdigest(), flush=True)
     result = subprocess.run(["blood", "test", "--release", "-k", "preflight"], cwd=work,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     print(result.stdout, flush=True)
     result.check_returncode()
-    if f" passed={len(cases)} " not in result.stdout:
-        raise SystemExit("Missing preflight case")
+    n = len(cases)
+    executions(result.stdout, n)
     subprocess.run(["blood", "bench", "--samples", "7", "--warmup-ms", "50",
                     "--min-ms", "50"], cwd=work, check=True)

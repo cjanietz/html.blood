@@ -8,7 +8,7 @@ import sys
 from docs import ROOT, require
 
 OUT = ROOT / "docs/reference"
-ADAPTER = ROOT / "tools/adapter-api.json"
+ADAPTER = ROOT / "tools/adapter-api-v2.json"
 # Topic, in-depth guide and independent client shared by the entries in that family.
 FAMILIES = {
     "rendering": (
@@ -206,6 +206,9 @@ def inspect(package):
     def blood(*args):
         return json.loads(subprocess.check_output(["blood", *args, "--json"]))
 
+    sys.path.insert(0, str(ROOT / "tests"))
+    import toolchain
+    toolchain.identity()
     rows = blood("map", "--sig", package)["sigs"]
     types = [r["name"] for r in rows if r["kind"] in ("enum", "struct")]
     result = blood("show", *types)
@@ -346,10 +349,16 @@ def compare(path, content):
 
 def main():
     if sys.argv[1:] == ["--inspect-http"]:
-        print(json.dumps(inspect("html_dsl_http"), indent=2, sort_keys=True))
+        from stable import approved
+        live = inspect("html_dsl_http")
+        expected = {k: v for k, v in approved().items() if k.startswith("html_dsl_http.")}
+        require(live == expected, "unapproved live HTTP API drift")
+        print(json.dumps(live, indent=2, sort_keys=True))
         return
     table = inspect("html_dsl")
     table.update(json.loads(ADAPTER.read_text()))
+    from stable import compare as check_stable
+    check_stable(table)
     refresh = sys.argv[1:] == ["--generate"]
     if refresh:
         OUT.mkdir(exist_ok=True)
