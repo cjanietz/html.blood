@@ -1,6 +1,6 @@
 # Install html_dsl
 
-Use the [isolated Blood 0.0.25 shell](development.md#toolchain) with its matching store,
+Use the [isolated Blood 0.0.26 shell](development.md#toolchain) with its matching store,
 Clang 16+ and POSIX sh. Check `blood -V` and `clang --version`. Python
 3.9+ is needed for the catalog and contributor checks. The core itself
 needs no grants, HTTP cache or scripting runtime. Start each path in the

@@ -12,22 +12,23 @@ import tempfile
 
 from measure import command, require
 
-VERSION = "0.0.25"
-VINTAGE = "e480e909ff3ee1f9b5d59b2ac315f2281f30f8afe0da5bac00010e0267188aee"
-PLAIN = f"blood {VERSION} (store vintage #{VINTAGE[:8]})"
+VERSION = "0.0.26"
+VINTAGE = "33f2e756688864bcbc952064089fa84073a1b6ed2eb1b9409b9452d736046e06"
 PINS = {
     ("Linux", "x86_64"): dict(
         target="linux-x86_64",
-        archive="0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84",
-        executable="1b4f8035447afe307ce1c48239579948ddab8b0014e09f44661e7eafd63192de",
-        sysroot="5e55cc267da52fbc17e7158882d713a93feb3ca865fb4b65ffd3a9dddb9ae86a",
-        contents="d4d79e1b4203a206f3c4de8d3c2eb2b71a0283123dabed8744eb8258308f0f3c"),
+        archive="48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6",
+        executable="f6f1c44da629d35f7fc79dfb3fe16bbc4ed8aaeaba0877659229b579e2413f40",
+        sysroot="20cb6ff2bc0701e208424acc598615955917a9f5d0e2bec102db88945e90a587",
+        contents="9e4c601a52a8c3f67edfba96b2f9cf4fee33a288a2c26c6d98ff6eccc76eb7f9",
+        compiler="9278c48edc81db9220234b180c73261177c5ff21a9477821be065aedc5ef90c5"),
     ("Darwin", "arm64"): dict(
         target="macos-arm64",
-        archive="d480f13c805a11a829297fd5dcc9cb0cef71fbcbbacae87725dd3edaabdbe566",
-        executable="50913458f1b8177e8a094bb49efec55f5c7d13c6fedd06feef828207a2eba1c6",
-        sysroot="ec7992c5dc738493bd6a5e23d82da63645cf621a8634bfd6c4d57615edd0e84c",
-        contents="3ca90fc4e13a534fe822a43000d85fa38847732ee1185953b6e39874ca4bfd9c"),
+        archive="d057a989731a975d68da322a5cee546b72dff5a0553ae9a7df0bf3cdbe2bf028",
+        executable="24396022cdd65d8bbf61c8f4d4e3e091847107a4add767a15f679929cf5aef7b",
+        sysroot="c30f7b6f7afea9e9391b97c34fe57943b6229eb311d0a2fc84a59b415f92c873",
+        contents="a12effb0cc5cb5b29238a768ea8bbdf621aed181842db4ae1d4d1297ba484868",
+        compiler="26b182748a5841e77e28639e3947219ba9b5a68178938a35604a5d1b1edd85dd"),
 }
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -96,7 +97,10 @@ def identity():
     verify_files(root, pin)
     plain = command("blood", "-V")
     details = json.loads(command("blood", "version", "--json"))
-    require(plain == PLAIN and details == dict(ok=True, version=VERSION, compiler="", store_vintage=VINTAGE),
+    compiler = pin["compiler"]
+    expected_plain = f"blood {VERSION} (#{compiler[:8]}, store vintage #{VINTAGE[:8]})"
+    expected_details = dict(ok=True, version=VERSION, compiler=compiler, store_vintage=VINTAGE)
+    require(plain == expected_plain and details == expected_details,
             f"unexpected Blood identity {plain} {details}")
     return dict(**pin, plain=plain, details=details)
 
