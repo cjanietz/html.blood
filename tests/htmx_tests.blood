@@ -61,17 +61,72 @@ test "htmx checked event operands" {
     assert hx_render(Attrs.new().hx_indicator([])) is .Err(.InvalidText)
 }
 
+priv fn hx_key_lists(count: u64) {
+    let names: Vec<str> = []
+    let pairs: Vec<HxPair> = []
+    let headers: Vec<(str, str)> = []
+    let csv = ""
+    let json = "{"
+    let escaped = "{"
+    for i in 0..count {
+        let key = "X-Field-${i}"
+        names.push(key.clone())
+        pairs.push(.{ key: key.clone(), value: .Text("A&\"茶") })
+        headers.push((key.clone(), "A&\"茶"))
+        if i > 0 { csv.push(","); json.push(","); escaped.push(",") }
+        csv.push(key)
+        json.push("\"${key}\":\"A&\\\"茶\"")
+        escaped.push("&quot;${key}&quot;:&quot;A&amp;\\&quot;茶&quot;")
+    }
+    escaped.push("}")
+    assert hx_render(Attrs.new().hx_vals(pairs)) is .Ok(v) && v.read() == "<div hx-vals=\"${escaped}\"></div>"
+    assert hx_render(Attrs.new().hx_headers(headers)) is .Ok(v) && v.read() == "<div hx-headers=\"${escaped}\"></div>"
+    let bad_headers = headers.clone()
+    bad_headers.push(("X-New", "bad\x7f"))
+    assert hx_render(Attrs.new().hx_headers(bad_headers)) is .Err(.InvalidText)
+    headers.push(("x-FIELD-0", "different"))
+    assert hx_render(Attrs.new().hx_headers(headers)) is .Err(.InvalidText)
+
+    // Only header names fold ASCII case. Each nested object starts a new scope.
+    names.push("x-FIELD-0")
+    pairs.push(.{ key: "x-FIELD-0", value: .Null })
+    json.push(",\"x-FIELD-0\":null}")
+    assert hx_render(Attrs.new().hx_params(.Include(names.clone()))) is .Ok(v) && v.read() == "<div hx-params=\"${csv},x-FIELD-0\"></div>"
+    assert hx_render(Attrs.new().hx_params(.Exclude(names.clone()))) is .Ok(v) && v.read() == "<div hx-params=\"not ${csv},x-FIELD-0\"></div>"
+    assert hx_object(pairs) is .Some(v) && v == json
+    let nested = hx_object([.{ key: "X-Field-0", value: .List([.Object(pairs.clone()), .Object(pairs.clone())]) }])
+    assert nested is .Some(v) && v == "{\"X-Field-0\":[${json},${json}]}"
+
+    let forbidden = pairs.clone()
+    forbidden.push(.{ key: "constructor", value: .Null })
+    assert hx_object(forbidden) is .None
+    let reserved = names.clone()
+    reserved.push("none")
+    assert hx_render(Attrs.new().hx_params(.Include(move reserved))) is .Err(.InvalidText)
+
+    names.push("X-Field-0")
+    pairs.push(.{ key: "X-Field-0", value: .Bool(false) })
+    assert hx_render(Attrs.new().hx_params(.Exclude(move names))) is .Err(.InvalidText)
+    assert hx_render(Attrs.new().hx_vals(pairs)) is .Err(.InvalidText)
+    assert hx_object([.{ key: "data", value: .Object(move pairs) }]) is .None
+}
+
 test "htmx parameter and JSON errors" {
+    for count in [8u64, 16, 17, 128] { hx_key_lists(count) }
     for s in ["a,b", " ", "none", "*", "not", ""] {
         assert hx_render(Attrs.new().hx_params(.Include([s.clone()]))) is .Err(.InvalidText)
     }
     assert hx_render(Attrs.new().hx_params(.Exclude([]))) is .Err(.InvalidText)
     assert hx_render(Attrs.new().hx_params(.Include(["x", "x"]))) is .Err(.InvalidText)
+    assert hx_render(Attrs.new().hx_headers([])) is .Ok(v) && v.read() == "<div hx-headers=\"{}\"></div>"
     assert hx_render(Attrs.new().hx_headers([("X-A", "1"), ("x-a", "2")])) is .Err(.InvalidText)
     assert hx_render(Attrs.new().hx_headers([("Bad Name", "1")])) is .Err(.InvalidText)
     assert hx_render(Attrs.new().hx_headers([("Good", "x\r\nY")])) is .Err(.InvalidText)
     assert hx_render(Attrs.new().hx_vals([.{ key: "x", value: .Null }, .{ key: "x", value: .Null }])) is .Err(.InvalidText)
-    assert hx_render(Attrs.new().hx_vals([.{ key: "__proto__", value: .Null }])) is .Err(.InvalidText)
+    for key in ["__proto__", "constructor", "prototype", "bad\x00key"] {
+        assert hx_render(Attrs.new().hx_vals([.{ key: key.clone(), value: .Null }])) is .Err(.InvalidText)
+        assert hx_render(Attrs.new().hx_headers([(key.clone(), "1")])) is .Err(.InvalidText)
+    }
     assert hx_render(Attrs.new().hx_vals([.{ key: "bad", value: .Number(std.f64.NAN) }])) is .Err(.InvalidText)
     let obj = hx_object([.{ key: "data", value: .List([.Bool(true), .Text("茶 & \""), .Null, .Object([])]) }])
     assert obj is .Some(v) && v == "{\"data\":[true,\"茶 & \\\"\",null,{}]}"
