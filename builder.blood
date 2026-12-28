@@ -133,6 +133,38 @@ priv fn append_escaped(mut b: std.bytes.Bytes, bytes: [u8]) -> bool {
     true
 }
 
+// Skip only plain bytes that fit both budgets. Check the suspect block
+// or tail in order, including a possible null at the budget boundary.
+priv fn escaped_size(bytes: [u8], output: u64, attribute: Option<u64>) -> Result<u64, LimitedError> {
+    let limit = std.num.min(output, attribute ?? output)
+    let n = 0u64
+    let i = 0u64
+    while i < bytes.len() {
+        let count = std.num.min(bytes.len() - i, limit - n)
+        let plain = plain_prefix(bytes[i..i + count])
+        i += plain
+        n += plain
+        let end = i + std.num.min(bytes.len() - i, 16u64)
+        for j in i..end {
+            let width = match bytes[j] {
+                0 => return .Err(.Render(.InvalidText))
+                '&' | 39 => 5u64
+                '<' | '>' => 4u64
+                '"' => 6u64
+                _ => 1u64
+            }
+            if width > limit - n {
+                // A single entity can cross both limits, even if they differ.
+                if attribute is .Some(room) && width > room - n { return .Err(.Limit(.AttributeBytes)) }
+                return .Err(.Limit(.OutputBytes))
+            }
+            n += width
+        }
+        i = end
+    }
+    .Ok(n)
+}
+
 // Check the escaped size before reserving any space in a limited writer.
 priv fn Builder.escaped(mut h: Builder, value: str, attribute: bool, prefix: u64) {
     if h.error is .Some(_) { return }
@@ -141,24 +173,17 @@ priv fn Builder.escaped(mut h: Builder, value: str, attribute: bool, prefix: u64
     // normal escaping pass can validate nulls and write in one scan.
     if h.limits is .Some(l) && (value.len() > (l.max_output_bytes - start) / 6 ||
         (attribute && value.len() > (l.max_attribute_bytes - prefix) / 6)) {
-        let n = 0u64
-        for i in 0..value.len() {
-            let width = match value.byte(i) {
-                0 => { h.reject(.InvalidText); return }
-                '&' | 39 => 5u64
-                '<' | '>' => 4u64
-                '"' => 6u64
-                _ => 1u64
-            }
-            if attribute && exceeds(prefix + n, width, l.max_attribute_bytes) {
-                exhaust(mut h, .AttributeBytes)
-                return
-            }
-            if exceeds(start + n, width, l.max_output_bytes) {
-                exhaust(mut h, .OutputBytes)
-                return
-            }
-            n += width
+        let room: Option<u64> = if attribute { .Some(l.max_attribute_bytes - prefix) } else { .None }
+        let size = match escaped_size(value, l.max_output_bytes - start, room) {
+            .Ok(n) => n
+            .Err(.Render(reason)) => { h.reject(reason); return }
+            .Err(.Limit(kind)) => { exhaust(mut h, kind); return }
+        }
+        // Only escapes expand the input. Avoid scanning plain text twice.
+        if size == value.len() {
+            h.write { b => b.push_str(value) }
+            if attribute { peak(mut h.usage.attribute_bytes, prefix + size) }
+            return
         }
     }
     let valid = true

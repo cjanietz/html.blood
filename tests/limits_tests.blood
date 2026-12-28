@@ -85,7 +85,51 @@ test "limit boundary matrix" {
     }
 }
 
+priv fn escaped_boundaries() {
+    // The first emoji crosses a block after '&'. The last one ends
+    // immediately before a null, which wins only if all its bytes fit.
+    let run = "0123456789abcd🙂0123456789abcd🙂"
+    let text_width = "&amp;".len() + run.len()
+    boundary(.OutputBytes, text_width) { h => h.text("&${run}") }
+    let bad = "&${run}\x00qrstuvwxyz012345"
+    for room in [text_width - 1, text_width, text_width + 16] {
+        let r = fragment_limited(.{ max_output_bytes: 1 + room }) { h =>
+            h.text("a")
+            h.text(bad)
+            h.text("b")
+            assert written(h) == 1
+        }
+        if room < text_width { assert r is .Err(.Limit(.OutputBytes)) }
+        else { assert r is .Err(.Render(.InvalidText)) }
+    }
+
+    // A plain second class still contributes to the escaped attribute peak.
+    let class_width = text_width + 1
+    let child = fragment_limited(.{ max_attribute_bytes: class_width }) { h => h.br(Attrs.class("&").add_class(run)) }
+    let .Ok(v) = child else { assert false; return }
+    assert v.read() == "<br class=\"&amp; ${run}\">"
+    boundary(.AttributeBytes, class_width) { h => h.insert(v) }
+    let markup = "<br id=\"\">"
+    let empty = fragment_limited(.{ max_output_bytes: markup.len(), max_attribute_bytes: 0 }) { h => h.br(.id("")) }
+    assert empty is .Ok(html) && html.read() == markup
+
+    // Output can fail on the last plain byte, or both budgets can fail
+    // on the same six-byte quote with different amounts of room left.
+    let attrs = Attrs.class("&").add_class("${run}\"")
+    let prefix = "<br class=\"".len()
+    for room in [class_width - 1, class_width, class_width + 5] {
+        let r = fragment_limited(.{ max_output_bytes: prefix + room, max_attribute_bytes: class_width + 5 }) { h =>
+            h.br(attrs)
+            assert written(h) == prefix + "&amp; ".len()
+        }
+        if room < class_width { assert r is .Err(.Limit(.OutputBytes)) }
+        else { assert r is .Err(.Limit(.AttributeBytes)) }
+    }
+    boundary(.AttributeBytes, class_width + 6) { h => h.br(attrs) }
+}
+
 test "limit overflow and output edges" {
+    escaped_boundaries()
     let max = 18446744073709551615u64
     assert exceeds(max, 1, max) && !exceeds(max - 1, 1, max)
     assert exceeds(2, 0, 1) && !exceeds(0, 0, 0)
