@@ -1,15 +1,18 @@
 namespace client
 
 fn request(raw: str) -> str fails { http.Rejected } {
+    let app = Site {}
+    request_on(mut app, raw, b"Date: Thu, 24 Dec 2026 12:00:00 GMT\r\n", true)?
+}
+
+fn request_on(mut app: Site, raw: str, date: [u8], close: bool) -> str fails { http.Rejected } {
     let rx = std.bytes.of_str(raw)
     let head = http.parse_head(rx, rx.len())?
     let req = http.WireRequest { head, body: std.bytes.Span { off: rx.len().to_u32(), len: 0 } }
-    let app = Site {}
     let tx = std.bytes.Bytes.new()
-    let date = b"Date: Thu, 24 Dec 2026 12:00:00 GMT\r\n"
     assert app.check_head(head, rx, date, mut tx)
     assert tx.len() == 0
-    app.handle(req, rx, date, true, mut tx)
+    app.handle(req, rx, date, close, mut tx)
     tx.into_str_lossy()
 }
 
@@ -36,8 +39,32 @@ test "adapter handler boundaries" {
     let escaped = request("GET /escape HTTP/1.1\r\nHost: localhost\r\n\r\n")?
     assert !escaped.split("\r\n\r\n")[0].contains("X-Fake")
     assert escaped.ends_with("\r\n\r\n<p title=\"&quot;&lt;&amp;&gt;&#39;\">&lt;script&gt;&amp;&quot;&#39;\r\nX-Fake: yes</p>")
-    let failure = request("GET /failure HTTP/1.1\r\nHost: localhost\r\n\r\n")?
+    let app = Site {}
+    let failure = request_on(mut app, "GET /failure HTTP/1.1\r\nHost: localhost\r\n\r\n", [], true)?
     assert failure.starts_with("HTTP/1.1 500 ") && failure.ends_with("\r\n\r\nInternal server error")
-    let large = request("GET /large HTTP/1.1\r\nHost: localhost\r\n\r\n")?
-    assert large.split("\r\n\r\n")[1].len() == 139305
+    let post = "POST /large HTTP/1.1\r\nHost: localhost\r\nContent-Length: 0\r\n\r\n"
+    let wrong = request_on(mut app, post, [], true)?
+    assert wrong.starts_with("HTTP/1.1 405 ") && wrong.contains("\r\nAllow: GET, HEAD\r\n")
+    assert app.large is .None
+
+    let date = b"Date: Thu, 24 Dec 2026 12:00:00 GMT\r\n"
+    let raw_head = "HEAD /large HTTP/1.1\r\nHost: localhost\r\n\r\n"
+    let head = request_on(mut app, raw_head, date, true)?
+    assert head.starts_with("HTTP/1.1 200 ") && head.contains("\r\nDate: Thu, 24 Dec 2026 12:00:00 GMT\r\n")
+    assert head.ends_with("\r\nConnection: close\r\nContent-Length: 139305\r\n\r\n")
+    assert app.large is .Some(page) && page.len() == 139305
+    let get = "GET /large HTTP/1.1\r\nHost: localhost\r\n\r\n"
+    let large = request_on(mut app, get, [], false)?
+    assert !large.contains("\r\nDate:") && !large.contains("\r\nConnection: close")
+    let body = large.split("\r\n\r\n")[1]
+    assert body.len() == 139305 && app.large is .Some(saved) && saved.read() == body
+    assert request_on(mut app, raw_head, date, true)? == head
+    assert request_on(mut app, post, [], true)? == wrong
+
+    // A distinct checked page makes reuse observable without timing assertions.
+    let .Ok(marker) = html_dsl.document { h => h.p("other") } else { assert false; return }
+    let other = Site { large: .Some(move marker) }
+    let reused = request_on(mut other, get, [], false)?
+    assert reused.ends_with("\r\n\r\n<!doctype html><html><p>other</p></html>")
+    assert request_on(mut app, get, [], false)? == large
 }
