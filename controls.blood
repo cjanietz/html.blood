@@ -320,18 +320,55 @@ pub fn Builder.output_with(mut h: Builder, value: str, options: Output) {
     h.output_block_with(options) { h => h.text(value) }
 }
 
+priv fn output_id_pairs(ids: [str]) -> u64 {
+    let pairs = 0u64
+    // Direct comparisons avoid an allocation for typical short lists.
+    if ids.len() <= 24 {
+        for i in 1..ids.len() {
+            for j in 0..i {
+                if ids[i] == ids[j] { pairs += 1 }
+            }
+        }
+        return pairs
+    }
+
+    // Sort only indices. Compare lengths first to skip shared prefixes
+    // on unequal lengths and keep numbered IDs like k9, k10 in order.
+    let order = Vec.with_capacity<u64>(ids.len())
+    for i in 0..ids.len() { order.push(i) }
+    order.sort_unstable_by { a, b =>
+        let x = ids[a]
+        let y = ids[b]
+        if x.len() == y.len() { x.cmp(y) } else { x.len().cmp(y.len()) }
+    }
+
+    // Each new member of an equal run pairs with every earlier member.
+    let prior = 0u64
+    for i in 1..order.len() {
+        if ids[order[i]] == ids[order[i - 1]] {
+            prior += 1
+            pairs = pairs.saturating_add(prior)
+        } else { prior = 0 }
+    }
+    pairs
+}
+
 pub fn Builder.output_block_with(mut h: Builder, options: Output, body: (mut Builder) -> ()) {
     let items = options.attrs.items.clone()
     if options.name is .Some(s) { items.push(.Name(s.clone())) }
     id_field(mut items, "form", options.form)
-    if options.r#for is .Some(ids) {
-        for i in 0..ids.len() {
-            for j in 0..i {
-                if ids[i] == ids[j] { items.push(.Invalid(.InvalidText)) }
+    if h.error is .None && options.r#for is .Some(ids) {
+        let pairs = output_id_pairs(ids)
+        if pairs == 0 && !ids.is_empty() && ids.all(token_valid) {
+            field(mut items, "for", std.text.join(ids, " "))
+        } else {
+            items.push(.Invalid(.InvalidText))
+            if pairs > 0 {
+                // The marker counts for the field. Charge the former per-pair
+                // markers before validation, including pairs of invalid tokens.
+                check_count(mut h, count_names(items).saturating_add(pairs))
             }
         }
-        if token_list(ids, false) is .Some(s) { field(mut items, "for", s.clone()) }
-        else { items.push(.Invalid(.InvalidText)) }
     }
     element(mut h, "output", items, body)
 }
