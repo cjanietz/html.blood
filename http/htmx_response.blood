@@ -22,26 +22,44 @@ priv fn escape_unit(mut out: str, unit: u64) {
     }
 }
 
+// Skip whole printable blocks, then locate the first offending byte.
+priv fn visible_end(bytes: [u8], start: u64) -> u64 {
+    let i = start
+    while bytes.len() - i >= 32 {
+        let v = std.simd.u8x32.load(bytes, i)
+        if ((v < 32u8) | (v > 126u8)).any() { break }
+        i += 32
+    }
+    while i < bytes.len() && bytes[i] >= 32 && bytes[i] <= 126 { i += 1 }
+    i
+}
+
 priv fn event_json(events: [html_dsl.HxPair]) -> Option<str> {
     if events.len() == 0 { return .None }
     for event in events {
         if !html_dsl.hx_event_name(event.key) { return .None }
     }
     let .Some(s) = html_dsl.hx_object(events) else { return .None }
-    let out = ""
-    let i = 0u64
+    // JSON already escapes controls below 32. DEL and Unicode still need \u escapes.
+    let i = visible_end(s, 0)
+    if i == s.len() { return .Some(move s) }
+    let out = std.text.with_capacity(s.len())
+    let start = 0u64
     while i < s.len() {
+        if start < i { out.push(s[start..i]) }
         let d = std.text.decode_char(s, i)
         let n = d.c.to_u64()
-        if n < 127 { std.text.push_byte(mut out, n.to_u8()) }
-        else if n < 65536 { escape_unit(mut out, n) }
+        if n < 32 { return .None }
+        if n < 65536 { escape_unit(mut out, n) }
         else {
             let code = n - 65536
             escape_unit(mut out, 55296 + code / 1024)
             escape_unit(mut out, 56320 + code % 1024)
         }
-        i += d.len
+        start = i + d.len
+        i = visible_end(s, start)
     }
+    out.push(s[start..])
     .Some(move out)
 }
 
@@ -78,10 +96,7 @@ priv fn record_name(mut names: Vec<str>, name: str) -> Option<HxError> {
 
 priv fn visible(s: str) -> bool {
     if s.len() == 0 || s.starts_with(" ") || s.ends_with(" ") { return false }
-    for i in 0..s.len() {
-        if s.byte(i) < 32 || s.byte(i) > 126 { return false }
-    }
-    true
+    visible_end(s, 0) == s.len()
 }
 
 /// Validate every directive before transferring the native response.
