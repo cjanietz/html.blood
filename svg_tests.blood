@@ -81,6 +81,7 @@ test "svg paint references and access" {
         svg_error(.UnsafeUrl) { s => s.use_element(.{ href: name.clone() }) }
         svg_error(.UnsafeUrl) { s => s.g(.{ attrs: [.Fill(.Local(name.clone()))] }) { _ => } }
         svg_error(.UnsafeUrl) { s => s.g(.{ attrs: [.Filter(name.clone())] }) { _ => } }
+        svg_error(.InvalidContext) { s => s.svg(.{ access: .Informative(.LabelledBy([name.clone()])) }) { _ => } }
     }
     assert svg_href("_a-B0") == "#_a-B0" && svg_ref("_a-B0") == "url(#_a-B0)"
     assert svg_color(.Hex("ff0000")) == "#ff0000" && svg_color(.Hex("000;")) == ""
@@ -101,8 +102,26 @@ test "svg paint references and access" {
     svg_error(.InvalidContext) { s => s.tspan { _ => } }
     svg_error(.InvalidContext) { s => s.svg(.{ access: .Decorative }) { inner => inner.g { g => g.link(.{ href: "x" }) { _ => } } } }
     svg_error(.InvalidContext) { s => s.svg(.{ access: .Informative(.Label(" \n")) }) { _ => } }
+    svg_error(.InvalidContext) { s => s.svg(.{ access: .Informative(.LabelledBy([])) }) { _ => } }
     svg_error(.InvalidContext) { s => s.svg(.{ access: .Informative(.LabelledBy(["x", "x"])) }) { _ => } }
     svg_error(.InvalidContext) { s => s.svg(.{ access: .Described { name: .Label("x"), descriptions: [] } }) { _ => } }
+
+    let ids: Vec<str> = ["Z", "z", "_a-B0"]
+    let joined = "Z z _a-B0"
+    for i in 0..128 {
+        ids.push("cell-${i}")
+        joined.push(" cell-${i}")
+    }
+    let opts = Svg { access: .Described { name: .LabelledBy(ids.clone()), descriptions: ["_a-B0", "Z"] } }
+    let exact = fragment_limited(.{ max_attribute_bytes: joined.len() }) { h => h.svg(opts) { _ => } }
+    assert exact is .Ok(v) && v.read() == "<svg role=\"img\" aria-labelledby=\"${joined}\" aria-describedby=\"_a-B0 Z\"></svg>"
+    assert fragment_limited(.{ max_attribute_bytes: joined.len() - 1 }) { h => h.svg(opts) { _ => } } is .Err(.Limit(.AttributeBytes))
+    for bad in ["Z", "cell-96", "", "3id", "bad id"] {
+        let invalid = ids.clone()
+        invalid.push(bad.clone())
+        svg_error(.InvalidContext) { s => s.svg(.{ access: .Informative(.LabelledBy(invalid.clone())) }) { _ => } }
+        svg_error(.InvalidContext) { s => s.svg(.{ access: .Described { name: .Label("x"), descriptions: invalid.clone() } }) { _ => } }
+    }
 }
 priv fn invalid_filter(body: (mut SvgBuilder) -> ()) {
     svg_error(.InvalidContext) { s => s.filter(.{}, body) }
