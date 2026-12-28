@@ -39,13 +39,33 @@ priv fn field_reserved(name: str) -> bool {
     name == "xmlns" || name == "srcdoc" || name == "is" || name == "role" || name == "style"
 }
 
-priv fn custom_value(mut items: Vec<Attribute>, name: str, v: CustomValue) -> Option<RenderError> {
-    if !data_key(name) { return .Some(.InvalidAttributeName) }
-    if field_reserved(name) { return .Some(.UnsupportedAttribute) }
-    if v is .Flag(false) { return .None }
-    for item in items { if attr_name(item) == name { return .Some(.DuplicateAttribute) } }
-    let text = match v {
-        .Flag(_) => { items.push(.Flag(name.clone())); return .None }
+// A short scan avoids allocating a set for small inputs. Bound the size
+// estimate too, even when the caller supplied many empty groups.
+priv fn use_custom_field_set(groups: [CustomFields]) -> bool {
+    let cutoff = 16u64
+    if groups.len() > cutoff { return true }
+    let count = 0u64
+    for group in groups { count += group.fields.len() }
+    count > cutoff
+}
+
+priv fn custom_value(mut items: Vec<Attribute>, mut seen: Set<view str>, indexed: bool, field: CustomField) -> Option<RenderError> {
+    if !data_key(field.name) { return .Some(.InvalidAttributeName) }
+    if field_reserved(field.name) { return .Some(.UnsupportedAttribute) }
+    if field.value is .Flag(false) { return .None }
+    if indexed {
+        let name: view str = field.name
+        if !seen.insert(name) { return .Some(.DuplicateAttribute) }
+    } else {
+        for item in items {
+            match item {
+                .Flag(prior) | .Field { name: prior, .. } if prior == field.name => return .Some(.DuplicateAttribute)
+                _ => {}
+            }
+        }
+    }
+    let text = match field.value {
+        .Flag(_) => { items.push(.Flag(field.name.clone())); return .None }
         .Literal(s) => s.clone()
         .Integer(n) => decimal(n)
         .Tokens(values) => {
@@ -69,17 +89,22 @@ priv fn custom_value(mut items: Vec<Attribute>, name: str, v: CustomValue) -> Op
         }
     }
     if text.contains("\x00") { return .Some(.InvalidText) }
-    items.push(.Field { name: name.clone(), value: move text })
+    items.push(.Field { name: field.name.clone(), value: move text })
     .None
 }
 
 priv fn custom_error(name: str, opts: CustomOptions, mut fields: Vec<Attribute>) -> Option<RenderError> {
     if host_error(name) is .Some(reason) { return .Some(reason) }
     if validate_attrs("autonomous-custom-element", opts.attrs.items) is .Some(reason) { return .Some(reason) }
-    for group in opts.groups {
+    if opts.groups.is_empty() { return .None }
+    let indexed = use_custom_field_set(opts.groups)
+    // Borrow keys from the options for the whole host, across group boundaries.
+    let seen = Set.new<view str>()
+    for g in 0..opts.groups.len() {
+        let group = opts.groups[g]
         if group.host != name { return .Some(.UnsupportedAttribute) }
-        for item in group.fields {
-            if custom_value(mut fields, item.name, item.value) is .Some(reason) { return .Some(reason) }
+        for i in 0..group.fields.len() {
+            if custom_value(mut fields, mut seen, indexed, group.fields[i]) is .Some(reason) { return .Some(reason) }
         }
     }
     .None
