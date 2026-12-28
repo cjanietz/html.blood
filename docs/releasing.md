@@ -42,7 +42,7 @@ publication even when the public repository page loads.
 ## Release decisions
 
 The [repository](https://github.com/cjanietz/html.blood) and private form
-are checked at the remote stage. Verify the [stable release](https://github.com/cjanietz/html.blood/releases/tag/v2.0.0)
+are checked at the remote stage. Verify the [stable release](https://github.com/cjanietz/html.blood/releases/tag/v2.0.1)
 after publication. These three exact URLs are pending during the local
 audit. All other external URLs must pass locally.
 
@@ -98,7 +98,7 @@ Use [private reporting](../SECURITY.md) for sensitive findings.
    from core, HTTP, browser and GraphQL, including public installs. Record
    branch protection decisions and run `python3 -B tests/release.py remote`.
 4. With release approval, recheck the qualified SHA, origin, main and existing
-   refs. Publish only the annotated v2.0.0 tag at the approved SHA. Verify
+   refs. Publish only the annotated v2.0.1 tag at the approved SHA. Verify
    the peeled commit from another clone. Create the stable GitHub Release
    using the template below. Keep the tag immutable.
 5. Run `python3 -B tests/distribution.py archives HEAD source.zip source.tar.gz`
@@ -112,10 +112,10 @@ Use [private reporting](../SECURITY.md) for sensitive findings.
 
 Replace bracketed fields with reviewed evidence in the GitHub Release.
 
-**html.blood 2.0.0** · v2.0.0 · commit [full SHA] · MIT
+**html.blood 2.0.1** · v2.0.1 · commit [full SHA] · MIT
 
 Render checked documents and fragments with components, typed forms,
-accessible attributes, HTMX and inline SVG. Use Blood 0.0.25 with its matching
+accessible attributes, HTMX and inline SVG. Use Blood 0.0.26 with its matching
 store and Clang 16+. Install the [core by commit](installation.md#install-from-github)
 without grants. In the checkout run `sh tests/dsl-consumer.sh homepage`
 to verify [the first document](../examples/homepage.blood.example) with
@@ -123,7 +123,7 @@ to verify [the first document](../examples/homepage.blood.example) with
 HTTP and [progressive enhancement](htmx.md). Nested Git selection is unsupported.
 
 [Checked rendering](security.md) escapes data. It does not sanitize arbitrary
-markup or authorize destinations. [Limits](limits.md) are opt-in. The native result changed to `html.Html` with a grant-free direct `html` dependency. Review the
+markup or authorize destinations. [Limits](limits.md) are opt-in. Review the
 [2.x policy](compatibility.md) and [migration guidance](migration.md).
 Verified on [host and browser] with [qualification summary and run URLs].
 Line, branch and allocation counts are unavailable. Include limitations and

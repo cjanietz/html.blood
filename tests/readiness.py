@@ -77,7 +77,7 @@ def release_inputs(read=Path.read_bytes):
         expected = subprocess.check_output(["git", "show", f"{M12}:{name}"])
         marker = b'"0.1.0"' if name == "lib.blood" else b'version: "0.1.0"'
         require(expected.count(marker) == 1, name)
-        expected = expected.replace(marker, marker.replace(b"0.1.0", b"2.0.0"))
+        expected = expected.replace(marker, marker.replace(b"0.1.0", b"2.0.1"))
         if name == "http/package.blood":
             edge = b'        Dep { name: "http",'
             expected = expected.replace(edge, b'        Dep { name: "html", source: .Blood, caps: [] }\n' + edge)

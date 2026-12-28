@@ -6,9 +6,9 @@ disposable commit with that same tree. Recheck the public files for each
 candidate. Do not reuse the previous tree's pass results.
 
 Use Blood 0.0.26 with the build for your host and store `33f2e756`.
-The root `html_dsl` 2.0.0 has no dependencies or grants.
+The root `html_dsl` 2.0.1 has no dependencies or grants.
 Inspect it with `blood map --sig html_dsl`.
-Inspect `html_dsl_http` 2.0.0 in the [prepared workspace](http.md).
+Inspect `html_dsl_http` 2.0.1 in the [prepared workspace](http.md).
 It grants nothing to the core and grants Clock, Fs, Net, Process, Random
 and Scheduler to native HTTP. Change package versions together during [release preparation](releasing.md).
 Keep fixture locks independent of the package version.

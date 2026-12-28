@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 2.0.1
+
+- Both packages target Blood 0.0.26 with its bundled store. The HTTP
+  qualification uses the matching native dependency graph.
+- Reduce rendering work for large HTML attribute lists, custom elements,
+  forms, access keys, SVG paths and SVG validation. Skip work on input
+  and table cells after a render has failed.
+- Speed up HTML escaping at tight byte limits and on text with sparse
+  escapes. Reduce HTMX header validation and serialization work.
+- Reuse the fixed large page in the example HTTP server and reuse the
+  prepared schema and query in the GraphQL directory example.
+
 ## 2.0.0
 
 - Both packages target Blood 0.0.25 with its bundled store. The core retains

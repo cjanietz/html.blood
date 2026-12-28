@@ -11,7 +11,7 @@ case "$mode" in
     local) url="file://$root"; selector="--rev=$revision" ;;
     main) selector="--branch=main" ;;
     sha) selector="--rev=$revision" ;;
-    tag) selector="--tag=v2.0.0" ;;
+    tag) selector="--tag=v2.0.1" ;;
     *) exit 2 ;;
 esac
 if test "$mode" != local; then
@@ -20,7 +20,7 @@ if test "$mode" != local; then
     unset GITHUB_TOKEN GH_TOKEN GIT_ASKPASS
     case "$mode" in
         main) ref=refs/heads/main ;;
-        tag) ref='refs/tags/v2.0.0^{}' ;;
+        tag) ref='refs/tags/v2.0.1^{}' ;;
         sha) ref= ;;
     esac
     if test -n "$ref"; then

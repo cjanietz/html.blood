@@ -1,6 +1,6 @@
 Package {
     name: "html_dsl_http"
-    version: "2.0.0"
+    version: "2.0.1"
     deps: [
         Dep { name: "html_dsl", caps: [] }
         Dep { name: "html", source: .Blood, caps: [] }

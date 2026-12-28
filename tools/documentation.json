@@ -3,6 +3,7 @@
     "anchors": [
       "changelog",
       "unreleased",
+      "201",
       "200",
       "100",
       "guides-and-examples",
@@ -985,7 +986,7 @@
       "development.md#toolchain",
       "htmx.md",
       "http.md",
-      "https://github.com/cjanietz/html.blood/releases/tag/v2.0.0",
+      "https://github.com/cjanietz/html.blood/releases/tag/v2.0.1",
       "releasing.md",
       "troubleshooting.md",
       "tutorials/first-page.md"
@@ -1879,7 +1880,7 @@
       "htmx.md",
       "http.md",
       "https://github.com/cjanietz/html.blood",
-      "https://github.com/cjanietz/html.blood/releases/tag/v2.0.0",
+      "https://github.com/cjanietz/html.blood/releases/tag/v2.0.1",
       "installation.md#install-from-github",
       "limits.md",
       "migration.md",

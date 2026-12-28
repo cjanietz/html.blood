@@ -1,5 +1,5 @@
 namespace html_dsl
 
 test "package version" {
-    assert version() == "2.0.0"
+    assert version() == "2.0.1"
 }

@@ -1,6 +1,6 @@
 # Compatibility
 
-Both packages declare `2.0.0`. Check the [release record](releasing.md)
+Both packages declare `2.0.1`. Check the [release record](releasing.md)
 for how to verify the published revision separately from a local build.
 
 | Area | Configuration | Evidence |

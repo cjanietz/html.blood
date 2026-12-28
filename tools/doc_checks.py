@@ -93,12 +93,12 @@ def security(index, coverage):
 
 def versions(root=ROOT):
     for name, token in [
-        ("package.blood", 'version: "2.0.0"'),
-        ("http/package.blood", 'version: "2.0.0"'),
-        ("lib.blood", '"2.0.0"'),
-        ("docs/compatibility.md", "Both packages declare `2.0.0`"),
-        ("README.md", "version `2.0.0`"),
-        ("CHANGELOG.md", "## 2.0.0"),
+        ("package.blood", 'version: "2.0.1"'),
+        ("http/package.blood", 'version: "2.0.1"'),
+        ("lib.blood", '"2.0.1"'),
+        ("docs/compatibility.md", "Both packages declare `2.0.1`"),
+        ("README.md", "version `2.0.1`"),
+        ("CHANGELOG.md", "## 2.0.1"),
     ]:
         require(token in (root / name).read_text(), f"release version mismatch: {name}")
 
@@ -207,7 +207,7 @@ def probe(url, run=subprocess.run):
 REPO = "https://github.com/cjanietz/html.blood"
 DESTINATIONS = {
     "remote": [REPO, REPO + "/security/advisories/new"],
-    "released": [REPO + "/releases/tag/v2.0.0"],
+    "released": [REPO + "/releases/tag/v2.0.1"],
 }
 
 

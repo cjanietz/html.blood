@@ -17,7 +17,7 @@ class Contract(unittest.TestCase):
         text = f"""Lock {{ deps: [ LockedDep {{
         name: "html_dsl"
         url: "{url}"
-        version: "2.0.0"
+        version: "2.0.1"
         commit: "{rev}"
         hash: "blake3:{'a' * 64}"
         }} ] }}"""
@@ -74,9 +74,9 @@ class Contract(unittest.TestCase):
         readiness.release_inputs()
         for name, old, new in [
             ("http/package.blood", b"caps: []", b"caps: [.Fs]"),
-            ("lib.blood", b'"2.0.0"', b'"2.0.0" + "rc"'),
-            ("package.blood", b"2.0.0", b"0.1.0"),
-            ("tests/http/package.lock", b"0.1.0", b"2.0.0"),
+            ("lib.blood", b'"2.0.1"', b'"2.0.1" + "rc"'),
+            ("package.blood", b"2.0.1", b"0.1.0"),
+            ("tests/http/package.lock", b"0.1.0", b"0.1.1"),
             ("tests/graphql/package.lock", b"0.1.1", b"0.1.2"),
             ("tests/graphql/package.lock", b"30fbbfd4", b"30fbbfd5"),
             ("tests/graphql/package.lock", b'deps: ["graphql"]', b'deps: []'),
@@ -107,7 +107,7 @@ class Contract(unittest.TestCase):
             for name in ("lib.blood", "http/package.blood"):
                 p = root / name
                 original = p.read_text()
-                p.write_text(original.replace("2.0.0", "0.1.0"))
+                p.write_text(original.replace("2.0.1", "0.1.0"))
                 with self.assertRaisesRegex(ValueError, name):
                     doc_checks.versions(root)
                 p.write_text(original)
@@ -187,9 +187,9 @@ class Decisions(unittest.TestCase):
             git("commit", "-qm", "test", "--allow-empty")
             sha = git("rev-parse", "HEAD")
             self.assertEqual(release.tag_action(sha, sha, None, False), "tag")
-            git("tag", "-a", "v2.0.0", "-m", "stable")
-            original = git("rev-parse", "v2.0.0")
-            tag = dict(type=git("cat-file", "-t", "v2.0.0"), commit=git("rev-parse", "v2.0.0^{}"))
+            git("tag", "-a", "v2.0.1", "-m", "stable")
+            original = git("rev-parse", "v2.0.1")
+            tag = dict(type=git("cat-file", "-t", "v2.0.1"), commit=git("rev-parse", "v2.0.1^{}"))
             self.assertEqual(release.tag_action(sha, sha, tag, False), "publish")
             self.assertEqual(release.tag_action(sha, sha, tag, True), "verify")
             git("commit", "-qm", "change", "--allow-empty")
@@ -198,7 +198,7 @@ class Decisions(unittest.TestCase):
                                          (sha, sha, dict(tag, type="commit"))]:
                 with self.assertRaises(ValueError):
                     release.tag_action(candidate, main, ref, False)
-            self.assertEqual(git("rev-parse", "v2.0.0"), original)
+            self.assertEqual(git("rev-parse", "v2.0.1"), original)
 
     def test_destinations(self):
         from doc_checks import local_urls, DESTINATIONS
