@@ -46,6 +46,16 @@ test "limit boundary matrix" {
     let .Ok(child) = fragment { h => h.text("é&") } else { assert false; return }
     boundary(.FragmentBytes, 7) { h => h.insert(child); h.insert(child) }
     boundary(.OutputBytes, 14) { h => h.insert(child); h.insert(child) }
+    // "é&" uses 3 input and 7 output bytes. "abcd" raises only the text
+    // peak after it, and reversing the order raises only the fragment peak.
+    let .Ok(plain) = fragment { h => h.text("abcd") } else { assert false; return }
+    assert fragment_limited(.{ max_text_bytes: 3, max_output_bytes: 7 }) { h =>
+        h.insert(child); h.insert(plain)
+    } is .Err(.Limit(.TextBytes))
+    assert fragment_limited(.{ max_fragment_bytes: 6, max_output_bytes: 4 }) { h =>
+        h.insert(plain); h.insert(child)
+    } is .Err(.Limit(.FragmentBytes))
+    boundary(.OutputBytes, 22) { h => h.insert(child); h.insert(plain); h.insert(plain); h.insert(child) }
     // A nested text fragment retains its largest input before escaping.
     let .Ok(pair) = fragment { h => h.insert(child); h.insert(child) } else { assert false; return }
     assert pair.read() == "é&amp;é&amp;"

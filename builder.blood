@@ -466,15 +466,18 @@ pub fn Builder.insert(mut h: Builder, child: Html) {
     }
     if h.error is .Some(_) { return }
     if child.usage.elements == 0 {
-        // For text fragments only the two peaks and output size can grow.
+        // Both peaks already fit this writer's fixed limits. Recheck them
+        // only on growth. Every insertion still consumes output space.
         let size = child.len()
         let text = child.usage.text_bytes
-        if h.limits is .Some(l) {
-            if size > l.max_fragment_bytes { exhaust(mut h, .FragmentBytes); return }
-            if text > l.max_text_bytes { exhaust(mut h, .TextBytes); return }
+        if size > h.usage.fragment_bytes || text > h.usage.text_bytes {
+            if h.limits is .Some(l) {
+                if size > l.max_fragment_bytes { exhaust(mut h, .FragmentBytes); return }
+                if text > l.max_text_bytes { exhaust(mut h, .TextBytes); return }
+            }
+            peak(mut h.usage.fragment_bytes, size)
+            peak(mut h.usage.text_bytes, text)
         }
-        peak(mut h.usage.fragment_bytes, size)
-        peak(mut h.usage.text_bytes, text)
         if h.limits is .Some(l) && exceeds(written(h), size, l.max_output_bytes) {
             exhaust(mut h, .OutputBytes)
             return
