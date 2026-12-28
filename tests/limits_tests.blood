@@ -229,6 +229,15 @@ test "limit mixed markup" {
     let merged = fragment_limited(.{ max_attributes: 1, max_attribute_bytes: 3, max_text_bytes: 0 }) { h => h.div(flags) { _ => } }
     assert merged is .Ok(v) && v.read() == "<div class=\"A B\"></div>"
     boundary(.AttributeBytes, 3) { h => h.div(flags) { _ => } }
+    let plain = fragment_limited(.{ max_attributes: 0 }) { h =>
+        h.fieldset { h =>
+            h.select { h => h.option("A") }
+            h.textarea_with("B", .{})
+            h.button("C")
+        }
+    }
+    assert plain is .Ok(v) && v.read() == "<fieldset><select><option>A</option></select><textarea>B</textarea><button>C</button></fieldset>"
+    boundary(.Attributes, 2) { h => h.option("A", .{ selected: true, disabled: true }) }
     boundary(.Elements, 2) { h => h.svg { s => s.title("x") } }
     let child = fragment { h => h.svg { s => s.filter { f => f.fe_offset() } } }
     let .Ok(filter) = child else { assert false; return }

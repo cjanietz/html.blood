@@ -220,7 +220,7 @@ pub fn Builder.button(mut h: Builder, label: str, options: Button = Button {}) {
 
 pub fn Builder.button_block(mut h: Builder, options: Button = Button {}, body: (mut Builder) -> ()) {
     let items = options.attrs.items.clone()
-    items.push(.Disabled(options.disabled))
+    if options.disabled { items.push(.Disabled(true)) }
     if options.expanded is .Some(on) { items.push(.Expanded(on)) }
     if options.kind is .Some(kind) {
         items.push(.Field { name: "type", value: match kind {
@@ -272,7 +272,7 @@ pub struct Choice {
 
 pub fn Builder.fieldset(mut h: Builder, options: Fieldset = Fieldset {}, body: (mut Builder) -> ()) {
     let items = options.attrs.items.clone()
-    items.push(.Disabled(options.disabled))
+    if options.disabled { items.push(.Disabled(true)) }
     if options.name is .Some(s) { items.push(.Name(s.clone())) }
     id_field(mut items, "form", options.form)
     element(mut h, "fieldset", items, body)
@@ -281,8 +281,8 @@ pub fn Builder.fieldset(mut h: Builder, options: Fieldset = Fieldset {}, body: (
 pub fn Builder.select(mut h: Builder, options: Select = Select {}, body: (mut Builder) -> ()) {
     let items = options.attrs.items.clone()
     if options.name is .Some(name) { items.push(.Name(name.clone())) }
-    items.push(.Multiple(options.multiple))
-    items.push(.Disabled(options.disabled))
+    if options.multiple { items.push(.Multiple(true)) }
+    if options.disabled { items.push(.Disabled(true)) }
     if options.required { items.push(.Flag("required")) }
     if options.size is .Some(n) {
         if n == 0 { items.push(.Invalid(.InvalidContext)) }
@@ -296,15 +296,15 @@ pub fn Builder.select(mut h: Builder, options: Select = Select {}, body: (mut Bu
 pub fn Builder.optgroup(mut h: Builder, options: OptGroup, body: (mut Builder) -> ()) {
     let items = options.attrs.items.clone()
     items.push(.CaptionLabel(options.label.clone()))
-    items.push(.Disabled(options.disabled))
+    if options.disabled { items.push(.Disabled(true)) }
     element(mut h, "optgroup", items, body)
 }
 
 pub fn Builder.option(mut h: Builder, label: str, options: Choice = Choice {}) {
     let items = options.attrs.items.clone()
     if options.value is .Some(value) { items.push(.Value(value.clone())) }
-    items.push(.Selected(options.selected))
-    items.push(.Disabled(options.disabled))
+    if options.selected { items.push(.Selected(true)) }
+    if options.disabled { items.push(.Disabled(true)) }
     if options.label is .Some(s) { items.push(.CaptionLabel(s.clone())) }
     text_element(mut h, "option", items, label)
 }
