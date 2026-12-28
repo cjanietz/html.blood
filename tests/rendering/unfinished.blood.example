@@ -2,5 +2,5 @@ namespace client
 test "render client unfinished" {
     let h = html_dsl.Builder.new()
     h.text("partial")
-    if h.buf is .Bytes(b) { assert b.len() == 7 }
+    assert h.buf.len() == 7
 }

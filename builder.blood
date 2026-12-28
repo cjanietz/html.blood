@@ -24,16 +24,9 @@ pub fn Html.take(move v: Html) -> str { v.value }
 pub fn Html.len(v: Html) -> u64 { v.value.len() }
 pub fn Html.is_empty(v: Html) -> bool { v.len() == 0 }
 
-// Blood allows read access to private struct fields. A private variant
-// payload also prevents external pattern matching on the unfinished bytes.
-priv enum Storage { Bytes { priv data: std.bytes.Bytes } }
-
-priv fn unwrap(move storage: Storage) -> std.bytes.Bytes {
-    match storage { .Bytes(b) => move b }
-}
-
 pub struct Builder {
-    priv buf: Storage
+    // Blood 0.0.25 seals this field against reads by external clients.
+    priv buf: std.bytes.Bytes
     priv error: Option<RenderError> = .None
     priv is_document: bool = false
     priv depth: u64 = 0
@@ -45,11 +38,11 @@ pub struct Builder {
 }
 
 pub fn Builder.new() -> Builder {
-    Builder { buf: .Bytes(std.bytes.Bytes.new()) }
+    Builder { buf: std.bytes.Bytes.new() }
 }
 
 pub fn Builder.with_capacity(capacity: u64) -> Builder {
-    Builder { buf: .Bytes(std.bytes.Bytes.with_capacity(capacity)) }
+    Builder { buf: std.bytes.Bytes.with_capacity(capacity) }
 }
 
 priv fn Builder.reject(mut h: Builder, reason: RenderError) {
@@ -58,14 +51,10 @@ priv fn Builder.reject(mut h: Builder, reason: RenderError) {
 
 priv fn Builder.write(mut h: Builder, body: (mut std.bytes.Bytes) -> ()) {
     if h.error is .Some(_) { return }
-    let b = unwrap(std.mem.replace(mut h.buf, Storage.Bytes(std.bytes.Bytes.new())))
-    body(mut b)
-    h.buf = .Bytes(move b)
+    body(mut h.buf)
 }
 
-priv fn written(h: Builder) -> u64 {
-    match h.buf { .Bytes(b) => b.len() }
-}
+priv fn written(h: Builder) -> u64 { h.buf.len() }
 
 priv fn Builder.emit(mut h: Builder, value: str) {
     if h.limits is .Some(l) && exceeds(written(h), value.len(), l.max_output_bytes) {
@@ -81,7 +70,7 @@ pub fn Builder.finish(move h: Builder) -> Result<Html, RenderError> {
     // A successful empty fragment has no structural work or nonzero peaks.
     if written(h) == 0 { return .Ok(Html { value: "", is_document: h.is_document }) }
     try {
-        let value = unwrap(move h.buf).into_str()?
+        let value = h.buf.into_str()?
         .Ok(Html { value: move value, is_document: h.is_document, usage: h.usage })
     } catch { std.Malformed { .. } => .Err(.InvalidEncoding) }
 }
@@ -290,11 +279,34 @@ priv fn render_document(mut h: Builder, attrs: Attrs, body: (mut Builder) -> ())
 }
 
 priv fn Builder.quoted(mut h: Builder, name: str, value: str) {
-    h.emit(" ")
-    h.emit(name)
-    h.emit("=\"")
-    h.escaped(value, true, 0)
-    h.emit("\"")
+    if h.error is .Some(_) { return }
+    // A name, a space, two quotes and '=' surround the escaped value.
+    // Near either bound, keep the original byte and error ordering.
+    if h.limits is .Some(l) {
+        let room = l.max_output_bytes - written(h)
+        let fixed = name.len() + 4
+        if fixed > room || value.len() > (room - fixed) / 6 || value.len() > l.max_attribute_bytes / 6 {
+            h.emit(" ")
+            h.emit(name)
+            h.emit("=\"")
+            h.escaped(value, true, 0)
+            h.emit("\"")
+            return
+        }
+    }
+    let valid = true
+    let width = 0u64
+    h.write { b =>
+        b.push_byte(' ')
+        b.push_str(name)
+        b.push_str("=\"")
+        let start = b.len()
+        valid = append_escaped(mut b, value)
+        width = b.len() - start
+        if valid { b.push_byte('"') }
+    }
+    if !valid { h.reject(.InvalidText) }
+    peak(mut h.usage.attribute_bytes, width)
 }
 
 priv fn attributes(mut h: Builder, attrs: [Attribute]) {
@@ -445,12 +457,30 @@ priv fn text_element(mut h: Builder, tag: str, attrs: [Attribute], value: str) {
     h.close(tag)
 }
 
+@inline(always)
 pub fn Builder.insert(mut h: Builder, child: Html) {
     if child.is_document {
         h.reject(.InvalidContext)
         return
     }
     if h.error is .Some(_) { return }
+    if child.usage.elements == 0 {
+        // For text fragments only the two peaks and output size can grow.
+        let size = child.len()
+        let text = child.usage.text_bytes
+        if h.limits is .Some(l) {
+            if size > l.max_fragment_bytes { exhaust(mut h, .FragmentBytes); return }
+            if text > l.max_text_bytes { exhaust(mut h, .TextBytes); return }
+        }
+        peak(mut h.usage.fragment_bytes, size)
+        peak(mut h.usage.text_bytes, text)
+        if h.limits is .Some(l) && exceeds(written(h), size, l.max_output_bytes) {
+            exhaust(mut h, .OutputBytes)
+            return
+        }
+        h.buf.push_str(child.value)
+        return
+    }
     insert_usage(mut h, child)
     h.emit(child.value)
 }

@@ -144,16 +144,6 @@ priv fn count_names(attrs: [Attribute]) -> u64 {
 priv fn insert_usage(mut h: Builder, child: Html) {
     let u = child.usage
     let size = child.len()
-    // A text-only fragment cannot carry tags, attributes or SVG work.
-    if u.elements == 0 {
-        if h.limits is .Some(l) {
-            if size > l.max_fragment_bytes { exhaust(mut h, .FragmentBytes); return }
-            if u.text_bytes > l.max_text_bytes { exhaust(mut h, .TextBytes); return }
-        }
-        peak(mut h.usage.fragment_bytes, size)
-        peak(mut h.usage.text_bytes, u.text_bytes)
-        return
-    }
     if h.limits is .Some(l) {
         if size > l.max_fragment_bytes || u.fragment_bytes > l.max_fragment_bytes { exhaust(mut h, .FragmentBytes); return }
         if u.attributes > l.max_attributes { exhaust(mut h, .Attributes); return }

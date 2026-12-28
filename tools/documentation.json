@@ -317,6 +317,7 @@
       "../tests/experiments/granted.blood.example",
       "../tests/experiments/package.lock",
       "../tests/http/package.lock",
+      "../tests/rendering/unfinished.blood.example",
       "http-responses.md",
       "http.md",
       "rendering-contract.md"

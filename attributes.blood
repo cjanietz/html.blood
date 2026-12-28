@@ -252,6 +252,15 @@ priv fn allowed(tag: str, a: Attribute, name: str) -> bool {
     }
 }
 
+// Compare stored names in place. Extensions still use the normalized spelling.
+priv fn same_name(a: Attribute, name: str) -> bool {
+    match a {
+        .Hx { name: key, .. } | .Aria { name: key, .. } | .Data { name: key, .. }
+        | .Field { name: key, .. } | .Shared { name: key, .. } | .Flag(key) => key == name
+        _ => attr_present(a) && attr_name(a) == name
+    }
+}
+
 priv fn validate_attrs(tag: str, attrs: [Attribute]) -> Option<RenderError> {
     let subtitles = false
     let language = false
@@ -298,7 +307,7 @@ priv fn validate_attrs(tag: str, attrs: [Attribute]) -> Option<RenderError> {
         if a is .Charset(s) && std.text.ascii_lower_str(s) != "utf-8" { return .Some(.UnsupportedAttribute) }
         if name != "class" {
             for j in 0..i {
-                if attr_present(attrs[j]) && attr_name(attrs[j]) == name { return .Some(.DuplicateAttribute) }
+                if same_name(attrs[j], name) { return .Some(.DuplicateAttribute) }
             }
         }
     }

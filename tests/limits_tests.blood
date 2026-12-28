@@ -45,6 +45,18 @@ test "limit boundary matrix" {
     boundary(.TextBytes, 4) { h => h.text("🙂"); h.text("123") }
     let .Ok(child) = fragment { h => h.text("é&") } else { assert false; return }
     boundary(.FragmentBytes, 7) { h => h.insert(child); h.insert(child) }
+    boundary(.OutputBytes, 14) { h => h.insert(child); h.insert(child) }
+    // A nested text fragment retains its largest input before escaping.
+    let .Ok(pair) = fragment { h => h.insert(child); h.insert(child) } else { assert false; return }
+    assert pair.read() == "é&amp;é&amp;"
+    let limits = RenderLimits { max_fragment_bytes: 13, max_text_bytes: 2, max_output_bytes: 13 }
+    assert fragment_limited(limits) { h => h.insert(pair) } is .Err(.Limit(.FragmentBytes))
+    limits.max_fragment_bytes = 14
+    assert fragment_limited(limits) { h => h.insert(pair) } is .Err(.Limit(.TextBytes))
+    limits.max_text_bytes = 3
+    assert fragment_limited(limits) { h => h.insert(pair) } is .Err(.Limit(.OutputBytes))
+    limits.max_output_bytes = 14
+    assert fragment_limited(limits) { h => h.insert(pair) } is .Ok(v) && v.read() == pair.read()
     boundary(.PathCommands, 6) { h =>
         h.svg { s => s.path(.{ d: .Data("M0 0 1 1Z") }) }
         h.svg { s => s.path(.{ d: .Commands([.M([0.0,0.0]), .L([1.0,1.0]), .Z]) }) }
@@ -97,6 +109,15 @@ test "limit overflow and output edges" {
     boundary(.OutputBytes, 40) { h => h.i64(-9223372036854775808); h.u64(max) }
     boundary(.OutputBytes, 19) { h => h.text("\"'<>") }
     boundary(.AttributeBytes, 5) { h => h.br(.id("&")) }
+    // A quoted value can hit both limits at the same escaped byte.
+    let before_value = "<br id=\"".len()
+    for room in 0..2 {
+        let r = fragment_limited(.{ max_output_bytes: before_value + room, max_attribute_bytes: 1 }) { h =>
+            h.br(.id("x&"))
+        }
+        if room == 0 { assert r is .Err(.Limit(.OutputBytes)) }
+        else { assert r is .Err(.Limit(.AttributeBytes)) }
+    }
     assert fragment_limited(.{ max_text_bytes: 0 }) { h => h.br(.id("x")) } is .Ok(_)
     assert fragment_limited(.{ max_depth: 0, max_elements: 0 }) { h => h.br() } is .Err(.Limit(.Depth))
     assert fragment_limited(.{ max_text_bytes: 1 }) { h => h.text("x\x00") } is .Err(.Limit(.TextBytes))
@@ -107,6 +128,11 @@ test "limit nested fragment summaries" {
     let .Ok(child) = fragment { h => h.p("a") } else { assert false; return }
     boundary(.Elements, 3) { h => h.div { h => h.insert(child); h.insert(child) } }
     boundary(.OutputBytes, 16) { h => h.insert(child); h.insert(child) }
+    let .Ok(quoted) = fragment { h =>
+        h.div(Attrs.new().data("field", "é&\"").data("empty", "")) { _ => }
+    } else { assert false; return }
+    assert quoted.read() == "<div data-field=\"é&amp;&quot;\" data-empty=\"\"></div>"
+    boundary(.AttributeBytes, 13) { h => h.insert(quoted); h.insert(quoted) }
     let .Ok(inner) = fragment { h => h.svg { s => s.path(.{ d: .Data("M0 0 1 1") }) } } else { assert false; return }
     let .Ok(outer) = fragment_limited(.web()) { h => h.insert(inner) } else { assert false; return }
     boundary(.PathCommands, 4) { h => h.insert(outer); h.insert(outer) }

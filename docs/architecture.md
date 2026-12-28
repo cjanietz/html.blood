@@ -41,10 +41,11 @@ The document flag stays private with the completed bytes. The buffer,
 unchecked writer and prototype trace method have no public entry points.
 Inspect the exported surface with `blood map --sig html_dsl`.
 
-Blood 0.0.20 permitted some private reads. Blood 0.0.25 rejects an external buffer read with `sealed_field_read`.
-The unfinished buffer therefore lives in a private enum payload. The writer
-temporarily moves the buffer out and restores it after each synchronous
-write. A negative client fixture verifies that matching the payload fails.
+Blood 0.0.20 permitted some private reads, so the writer wrapped its buffer
+in a private enum and moved it out and back on each write. Blood 0.0.25
+seals the private field directly. The writer can now append to the buffer
+in place. A [client check](../tests/rendering/unfinished.blood.example)
+requires `sealed_field_read` when a caller tries to read unfinished bytes.
 
 ## Optional native HTTP
 
