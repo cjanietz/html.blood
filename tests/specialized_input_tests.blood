@@ -6,10 +6,43 @@ test "file token validation" {
     for bad in ["png", ".", ".a,.b", ".a b", ".a\x00"] {
         assert fragment { h => h.input("f", .File, .{ accept: .Some([.Extension(bad.clone())]) }) } is .Err(.InvalidText)
     }
-    for bad in ["image", "text/plain;charset=utf8", "a/b/c", "*/x", "text/", "/pdf", "x/y z"] {
+    for bad in ["image", "text/plain;charset=utf8", "a/b/c", "*/x", "image/*", "text/", "/pdf", "x/y z"] {
         assert accept_list([.Mime(bad.clone())]) is .None
     }
     assert fragment { h => h.input("f", .File, .{ accept: .Some([]) }) } is .Err(.InvalidText)
+
+    for n in [8u64, 9, 128, 512] {
+        let values: Vec<Accept> = [.Image, .Mime("Application/Vnd.Example+Json"), .Extension(".É"), .Extension(".é")]
+        let expected = "image/*,Application/Vnd.Example+Json,.É,.é"
+        for i in values.len()..n {
+            values.push(.Extension(".Format${i}"))
+            expected.push(",.Format${i}")
+        }
+        assert accept_list(values) is .Some(s) && s == expected
+        for duplicate in [Accept.Image, .Mime("application/vnd.example+json"), .Extension(".FORMAT${n - 1}")] {
+            let invalid = values.clone()
+            invalid.push(duplicate.clone())
+            let input = Input { accept: .Some(move invalid) }
+            assert fragment_limited(.web()) { h => h.input("f", .File, input) } is .Err(.Render(.InvalidText))
+        }
+    }
+
+    // Token nine can fail before the index is allocated. A later duplicate
+    // should charge the same bounded reservation on either long suffix.
+    for prefix in [8u64, 16] {
+        let short = if prefix == 8 { 9u64 } else { 256u64 }
+        let tokens: Vec<Accept> = []
+        for i in 0..prefix { tokens.push(.Extension(".format${i}")) }
+        tokens.push(.Extension(".FORMAT0"))
+        for _ in tokens.len()..short { tokens.push(.Image) }
+        let start = std.perf.heap_bytes()
+        assert accept_list(tokens) is .None
+        let rejected = std.perf.heap_bytes() - start
+        for _ in short..4096 { tokens.push(.Image) }
+        let again = std.perf.heap_bytes()
+        assert accept_list(tokens) is .None
+        assert std.perf.heap_bytes() - again == rejected
+    }
 }
 
 test "restricted input options" {
