@@ -54,6 +54,10 @@ test "svg path scanner" {
     assert parsed_path("M0,0 4,0 4,4z") == "M0 0 L4 0 L4 4 z"
     assert parsed_path("m.5-.5.2.3a3 2 0 0110-1Z M1e2,+2.5e-1") == "m0.5 -0.5 l0.2 0.3 a3 2 0 0 1 10 -1 Z M100 0.25"
     assert parsed_path("M1. 2.\nH3 4v5 6") == "M1 2 H3 H4 v5 v6"
+    let canonical = "M0 -999 L999 1000 L0.125 1e30"
+    assert parsed_path("M-0 -999 999 1e3 .125 1e30") == canonical
+    let h = Builder.new()
+    assert path_commands(mut h, [.M([-0.0, -999.0]), .L([999.0, 1000.0]), .L([0.125, 1.0e30])]) == canonical
     let families = "M0 1 L2 3 H1 V2 C1 2 3 4 5 6 S1 2 3 4 Q1 2 3 4 T5 6 A3 2 0 1 0 4 5 Z m0 1 l2 3 h1 v2 c1 2 3 4 5 6 s1 2 3 4 q1 2 3 4 t5 6 a3 2 0 1 0 4 5 z"
     assert parsed_path(families) == families
     let parts = families.split(" ")
@@ -192,6 +196,23 @@ test "svg path reuse and first failure" {
         }
     }
     assert bad is .Err(.InvalidContext) && calls == 1
+
+    // Two 24-byte numbers exercise both sides of the command size bound.
+    let n = -std.f64.MIN_POSITIVE
+    let expected = "M0 0 L-2.2250738585072014e-308 -2.2250738585072014e-308"
+    for cap in [expected.len() - 1, expected.len(), expected.len() + 1] {
+        let limited = Builder.new()
+        limited.limits = .Some(.{ max_attribute_bytes: cap })
+        let out = "M0 0"
+        let ok = path_write(mut limited, mut out, 'L', [n, n])
+        if cap < expected.len() {
+            assert !ok && limited.exhausted is .Some(.AttributeBytes) && out == "M0 0"
+        } else {
+            assert ok && out == expected
+            assert !path_write(mut limited, mut out, 'L', [1.0, std.f64.NAN])
+            assert limited.exhausted is .None && out == expected
+        }
+    }
 }
 
 priv fn parsed_path(value: str) -> str {

@@ -19,8 +19,18 @@ priv fn path_arity(c: u8) -> u64 {
     }
 }
 
+priv fn path_append(mut out: str, cmd: u8, values: [f64], separate: bool) {
+    if separate { out.push(" ") }
+    std.text.push_byte(mut out, cmd & 127)
+    for i in 0..values.len() {
+        if i > 0 { out.push(" ") }
+        svg_append_finite(mut out, values[i])
+    }
+}
+
 priv fn path_write(mut h: Builder, mut out: str, cmd: u8, values: [f64]) -> bool {
-    if out.len() == 0 && cmd != 'M' && cmd != 'm' { return false }
+    let separate = out.len() > 0
+    if !separate && cmd != 'M' && cmd != 'm' { return false }
     if cmd == 'a' || cmd == 'A' {
         if values[0] < 0.0 || values[1] < 0.0 { return false }
         for i in 3..5 { if values[i] != 0.0 && values[i] != 1.0 { return false } }
@@ -30,19 +40,19 @@ priv fn path_write(mut h: Builder, mut out: str, cmd: u8, values: [f64]) -> bool
         if h.usage.commands >= l.max_path_commands { exhaust(mut h, .PathCommands); return false }
     }
     h.usage.commands += 1
-    let part = if out.len() > 0 { " " } else { "" }
-    std.text.push_byte(mut part, cmd & 127)
-    for i in 0..values.len() {
-        let n = values[i]
-        if !std.f64.is_finite(n) { return false }
-        if i > 0 { part.push(" ") }
-        part.push(svg_num(n))
-    }
-    if h.limits is .Some(l) && exceeds(out.len(), part.len(), l.max_attribute_bytes) {
-        exhaust(mut h, .AttributeBytes)
-        return false
-    }
-    out.push(part)
+    for n in values { if !std.f64.is_finite(n) { return false } }
+
+    // A compact f64 needs at most 24 bytes (sign, 17 digits, point, e-324).
+    // Stage only when the values, spaces and command might exceed the limit.
+    if h.limits is .Some(l) && exceeds(out.len(), 2 + 25 * values.len(), l.max_attribute_bytes) {
+        let part = ""
+        path_append(mut part, cmd, values, separate)
+        if exceeds(out.len(), part.len(), l.max_attribute_bytes) {
+            exhaust(mut h, .AttributeBytes)
+            return false
+        }
+        out.push(part)
+    } else { path_append(mut out, cmd, values, separate) }
     true
 }
 

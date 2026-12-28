@@ -1,11 +1,17 @@
 namespace html_dsl
 
+// Small integers always use decimal notation. The cast also normalizes -0.
+priv fn svg_append_finite(mut out: str, n: f64) {
+    if std.f64.abs(n) < 1000.0 && n == std.f64.trunc(n) {
+        std.text.push_i64(mut out, n.to_i64())
+    } else { std.text.push_f64_shortest_compact(mut out, n) }
+}
+
 // Empty output is invalid for every typed SVG field.
 priv fn svg_num(n: f64) -> str {
     if !std.f64.is_finite(n) { return "" }
-    if n == 0.0 { return "0" }
     let out = ""
-    std.text.push_f64_shortest_compact(mut out, n)
+    svg_append_finite(mut out, n)
     out
 }
 
@@ -66,7 +72,7 @@ priv fn svg_list(ns: [f64]) -> str {
     for n in ns {
         if !std.f64.is_finite(n) { return "" }
         if out.len() != 0 { out.push(" ") }
-        out.push(svg_num(n))
+        svg_append_finite(mut out, n)
     }
     out
 }
@@ -97,9 +103,9 @@ priv fn svg_polyline(points: [[f64; 2]]) -> str {
     for p in points {
         if !std.f64.is_finite(p[0]) || !std.f64.is_finite(p[1]) { return "" }
         if out.len() > 0 { out.push(" ") }
-        out.push(svg_num(p[0]))
+        svg_append_finite(mut out, p[0])
         out.push(",")
-        out.push(svg_num(p[1]))
+        svg_append_finite(mut out, p[1])
     }
     out
 }
