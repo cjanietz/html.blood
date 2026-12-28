@@ -49,31 +49,49 @@ priv fn cell_fields(mut items: Vec<Attribute>, colspan: Option<u64>, rowspan: Op
     }
 }
 
+// After a failure, a text cell cannot write. Keep its scope transition
+// and closing level because later callbacks can observe both.
+priv fn failed_text_cell(mut h: Builder) -> bool {
+    if h.error is .None { return false }
+    render_scope(mut h) { _ => }
+    leave_tag(mut h)
+    true
+}
+
 pub fn Builder.th(mut h: Builder, value: str, options: HeaderCell = HeaderCell {}) {
+    if failed_text_cell(mut h) { return }
     h.th_block(options) { h => h.text(value) }
 }
 
 pub fn Builder.th_block(mut h: Builder, options: HeaderCell = HeaderCell {}, body: (mut Builder) -> ()) {
-    let items = options.attrs.items.clone()
-    if options.scope is .Some(scope) {
-        items.push(.Scope(match scope {
-            .Row => "row"
-            .Col => "col"
-            .RowGroup => "rowgroup"
-            .ColGroup => "colgroup"
-        }))
+    // A block cell must still invoke the caller's body through element.
+    let attrs: Vec<Attribute> = if h.error is .Some(_) { [] } else {
+        let items = options.attrs.items.clone()
+        if options.scope is .Some(scope) {
+            items.push(.Scope(match scope {
+                .Row => "row"
+                .Col => "col"
+                .RowGroup => "rowgroup"
+                .ColGroup => "colgroup"
+            }))
+        }
+        cell_fields(mut items, options.colspan, options.rowspan, options.headers)
+        if options.abbr is .Some(s) { items.push(.Field { name: "abbr", value: s.clone() }) }
+        move items
     }
-    cell_fields(mut items, options.colspan, options.rowspan, options.headers)
-    if options.abbr is .Some(s) { items.push(.Field { name: "abbr", value: s.clone() }) }
-    element(mut h, "th", items, body)
+    element(mut h, "th", attrs, body)
 }
 
 pub fn Builder.td(mut h: Builder, value: str, options: Cell = Cell {}) {
+    if failed_text_cell(mut h) { return }
     h.td_block(options) { h => h.text(value) }
 }
 
 pub fn Builder.td_block(mut h: Builder, options: Cell = Cell {}, body: (mut Builder) -> ()) {
-    let items = options.attrs.items.clone()
-    cell_fields(mut items, options.colspan, options.rowspan, options.headers)
-    element(mut h, "td", items, body)
+    let attrs: Vec<Attribute> = if h.error is .Some(_) { [] } else {
+        let items = options.attrs.items.clone()
+        cell_fields(mut items, options.colspan, options.rowspan, options.headers)
+        move items
+    }
+    element(mut h, "td", attrs, body)
 }
