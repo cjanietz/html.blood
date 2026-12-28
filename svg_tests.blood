@@ -24,8 +24,22 @@ test "svg scope" {
         h.div { d => calls += 1; d.text("ignored") }
     }
     assert calls == 1 && bad is .Err(.DuplicateAttribute)
+
+    let opts = SvgGOptions { attrs: [.Class("a&"), .Fill(.None), .Class("é"), .Id("i"), .Class("a&")] }
+    let classes = "a&amp; é a&amp;"
+    let merged = fragment_limited(.{ max_attributes: 3, max_attribute_bytes: classes.len() }) { h =>
+        h.svg { s => s.g(opts) { _ => } }
+    }
+    assert merged is .Ok(g) && g.read() == "<svg><g id=\"i\" class=\"${classes}\" fill=\"none\"></g></svg>"
+    assert fragment_limited(.{ max_attributes: 2 }) { h => h.svg { s => s.g(opts) { _ => } } } is .Err(.Limit(.Attributes))
+    let short = fragment_limited(.{ max_attribute_bytes: classes.len() - 1 }) { h => h.svg { s => s.g(opts) { _ => } } }
+    assert short is .Err(.Limit(.AttributeBytes))
+    opts.attrs.push(.Fill(.CurrentColor))
+    svg_error(.DuplicateAttribute) { s => s.g(opts) { _ => } }
+    svg_error(.InvalidContext) { s => s.g(.{ attrs: [.Class("a"), .Class("")] }) { _ => } }
+    svg_error(.InvalidText) { s => s.g(.{ attrs: [.Class("a"), .Class("\x00")] }) { _ => } }
+
     svg_error(.InvalidText) { s => s.metadata("a\x00") }
-    svg_error(.InvalidText) { s => s.g(.{ attrs: [.Class("\x00")] }) { _ => } }
     svg_error(.InvalidContext) { s => s.run("x") }
     svg_error(.InvalidContext) { s => s.text { t => t.g { _ => } } }
     let fresh = fragment { h => h.svg { s => s.metadata("A&B<é>\"'") } }
