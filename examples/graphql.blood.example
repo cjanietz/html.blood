@@ -11,13 +11,18 @@ impl graphql_server.Resolver<str> for People {
     }
 }
 
-fn lookup(first: str) -> graphql_server.Response {
-    let .Ok(schema) = graphql_server.compile_schema("type Query { ada: String!, jo: String! }") else {
-        return graphql_server.Response {}
-    }
-    let .Ok(query) = graphql_server.prepare(schema, "{ ada jo }") else { return graphql_server.Response {} }
+struct DirectoryQuery { schema: graphql_server.Schema, query: graphql_server.Prepared }
+
+fn prepare_directory() -> Option<DirectoryQuery> {
+    let .Ok(schema) = graphql_server.compile_schema("type Query { ada: String!, jo: String! }") else { return .None }
+    let .Ok(query) = graphql_server.prepare(schema, "{ ada jo }") else { return .None }
+    .Some(DirectoryQuery { schema: move schema, query: move query })
+}
+
+fn lookup(prepared: Option<DirectoryQuery>, first: str) -> graphql_server.Response {
+    let .Some(plan) = prepared else { return graphql_server.Response {} }
     let app = People {}
-    graphql_server.execute(schema, query, "", "", graphql_server.Variables {}, first, mut app)
+    graphql_server.execute(plan.schema, plan.query, "", "", graphql_server.Variables {}, first, mut app)
 }
 
 fn decode_people(reply: graphql_server.Response) -> Option<Directory> {
@@ -49,22 +54,31 @@ fn directory(reply: graphql_server.Response, search: str, profile: Option<str>) 
 }
 
 test "directory view" {
-    let reply = lookup("Ada")
+    let reply = lookup(prepare_directory(), "Ada")
     assert directory(reply, "", .None) is .Ok(v) && v.read() == "<ul><li>Ada</li><li>Jo</li></ul>"
     assert directory(reply, "xyz", .None) is .Ok(v) && v.read() == "<p>No matches</p>"
     assert directory(reply, "", .Some("missing")) is .Ok(v) && v.read() == "<p>Profile not found</p>"
 }
 
 test "directory escaped query" {
-    let reply = lookup("<A&B>")
+    let reply = lookup(prepare_directory(), "<A&B>")
     assert directory(reply, "A&", .None) is .Ok(v) && v.read() == "<ul><li>&lt;A&amp;B&gt;</li></ul>"
     assert directory(reply, "", .Some("ada")) is .Ok(v) && v.read() == "<h1>&lt;A&amp;B&gt;</h1>"
 }
 
 test "directory failures" {
-    let bad = graphql_server.Response { data: .Some("{private") }
-    let failed = lookup("")
+    let prepared = prepare_directory()
+    let original = lookup(prepared, "Ada")
+    let failed = lookup(prepared, "")
+    let recovered = lookup(prepared, "<A&B>")
     assert failed.errors.len() > 0
     assert directory(failed, "", .None) is .Ok(v) && v.read() == "<p>Directory unavailable</p>"
+    assert directory(recovered, "", .Some("ada")) is .Ok(v) && v.read() == "<h1>&lt;A&amp;B&gt;</h1>"
+    assert directory(original, "", .Some("ada")) is .Ok(v) && v.read() == "<h1>Ada</h1>"
+
+    let unprepared = lookup(.None, "Ada")
+    assert unprepared.data is .None && unprepared.errors.len() == 0
+    assert directory(unprepared, "", .None) is .Ok(v) && v.read() == "<p>Directory unavailable</p>"
+    let bad = graphql_server.Response { data: .Some("{private") }
     assert directory(bad, "", .None) is .Ok(v) && v.read() == "<p>Directory unavailable</p>"
 }
