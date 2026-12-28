@@ -178,6 +178,7 @@ pub fn Builder.text(mut h: Builder, value: str) {
 }
 
 // Common counts and indices fit in one or two decimal digits.
+@inline(always)
 priv fn append_decimal(mut b: std.bytes.Bytes, magnitude: u64, negative: bool) {
     if negative { b.push_byte('-') }
     if magnitude < 100 {
