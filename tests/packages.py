@@ -11,7 +11,7 @@ import tempfile
 import toolchain
 
 ROOT = Path(__file__).resolve().parents[1]
-NATIVE = "f5792fff11fcb929a09ebafa94002094b67f9338820a111657b73bc4fe5a8085"
+NATIVE = "7a975f60075f6e85c6a318945a9d097694dceb4dcc6ab8a146e19209a72eefb8"
 # Review separately from fixture regeneration. A changed grant, revision, package
 # hash, or extra dependency must stop here before the resolver can fetch it.
 INPUTS = {
@@ -51,7 +51,7 @@ def cache_dir(graph):
             or any(os.environ.get(k) for k in ("BLOOD_PKG_CACHE", "BLOOD_DB", "BLOOD_OBJ_CACHE"))):
         raise ValueError("use an absolute, private BLOOD_CACHE_DIR outside the checkout")
     key = INPUTS[graph][f"tests/{graph}/package.lock"]
-    return base / "graphs" / f"0.0.25-{platform.system()}-{platform.machine()}-{graph}-{key}"
+    return base / "graphs" / f"{toolchain.VERSION}-{platform.system()}-{platform.machine()}-{graph}-{key}"
 
 
 def prepare(graph, fetch=False, *, regenerate=False):

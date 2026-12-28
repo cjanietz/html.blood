@@ -1,6 +1,6 @@
 # A GraphQL user directory
 
-From the checkout root with Blood 0.0.25 and Git, prepare the two published
+From the checkout root with Blood 0.0.26 and Git, prepare the two published
 dependencies once in a [verified session](../development.md#toolchain). Subsequent runs use the private GraphQL cache and a disposable
 workspace. No HTTP adapter, running server or sibling checkout is needed.
 

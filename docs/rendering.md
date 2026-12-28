@@ -1,7 +1,7 @@
 # Render HTML with Blood
 
 Run `sh tests/rendering-consumer.sh` to compile the [rendering example](../examples/rendering.blood.example)
-in a clean client with empty grants. Blood 0.0.25 needs no extra packages.
+in a clean client with empty grants. Blood 0.0.26 needs no extra packages.
 
 ```blood
 let result = html_dsl.fragment { h =>

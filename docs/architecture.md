@@ -8,7 +8,7 @@ uses native `html.Html` alongside `html_dsl.Html` at the
 [reviewed revision](../tests/http/package.lock). Neither requires grants.
 
 E02 uses the [locked Blood packages](../tests/experiments/package.lock)
-from Blood v0.0.25. The offline resolver refuses the schedule edge without
+from Blood v0.0.26. The offline resolver refuses the schedule edge without
 Clock and the test loader refuses the direct HTTP edge for Clock. The
 [granted control](../tests/experiments/granted.blood.example) passed using
 Clock, Fs, Net, Process, Random and Scheduler directly, plus Clock for

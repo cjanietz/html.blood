@@ -19,15 +19,15 @@ sh tests/with-blood.sh "$session" sh
 ~~~
 
 The [installer](../tests/toolchain.py) verifies the host-specific Blood
-0.0.25 archive before extracting it into a new directory. The
+0.0.26 archive before extracting it into a new directory. The
 [launcher](../tests/with-blood.sh) clears inherited Blood overrides, puts
 the verified binary first on PATH and selects its absolute sibling
 `std-store` with `BLOOD_TOOLCHAIN=local` and `BLOOD_TOOLCHAIN_AUTO=0`.
-It disables verdict reuse. `blood -V` reports `blood 0.0.25 (store vintage #e480e909)`.
-Both hosts report an empty compiler field in `blood version --json`.
-Verification pins the executable, manifest, complete archive contents and
-full vintage and runs a native client against the standard library.
-The [Linux workflow](../.github/workflows/ci.yml) verifies the same pair.
+It disables verdict reuse. `blood -V` reports Blood 0.0.26 and store vintage
+`33f2e756`, with compiler `9278c48e` on Linux x86-64 or `26b18274` on macOS ARM64.
+The verifier checks both full identifiers from `blood version --json`, the
+executable and complete distribution, then runs a native standard-library test.
+The [Linux workflow](../.github/workflows/ci.yml) uses the Linux distribution.
 
 Keep `BLOOD_CACHE_DIR` private and outside every checkout. It contains
 workspace stores in `v1/ws` and separate graph caches under `graphs`

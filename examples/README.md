@@ -6,7 +6,7 @@ Checks verify the listed outcomes and exit. Other files in the same row support 
 
 ## Offline
 
-Blood 0.0.25, Clang 16+, Python 3.9+ and POSIX sh
+Blood 0.0.26, Clang 16+, Python 3.9+ and POSIX sh
 
 | ID | Guide | Source files | Expected result |
 | --- | --- | --- | --- |

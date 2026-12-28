@@ -1,6 +1,6 @@
 # Optional Blood HTTP adapter
 
-Use the [Blood 0.0.25 shell](development.md#toolchain) with its matching standard store, Clang 16+, Python 3.9+
+Use the [Blood 0.0.26 shell](development.md#toolchain) with its matching standard store, Clang 16+, Python 3.9+
 and a POSIX shell. Use one checkout for the renderer and adapter. From its
 root run the following commands in order.
 

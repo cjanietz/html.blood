@@ -3,19 +3,19 @@
 Both packages declare `2.0.0`. Check the [release record](releasing.md)
 for how to verify the published revision separately from a local build.
 
-| Area | Verified configuration | Evidence |
+| Area | Configuration | Evidence |
 | --- | --- | --- |
-| Core | Blood 0.0.25, store e480e909, Clang 16+ prerequisite | [Toolchain](development.md#toolchain) |
+| Core | Blood 0.0.26, store 33f2e756, Clang 16+ prerequisite | [Toolchain](development.md#toolchain) |
 | Local host | Apple silicon macOS, POSIX sh and Python 3.9+ for the check tools | [Local measurements](performance.md) |
-| HTTP | Native 0.1.0 from the v0.0.25 source, one workspace | [Pinned dependency graph](../tests/http/package.lock) |
+| HTTP | Native 0.1.0 from the v0.0.26 source, one workspace | [Pinned dependency graph](../tests/http/package.lock) |
 | Browser | HTMX 2.0.11, Playwright 1.58.0 and Chromium 145.0.7632.6 | [Preparation](htmx.md) and [interaction assertions](../tests/htmx/browser.py) |
 | GraphQL | Independent Git client with parser and server 0.1.1 | [Fixture lock](../tests/graphql/package.lock) |
 
 The [CI configuration](../.github/workflows/ci.yml) targets Ubuntu 24.04
 x86-64. [Toolchain verification](../tests/toolchain.py) checks the host
-archive, binary, bundled store, all distribution contents and full vintage.
-The 0.0.25 binaries report no compiler hash. Earlier macOS measurements
-and Linux runs describe their original hosts and revisions only.
+archive, binary, bundled store, all distribution contents, compiler hash and
+full store vintage. Earlier macOS measurements and Linux runs describe
+their original hosts, toolchains and revisions.
 
 The [E01 simulation](architecture.md) remains a namespace control. The
 prepared HTTP workspace also verifies the real native `html` package
