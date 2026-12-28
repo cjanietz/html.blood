@@ -163,6 +163,40 @@ test "svg filter dependencies" {
     invalid_filter { f => f.fe_composite(.{ input2: .SourceAlpha, k1: .Some(1.0) }) }
     invalid_filter { f => f.fe_blend(.{ input2: .Result("future") }) }
     svg_error(.InvalidContext) { s => s.fe_tile() }
+
+    let ok = fragment_limited(.web()) { h => h.svg { s =>
+        s.filter { f =>
+            for i in 0..125 { f.fe_flood(.{ result: .Some("layer${i}") }) }
+            assert f.results.len() == 125 && f.results[0] == "layer0" && f.results[124] == "layer124"
+            f.fe_merge(.{ result: .Some("Layer0") }) { m =>
+                assert m.results.len() == 125
+                m.fe_merge_node(.{ input: .Result("layer0") })
+                m.fe_merge_node(.{ input: .Result("layer124") })
+                m.fe_merge_node(.{ input: .SourceGraphic })
+            }
+            f.fe_blend(.{ input: .Some(.Result("Layer0")), input2: .Result("layer63") })
+            assert f.results.len() == 126 && f.results[125] == "Layer0"
+        }
+        assert s.results.is_empty()
+        s.filter { f => f.fe_tile(.{ input: .Some(.SourceAlpha), result: .Some("layer0") }) }
+    } }
+    assert ok is .Ok(_)
+
+    // A duplicate is rejected before the primitive budget is charged. Both failures run the body.
+    for name in ["layer0", "next"] {
+        let calls = 0u64
+        let bad = fragment_limited(.web()) { h => h.svg { s => s.filter { f =>
+            for i in 0..128 { f.fe_flood(.{ result: .Some("layer${i}") }) }
+            f.fe_merge(.{ result: .Some(name.clone()) }) { m =>
+                calls += 1
+                m.fe_merge_node(.{ input: .Result("unknown") })
+            }
+            assert f.results.len() == 129 && f.results[128] == name
+        } } }
+        assert calls == 1
+        if name == "layer0" { assert bad is .Err(.Render(.InvalidContext)) }
+        else { assert bad is .Err(.Limit(.FilterPrimitives)) }
+    }
 }
 
 test "svg filter domains" {
