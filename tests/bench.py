@@ -109,19 +109,20 @@ pub fn bench_{label}(mut b: std.perf.Bencher) -> u64 {{
 """
 
 
-def attribute_cases():
-    for count in (5, 10, 25, 50, 100):
-        expected = '<div' + ''.join(f' data-k{i}="v"' for i in range(count)) + '></div>'
+def attribute_cases(counts=(5, 10, 25, 50, 100), prefix="k"):
+    for count in counts:
+        expected = '<div' + ''.join(f' data-{prefix}{i}="v"' for i in range(count)) + '></div>'
         for duplicate in (False, True):
-            name = f"data_{count}_{'duplicate' if duplicate else 'valid'}"
+            label = "data" if prefix == "k" else "long_data"
+            name = f"{label}_{count}_{'duplicate' if duplicate else 'valid'}"
             setup = f"""let items = Attrs.new()
     for i in 0..{count} {{
-        let key = "k"
+        let key = "{prefix}"
         std.text.push_u64(mut key, i)
         items = items.data(key, "v")
     }}"""
             if duplicate:
-                setup += '\n    items = items.data("k0", "v")'
+                setup += f'\n    items = items.data("{prefix}0", "v")'
             check = 'is .Err(.DuplicateAttribute)' if duplicate else f'is .Ok(v) && v.read() == {json.dumps(expected)}'
             trace = 'is .Err(.DuplicateAttribute)' if duplicate else 'is .Ok(_)'
             yield f"""
@@ -325,6 +326,9 @@ with tempfile.TemporaryDirectory() as work, tempfile.TemporaryDirectory() as cac
         cases = list(runtime_cases())
     elif sys.argv[1:] == ["--forms"]:
         cases = list(form_cases())
+    elif sys.argv[1:] == ["--attributes-scale"]:
+        cases = list(attribute_cases((5, 16, 17, 128, 512, 4096)))
+        cases.extend(attribute_cases((16, 128, 1024), "configuration-option-"))
     elif sys.argv[1:2] == ["--components"]:
         if len(sys.argv) > 3:
             raise SystemExit("Pass at most one component pair")

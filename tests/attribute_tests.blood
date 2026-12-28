@@ -36,6 +36,40 @@ test "attribute order reuse and duplicate checks" {
     }
     assert serialized("div", [.Id(""), .Id("x")]) is .Err(.DuplicateAttribute)
     assert serialized("div", [.Label("a"), .Extension { name: "ARIA-LABEL", value: "b" }]) is .Err(.DuplicateAttribute)
+    check_many_attrs()
+}
+
+priv fn check_many_attrs() {
+    // Exactly 128 present names, with classes and absent flags on both sides of the scan.
+    let items = Attrs.new().extension("DATA-ID", "a").add_class("one")
+    for _ in 0..16 { items = items.hidden(false) }
+    items = items.add_class("one")
+    let expected = "<div id=\"x\" class=\"one one two\" data-id=\"a\""
+    for i in 0..124 {
+        let key = if i % 2 == 0 { "k" } else { "configuration-option-" }
+        std.text.push_u64(mut key, i)
+        items = items.data(key, "&")
+        expected.push(" data-")
+        expected.push(key)
+        expected.push("=\"&amp;\"")
+    }
+    items = items.add_class("two").hidden(true).with_id("x")
+    expected.push(" hidden></div>")
+    assert fragment_limited(.web()) { h => h.div(items) { _ => } } is .Ok(v) && v.read() == expected
+
+    let duplicate = items.clone().data("id", "b")
+    assert fragment { h => h.div(duplicate) { _ => } } is .Err(.DuplicateAttribute)
+    assert fragment_limited(.web()) { h => h.div(duplicate) { _ => } } is .Err(.Limit(.Attributes))
+    assert fragment_limited(.{ max_attributes: 129 }) { h => h.div(duplicate) { _ => } } is .Err(.Render(.DuplicateAttribute))
+    let late = items.clone().data("configuration-option-123", "b").data("", "")
+    assert fragment { h => h.div(late) { _ => } } is .Err(.DuplicateAttribute)
+    assert fragment { h => h.div(items.clone().data("id", "\x00")) { _ => } } is .Err(.InvalidText)
+    let unsafe = items.clone().hx_get("/").extension("HX-GET", "javascript:x")
+    assert fragment { h => h.div(unsafe) { _ => } } is .Err(.UnsafeUrl)
+    let conflict = items.clone().hx_get("/").hx_post("/")
+    assert fragment { h => h.div(conflict) { _ => } } is .Err(.InvalidContext)
+    let early = Attrs.id("a").with_id("b").data("", "").merge(items)
+    assert fragment { h => h.div(early) { _ => } } is .Err(.DuplicateAttribute)
 }
 
 test "extension names are checked even for empty values" {

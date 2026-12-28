@@ -264,6 +264,9 @@ priv fn same_name(a: Attribute, name: str) -> bool {
 priv fn validate_attrs(tag: str, attrs: [Attribute]) -> Option<RenderError> {
     let subtitles = false
     let language = false
+    // Scan small tags and a short prefix of larger ones without allocating an index.
+    let scan = if attrs.len() <= 16 { attrs.len() } else { 8u64 }
+    let seen: Option<Set<str>> = .None
     for i in 0..attrs.len() {
         let a = attrs[i]
         if a is .Invalid(reason) { return .Some(reason) }
@@ -305,13 +308,32 @@ priv fn validate_attrs(tag: str, attrs: [Attribute]) -> Option<RenderError> {
         if invalid { return .Some(.InvalidText) }
         if a is .Name(s) && (tag == "details" || tag == "form") && s.len() == 0 { return .Some(.InvalidText) }
         if a is .Charset(s) && std.text.ascii_lower_str(s) != "utf-8" { return .Some(.UnsupportedAttribute) }
-        if name != "class" {
+        if name == "class" { continue }
+        if i < scan {
             for j in 0..i {
                 if same_name(attrs[j], name) { return .Some(.DuplicateAttribute) }
             }
+            continue
         }
+        let names = match move seen {
+            .Some(keys) => move keys
+            .None => initial_attr_names(attrs, scan)
+        }
+        if !names.insert(move name) { return .Some(.DuplicateAttribute) }
+        seen = .Some(move names)
     }
     return combination_error(tag, attrs, subtitles && !language)
+}
+
+// Only the scanned prefix can contain names before the first indexed attribute.
+// Cap the reservation since classes and absent flags can dominate the input.
+priv fn initial_attr_names(attrs: [Attribute], scan: u64) -> Set<str> {
+    let names = Set.with_capacity<str>(if attrs.len() > 128 { 128 } else { attrs.len() })
+    for i in 0..scan {
+        let a = attrs[i]
+        if attr_present(a) && !(a is .Class { .. }) { let _ = names.insert(attr_name(a)) }
+    }
+    move names
 }
 
 // Run cross-field checks only once all individual fields have passed.
