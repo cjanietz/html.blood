@@ -29,6 +29,34 @@ test "dsl input kinds and presence" {
     assert bad is .Err(.InvalidText)
     let dup = fragment { h => h.input("id", .Text, .{ attrs: .id("other") }) }
     assert dup is .Err(.DuplicateAttribute)
+
+    let calls = 0u64
+    for invalid in [false, true] {
+        let rejected = fragment_limited(.{ max_elements: 0 }) { h =>
+            h.input("first", .Text, .{ checked: invalid })
+            let later = Input { attrs: .id("duplicate"), required: true }
+            let before = std.perf.heap_allocs()
+            h.input("ignored", .Text, std.mem.replace(mut later, Input {}))
+            assert std.perf.heap_allocs() == before
+            assert !later.required
+            h.form { _ => calls += 1 }
+        }
+        if invalid { assert rejected is .Err(.Render(.UnsupportedAttribute)) }
+        else { assert rejected is .Err(.Limit(.Elements)) }
+    }
+    assert calls == 2
+
+    // A suppressed input still has the same nesting effects as other void tags.
+    let failed = fragment { h =>
+        h.div { h => h.section { h =>
+            h.text("\x00")
+            h.input("ignored", .Text)
+            assert h.level == 1
+            h.input("ignored", .Text)
+            h.form { h => assert h.level == 0 }
+        } }
+    }
+    assert failed is .Err(.InvalidText)
 }
 
 test "dsl button states" {

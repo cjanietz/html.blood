@@ -151,6 +151,11 @@ pub struct Input {
 }
 
 pub fn Builder.input(mut h: Builder, id: str, kind: InputKind, options: Input = Input {}) {
+    if h.error is .Some(_) {
+        // After a failure, void_element skips opening but still leaves the tag.
+        leave_tag(mut h)
+        return
+    }
     let items = options.attrs.items.clone()
     items.push(.Id(id.clone()))
     items.push(.InputType(kind))
