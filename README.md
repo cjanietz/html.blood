@@ -10,7 +10,7 @@ The core runs offline without external dependencies or capability grants.
 
 ## Try it locally
 
-Open a [verified Blood 0.0.25 shell](docs/development.md#toolchain) with its
+Open a [verified Blood 0.0.26 shell](docs/development.md#toolchain) with its
 matching store and Clang 16 or newer. Run these commands from the repository root.
 
 ```sh

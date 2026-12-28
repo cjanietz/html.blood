@@ -145,8 +145,8 @@ def report():
     sources = {src for entry in entries.values() for src in entry["sources"]}
     require(sources == coverage["examples_by_suite"].keys(), "example source mismatch")
     for p, expected in [
-        ("tests/http/package.lock", "v0.0.25"),
-        ("tests/experiments/package.lock", "v0.0.25"),
+        ("tests/http/package.lock", "v0.0.26"),
+        ("tests/experiments/package.lock", "v0.0.26"),
         ("tests/graphql/package.lock", "0.1.1"),
         ("tests/htmx-browser.sh", "1.58.0"),
         ("tools/htmx-reference.json", "2.0.11"),

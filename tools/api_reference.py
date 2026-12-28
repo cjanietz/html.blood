@@ -234,11 +234,16 @@ def inspect(package):
             kind in ("fn", "struct", "enum", "impl", "const") and "..." not in sig, sig
         )
         name = key.split(".", 1)[1]
+        if sig.startswith(f"pub {kind} {key}"):
+            sig = sig.replace(key, name, 1)
         fields = []
         if kind in ("struct", "enum"):
-            body = bodies[key].split(sig, 1)[1].strip()
-            require(body.startswith("{") and body.endswith("}"), key)
-            fields = list(members(body[1:-1]))
+            # Blood 0.0.26 returns source text from show and qualified signatures from map.
+            declaration = re.search(
+                rf"^pub {kind} {re.escape(name)}\s*\{{(.*)\}}\s*\Z", bodies[key], re.M | re.S
+            )
+            require(declaration, f"missing {kind} declaration in show output for {key}")
+            fields = list(members(declaration[1]))
             names = [re.match(r"(?:r#)?\w+", m)[0] for m in fields]
             require(len(names) == len(set(names)), key)
         table[key] = [family(file, name), sig, fields]

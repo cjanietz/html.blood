@@ -5,7 +5,7 @@ The reference baseline is the integrated M11 tree
 disposable commit with that same tree. Recheck the public files for each
 candidate. Do not reuse the previous tree's pass results.
 
-Use Blood 0.0.25 with the build for your host and store `e480e909`.
+Use Blood 0.0.26 with the build for your host and store `33f2e756`.
 The root `html_dsl` 2.0.0 has no dependencies or grants.
 Inspect it with `blood map --sig html_dsl`.
 Inspect `html_dsl_http` 2.0.0 in the [prepared workspace](http.md).

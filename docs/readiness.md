@@ -55,6 +55,8 @@ Pull requests and main pushes run core, HTTP, refusals, HTMX, adapter,
 browser, live servers and GraphQL. Main also installs the pinned checkout.
 The Monday 03:17 UTC and manual workflows run all 19 suites. CI uploads
 separate evidence artifacts including `build/documentation.json` for core. Timing review remains separate from the workflow.
+On the canonical repository, a manual candidate branch run verifies the public
+SHA install. Runs on `main` also verify the public branch install.
 Only a manual candidate tier with 100,000 seeds per suite per build can
 qualify. Suite runners use private temporary directories and reap servers.
 Use a private session for each job. Under `BLOOD_CACHE_DIR/graphs`, each

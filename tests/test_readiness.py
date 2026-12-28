@@ -18,18 +18,23 @@ from readiness import (COVERAGE, INVENTORY, SUITES, TIERS, documentation_summary
 
 class Toolchain(unittest.TestCase):
     def test_host_versions(self):
-        for host, pin in toolchain.PINS.items():
+        compilers = {
+            ("Linux", "x86_64"): "9278c48edc81db9220234b180c73261177c5ff21a9477821be065aedc5ef90c5",
+            ("Darwin", "arm64"): "26b182748a5841e77e28639e3947219ba9b5a68178938a35604a5d1b1edd85dd",
+        }
+        for host, compiler in compilers.items():
+            pin = toolchain.PINS[host]
             with self.subTest(host=host), patch("toolchain.platform") as platform, \
                     patch("toolchain.command") as cmd, patch("toolchain.verify_files") as files, \
                     patch("toolchain.shutil.which", return_value="/isolated/blood"), \
                     patch.dict(os.environ, self.environment(Path("/isolated")), clear=True):
                 platform.system.return_value, platform.machine.return_value = host
-                plain = "blood 0.0.25 (store vintage #e480e909)"
-                details = dict(ok=True, version="0.0.25", compiler="",
-                               store_vintage="e480e909ff3ee1f9b5d59b2ac315f2281f30f8afe0da5bac00010e0267188aee")
-                for line, data in [(plain, details), (plain.replace("0.0.25", "0.0.26"), details),
+                plain = f"blood 0.0.26 (#{compiler[:8]}, store vintage #33f2e756)"
+                details = dict(ok=True, version="0.0.26", compiler=compiler,
+                               store_vintage="33f2e756688864bcbc952064089fa84073a1b6ed2eb1b9409b9452d736046e06")
+                for line, data in [(plain, details), (plain.replace("0.0.26", "0.0.25"), details),
                                    (plain, dict(details, compiler="unexpected")),
-                                   (plain, dict(details, version="0.0.24")),
+                                   (plain, dict(details, version="0.0.25")),
                                    (plain, dict(details, store_vintage=details["store_vintage"][:-1]))]:
                     cmd.side_effect = ["clang version 18.1", line, json.dumps(data)]
                     if line == plain and data == details:
@@ -55,7 +60,7 @@ class Toolchain(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d).resolve()
             pin = toolchain.host_pin()
-            (root / f"blood-0.0.25-{pin['target']}.tar.gz").write_bytes(b"corrupt")
+            (root / f"blood-{toolchain.VERSION}-{pin['target']}.tar.gz").write_bytes(b"corrupt")
             with patch("toolchain.host_pin", return_value=pin), patch("toolchain.subprocess.run") as extract:
                 with self.assertRaisesRegex(ValueError, "archive digest"):
                     toolchain.install(root)

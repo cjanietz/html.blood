@@ -1,4 +1,4 @@
-"""Parse the execution receipts emitted by Blood 0.0.25 with verdict reuse off."""
+"""Parse the execution receipts emitted by Blood with verdict reuse off."""
 from pathlib import Path
 import re
 import sys

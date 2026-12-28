@@ -16,7 +16,7 @@ from receipts import executions
 CAT = ROOT / "tools/examples.json"
 INDEX = ROOT / "examples/README.md"
 PREP = {
-    "offline": "Blood 0.0.25, Clang 16+, Python 3.9+ and POSIX sh",
+    "offline": "Blood 0.0.26, Clang 16+, Python 3.9+ and POSIX sh",
     "http": "sh tests/http.sh fetch",
     "browser": "sh tests/http.sh fetch && sh tests/htmx-browser.sh fetch",
     "graphql": "sh tests/graphql.sh fetch",

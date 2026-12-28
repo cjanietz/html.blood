@@ -12,7 +12,7 @@ These examples compare supported approaches within the development tree.
 
 ## Moving from 1.x to 2.0
 
-Use [Blood 0.0.25](development.md#toolchain) with **both** packages at 2.0.0.
+Use [Blood 0.0.26](development.md#toolchain) with **both** packages at 2.0.0.
 The core remains dependency-free. Native HTTP no longer defines
 `http.SafeHtml`. For [typed conversion](../examples/http/conversion.blood.example)
 add `Dep { name: "html", source: .Blood, caps: [] }` to the client and change
