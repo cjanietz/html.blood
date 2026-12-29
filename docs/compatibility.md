@@ -1,6 +1,6 @@
 # Compatibility
 
-Both packages declare `2.0.1`. Check the [release record](releasing.md)
+The renderer, HTTP adapter, and Tailwind companions declare `2.1.0`. Check the [release record](releasing.md)
 for how to verify the published revision separately from a local build.
 
 | Area | Configuration | Evidence |
@@ -24,7 +24,7 @@ alongside `html_dsl`. Use [forwarded children](composition.md) and
 
 ## The 2.x contract
 
-Both packages move together. The only approved change from 1.0 is the
+The five packages move together. The only approved change to the original 1.0 APIs is the
 result of `html_dsl_http.into_safe_html`. See the [typed client migration](migration.md).
 All other supported signatures, ownership, grants, members and observable
 behavior retain the guarantees below. The same patch, minor and major

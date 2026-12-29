@@ -3,6 +3,7 @@
     "anchors": [
       "changelog",
       "unreleased",
+      "210",
       "201",
       "200",
       "100",
@@ -39,6 +40,9 @@
       "docs/readiness.md",
       "docs/reference/README.md",
       "docs/svg-coverage.md",
+      "docs/tailwind-build.md",
+      "docs/tailwind-http.md",
+      "docs/tailwind.md",
       "examples/README.md"
     ],
     "blocks": []
@@ -987,7 +991,7 @@
       "development.md#toolchain",
       "htmx.md",
       "http.md",
-      "https://github.com/cjanietz/html.blood/releases/tag/v2.0.1",
+      "https://github.com/cjanietz/html.blood/releases/tag/v2.1.0",
       "releasing.md",
       "troubleshooting.md",
       "tutorials/first-page.md"
@@ -1881,14 +1885,17 @@
       "htmx.md",
       "http.md",
       "https://github.com/cjanietz/html.blood",
-      "https://github.com/cjanietz/html.blood/releases/tag/v2.0.1",
+      "https://github.com/cjanietz/html.blood/releases/tag/v2.1.0",
       "installation.md#install-from-github",
       "limits.md",
       "migration.md",
       "performance.md",
       "readiness.md",
       "reference/README.md",
-      "security.md"
+      "security.md",
+      "tailwind-build.md",
+      "tailwind-http.md",
+      "tailwind.md"
     ],
     "blocks": []
   },

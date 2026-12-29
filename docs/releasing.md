@@ -42,7 +42,7 @@ publication even when the public repository page loads.
 ## Release decisions
 
 The [repository](https://github.com/cjanietz/html.blood) and private form
-are checked at the remote stage. Verify the [stable release](https://github.com/cjanietz/html.blood/releases/tag/v2.0.1)
+are checked at the remote stage. Verify the [stable release](https://github.com/cjanietz/html.blood/releases/tag/v2.1.0)
 after publication. These three exact URLs are pending during the local
 audit. All other external URLs must pass locally.
 
@@ -84,7 +84,7 @@ Use [private reporting](../SECURITY.md) for sensitive findings.
 ## Publication order
 
 1. Review the [compatibility contract](compatibility.md), [license](../LICENSE)
-   and [history](#distribution-audit). Keep both versions, API inventory and
+   and [history](#distribution-audit). Keep all package versions, the API inventory and
    consumer tests in sync. Run all 20 suites in a full clean clone and obtain
    the local decision above. Keep the SHA and approved tree with the report.
 2. With publication authority, verify ownership and destination state. Create
@@ -98,7 +98,7 @@ Use [private reporting](../SECURITY.md) for sensitive findings.
    from core, HTTP, browser, GraphQL and Tailwind, including public installs. Record
    branch protection decisions and run `python3 -B tests/release.py remote`.
 4. With release approval, recheck the qualified SHA, origin, main and existing
-   refs. Publish only the annotated v2.0.1 tag at the approved SHA. Verify
+   refs. Publish only the annotated v2.1.0 tag at the approved SHA. Verify
    the peeled commit from another clone. Create the stable GitHub Release
    using the template below. Keep the tag immutable.
 5. Run `python3 -B tests/distribution.py archives HEAD source.zip source.tar.gz`
@@ -112,7 +112,7 @@ Use [private reporting](../SECURITY.md) for sensitive findings.
 
 Replace bracketed fields with reviewed evidence in the GitHub Release.
 
-**html.blood 2.0.1** · v2.0.1 · commit [full SHA] · MIT
+**html.blood 2.1.0** · v2.1.0 · commit [full SHA] · MIT
 
 Render checked documents and fragments with components, typed forms,
 accessible attributes, HTMX and inline SVG. Use Blood 0.0.26 with its matching
@@ -120,7 +120,9 @@ store and Clang 16+. Install the [core by commit](installation.md#install-from-g
 without grants. In the checkout run `sh tests/dsl-consumer.sh homepage`
 to verify [the first document](../examples/homepage.blood.example) with
 `Alice &amp; Bob` escaped once. Use [one workspace](http.md) for optional
-HTTP and [progressive enhancement](htmx.md). Nested Git selection is unsupported.
+HTTP and [progressive enhancement](htmx.md). The optional Tailwind packages
+provide [typed styles](tailwind.md), [static CSS builds](tailwind-build.md),
+and [HTTP stylesheet serving](tailwind-http.md) in the same workspace.
 
 [Checked rendering](security.md) escapes data. It does not sanitize arbitrary
 markup or authorize destinations. [Limits](limits.md) are opt-in. Review the

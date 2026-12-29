@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 2.1.0
+
+- Add [typed Tailwind utilities](docs/tailwind.md) in `tw`, with modifier
+  scopes, conflict-aware component overrides, and pure Blood CSS generation.
+- Add [static builds](docs/tailwind-build.md) in `tw_build`, with source
+  discovery, diagnostics for unresolved styles, and fingerprinted CSS and
+  integrity metadata.
+- Add [stylesheet serving](docs/tailwind-http.md) in `tw_http`, with live
+  development CSS and immutable production assets.
+- Keep the renderer and HTTP adapter APIs compatible with 2.0.1. All five
+  packages use version 2.1.0 and target the Blood 0.0.26 toolchain.
+
 ## 2.0.1
 
 - Both packages target Blood 0.0.26 with its bundled store. The HTTP

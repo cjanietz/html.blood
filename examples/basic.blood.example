@@ -1,5 +1,5 @@
 namespace client
 
 test "consumer version" {
-    assert html_dsl.version() == "2.0.1"
+    assert html_dsl.version() == "2.1.0"
 }

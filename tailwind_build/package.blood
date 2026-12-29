@@ -1,6 +1,6 @@
 Package {
     name: "tw_build"
-    version: "2.0.1"
+    version: "2.1.0"
     caps: [.Fs]
     deps: [Dep { name: "tw", caps: [] }]
 }

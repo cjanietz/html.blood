@@ -1,7 +1,7 @@
 # html.blood
 
 Render HTML in Blood with a single buffer, automatic escaping and checked
-completion. This source targets `html_dsl` and `html_dsl_http` version `2.0.1`.
+completion. This source targets `html_dsl` and `html_dsl_http` version `2.1.0`.
 The core runs offline without external dependencies or capability grants.
 
 [Read the guides](docs/README.md) · [Examples](examples/README.md) · [Start here](docs/getting-started.md)

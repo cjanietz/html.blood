@@ -17,7 +17,7 @@ class Contract(unittest.TestCase):
         text = f"""Lock {{ deps: [ LockedDep {{
         name: "html_dsl"
         url: "{url}"
-        version: "2.0.1"
+        version: "2.1.0"
         commit: "{rev}"
         hash: "blake3:{'a' * 64}"
         }} ] }}"""
@@ -74,8 +74,8 @@ class Contract(unittest.TestCase):
         readiness.release_inputs()
         for name, old, new in [
             ("http/package.blood", b"caps: []", b"caps: [.Fs]"),
-            ("lib.blood", b'"2.0.1"', b'"2.0.1" + "rc"'),
-            ("package.blood", b"2.0.1", b"0.1.0"),
+            ("lib.blood", b'"2.1.0"', b'"2.1.0" + "rc"'),
+            ("package.blood", b"2.1.0", b"0.1.0"),
             ("tests/http/package.lock", b"0.1.0", b"0.1.1"),
             ("tests/graphql/package.lock", b"0.1.1", b"0.1.2"),
             ("tests/graphql/package.lock", b"30fbbfd4", b"30fbbfd5"),
@@ -99,15 +99,18 @@ class Contract(unittest.TestCase):
         with TemporaryDirectory() as work:
             root = Path(work)
             for name in ("package.blood", "http/package.blood", "lib.blood",
-                         "docs/compatibility.md", "README.md", "CHANGELOG.md"):
+                         "docs/compatibility.md", "README.md", "CHANGELOG.md",
+                         "tailwind/package.blood", "tailwind/lib.blood",
+                         "tailwind_build/package.blood", "tailwind_build/lib.blood",
+                         "tailwind_http/package.blood", "tailwind_http/lib.blood"):
                 dest = root / name
                 dest.parent.mkdir(exist_ok=True)
                 dest.write_text(Path(name).read_text())
             doc_checks.versions(root)
-            for name in ("lib.blood", "http/package.blood"):
+            for name in ("lib.blood", "http/package.blood", "tailwind_http/package.blood"):
                 p = root / name
                 original = p.read_text()
-                p.write_text(original.replace("2.0.1", "0.1.0"))
+                p.write_text(original.replace("2.1.0", "0.1.0"))
                 with self.assertRaisesRegex(ValueError, name):
                     doc_checks.versions(root)
                 p.write_text(original)
@@ -187,9 +190,9 @@ class Decisions(unittest.TestCase):
             git("commit", "-qm", "test", "--allow-empty")
             sha = git("rev-parse", "HEAD")
             self.assertEqual(release.tag_action(sha, sha, None, False), "tag")
-            git("tag", "-a", "v2.0.1", "-m", "stable")
-            original = git("rev-parse", "v2.0.1")
-            tag = dict(type=git("cat-file", "-t", "v2.0.1"), commit=git("rev-parse", "v2.0.1^{}"))
+            git("tag", "-a", "v2.1.0", "-m", "stable")
+            original = git("rev-parse", "v2.1.0")
+            tag = dict(type=git("cat-file", "-t", "v2.1.0"), commit=git("rev-parse", "v2.1.0^{}"))
             self.assertEqual(release.tag_action(sha, sha, tag, False), "publish")
             self.assertEqual(release.tag_action(sha, sha, tag, True), "verify")
             git("commit", "-qm", "change", "--allow-empty")
@@ -198,7 +201,7 @@ class Decisions(unittest.TestCase):
                                          (sha, sha, dict(tag, type="commit"))]:
                 with self.assertRaises(ValueError):
                     release.tag_action(candidate, main, ref, False)
-            self.assertEqual(git("rev-parse", "v2.0.1"), original)
+            self.assertEqual(git("rev-parse", "v2.1.0"), original)
 
     def test_destinations(self):
         from doc_checks import local_urls, DESTINATIONS

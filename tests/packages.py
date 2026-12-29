@@ -19,7 +19,7 @@ INPUTS = {
         "tests/http/package.lock": NATIVE,
         "tests/http/package.blood.example": "4cc3b06361f7edf77c55452784a66416cf63f6f23bb69c7cd75cbf692a2c206b",
         "tests/http/workspace.blood.example": "893bdbfad8ae6e4ef394d1448e0486c7a9c5c5143002e3283edd4b66a21cc681",
-        "http/package.blood": "5720a5d5216d2aa6232cae69996b2b4106cb85f08528d083b1058e3ad12adf24",
+        "http/package.blood": "a59defc08b0b5727fd932be59123486814f22e968f0cf3e1659720a2184740c6",
     },
     "experiments": {
         "tests/experiments/package.lock": NATIVE,
@@ -39,7 +39,7 @@ def review(graph, read=Path.read_bytes, *, manifests_only=False):
     if manifests_only:
         del inputs[f"tests/{graph}/package.lock"]
     if graph != "experiments":
-        inputs["package.blood"] = "9146c215dcc1cac59d084c2a0ed05155782681dbaaae3575fb2320d2933a7a1a"
+        inputs["package.blood"] = "78cce9fca7bfebf2a70690cf1122294e2e08a3c1fad6940123625f4db841a864"
     for name, expected in inputs.items():
         if hashlib.sha256(read(ROOT / name)).hexdigest() != expected:
             raise ValueError(f"unreviewed input {name}")

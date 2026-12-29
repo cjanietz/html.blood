@@ -52,8 +52,8 @@ Run `blood pkg add "file://$root" --name=html_dsl --rev="$revision"` then
 
 ## Install from GitHub
 
-For version 2.0.1, use the full commit from the
-[release notes](https://github.com/cjanietz/html.blood/releases/tag/v2.0.1)
+For version 2.1.0, use the full commit from the
+[release notes](https://github.com/cjanietz/html.blood/releases/tag/v2.1.0)
 once published. In an independent package containing
 `Package { name: "client" }`, set `revision` to that SHA and run
 
@@ -71,7 +71,7 @@ only when the branch still points to the same SHA.
 
 To check out both packages after publication, clone
 `https://github.com/cjanietz/html.blood.git` and run
-`git checkout --detach v2.0.1` inside the clone. Compare
+`git checkout --detach v2.1.0` inside the clone. Compare
 `git rev-parse HEAD` with the release commit before continuing.
 See the [verification stages](releasing.md) for what the local checks establish.
 
