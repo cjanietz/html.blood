@@ -224,7 +224,7 @@ def scanner_resolution():
 
 
 def module(namespace, *parts):
-    return f"{HEADER}namespace {namespace}\n\n" + "\n\n".join(parts) + "\n"
+    return f"{HEADER}namespace {namespace}\n\n" + "\n\n".join(parts).rstrip("\n") + "\n"
 
 
 def files():

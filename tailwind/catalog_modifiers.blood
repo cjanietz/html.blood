@@ -322,4 +322,3 @@ pub fn Style.after(move style: Style, body: (move Style) -> Style) -> Style {
 pub fn Style.placeholder(move style: Style, body: (move Style) -> Style) -> Style {
     style.on(.Placeholder, body)
 }
-
