@@ -85,7 +85,7 @@ Use [private reporting](../SECURITY.md) for sensitive findings.
 
 1. Review the [compatibility contract](compatibility.md), [license](../LICENSE)
    and [history](#distribution-audit). Keep both versions, API inventory and
-   consumer tests in sync. Run all 19 suites in a full clean clone and obtain
+   consumer tests in sync. Run all 20 suites in a full clean clone and obtain
    the local decision above. Keep the SHA and approved tree with the report.
 2. With publication authority, verify ownership and destination state. Create
    an empty public repository if absent, add the description and topics,
@@ -95,7 +95,7 @@ Use [private reporting](../SECURITY.md) for sensitive findings.
 3. Rehearse [both public clients](installation.md#install-from-github) and the
    [HTTP workspace](http.md) without local overrides. Verify main CI and
    dispatch the full candidate workflow for that same SHA. Inspect artifacts
-   from core, HTTP, browser and GraphQL, including public installs. Record
+   from core, HTTP, browser, GraphQL and Tailwind, including public installs. Record
    branch protection decisions and run `python3 -B tests/release.py remote`.
 4. With release approval, recheck the qualified SHA, origin, main and existing
    refs. Publish only the annotated v2.0.1 tag at the approved SHA. Verify

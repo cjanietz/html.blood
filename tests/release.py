@@ -18,7 +18,7 @@ CHECKS = {
     "released": {"tag-checkout", "sha-install", "http", "htmx", "release-page",
                  "private-reporting", "zip", "tar"},
 }
-JOBS = {"core", "http", "browser", "graphql"}
+JOBS = {"core", "http", "browser", "graphql", "tailwind"}
 
 
 def hosted(runs, sha):

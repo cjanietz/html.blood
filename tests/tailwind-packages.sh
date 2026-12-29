@@ -26,7 +26,7 @@ configure_build_client() {
 Package {
     name: "client"
     caps: [.Fs]
-    deps: [Dep { name: "tw_build", caps: [$1] }]
+    deps: [Dep { name: "html_dsl", caps: [] }, Dep { name: "tw_build", caps: [$1] }]
 }
 MANIFEST
 }
@@ -34,7 +34,7 @@ cat > client/package_tests.blood <<'CLIENT'
 namespace client
 
 test "filesystem build client" {
-    assert tw_build.version() == "2.0.0"
+    assert tw_build.version() == html_dsl.version()
 }
 CLIENT
 configure_build_client .Fs

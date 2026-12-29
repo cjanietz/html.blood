@@ -14,7 +14,7 @@ python3 -B tests/readiness.py run core install api references stress asan ubsan 
 sh tests/http.sh fetch
 sh tests/htmx-browser.sh fetch
 sh tests/graphql.sh fetch
-python3 -B tests/readiness.py run http refusals htmx browser adapter servers graphql links http-bench htmx-bench
+python3 -B tests/readiness.py run http refusals htmx browser adapter servers graphql tailwind-app links http-bench htmx-bench
 python3 -B tests/readiness.py run performance
 ```
 
@@ -42,18 +42,19 @@ of the binary unit Blood displays.
 | http, refusals, htmx | 11 and 8 tests per build, ten isolated refusals, loopback and teardown |
 | browser | DOM probes, integrity control, both interaction modes and successful loopback completion |
 | http-bench, htmx-bench | 18 and 9 checked release measurements |
-| examples | All 71 offline IDs and their expected case labels |
+| examples | All 74 offline IDs and their expected case labels |
 | adapter | Fresh compiler inventory from the prepared HTTP workspace |
 | servers | Both live selectors, HTTP status, content and closed listeners |
 | graphql | Directory, changed data and rejected input under the independent lock |
-| links | Eight independent destinations with bounded retries. First-party URLs have [separate gates](releasing.md) |
+| tailwind-app | Loopback checks for live CSS, fingerprinted CSS, conditional requests and HEAD |
+| links | Nine independent destinations with bounded retries. First-party URLs have [separate gates](releasing.md) |
 | performance | 74 original and 30 runtime measurements, three runs and seven samples each |
 
-All four CI jobs target Ubuntu 24.04 x86-64 for every event. Check the
+All five CI jobs target Ubuntu 24.04 x86-64 for every event. Check the
 runner labels and the `Linux x86_64` setup output for each job.
 Pull requests and main pushes run core, HTTP, refusals, HTMX, adapter,
-browser, live servers and GraphQL. Main also installs the pinned checkout.
-The Monday 03:17 UTC and manual workflows run all 19 suites. CI uploads
+browser, live servers, GraphQL and Tailwind. Main also installs the pinned checkout.
+The Monday 03:17 UTC and manual workflows run all 20 suites. CI uploads
 separate evidence artifacts including `build/documentation.json` for core. Timing review remains separate from the workflow.
 On the canonical repository, a manual candidate branch run verifies the public
 SHA install. Runs on `main` also verify the public branch install.

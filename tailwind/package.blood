@@ -1,6 +1,6 @@
 Package {
     name: "tw"
-    version: "2.0.0"
+    version: "2.0.1"
     caps: []
     deps: [Dep { name: "html_dsl", caps: [] }]
 }
