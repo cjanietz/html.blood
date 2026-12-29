@@ -1,0 +1,58 @@
+namespace tw
+
+@derive(Copy, Eq)
+pub enum DarkMode { Class, Media }
+
+pub struct StyleSheet {
+    priv rules: Map<str, RuleEntry> = Map.new<str, RuleEntry>(),
+    priv theme_values: Theme = Theme.default(),
+    priv error: Option<CssError> = .None,
+    priv reset: bool = true,
+    priv dark: DarkMode = .Class,
+    priv compact: bool = false,
+}
+
+pub fn StyleSheet.new() -> StyleSheet { StyleSheet {} }
+
+pub fn StyleSheet.theme(move sheet: StyleSheet, move theme: Theme) -> StyleSheet {
+    if sheet.error is .None { sheet.error = theme.error }
+    sheet.theme_values = move theme
+    move sheet
+}
+
+priv fn collect_style(mut sheet: StyleSheet, style: Style) {
+    if sheet.error is .Some(_) { return }
+    if style.error is .Some(error) {
+        sheet.error = .Some(error)
+        return
+    }
+    for rule in style.rules {
+        let key = rule_class(rule)
+        if !sheet.rules.contains(key) { sheet.rules.insert(move key, rule.clone()) }
+    }
+}
+
+pub fn StyleSheet.add(move sheet: StyleSheet, style: Style) -> StyleSheet {
+    collect_style(mut sheet, style)
+    move sheet
+}
+
+pub fn StyleSheet.add_all(move sheet: StyleSheet, styles: [Style]) -> StyleSheet {
+    for style in styles { collect_style(mut sheet, style) }
+    move sheet
+}
+
+pub fn StyleSheet.preflight(move sheet: StyleSheet, enabled: bool) -> StyleSheet {
+    sheet.reset = enabled
+    move sheet
+}
+
+pub fn StyleSheet.dark_mode(move sheet: StyleSheet, mode: DarkMode) -> StyleSheet {
+    sheet.dark = mode
+    move sheet
+}
+
+pub fn StyleSheet.minify(move sheet: StyleSheet, enabled: bool) -> StyleSheet {
+    sheet.compact = enabled
+    move sheet
+}

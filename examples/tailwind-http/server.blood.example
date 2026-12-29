@@ -1,0 +1,47 @@
+namespace client
+
+fn style_config() -> tw_build.Config {
+    .{ roots: ["client"] }
+}
+
+layer StyledApp(move production: Option<tw_build.BuiltAsset>, move asset: tw.StylesheetAsset):
+    http.App needs { std.sys.Fs } {
+    fn routes(mut router: http.RouterBuilder) fails { http.RouteConflict } {
+        router.add(.Get, "/", 0)?
+        router.add(.Get, asset.href, 1)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        if http.unmatched_response(req) is .Some(reply) { return reply.clone() }
+        if req.route_id() == 1 {
+            if production is .Some(built) {
+                return tw_http.immutable_response(built.css, req.header("If-None-Match"))
+            }
+            return tw_http.dev_response(style_config())
+        }
+        match styled_page(asset) {
+            .Ok(page) => html_dsl_http.ok(page.clone()).with_header("Cache-Control", "no-store"),
+            .Err(_) => http.Response.text(500, "Page rendering failed."),
+        }
+    }
+}
+
+pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio }
+    fails { std.sys.IoError, http.RouteConflict } {
+    let production: Option<tw_build.BuiltAsset> = .None
+    if std.sys.Env.arg(0) is .Some(mode) && mode == "--production" {
+        match move tw_build.build(style_config(), .{ directory: "dist" }) {
+            .Ok(built) => production = .Some(move built),
+            .Err(_) => { assert false; return },
+        }
+    }
+    let listener = http.listen(0)?
+    defer std.sys.Net.close_quiet(move listener)
+    let port = std.sys.Net.local_port(listener)?
+    std.sys.Stdio.write_out(std.bytes.of_str("http://127.0.0.1:$port\n"))?
+    let asset: tw.StylesheetAsset =
+        if production is .Some(built) { built.asset.clone() } else { .{ href: "/assets/app.css" } }
+    provide { StyledApp(move production, move asset) } {
+        http.serve_on(listener, http.ServeOptions {}, |_ms: u64| -> http.TickAction { .Continue })?
+    }
+}

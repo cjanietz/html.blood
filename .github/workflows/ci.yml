@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [core, http, browser, graphql]
+        suite: [core, http, browser, graphql, tailwind]
     runs-on: ubuntu-24.04
     env:
       EVENT: ${{ github.event_name }}
@@ -74,9 +74,24 @@ jobs:
       - name: Compare release workloads
         if: matrix.suite == 'core' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: python3 -B tests/readiness.py run performance --event "$EVENT"
+      - name: Check Tailwind packages and static builds offline
+        if: matrix.suite == 'tailwind'
+        run: |
+          python3 -B tools/tailwind.py
+          sh tests/tailwind-probes.sh
+          sh tests/tailwind-packages.sh
+          sh tests/tailwind-core.sh
+          sh tests/tailwind-consumer.sh
+          sh tests/tailwind-build.sh
       - name: Fetch pinned HTTP packages
-        if: matrix.suite == 'http' || matrix.suite == 'browser'
+        if: matrix.suite == 'http' || matrix.suite == 'browser' || matrix.suite == 'tailwind'
         run: sh tests/http.sh fetch
+      - name: Check Tailwind HTTP serving and class parity
+        if: matrix.suite == 'tailwind'
+        run: |
+          sh tests/tailwind-http.sh
+          python3 -B tests/readiness.py run tailwind-app --event "$EVENT"
+          sh tests/tailwind-parity.sh
       - name: HTTP clients, permissions, HTMX and teardown
         if: matrix.suite == 'http'
         run: python3 -B tests/readiness.py run http refusals htmx adapter --event "$EVENT"
@@ -92,6 +107,10 @@ jobs:
         if: matrix.suite == 'browser'
         timeout-minutes: 5
         run: python3 -B tests/readiness.py run browser servers --event "$EVENT"
+      - name: Check Tailwind computed styles in Chromium
+        if: matrix.suite == 'browser'
+        timeout-minutes: 5
+        run: sh tests/tailwind-browser.sh
       - name: Verify the independent GraphQL directory
         if: matrix.suite == 'graphql'
         run: |

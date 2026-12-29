@@ -1,0 +1,111 @@
+namespace client
+
+test "Tailwind scanner across project sources" {
+    let views = r#"
+namespace app
+
+fn profile(extra: tw.Style) -> tw.Style {
+    let base = tw.s().p(.S4)
+    base.md { move s => s.p(.S6).hover { move s => s.bg(.Sky, ._600) } }.merge(extra)
+}
+
+fn page() -> tw.Style {
+    // tw.s().border(._4)
+    let unrelated = "tw.s().p(.S96)"
+    let pad = tw.Space.S8
+    let options = tw.Style.new().p(pad)
+    profile(tw.s().rounded(.Lg)).merge(options)
+}
+"#
+    let recipes = r#"
+namespace app
+
+fn recipe(intent: Intent, enabled: bool) -> tw.Style {
+    let tone = match intent {
+        .Primary => tw.s().bg(.Blue, ._500),
+        .Danger => tw.s().bg(.Red, ._600),
+    }
+    tw.s().when(enabled) { move t =>
+        t.opacity(._100).on(.ContainerMd) { move t => t.flex() }
+    }.merge(tone)
+}
+
+fn available() -> Vec<tw.Style> {
+    tw.safelist([tw.s().hidden(), tw.s().on(.Data { key: "state", value: .Some("open") }) { move t => t.block() }])
+}
+"#
+    let result = tw_build.scan_sources([.{ file: "views.blood", text: views }, .{ file: "recipes.blood", text: recipes }])
+    if result is .Err(error) {
+        dbg(error.file.clone())
+        dbg(error.line)
+        dbg(error.method.clone())
+        dbg(error.argument.clone())
+        dbg(error.hint.clone())
+    }
+    let .Ok(styles) = result else { assert false; return }
+    let classes: Vec<str> = []
+    for style in styles { classes.push(style.class_str()) }
+    assert classes == ["p-4", "md:p-6", "md:hover:bg-sky-600", "p-8", "rounded-lg",
+                       "bg-blue-500", "bg-red-600", "opacity-100", "@md:flex", "hidden", "data-[state=open]:block"]
+    let .Ok(css) = tw.StyleSheet.new().preflight(false).add_all(styles).render_css() else { assert false; return }
+    assert css.text().contains(".md\\:hover\\:bg-sky-600:hover")
+    assert !css.text().contains("p-96") && !css.text().contains("border-4") && !css.text().contains("opacity-50")
+}
+
+test "Tailwind scanner traces scoped overrides across call sites" {
+    let a = r#"
+namespace app
+fn responsive(extra: tw.Style) -> tw.Style {
+    tw.s().md { move t => t.merge(extra) }
+}
+fn forward(extra: tw.Style) -> tw.Style { responsive(extra) }
+"#
+    let b = r#"
+namespace app
+fn views(open: bool) -> tw.Style {
+    let padding = tw.s().p(.S4)
+    forward(padding).merge(responsive(tw.s().bg(.Blue, ._500)))
+        .merge(responsive(tw.safelist([tw.s().flex(), tw.s().grid()])[if open { 0 } else { 1 }]))
+}
+"#
+    let .Ok(styles) = tw_build.scan_sources([.{ file: "components.blood", text: a }, .{ file: "views.blood", text: b }])
+        else { assert false; return }
+    let .Ok(css) = tw.StyleSheet.new().add_all(styles).render_css() else { assert false; return }
+    assert css.text().contains(".md\\:p-4")
+    assert css.text().contains(".md\\:bg-blue-500")
+    assert css.text().contains(".md\\:flex")
+    assert css.text().contains(".md\\:grid")
+    assert !css.text().contains(".md\\:p-8")
+}
+
+test "Tailwind scanner rejects unresolved scoped call arguments" {
+    let source = r#"
+fn responsive(extra: tw.Style) -> tw.Style {
+    tw.s().md { move t => t.merge(extra) }
+}
+fn page() -> tw.Style { responsive(load_style()) }
+"#
+    let result = tw_build.scan_sources([.{ file: "page.blood", text: source }])
+    assert result is .Err(err) && err.file == "page.blood" && err.line == 5 &&
+        err.method == "merge" && err.argument == "load_style" && err.hint.contains("tw.safelist")
+}
+
+test "Tailwind scanner reports dynamic utility arguments" {
+    let source = r#"
+fn button(pad: tw.Space, extra: tw.Style) -> tw.Style {
+    tw.s().p(pad).merge(extra)
+}
+"#
+    let result = tw_build.scan_sources([.{ file: "components/button.blood", text: source }])
+    assert result is .Err(err) && err.file == "components/button.blood" && err.line == 3 &&
+        err.column == 14 && err.method == "p" && err.argument == "pad" && err.hint.contains("match")
+    let mutable_source = r#"
+fn box(pad: tw.Space, compact: bool) -> tw.Style {
+    let chosen = tw.Space.S4
+    if compact { chosen = pad }
+    tw.s().p(chosen)
+}
+"#
+    assert tw_build.scan_sources([.{ file: "box.blood", text: mutable_source }]) is .Err(error) &&
+        error.method == "p" && error.argument == "chosen"
+}

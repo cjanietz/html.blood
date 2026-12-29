@@ -1,0 +1,10 @@
+Package {
+    name: "tw_http"
+    version: "2.0.0"
+    caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
+    deps: [
+        Dep { name: "tw", caps: [] }
+        Dep { name: "tw_build", caps: [.Fs] }
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+}

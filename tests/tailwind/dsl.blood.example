@@ -1,0 +1,32 @@
+namespace client
+
+test "Tailwind client utility families" {
+    let style = tw.s().inline_flex().flex_col().items_center().grid_cols(._3).gap(.S4)
+        .px(.S4).py(.S2).w_fraction(._1_2).max_w_size(.Lg).text_size(.Lg).font(.Semibold)
+        .bg_alpha(.Sky, ._600, ._75).text_color(.White).border(._2).rounded(.Lg)
+        .shadow(.Sm).ring(._2).relative().z(._10).transition_colors().duration(._150)
+        .scale(._95).cursor_pointer().fill(.Red, ._500).stroke_width(._2)
+    assert style.class_str() == "inline-flex flex-col items-center grid-cols-3 gap-4 px-4 py-2 w-1/2 max-w-lg text-lg font-semibold bg-sky-600/75 text-white border-2 rounded-lg shadow-sm ring-2 relative z-10 transition-colors duration-150 scale-95 cursor-pointer fill-red-500 stroke-2"
+}
+
+test "Tailwind client modifiers and conditional styles" {
+    let style = tw.Style.new()
+        .sm { move t => t.p(.S2) }
+        .md { move t => t.p(.S4).hover { move t => t.bg(.Sky, ._600) } }
+        .lg { move t => t.p(.S6) }
+        .xl { move t => t.p(.S8) }
+        .xl2 { move t => t.p(.S12) }
+        .dark { move t => t.bg(.Slate, ._900).text_color(.White) }
+        .before { move t => t.hidden() }
+        .on(.ContainerMd) { move t => t.flex() }
+        .on(.GroupHover) { move t => t.opacity(._100) }
+        .on(.PeerChecked) { move t => t.block() }
+        .on(.AriaExpanded) { move t => t.font(.Bold) }
+        .on(.Data { key: "state", value: .Some("open") }) { move t => t.underline() }
+        .when(false) { move t => t.flex_col() }
+        .when(true) { move t => t.focus_visible { move t => t.ring(._2) } }
+        .when_style(true, tw.s().absolute())
+    assert style.class_str() == "sm:p-2 md:p-4 md:hover:bg-sky-600 lg:p-6 xl:p-8 2xl:p-12 dark:bg-slate-900 dark:text-white before:hidden @md:flex group-hover:opacity-100 peer-checked:block aria-expanded:font-bold data-[state=open]:underline focus-visible:ring-2 absolute"
+    let candidates = tw.safelist([tw.s().p(.S2), tw.s().p(.S4)])
+    assert candidates.len() == 2 && candidates[1].class_str() == "p-4"
+}

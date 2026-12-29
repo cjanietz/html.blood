@@ -1,0 +1,212 @@
+namespace tw
+
+pub struct Css {
+    priv value: str,
+    priv digest: [u8; 32],
+}
+
+pub fn Css.text(css: Css) -> view str { css.value }
+
+priv fn css_from_text(move value: str) -> Css {
+    let digest = std.crypto.sha256(value)
+    Css { value: move value, digest }
+}
+
+pub fn Css.hash(css: Css) -> str { std.enc.hex_32(css.digest) }
+
+pub fn Css.integrity(css: Css) -> str {
+    let encoded = [0u8; 44]
+    std.enc.base64_encode_into(css.digest, .Standard, mut encoded)
+    let value = std.text.from_utf8_slice(encoded) ?? ""
+    "sha256-$value"
+}
+
+priv struct CssRule {
+    name: str,
+    media_rank: u64,
+    container_rank: u64,
+    depth: u64,
+    property_rank: u64,
+    pseudo_rank: u64,
+    selector: str,
+    scopes: Vec<str>,
+    declaration: str,
+}
+
+priv fn selector_for(name: str) -> str {
+    let buffer = std.bytes.Bytes.with_capacity(name.len() + 1)
+    buffer.push_byte('.')
+    for i in 0..name.len() {
+        let c = name.byte(i)
+        let leading_digit = std.text.is_ascii_digit(c) && (i == 0 || (i == 1 && name.byte(0) == '-'))
+        if leading_digit {
+            buffer.push_str("\\3")
+            buffer.push_byte(c)
+            buffer.push_byte(' ')
+        } else {
+            if !std.text.is_ascii_alpha(c) && !std.text.is_ascii_digit(c) && c != '-' && c != '_' && c < 128 {
+                buffer.push_byte('\\')
+            }
+            buffer.push_byte(c)
+        }
+    }
+    buffer.into_str() ?? ""
+}
+
+priv fn css_rule(name: str, entry: RuleEntry, dark: DarkMode) -> CssRule {
+    let order = slot_order(entry.slot)
+    let selector = selector_for(name)
+    let scopes: Vec<str> = []
+    let media = 0u64
+    let container = 0u64
+    let pseudo = 0u64
+    let content = false
+    for modifier in entry.modifiers {
+        let spec = modifier_spec(modifier)
+        if spec.kind is .Media {
+            scopes.push("@media ${spec.query}")
+            media = std.num.max(media, spec.rank)
+        } else if spec.kind is .Container {
+            scopes.push("@container ${spec.query}")
+            container = std.num.max(container, spec.rank)
+        } else if spec.kind is .Dark && dark == .Media {
+            scopes.push("@media ${spec.query}")
+        } else if modifier is .Data { key, value } {
+            if value is .Some(expected) { selector.push("[data-$key=\"$expected\"]") }
+            else { selector.push("[data-$key]") }
+        } else {
+            selector = spec.selector.replace("&", selector)
+            if !spec.query.is_empty() && spec.kind is .Selector {
+                scopes.push("@media ${spec.query}")
+            }
+            pseudo = std.num.max(pseudo, spec.rank)
+            if modifier is .Before | .After { content = true }
+        }
+    }
+    let declaration = if content { "content: var(--tw-content, \"\"); ${entry.declarations}" }
+                      else { entry.declarations.clone() }
+    CssRule {
+        name: name.clone(),
+        media_rank: media,
+        container_rank: container,
+        depth: order.0,
+        property_rank: order.1,
+        pseudo_rank: pseudo,
+        selector: entry.selector.replace("&", selector),
+        scopes: move scopes,
+        declaration: move declaration,
+    }
+}
+
+priv fn compare_rules(a: CssRule, b: CssRule) -> std.Ordering {
+    if a.media_rank != b.media_rank { return a.media_rank.cmp(b.media_rank) }
+    if a.container_rank != b.container_rank { return a.container_rank.cmp(b.container_rank) }
+    if a.depth != b.depth { return a.depth.cmp(b.depth) }
+    if a.property_rank != b.property_rank { return a.property_rank.cmp(b.property_rank) }
+    if a.pseudo_rank != b.pseudo_rank { return a.pseudo_rank.cmp(b.pseudo_rank) }
+    std.bytes.cmp(a.name, b.name)
+}
+
+priv fn ref_byte(c: u8) -> bool {
+    std.text.is_ascii_lower(c) || std.text.is_ascii_digit(c) || c == '-'
+}
+
+priv fn collect_theme_refs(mut refs: Set<str>, declarations: str) {
+    let at = 0u64
+    while at < declarations.len() {
+        let start = (declarations.find_from("var(--", at) ?? declarations.len()) + 6
+        if start >= declarations.len() { break }
+        at = start
+        while at < declarations.len() && ref_byte(declarations.byte(at)) { at += 1 }
+        if at != start { refs.insert(declarations[start..at].clone()) }
+    }
+}
+
+priv fn write_theme(mut out: std.bytes.Bytes, theme: Theme, refs: Set<str>) -> Result<(), CssError> {
+    let keys: Vec<str> = []
+    for key in refs.items_view() { keys.push(key.clone()) }
+    keys.sort()
+    let variables = std.bytes.Bytes.new()
+    for key in keys {
+        if key.starts_with("tw-") {
+            // Utility composition variables apply to this element only.
+            out.push_str("@property --$key { syntax: \"*\"; inherits: false; }\n")
+        } else {
+            let .Some(value) = theme_value(theme, key) else { return .Err(.UndefinedToken) }
+            variables.push_str("    --$key: $value;\n")
+        }
+    }
+    if !variables.is_empty() {
+        out.push_str("@layer theme {\n  :root, :host {\n")
+        out.push_bytes(variables)
+        out.push_str("  }\n}\n")
+    }
+    .Ok(())
+}
+
+priv fn boundary(c: u8) -> bool { c == '{' || c == '}' || c == ';' || c == ',' }
+
+priv fn minified(css: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(css.len())
+    let quote = 0u8
+    let escaped = false
+    let pending = false
+    let previous = 0u8
+    for i in 0..css.len() {
+        let c = css.byte(i)
+        if escaped {
+            out.push_byte(c)
+            escaped = false
+        } else if quote != 0 {
+            out.push_byte(c)
+            if c == quote { quote = 0 }
+            else if c == '\\' { escaped = true }
+        } else if c == ' ' || c == '\n' || c == '\r' || c == '\t' {
+            pending = true
+            continue
+        } else {
+            if pending && previous != 0 && !boundary(previous) && !boundary(c) { out.push_byte(' ') }
+            pending = false
+            out.push_byte(c)
+            if c == '"' || c == '\'' { quote = c }
+            else if c == '\\' { escaped = true }
+        }
+        previous = c
+    }
+    out.into_str() ?? ""
+}
+
+pub fn StyleSheet.render_css(sheet: StyleSheet) -> Result<Css, CssError> {
+    if sheet.error is .Some(error) { return .Err(error) }
+
+    let refs = Set.new<str>()
+    let rules = Vec.with_capacity<CssRule>(sheet.rules.len())
+    for name in sheet.rules.keys_view() {
+        if sheet.rules.get_view(name) is .Some(entry) {
+            let rule = css_rule(name, entry, sheet.dark)
+            collect_theme_refs(mut refs, rule.declaration)
+            rules.push(move rule)
+        }
+    }
+    rules.sort_by { a, b => compare_rules(a, b) }
+    let out = std.bytes.Bytes.new()
+    out.push_str("@layer theme, base, components, utilities;\n")
+    if sheet.reset { collect_theme_refs(mut refs, preflight_css()) }
+    if write_theme(mut out, sheet.theme_values, refs) is .Err(error) { return .Err(error) }
+    if sheet.reset {
+        out.push_str("@layer base {\n")
+        out.push_str(preflight_css())
+        out.push_str("}\n")
+    }
+    out.push_str("@layer utilities {\n")
+    for rule in rules {
+        out.push_str("  ")
+        for scope in rule.scopes { out.push_str("$scope { ") }
+        out.push_str("${rule.selector} { ${rule.declaration} }")
+        for _ in rule.scopes { out.push_str(" }") }
+        out.push_str("\n")
+    }
+    out.push_str("}\n")
+    let text = out.into_str() ?? ""
+    .Ok(css_from_text(if sheet.compact { minified(text) } else { move text }))
+}

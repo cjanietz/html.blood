@@ -1,0 +1,42 @@
+namespace tw
+
+test "Tailwind validated CSS values" {
+    let size = s().w_arb("calc(100% - 2rem)").p_arb("clamp(0px, 2vw, 1rem)")
+    assert size.class_str() == "w-[calc(100%_-_2rem)] p-[clamp(0px,_2vw,_1rem)]"
+    let paint = s().bg_hex("#1da1f2").text_arb("color-mix(in oklab, oklch(0.7 0.1 15), transparent 25%)")
+    assert paint.class_str() == "bg-[#1da1f2] text-[color-mix(in_oklab,_oklch(0.7_0.1_15),_transparent_25%)]"
+    assert s().bg_token("brand-500").class_str() == "bg-brand-500"
+    let tracks = s().grid_cols_arb("repeat(2, minmax(0, 1fr)) 8rem")
+    assert tracks.class_str() == "grid-cols-[repeat(2,_minmax(0,_1fr))_8rem]"
+    assert valid_data_variant("state", .Some("OPEN_now-1"))
+    assert valid_data_variant("current", .None)
+}
+
+test "Tailwind invalid CSS values fail closed" {
+    let unsafe_values: Vec<str> = [
+        ";", "{", "}", "/*", "*/", "@import", "url(example.png)", "expression(1)",
+        "\x00", "\n", "calc(1px", "1px)", "\"10px", "\\61", "10px; }", "  ",
+    ]
+    for value in unsafe_values {
+        assert s().p_arb(value).error is .Some(.InvalidLength)
+        assert s().grid_cols_arb(value).error is .Some(.InvalidGrid)
+        assert s().bg_arb(value).error is .Some(.InvalidColor)
+        assert s().bg_token(value).error is .Some(.InvalidTokenName)
+        assert s().bg_hex(value).error is .Some(.InvalidHexColor)
+    }
+    assert s().p_arb("calc(1px + 2)").error is .Some(.InvalidLength)
+    assert s().bg_arb("rgb(1 2)").error is .Some(.InvalidColor)
+    assert s().bg_arb("color-mix(in oklab, red, transparent").error is .Some(.InvalidColor)
+    assert s().grid_cols_arb("repeat(, 1fr)").error is .Some(.InvalidGrid)
+    assert s().bg_token("bad--token").error is .Some(.InvalidTokenName)
+    assert s().bg_hex("#00error").error is .Some(.InvalidHexColor)
+    assert !valid_data_variant("state", .Some("bad value"))
+    assert !valid_data_variant("State", .None)
+    assert !valid_data_variant("x]", .Some("open"))
+    let rejected = s().flex().on(.Data { key: "state", value: .Some("bad]") }) { move t => t.p(.S2) }
+    assert rejected.error is .Some(.InvalidDataVariant)
+    assert rejected.bg_hex("bad").class_str() == "\x00"
+    let poisoned = s().flex().w_arb(";").bg_hex("red").merge(s().p(.S6))
+    assert poisoned.error is .Some(.InvalidLength)
+    assert poisoned.class_str() == "\x00"
+}

@@ -1,0 +1,27 @@
+namespace tw_build
+
+test "Tailwind lexer skips comments and keeps quoted text inert" {
+    let input = "// tw.s().p(.S2)\n/* tw.s().block() /* nested */ tw.s().hidden() */\nh.p(\"tw.s().bg(.Red, ._500)\") tw.s().p(.S4) 'x' 4.5f64\nr#\"tw.s().bg(.Green, ._500)\"#"
+    let .Ok(tokens) = lex(input) else { assert false; return }
+    let owners = 0u64
+    let strings = 0u64
+    for token in tokens {
+        if token.kind == .Word && token.text == "tw" {
+            owners += 1
+            assert token.line == 3 && token.column == 31
+        }
+        if token.kind == .String { strings += 1 }
+    }
+    assert owners == 1 && strings == 2
+    assert tokens[tokens.len() - 3].kind == .Character
+    assert tokens[tokens.len() - 2].kind == .Number
+}
+
+test "Tailwind lexer decodes literals and reports unterminated comments" {
+    let .Ok(tokens) = lex(r#""a\x62\u{63}" "hello $$world" "inline ${tw.s().block()}" "#) else { assert false; return }
+    assert tokens[0].kind == .String && tokens[0].text == "abc"
+    assert tokens[1].kind == .String && tokens[1].text == "hello $$world"
+    assert tokens[2].kind == .Interpolated
+    assert tokens[2].embedded[0].kind == .Word && tokens[2].embedded[0].text == "tw"
+    assert lex("ok\n  /* nested /* abc */") is .Err(error) && error.line == 2 && error.column == 3
+}

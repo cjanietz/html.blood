@@ -1,0 +1,81 @@
+namespace tw_http
+
+priv fn css_response(css: tw.Css, cache_control: str) -> http.Response {
+    http.Response.text(200, css.text().to_owned())
+        .with_content_type("text/css; charset=utf-8")
+        .with_header("X-Content-Type-Options", "nosniff")
+        .with_header("Cache-Control", cache_control)
+}
+
+priv fn optional_space(byte: u8) -> bool { byte == ' ' || byte == '\t' }
+
+// RFC 9110 weak comparison for If-None-Match on GET and HEAD.
+priv fn matching_etag(value: str, tag: str) -> bool {
+    if value.trim() == "*" { return true }
+    let at = 0u64
+    let matches = false
+    while at < value.len() {
+        let c = value.byte(at)
+        if optional_space(c) || c == ',' { at += 1; continue }
+        if c == 'W' && at + 1 < value.len() && value.byte(at + 1) == '/' { at += 2 }
+        if at >= value.len() || value.byte(at) != '"' { return false }
+        let start = at
+        at += 1
+        while at < value.len() && value.byte(at) != '"' {
+            let item = value.byte(at)
+            if item <= 32 || item == 127 { return false }
+            at += 1
+        }
+        if at == value.len() { return false }
+        at += 1
+        if value[start..at] == tag { matches = true }
+        while at < value.len() && optional_space(value.byte(at)) { at += 1 }
+        if at < value.len() && value.byte(at) != ',' { return false }
+    }
+    matches
+}
+
+/// Respond to an immutable stylesheet GET or HEAD. Use the native HTTP
+/// writer's HeadOnly mode when serializing a HEAD response.
+pub fn immutable_response(css: tw.Css, if_none_match: Option<str> = .None) -> http.Response {
+    let tag = "\"${css.hash()}\""
+    let cache = "public, max-age=31536000, immutable"
+    if if_none_match is .Some(value) && matching_etag(value, tag) {
+        return http.Response.empty(304)
+            .with_header("ETag", tag)
+            .with_header("Cache-Control", cache)
+            .with_header("X-Content-Type-Options", "nosniff")
+    }
+    css_response(css, cache).with_header("ETag", tag)
+}
+
+priv fn visible_detail(value: str) -> str {
+    let output = std.bytes.Bytes.new()
+    for i in 0..std.num.min(value.len(), 240) {
+        let c = value.byte(i)
+        output.push_byte(if c >= 32 && c <= 126 { c } else { '?' })
+    }
+    output.into_str_lossy()
+}
+
+priv fn dev_diagnostic(error: tw_build.BuildError) -> str {
+    match error {
+        .Scan(item) => "${visible_detail(item.file)}:${item.line}:${item.column}: ${visible_detail(item.method)} ${visible_detail(item.argument)}\n${visible_detail(item.hint)}\n",
+        .Css(reason) => match reason {
+            .UndefinedToken => "Tailwind CSS references an undefined theme token.\n",
+            _ => "Tailwind CSS rejected a theme value or utility.\n",
+        },
+        .File(path) => "Cannot read Tailwind source ${visible_detail(path)}.\n",
+        .InvalidOutput(_) => "Invalid Tailwind output settings.\n",
+    }
+}
+
+pub fn dev_response(config: tw_build.Config) -> http.Response needs { std.sys.Fs } {
+    match tw_build.compile(config) {
+        .Ok(css) => css_response(css, "no-store"),
+        .Err(error) => http.Response.text(500, dev_diagnostic(error))
+            .with_content_type("text/plain; charset=utf-8")
+            .with_header("X-Content-Type-Options", "nosniff")
+            .with_header("Cache-Control", "no-store"),
+    }
+}

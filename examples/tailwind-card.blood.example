@@ -1,0 +1,18 @@
+namespace client
+
+fn tailwind_card(title: str, selected: bool) -> Result<html_dsl.Html, html_dsl.RenderError> {
+    let card = tw.s().flex().flex_col().gap(.S4).p(.S4).rounded(.Lg).bg(.White).shadow(.Sm)
+        .dark { move t => t.bg(.Slate, ._900).text_color(.Slate, ._100) }
+        .md { move t => t.p(.S6) }
+        .when(selected) { move t => t.ring(._2).ring_color(.Sky, ._500) }
+    html_dsl.fragment { h =>
+        h.article(card.apply(html_dsl.Attrs.id("summary"))) { h =>
+            h.h2(title, tw.s().text_size(.Lg).font(.Semibold).attrs())
+        }
+    }
+}
+
+test "Tailwind example card" {
+    let result = tailwind_card("Summary", true)
+    assert result is .Ok(html) && html.read() == "<article id=\"summary\" class=\"flex flex-col gap-4 p-4 rounded-lg bg-white shadow-sm dark:bg-slate-900 dark:text-slate-100 md:p-6 ring-2 ring-sky-500\"><h2 class=\"text-lg font-semibold\">Summary</h2></article>"
+}

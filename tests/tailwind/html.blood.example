@@ -1,0 +1,32 @@
+namespace client
+
+test "Tailwind HTML keeps existing attributes" {
+    let style = tw.s().px(.S4).bg(.Sky, ._600).merge(tw.s().px(.S6))
+    assert style.validate() is .Ok(classes) && classes == "bg-sky-600 px-6"
+    let page = html_dsl.fragment { h =>
+        let existing = html_dsl.Attrs.id("submit").hx_post("/save").aria_label("Save").add_class("command")
+        h.p("Save", style.apply(existing))
+        h.p("Plain", tw.s().attrs())
+    }
+    assert page is .Ok(html) && html.read() == "<p id=\"submit\" class=\"command bg-sky-600 px-6\" hx-post=\"/save\" aria-label=\"Save\">Save</p><p>Plain</p>"
+}
+
+test "Tailwind HTML rejects invalid styles" {
+    let style = tw.s().p(.S6).bg_hex("#")
+    assert style.validate() is .Err(.InvalidHexColor)
+    assert html_dsl.fragment { h => h.p("no", style.attrs()) } is .Err(.InvalidText)
+    assert html_dsl.fragment { h => h.p("no", style.apply(html_dsl.Attrs.id("keep"))) } is .Err(.InvalidText)
+}
+
+test "Tailwind HTML stylesheet asset" {
+    let page = html_dsl.fragment { h =>
+        h.head { h =>
+            tw.stylesheet(mut h, .{ href: "/assets/app.abc123.css", integrity: .Some("sha256-abc"), media: .Some("screen") })
+        }
+    }
+    assert page is .Ok(html) && html.read() == "<head><link rel=\"stylesheet\" href=\"/assets/app.abc123.css\" media=\"screen\" crossorigin=\"anonymous\" integrity=\"sha256-abc\"></head>"
+    let rejected = html_dsl.fragment { h =>
+        h.head { h => tw.stylesheet(mut h, .{ href: "javascript:alert(1)" }) }
+    }
+    assert rejected is .Err(.UnsafeUrl)
+}

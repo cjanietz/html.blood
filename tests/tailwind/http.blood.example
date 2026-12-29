@@ -1,0 +1,34 @@
+namespace client
+
+test "Tailwind HTTP immutable response and ETag" {
+    let .Ok(css) = tw.StyleSheet.new().preflight(false).add(tw.s().p(.S4)).render_css() else { assert false; return }
+    let get = tw_http.immutable_response(css)
+    let hash = css.hash()
+    let tag = "\"$hash\""
+    assert get.status == 200 && get.content_type == "text/css; charset=utf-8"
+    assert get.body == http.Body.Text(css.text().to_owned())
+    assert get.headers.contains("ETag: $tag\r\n")
+    assert get.headers.contains("Cache-Control: public, max-age=31536000, immutable\r\n")
+    assert get.headers.contains("X-Content-Type-Options: nosniff\r\n")
+    for value in [tag.clone(), "*", "  \"old,tag\", W/$tag  "] {
+        let reply = tw_http.immutable_response(css, .Some(value.clone()))
+        assert reply.status == 304 && reply.headers.contains("ETag: $tag\r\n")
+        let bytes = std.bytes.Bytes.new()
+        http.write_response(mut bytes, move reply, b"", false, .Full)
+        let wire = bytes.into_str_lossy()
+        assert wire.ends_with("\r\n\r\n")
+    }
+    assert tw_http.immutable_response(css, .Some("\"different\"")).status == 200
+    assert tw_http.immutable_response(css, .Some("$tag invalid")).status == 200
+}
+
+test "Tailwind HTTP native HEAD writes no stylesheet body" {
+    let .Ok(css) = tw.StyleSheet.new().preflight(false).add(tw.s().flex()).render_css() else { assert false; return }
+    let bytes = std.bytes.Bytes.new()
+    http.write_response(mut bytes, tw_http.immutable_response(css), b"", false, .HeadOnly)
+    let wire = bytes.into_str_lossy()
+    let len = css.text().len()
+    assert wire.starts_with("HTTP/1.1 200 ")
+    assert wire.ends_with("Content-Length: $len\r\n\r\n")
+    assert !wire.contains("@layer")
+}

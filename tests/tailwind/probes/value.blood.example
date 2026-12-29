@@ -1,0 +1,8 @@
+namespace client
+
+test "tailwind probe value" {
+    let style = tw.s().add("flex ").scope_value("md:") { move t =>
+        t.scope_value("hover:") { move t => t.add("p-4") }
+    }.add(" block")
+    assert style.value() == "flex md:hover:p-4 block"
+}

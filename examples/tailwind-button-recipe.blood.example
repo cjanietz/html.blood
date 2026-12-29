@@ -1,0 +1,19 @@
+namespace client
+
+@derive(Copy)
+enum ButtonIntent { Primary, Danger }
+
+fn button_style(intent: ButtonIntent, extra: tw.Style = tw.s()) -> tw.Style {
+    let base = tw.s().inline_flex().items_center().px(.S4).py(.S2).rounded(.Md).font(.Medium)
+    let tone = match intent {
+        .Primary => tw.s().bg(.Sky, ._600).text_color(.White).hover { move t => t.bg(.Sky, ._700) },
+        .Danger => tw.s().bg(.Red, ._600).text_color(.White).hover { move t => t.bg(.Red, ._700) },
+    }
+    base.merge(tone).merge(extra)
+}
+
+test "Tailwind example recipe" {
+    let style = button_style(.Primary, tw.s().px(.S6).bg(.Emerald, ._600))
+    assert style.class_str() == "inline-flex items-center py-2 rounded-md font-medium text-white hover:bg-sky-700 px-6 bg-emerald-600"
+    assert button_style(.Danger).class_str().contains("hover:bg-red-700")
+}

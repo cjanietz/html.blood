@@ -1,0 +1,42 @@
+namespace tw
+
+pub struct Style { priv value: str = "" }
+
+pub fn s() -> Style { Style {} }
+
+pub fn Style.add(move style: Style, token: str) -> Style {
+    style.push(token)
+    move style
+}
+
+pub fn Style.push(mut style: Style, token: str) {
+    style.value.push(token)
+}
+
+pub fn Style.value(style: Style) -> view str { style.value }
+
+pub fn Style.scope_value(move style: Style, prefix: str, body: (move Style) -> Style) -> Style {
+    let nested = body(move s())
+    style.push(prefix)
+    style.push(nested.value())
+    move style
+}
+
+pub fn Style.scope_borrowed(move style: Style, prefix: str, body: (Style) -> Style) -> Style {
+    let nested = body(s())
+    style.push(prefix)
+    style.push(nested.value())
+    move style
+}
+
+pub fn Style.scope_mut(move style: Style, prefix: str, body: (mut Style) -> ()) -> Style {
+    style.within(prefix, body)
+    move style
+}
+
+pub fn Style.within(mut style: Style, prefix: str, body: (mut Style) -> ()) {
+    let nested = s()
+    body(mut nested)
+    style.push(prefix)
+    style.push(nested.value())
+}

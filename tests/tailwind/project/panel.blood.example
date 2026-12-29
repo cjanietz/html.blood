@@ -1,0 +1,6 @@
+namespace client
+
+fn panel(extra: tw.Style) -> tw.Style {
+    tw.s().flex().p(.S4).dark { move t => t.bg(.Slate, ._900) }
+        .md { move t => t.merge(extra) }
+}

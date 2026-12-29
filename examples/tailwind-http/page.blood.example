@@ -1,0 +1,34 @@
+namespace client
+
+fn panel_style(extra: tw.Style) -> tw.Style {
+    tw.s().p(.S4).bg(.White).rounded(.Lg).shadow(.Sm)
+        .sm { move t => t.p(.S8) }
+        .md { move t => t.p(.S12) }
+        .dark { move t => t.bg(.Black).text_color(.White) }
+        .merge(extra)
+}
+
+fn action_style() -> tw.Style {
+    tw.s().bg(.Black).text_color(.White).px(.S4).py(.S2).rounded(.Md).outline_none()
+        .hover { move t => t.bg(.White).text_color(.Black) }
+        .focus_visible { move t => t.outline(._2).outline_solid().outline_color(.Red, ._600) }
+}
+
+fn styled_page(asset: tw.StylesheetAsset) -> Result<html_dsl.Html, html_dsl.RenderError> {
+    let panel = panel_style(tw.s().px(.S6))
+    html_dsl.document { h =>
+        h.head { h =>
+            h.meta_charset("utf-8")
+            h.meta(.{ name: "viewport", content: "width=device-width, initial-scale=1" })
+            h.title("Tailwind card")
+            tw.stylesheet(mut h, asset)
+        }
+        h.body { h =>
+            h.main_block(panel.apply(html_dsl.Attrs.id("panel"))) { h =>
+                h.h1("Account", tw.s().text_size(.Xl).font(.Bold).attrs())
+                h.p("Manage your preferences.")
+                h.button("Save changes", .{ attrs: action_style().apply(html_dsl.Attrs.id("save")) })
+            }
+        }
+    }
+}

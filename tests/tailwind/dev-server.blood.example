@@ -1,0 +1,22 @@
+namespace client
+
+layer DevCss: http.App needs { std.sys.Fs } {
+    fn routes(mut router: http.RouterBuilder) fails { http.RouteConflict } {
+        router.add(.Get, "/assets/app.css", 0)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        tw_http.dev_response(.{ roots: ["fixture"], preflight: false })
+    }
+}
+
+pub fn main() needs { std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio }
+    fails { std.sys.IoError, http.RouteConflict } {
+    let listener = http.listen(0)?
+    defer std.sys.Net.close_quiet(move listener)
+    let port = std.sys.Net.local_port(listener)?
+    std.sys.Stdio.write_out(std.bytes.of_str("http://127.0.0.1:$port\n"))?
+    provide { DevCss } {
+        http.serve_on(listener, http.ServeOptions {}, |_ms: u64| -> http.TickAction { .Continue })?
+    }
+}

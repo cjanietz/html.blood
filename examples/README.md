@@ -77,6 +77,9 @@ Blood 0.0.26, Clang 16+, Python 3.9+ and POSIX sh
 | `svg-progress` | [svg](../docs/svg.md) | [svg-progress](svg-progress.blood.example) | svg progress |
 | `svg-resources` | [svg](../docs/svg.md) | [svg-resources](svg-resources.blood.example) | svg resources |
 | `table` | [elements](../docs/elements.md) | [table](table.blood.example) | elements table |
+| `tailwind-button-recipe` | [tailwind](../docs/tailwind.md) | [tailwind-button-recipe](tailwind-button-recipe.blood.example) | Tailwind example recipe |
+| `tailwind-card` | [tailwind](../docs/tailwind.md) | [tailwind-card](tailwind-card.blood.example) | Tailwind example card |
+| `tailwind-theme` | [tailwind](../docs/tailwind-css.md) | [tailwind-theme](tailwind-theme.blood.example) | Tailwind example theme |
 | `typography` | [elements](../docs/elements.md) | [typography](typography.blood.example) | elements typography |
 | `upload-form` | [forms](../docs/forms.md) | [upload-form](upload-form.blood.example) | forms upload-form |
 | `validation-errors` | [forms](../docs/forms.md) | [validation-errors](validation-errors.blood.example) | forms validation-errors |
@@ -92,6 +95,7 @@ Prepare once with `sh tests/http.sh fetch`.
 | `htmx-events` | [htmx-http](../docs/htmx-http.md) | [htmx-events](htmx-events.blood.example), [htmx-application/server](htmx-application/server.blood.example), [htmx-application/views](htmx-application/views.blood.example) | Loopback teardown passed |
 | `http` | [http](../docs/http.md) | [http/server](http/server.blood.example), [http/errors](http/errors.blood.example), [validation-errors](validation-errors.blood.example), [application/models](application/models.blood.example), [application/views](application/views.blood.example), [application/layouts](application/layouts.blood.example), [application/pages](application/pages.blood.example), [http/conversion](http/conversion.blood.example), [http/contact](http/contact.blood.example) | HTTP loopback checks passed, Contact flow passed |
 | `serve-http` | [http](../docs/http-server.md) | [http/server](http/server.blood.example), [http/errors](http/errors.blood.example), [validation-errors](validation-errors.blood.example), [application/models](application/models.blood.example), [application/views](application/views.blood.example), [application/layouts](application/layouts.blood.example), [application/pages](application/pages.blood.example), [http/contact](http/contact.blood.example) | Live server prints a loopback URL |
+| `tailwind-http` | [tailwind-app](../docs/tailwind-http.md) | [tailwind-http/page](tailwind-http/page.blood.example), [tailwind-http/server](tailwind-http/server.blood.example) | Tailwind application verified |
 
 ## Browser
 

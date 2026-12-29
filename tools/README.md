@@ -150,3 +150,40 @@ catalogs offline. After deliberately reviewing a refresh, regenerate
 `shasum -a 256 tools/html-names.txt tools/*-reference.* > tools/references.sha256`.
 See [conformance](../docs/conformance.md) for licenses, applicability,
 consumer evidence and separate prepared checks.
+
+## Tailwind catalog
+
+`tailwind_catalog.py` defines token enums, utility signatures, class spellings,
+CSS declarations, conflict slots, and modifier metadata. The catalog reads the
+checked-in `tailwind-theme.tsv` default theme values derived from the
+[Tailwind CSS v4.1.18 theme](https://github.com/tailwindlabs/tailwindcss/blob/v4.1.18/packages/tailwindcss/theme.css).
+The [Tailwind notice](../tailwind/NOTICE) includes the upstream copyright and license.
+
+When updating the theme, extract the relevant custom property declarations from
+the pinned upstream `@theme default` block. Keep one property per line in
+upstream order. Remove the initial `--` from the property name and the trailing
+semicolon from the value. Join wrapped values with a space and record the
+upstream tag in the snapshot header and this guide. For the Preflight
+snapshot, remove comments from the corresponding upstream Preflight file.
+Resolve its default font family references to `var(--font-sans)` and
+`var(--font-mono)` and their feature and variation settings to `normal`. Review
+changes to tokens, breakpoints, and defaults before regenerating.
+
+When adding a utility, record its parameter enums and declarations beside
+related utilities. Reuse an existing conflict slot for utilities that replace
+one another. Define the covered slots and cascade depth when adding a
+shorthand. Give any string-valued utility a validator.
+
+Run these commands from the repository root:
+
+```sh
+python3 -B tools/tailwind.py --check-catalog
+python3 -B tools/tailwind.py --write
+python3 -B tools/tailwind.py
+```
+
+The first command checks source metadata. The second regenerates the Blood
+utility, modifier, theme and scanner tables. The last compares those tables
+with the catalog and fails if a generated file is stale. All three commands
+run offline. See the [coverage matrix](../docs/tailwind-coverage.md) for the
+supported families.

@@ -1,0 +1,8 @@
+namespace client
+
+test "tailwind probe borrowed value" {
+    let style = tw.s().add("flex ").scope_borrowed("md:") { t =>
+        t.scope_borrowed("hover:") { t => t.add("p-4") }
+    }.add(" block")
+    assert style.value() == "flex md:hover:p-4 block"
+}

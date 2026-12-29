@@ -58,6 +58,8 @@ The [optional adapter](docs/http.md) serves completed pages. Try the
 
 ## More examples
 
+[Tailwind styling](docs/tailwind.md) is available through the typed `tw` companion package.
+
 [Render a profile](examples/profile.blood.example) or [display a table](docs/tables.md).
 
 ## Attributes and accessibility

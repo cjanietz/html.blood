@@ -166,7 +166,7 @@ class Evidence(unittest.TestCase):
                              evidence={key: list(range(n)) for key, n in COVERAGE.items()},
                              security=list(range(11)), requires_http_suite=list(range(19)),
                              package_tests_per_build=115, error_cases=list(range(9)),
-                             boundary_cases=list(range(9)), examples_by_suite=list(range(85)))
+                             boundary_cases=list(range(9)), examples_by_suite=list(range(90)))
         self.review = dict(revision="head", tree="a", critical=[], limitations=["no line coverage"], dispositions={})
         self.comparisons = {}
 

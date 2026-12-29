@@ -1,0 +1,25 @@
+namespace tw
+
+test "Tailwind same-slot, duplicate and modifier overrides" {
+    let base = s().flex().px(.S4).bg(.Sky, ._600).hover { move t => t.bg(.Sky, ._700) }
+    let local = s().px(.S6).bg(.Emerald, ._600).rounded(.Md).rounded(.Md)
+    let style = merge(move base, local).hover { move t => t.bg(.Red, ._700) }.flex()
+    assert joined_classes(style) == "px-6 bg-emerald-600 rounded-md hover:bg-red-700 flex"
+}
+
+test "Tailwind shorthand precedence" {
+    let shorthand = s().p(.S6)
+    let distinct = s().px(.S4).py(.S2).pl(.S2).md { move t => t.p(.S2) }
+    assert joined_classes(distinct.merge(shorthand)) == "md:p-2 p-6"
+    assert joined_classes(s().p(.S4).merge(s().px(.S6))) == "p-4 px-6"
+    assert joined_classes(s().size(.S4).merge(s().w(.S6))) == "size-4 w-6"
+    assert joined_classes(s().w(.S6).merge(s().size(.S4))) == "size-4"
+    assert joined_classes(s().px(.S4).py(.S2).merge(s().py(.S6))) == "px-4 py-6"
+}
+
+test "Tailwind first style error wins" {
+    let first = reject_style(move s().flex(), .InvalidLength)
+    let extra = reject_style(move s().p(.S4), .InvalidTokenName)
+    assert first.merge(extra).error is .Some(.InvalidLength)
+    assert s().flex().merge(extra).error is .Some(.InvalidTokenName)
+}

@@ -1,0 +1,448 @@
+namespace tw_build
+
+pub struct ScanError {
+    file: str,
+    line: u64,
+    column: u64,
+    method: str,
+    argument: str,
+    hint: str,
+}
+
+pub struct Source {
+    file: str,
+    text: str,
+}
+
+priv struct ScanState {
+    file: str,
+    styles: Vec<tw.Style> = [],
+    error: Option<ScanError> = .None,
+    functions: Set<str> = Set.new<str>(),
+    calls: Vec<StyleCall> = [],
+    pending: Vec<ScopeInput> = [],
+    tracing: bool = false,
+}
+
+priv struct Bindings {
+    styles: Set<str> = Set.new<str>(),
+    literals: Map<str, ScanArg> = Map.new<str, ScanArg>(),
+    initializers: Map<str, Vec<Token>> = Map.new<str, Vec<Token>>(),
+    parameters: Map<str, u64> = Map.new<str, u64>(),
+    namespace_name: str = "",
+    function: str = "",
+}
+
+priv fn scan_error(mut scan: ScanState, token: Token, method: str, argument: str, hint: str) {
+    if scan.error is .Some(_) { return }
+    scan.error = .Some(ScanError {
+        file: scan.file.clone(),
+        line: token.line,
+        column: token.column,
+        method: method.clone(),
+        argument: argument.clone(),
+        hint: hint.clone(),
+    })
+}
+
+priv fn word(tokens: [Token], at: u64, text: str) -> bool {
+    at < tokens.len() && tokens[at].kind == .Word && tokens[at].text == text
+}
+
+priv fn symbol(tokens: [Token], at: u64, text: str) -> bool {
+    at < tokens.len() && tokens[at].kind == .Symbol && tokens[at].text == text
+}
+
+priv fn name_at(tokens: [Token], at: u64) -> str {
+    if at < tokens.len() && tokens[at].kind == .Word { tokens[at].text.clone() } else { "" }
+}
+
+priv fn group_end(tokens: [Token], start: u64, end: u64) -> u64 {
+    let closes: Vec<str> = []
+    for at in start..end {
+        let token = tokens[at]
+        if token.kind != .Symbol { continue }
+        match token.text {
+            "(" => closes.push(")"),
+            "[" => closes.push("]"),
+            "{" => closes.push("}"),
+            ")" | "]" | "}" => {
+                let close = closes.pop() ?? ""
+                if token.text != close { return end }
+                if closes.is_empty() { return at }
+            },
+            _ => (),
+        }
+    }
+    end
+}
+
+priv fn style_start(tokens: [Token], at: u64) -> u64 {
+    if !word(tokens, at, "tw") || !symbol(tokens, at + 1, ".") { return at }
+    if word(tokens, at + 2, "s") && symbol(tokens, at + 3, "(") &&
+        symbol(tokens, at + 4, ")") { return at + 5 }
+    if word(tokens, at + 2, "Style") && symbol(tokens, at + 3, ".") &&
+        word(tokens, at + 4, "new") && symbol(tokens, at + 5, "(") &&
+        symbol(tokens, at + 6, ")") { return at + 7 }
+    at
+}
+
+priv struct TokenRange { start: u64, end: u64 }
+
+priv fn arg_ranges(tokens: [Token], from: u64, end: u64) -> Vec<TokenRange> {
+    let parts: Vec<TokenRange> = []
+    let at = from
+    let start = from
+    while at < end {
+        if symbol(tokens, at, ",") {
+            parts.push(TokenRange { start, end: at })
+            start = at + 1
+        } else if symbol(tokens, at, "(") || symbol(tokens, at, "[") || symbol(tokens, at, "{") {
+            at = group_end(tokens, at, end)
+        }
+        at += 1
+    }
+    if start < end { parts.push(TokenRange { start, end }) }
+    move parts
+}
+
+priv fn enum_end(tokens: [Token], start: u64, end: u64) -> u64 {
+    let at = start
+    if symbol(tokens, at, ".") { at += 1 }
+    else if word(tokens, at, "tw") && symbol(tokens, at + 1, ".") && name_at(tokens, at + 2) != "" &&
+        symbol(tokens, at + 3, ".") { at += 4 }
+    else { return start }
+    if at >= end || name_at(tokens, at) == "" { start } else { at + 1 }
+}
+
+priv fn literal_arg(tokens: [Token], from: u64, end: u64, bindings: Bindings) -> Option<ScanArg> {
+    if from == end { return .None }
+    let token = tokens[from]
+    if from + 1 == end && token.kind == .String {
+        return .Some(ScanArg { kind: .StringLiteral, value: token.text.clone() })
+    }
+    if from + 1 == end && token.kind == .Word {
+        if bindings.literals.get_view(token.text) is .Some(value) { return .Some(value.to_owned()) }
+    }
+    if enum_end(tokens, from, end) == end {
+        return .Some(ScanArg { kind: .EnumLiteral, value: tokens[end - 1].text.clone() })
+    }
+    .None
+}
+
+priv fn static_literal(tokens: [Token], at: u64, bound: u64, bindings: Bindings) -> Option<ScanArg> {
+    if at >= bound { return .None }
+    let stop = enum_end(tokens, at, bound)
+    let end = if stop != at { stop } else { at + 1 }
+    if end < bound && !symbol(tokens, end, ";") && tokens[end].line == tokens[end - 1].line {
+        return .None
+    }
+    literal_arg(tokens, at, end, bindings)
+}
+
+priv fn local_binding(mut bindings: Bindings, tokens: [Token], at: u64, end: u64) {
+    let name = name_at(tokens, at + 1)
+    if name.is_empty() { return }
+    let after_name = at + 2
+    let typed = symbol(tokens, after_name, ":") && word(tokens, after_name + 1, "tw") &&
+                symbol(tokens, after_name + 2, ".") && word(tokens, after_name + 3, "Style")
+    let equals = if typed { after_name + 4 } else { after_name }
+    let value = equals + 1
+    bindings.styles.remove(name)
+    bindings.literals.remove(name)
+    bindings.initializers.remove(name)
+    bindings.parameters.remove(name)
+    if typed || (symbol(tokens, equals, "=") &&
+        (style_start(tokens, value) != value || bindings.styles.contains(name_at(tokens, value)))) {
+        bindings.styles.insert(name.clone())
+        let next = style_start(tokens, value)
+        if next > value && !may_reassign(tokens, name, value, end) {
+            let last = expression_end(tokens, next, end)
+            if last == end || tokens[last].line > tokens[last - 1].line || symbol(tokens, last, ";") {
+                bindings.initializers.insert(move name, tokens[value..last].to_vec())
+            }
+        }
+        return
+    } else if symbol(tokens, equals, "=") && !may_reassign(tokens, name, value, end) {
+        if static_literal(tokens, value, end, bindings) is .Some(literal) {
+            bindings.literals.insert(move name, literal.clone())
+        }
+    }
+}
+
+priv fn may_reassign(tokens: [Token], name: str, from: u64, end: u64) -> bool {
+    for at in from..end {
+        if word(tokens, at, name) &&
+            ((symbol(tokens, at + 1, "=") && !symbol(tokens, at + 2, "=")) ||
+             (at > from && word(tokens, at - 1, "mut"))) { return true }
+    }
+    false
+}
+
+priv fn expression_end(tokens: [Token], from: u64, end: u64) -> u64 {
+    let at = from
+    while at + 2 < end && symbol(tokens, at, ".") && name_at(tokens, at + 1) != "" {
+        let opener = at + 2
+        if !symbol(tokens, opener, "(") && !symbol(tokens, opener, "{") { break }
+        let close = group_end(tokens, opener, end)
+        if close == end { return end }
+        at = close + 1
+        if symbol(tokens, opener, "(") && symbol(tokens, at, "{") {
+            let body = group_end(tokens, at, end)
+            if body == end { return end }
+            at = body + 1
+        }
+    }
+    at
+}
+
+priv fn scoped_style(move style: tw.Style, modifiers: [tw.Modifier], at: u64) -> tw.Style {
+    if at >= modifiers.len() { return move style }
+    let nested = scoped_style(move style, modifiers, at + 1)
+    tw.s().on(modifiers[at].clone()) { move scope => scope.merge(nested) }
+}
+
+priv fn data_modifier(tokens: [Token], from: u64, end: u64) -> Option<tw.Modifier> {
+    if !symbol(tokens, from, "{") || !symbol(tokens, end - 1, "}") { return .None }
+    let key = ""
+    let expected: Option<str> = .None
+    let parts = arg_ranges(tokens, from + 1, end - 1)
+    for part in parts {
+        let i = part.start
+        if !symbol(tokens, i + 1, ":") { return .None }
+        if word(tokens, i, "key") && part.end == i + 3 && tokens[i + 2].kind == .String {
+            key = tokens[i + 2].text.clone()
+        } else if word(tokens, i, "value") && symbol(tokens, i + 2, ".") {
+            if part.end == i + 4 && word(tokens, i + 3, "None") { expected = .None }
+            else if part.end == i + 7 && word(tokens, i + 3, "Some") && symbol(tokens, i + 4, "(") &&
+                tokens[i + 5].kind == .String && symbol(tokens, i + 6, ")") {
+                expected = .Some(tokens[i + 5].text.clone())
+            } else { return .None }
+        } else { return .None }
+    }
+    if key.is_empty() { return .None }
+    .Some(.Data { key: move key, value: move expected })
+}
+
+priv fn literal_modifier(tokens: [Token], from: u64, end: u64) -> Option<tw.Modifier> {
+    let tail = enum_end(tokens, from, end)
+    if tail == from { return .None }
+    let variant = tokens[tail - 1].text
+    if tail == end { return named_modifier(variant) }
+    if variant == "Data" { return data_modifier(tokens, tail, end) }
+    .None
+}
+
+priv fn record_utility(mut scan: ScanState, tokens: [Token], at: u64, stop: u64, bindings: Bindings, scopes: [tw.Modifier]) {
+    let token = tokens[at]
+    let method = token.text
+    let ranges = arg_ranges(tokens, at + 2, stop)
+    let args: Vec<ScanArg> = []
+    for part in ranges {
+        let .Some(value) = literal_arg(tokens, part.start, part.end, bindings) else {
+            let argument = tokens[part.start]
+            scan_error(mut scan, argument, method, argument.text, "Use a literal token, a match recipe, or an explicit tw.safelist of possible styles.")
+            return
+        }
+        args.push(move value)
+    }
+    match move resolve_utility(move tw.s(), method, args) {
+        .Ok(style) => {
+            if style.validate() is .Err(_) {
+                scan_error(mut scan, token, method, "", "The CSS value failed validation.")
+                return
+            }
+            scan.styles.push(scoped_style(style.clone(), scopes, 0))
+        },
+        .Err(.Argument(index)) => {
+            let argument = tokens[ranges[index].start]
+            scan_error(mut scan, argument, method, argument.text, "Use a literal value from the utility's parameter type.")
+        },
+        .Err(_) => scan_error(mut scan, token, method, "", "Check the utility name and argument count."),
+    }
+}
+
+priv fn walk_modifier(mut scan: ScanState, tokens: [Token], opener: u64, end: u64,
+                      bindings: Bindings, scopes: [tw.Modifier], modifier: Option<tw.Modifier>, depth: u64) -> u64 {
+    let close = group_end(tokens, opener, end)
+    if close == end {
+        scan_error(mut scan, tokens[opener], "", "", "Close the modifier block with '}'.")
+        return end
+    }
+    let local = bindings.clone()
+    let binder = if word(tokens, opener + 1, "move") { opener + 2 } else { opener + 1 }
+    let name = name_at(tokens, binder)
+    let body = opener + 1
+    if !name.is_empty() && symbol(tokens, binder + 1, "=>") {
+        local.styles.insert(move name)
+        body = binder + 2
+    }
+    let modifiers: Vec<tw.Modifier> = []
+    for item in scopes { modifiers.push(item.clone()) }
+    if modifier is .Some(item) {
+        let sample = tw.s().on(item.clone()) { move style => move style }
+        if sample.validate() is .Err(_) {
+            scan_error(mut scan, tokens[opener], "on", "", "Use a valid typed modifier or data attribute.")
+            return close + 1
+        }
+        modifiers.push(item.clone())
+    }
+    walk(mut scan, tokens, body, close, local, modifiers, depth + 1)
+    close + 1
+}
+
+priv fn style_chain(mut scan: ScanState, tokens: [Token], from: u64, end: u64, bindings: Bindings,
+                    scopes: [tw.Modifier], depth: u64) -> u64 {
+    let at = from
+    while at + 2 < end && symbol(tokens, at, ".") && name_at(tokens, at + 1) != "" && scan.error is .None {
+        let method = tokens[at + 1].text
+        let follow = at + 2
+        if symbol(tokens, follow, "{") {
+            let modifier = scope_modifier(method)
+            if modifier is .None {
+                scan_error(mut scan, tokens[at + 1], method, "", "Use a known scoped modifier.")
+                break
+            }
+            at = walk_modifier(mut scan, tokens, follow, end, bindings, scopes, modifier, depth)
+            continue
+        }
+        if !symbol(tokens, follow, "(") { break }
+        let close = group_end(tokens, follow, end)
+        if close == end {
+            scan_error(mut scan, tokens[at + 1], method, "", "Close the utility call with ')'.")
+            return end
+        }
+        if method == "on" || method == "when" {
+            let modifier: Option<tw.Modifier> =
+                if method == "on" { literal_modifier(tokens, follow + 1, close) } else { .None }
+            if method == "on" && modifier is .None {
+                scan_error(mut scan, tokens[at + 1], method, "", "Use a literal typed modifier.")
+                break
+            }
+            if close + 1 >= end || !symbol(tokens, close + 1, "{") {
+                scan_error(mut scan, tokens[at + 1], method, "", "Use a trailing modifier block.")
+                break
+            }
+            if method == "when" {
+                walk(mut scan, tokens, follow + 1, close, bindings, scopes, depth + 1)
+            }
+            at = walk_modifier(mut scan, tokens, close + 1, end, bindings, scopes, modifier, depth)
+        } else if method == "merge" || method == "when_style" {
+            if scopes.is_empty() {
+                walk(mut scan, tokens, follow + 1, close, bindings, scopes, depth + 1)
+            } else {
+                let arguments = arg_ranges(tokens, follow + 1, close)
+                if method == "when_style" && arguments.len() == 2 {
+                    walk(mut scan, tokens, arguments[0].start, arguments[0].end, bindings, scopes, depth + 1)
+                    collect_scoped_merge(mut scan, tokens, arguments[1], method, bindings, scopes)
+                } else if method == "merge" && arguments.len() == 1 {
+                    collect_scoped_merge(mut scan, tokens, arguments[0], method, bindings, scopes)
+                } else {
+                    scan_error(mut scan, tokens[at + 1], method, "", "Check the number of style arguments.")
+                }
+            }
+            at = close + 1
+        } else if method == "attrs" || method == "apply" || method == "class_str" || method == "validate" {
+            walk(mut scan, tokens, follow + 1, close, bindings, scopes, depth + 1)
+            return close + 1
+        } else {
+            record_utility(mut scan, tokens, at + 1, close, bindings, scopes)
+            at = close + 1
+        }
+    }
+    at
+}
+
+priv fn walk(mut scan: ScanState, tokens: [Token], from: u64, end: u64,
+             bindings: Bindings, scopes: [tw.Modifier], depth: u64) {
+    if from == end { return }
+    if depth > 128 {
+        scan_error(mut scan, tokens[from], "", "", "The source contains too many nested scopes.")
+        return
+    }
+    let local = bindings.clone()
+    let at = from
+    while at < end && scan.error is .None {
+        let token = tokens[at]
+        if word(tokens, at, "let") || word(tokens, at, "const") { local_binding(mut local, tokens, at, end) }
+        if word(tokens, at, "fn") && name_at(tokens, at + 1) != "" && symbol(tokens, at + 2, "(") {
+            let close = group_end(tokens, at + 2, end)
+            let body = body_start(tokens, close + 1, end)
+            if body < end {
+                let finish = group_end(tokens, body, end)
+                if finish < end {
+                    let parameters = function_bindings(tokens, at + 1, close, local)
+                    walk(mut scan, tokens, body + 1, finish, parameters, scopes, depth + 1)
+                    at = finish + 1
+                    continue
+                }
+            }
+        }
+        if token.kind == .Word {
+            save_call(mut scan, tokens, at, end, local)
+            if symbol(tokens, at + 1, "=") && (at == from || !word(tokens, at - 1, "let")) &&
+                (at == from || !word(tokens, at - 1, "const")) && !symbol(tokens, at + 2, "=") {
+                local.literals.remove(token.text)
+                local.initializers.remove(token.text)
+                local.parameters.remove(token.text)
+            }
+        }
+        let next = style_start(tokens, at)
+        if next > at {
+            at = style_chain(mut scan, tokens, next, end, local, scopes, depth)
+        } else if token.kind == .Word && local.styles.contains(token.text) && symbol(tokens, at + 1, ".") {
+            at = style_chain(mut scan, tokens, at + 1, end, local, scopes, depth)
+        } else if symbol(tokens, at, "{") {
+            let close = group_end(tokens, at, end)
+            if close == end { scan_error(mut scan, token, "", "", "Unbalanced source block."); return }
+            walk(mut scan, tokens, at + 1, close, local, scopes, depth + 1)
+            at = close + 1
+        } else {
+            if token.kind == .Interpolated {
+                walk(mut scan, token.embedded, 0, token.embedded.len(), local, scopes, depth + 1)
+            }
+            at += 1
+        }
+    }
+}
+
+priv struct LexedSource { file: str, tokens: Vec<Token> }
+
+pub fn scan_sources(sources: [Source]) -> Result<Vec<tw.Style>, ScanError> {
+    let state = ScanState { file: "" }
+    let lexed: Vec<LexedSource> = []
+    for source in sources {
+        match move lex(source.text) {
+            .Err(error) => return .Err(ScanError {
+                file: source.file.clone(),
+                line: error.line,
+                column: error.column,
+                method: "",
+                argument: "",
+                hint: error.message,
+            }),
+            .Ok(tokens) => {
+                let namespace_name = namespace_of(tokens)
+                for at in 0..tokens.len() {
+                    if word(tokens, at, "fn") && name_at(tokens, at + 1) != "" && symbol(tokens, at + 2, "(") {
+                        state.functions.insert(member_name(namespace_name, name_at(tokens, at + 1)))
+                    }
+                }
+                lexed.push(LexedSource { file: source.file.clone(), tokens: tokens.clone() })
+            },
+        }
+    }
+    for source in lexed {
+        state.file = source.file.clone()
+        let bindings = Bindings { namespace_name: namespace_of(source.tokens) }
+        walk(mut state, source.tokens, 0, source.tokens.len(), bindings, [], 0)
+        if state.error is .Some(error) { return .Err(error.clone()) }
+    }
+    for pending in state.pending {
+        let path = Set.new<str>()
+        if trace_input(mut state.styles, state.calls, pending.origin, pending.scopes, pending.diagnostic, mut path) is .Some(error) {
+            return .Err(error.clone())
+        }
+    }
+    .Ok(move state.styles)
+}

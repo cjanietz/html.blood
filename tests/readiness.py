@@ -29,11 +29,12 @@ SUITES = {
     "refusals": ("sh tests/http-rejections.sh", 10),
     "htmx": ("sh tests/htmx-http.sh", 16),
     "browser": ("sh tests/htmx-browser.sh test", 5),
-    "examples": ("sh examples/run.sh --all-offline", 71),
+    "examples": ("sh examples/run.sh --all-offline", 74),
+    "tailwind-app": ("sh tests/tailwind-app.sh test", 1),
     "adapter": ("sh tests/reference-http.sh", 1),
     "servers": ("python3 -B tests/example_servers.py", 2),
     "graphql": ("sh examples/run.sh graphql", 1),
-    "links": ("python3 -B tools/doc_checks.py --external", 8),
+    "links": ("python3 -B tools/doc_checks.py --external", 9),
     "stress": ("blood test -k stress", 1),
     "asan": ("blood test --asan", 115),
     "ubsan": ("blood test --ubsan", 115),
@@ -123,7 +124,8 @@ def api():
 
 
 def example_ids(name, log, entries):
-    groups = {"http": "http", "htmx-http": "htmx", "htmx-browser": "browser", "graphql": "graphql"}
+    groups = {"http": "http", "htmx-http": "htmx", "htmx-browser": "browser", "graphql": "graphql",
+              "tailwind-app": "tailwind-app"}
     selected = {}
     for key, entry in entries.items():
         suite = "servers" if entry["mode"] == "serve" else groups.get(entry["group"], "examples")
@@ -156,11 +158,11 @@ def observed(name, log, seeds):
         require(Counter(urls) == Counter(expected) and log.count("External links passed") == 1,
                 "missing or duplicate external URL")
         return len(urls)
-    if name in ("servers", "graphql", "examples", "http", "htmx", "browser"):
+    if name in ("servers", "graphql", "examples", "http", "htmx", "browser", "tailwind-app"):
         ids = example_ids(name, log, json.loads(Path("tools/examples.json").read_text()))
         if name == "graphql":
             executions(log, 3)
-        if name in ("servers", "graphql", "examples"):
+        if name in ("servers", "graphql", "examples", "tailwind-app"):
             return len(ids)
     if name == "install":
         require(log.count("Git homepage verified") == log.count("Git version verified") == 2, "Git homepage or version")
@@ -219,7 +221,7 @@ def invalidate():
 
 def prerequisites(name):
     graph = None
-    if name in ("adapter", "http", "refusals", "htmx", "servers", "browser", "http-bench", "htmx-bench"):
+    if name in ("adapter", "http", "refusals", "htmx", "servers", "browser", "http-bench", "htmx-bench", "tailwind-app"):
         graph = "http"
     elif name == "graphql":
         graph = "graphql"
@@ -287,7 +289,7 @@ def validate(rows, candidate, coverage, reviews, comparisons):
             {k: len(v) for k, v in coverage["evidence"].items()} == COVERAGE and
             len(coverage["security"]) == 11 and len(set(coverage["requires_http_suite"])) == 19 and
             len(coverage["error_cases"]) == len(coverage["boundary_cases"]) == 9 and
-            len(coverage["examples_by_suite"]) == 85 and coverage["package_tests_per_build"] == 115, "incomplete coverage")
+            len(coverage["examples_by_suite"]) == 90 and coverage["package_tests_per_build"] == 115, "incomplete coverage")
     require(reviews["revision"] == candidate["revision"], "wrong review commit")
     require(reviews["tree"] == candidate["tree"] and reviews["critical"] == [] and
             reviews["limitations"], "missing review, stale tree or critical findings")
@@ -347,7 +349,7 @@ def check():
     from doc_checks import report
     documentation = documentation_summary(json.loads(Path("build/documentation.json").read_text()), report(),
         {name: (OUT / (name + ".log")).read_text() for name in
-         ("examples", "http", "htmx", "browser", "graphql", "servers")})
+         ("examples", "http", "htmx", "browser", "graphql", "servers", "tailwind-app")})
     summary = dict(documentation=documentation, identity=candidate, suites=rows, review=review, coverage=coverage, performance=comparisons,
                    unavailable=["line coverage", "branch coverage", "allocation counts"])
     target.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")

@@ -102,6 +102,7 @@
       "docs/security.md",
       "docs/svg.md",
       "docs/tables.md",
+      "docs/tailwind.md",
       "docs/tutorials/first-page.md",
       "examples/README.md",
       "examples/homepage.blood.example",
@@ -2044,6 +2045,72 @@
     ],
     "blocks": []
   },
+  "docs/tailwind-build.md": {
+    "anchors": [
+      "building-a-tailwind-stylesheet-from-blood-sources",
+      "runtime-choices-and-scoped-overrides",
+      "verified-build-example"
+    ],
+    "links": [
+      "../tests/tailwind/emit.blood.example",
+      "../tests/tailwind/project"
+    ],
+    "blocks": [
+      "blood:d6333b4af7cf4441",
+      "blood:122a0ab9cb73412f"
+    ]
+  },
+  "docs/tailwind-coverage.md": {
+    "anchors": [
+      "tailwind-utility-coverage"
+    ],
+    "links": [
+      "../tools/README.md#tailwind-catalog",
+      "../tools/tailwind_catalog.py"
+    ],
+    "blocks": []
+  },
+  "docs/tailwind-css.md": {
+    "anchors": [
+      "generating-a-stylesheet-in-blood"
+    ],
+    "links": [
+      "../examples/tailwind-theme.blood.example"
+    ],
+    "blocks": [
+      "blood:1da0ae6006a91a83"
+    ]
+  },
+  "docs/tailwind-http.md": {
+    "anchors": [
+      "serving-tailwind-css-over-blood-http"
+    ],
+    "links": [
+      "../examples/tailwind-http",
+      "http.md"
+    ],
+    "blocks": [
+      "blood:797c1534bb67d262",
+      "sh:f077f41272fcb666"
+    ]
+  },
+  "docs/tailwind.md": {
+    "anchors": [
+      "styling-html-with-tailwind-utilities"
+    ],
+    "links": [
+      "../examples/tailwind-button-recipe.blood.example",
+      "../examples/tailwind-card.blood.example",
+      "tailwind-build.md",
+      "tailwind-coverage.md",
+      "tailwind-css.md",
+      "tailwind-http.md"
+    ],
+    "blocks": [
+      "blood:89b9e7832c5ba124",
+      "blood:e3bd9e3db34aae8c"
+    ]
+  },
   "docs/troubleshooting.md": {
     "anchors": [
       "diagnose-a-failed-example"
@@ -2142,6 +2209,9 @@
       "../docs/limits.md",
       "../docs/rendering.md",
       "../docs/svg.md",
+      "../docs/tailwind-css.md",
+      "../docs/tailwind-http.md",
+      "../docs/tailwind.md",
       "../docs/tutorials/first-component.md",
       "accessible-form.blood.example",
       "accessible-navigation.blood.example",
@@ -2224,6 +2294,11 @@
       "svg-progress.blood.example",
       "svg-resources.blood.example",
       "table.blood.example",
+      "tailwind-button-recipe.blood.example",
+      "tailwind-card.blood.example",
+      "tailwind-http/page.blood.example",
+      "tailwind-http/server.blood.example",
+      "tailwind-theme.blood.example",
       "typography.blood.example",
       "upload-form.blood.example",
       "validation-errors.blood.example",
@@ -2239,17 +2314,21 @@
       "htmx-2011",
       "inline-svg-reference",
       "custom-fields",
-      "evidence-and-refresh"
+      "evidence-and-refresh",
+      "tailwind-catalog"
     ],
     "links": [
       "../custom_elements.blood",
       "../custom_reference.blood",
       "../docs/conformance.md",
       "../docs/svg.md#parser-evidence",
+      "../docs/tailwind-coverage.md",
+      "../tailwind/NOTICE",
       "form-reference.json",
       "html-names.txt",
       "htmx-reference.json",
       "https://github.com/bigskysoftware/htmx/tree/fa978b24e75fb03c137bf2cdae4fef0e711cf8a1",
+      "https://github.com/tailwindlabs/tailwindcss/blob/v4.1.18/packages/tailwindcss/theme.css",
       "https://html.spec.whatwg.org/multipage/indices.html#elements-3",
       "https://html.spec.whatwg.org/multipage/input.html",
       "svg-namespaces.mjs",
@@ -2259,7 +2338,8 @@
     "blocks": [
       "sh:3045d206c7f6c9b0",
       "sh:61adf713878fe48e",
-      "sh:a76e07bdc1abd824"
+      "sh:a76e07bdc1abd824",
+      "sh:718fb3449c767eb6"
     ]
   }
 }

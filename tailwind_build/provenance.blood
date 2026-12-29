@@ -1,0 +1,194 @@
+namespace tw_build
+
+priv struct StyleOrigin {
+    function: str,
+    position: u64,
+}
+
+priv struct ScopeInput {
+    origin: StyleOrigin,
+    scopes: Vec<tw.Modifier>,
+    diagnostic: ScanError,
+}
+
+priv struct StyleCall {
+    function: str,
+    file: str,
+    args: Vec<ScopedArgument>,
+}
+
+priv struct ScopedArgument {
+    candidates: Vec<tw.Style> = [],
+    forwarded: Option<StyleOrigin> = .None,
+    location: Token,
+    resolved: bool = false,
+}
+
+priv fn scoped_hint() -> str {
+    "Pass a literal Style or select from a finite tw.safelist([...]) at the call site."
+}
+
+priv fn member_name(namespace_name: str, name: str) -> str {
+    if namespace_name.is_empty() { name.clone() } else { "$namespace_name.$name" }
+}
+
+priv fn qualified_end(tokens: [Token], from: u64, end: u64) -> u64 {
+    let at = from + 1
+    while at + 1 < end && symbol(tokens, at, ".") && name_at(tokens, at + 1) != "" { at += 2 }
+    at
+}
+
+priv fn qualified_name(tokens: [Token], from: u64, end: u64) -> str {
+    let name = ""
+    for i in from..end { name.push(tokens[i].text) }
+    move name
+}
+
+priv fn namespace_of(tokens: [Token]) -> str {
+    for at in 0..tokens.len() {
+        if word(tokens, at, "namespace") && name_at(tokens, at + 1) != "" {
+            return qualified_name(tokens, at + 1, qualified_end(tokens, at + 1, tokens.len()))
+        }
+    }
+    ""
+}
+
+priv fn function_bindings(tokens: [Token], start: u64, end: u64, parent: Bindings) -> Bindings {
+    let local = parent.clone()
+    local.parameters.clear()
+    local.function = member_name(parent.namespace_name, name_at(tokens, start))
+    let arguments = arg_ranges(tokens, start + 2, end)
+    for position in 0..arguments.len() {
+        let span = arguments[position]
+        let at = if word(tokens, span.start, "move") || word(tokens, span.start, "mut") { span.start + 1 } else { span.start }
+        if name_at(tokens, at) != "" && symbol(tokens, at + 1, ":") && word(tokens, at + 2, "tw") &&
+            symbol(tokens, at + 3, ".") && word(tokens, at + 4, "Style") {
+            let name = name_at(tokens, at)
+            local.styles.insert(name.clone())
+            local.parameters.insert(move name, position)
+        }
+    }
+    move local
+}
+
+priv fn body_start(tokens: [Token], from: u64, end: u64) -> u64 {
+    let at = from
+    while at < end {
+        if word(tokens, at, "fn") || word(tokens, at, "namespace") { return end }
+        if symbol(tokens, at, "{") {
+            if at > from && (word(tokens, at - 1, "needs") || word(tokens, at - 1, "fails")) {
+                at = group_end(tokens, at, end) + 1
+                continue
+            }
+            return at
+        }
+        at += 1
+    }
+    end
+}
+
+priv fn safelist_start(tokens: [Token], from: u64) -> bool {
+    word(tokens, from, "tw") && symbol(tokens, from + 1, ".") && word(tokens, from + 2, "safelist") &&
+    symbol(tokens, from + 3, "(") && symbol(tokens, from + 4, "[")
+}
+
+priv fn style_input(tokens: [Token], from: u64, end: u64, bindings: Bindings, depth: u64) -> ScopedArgument {
+    let value = ScopedArgument { location: tokens[from].clone() }
+    if depth > 64 { return move value }
+    if from + 1 == end && tokens[from].kind == .Word {
+        let name = tokens[from].text
+        if bindings.parameters.lookup(name) is .Some(position) {
+            value.forwarded = .Some(StyleOrigin { function: bindings.function.clone(), position })
+            return move value
+        }
+        if bindings.initializers.get_view(name) is .Some(local) {
+            return style_input(local.view_of(), 0, local.len(), bindings, depth + 1)
+        }
+    }
+    let start = style_start(tokens, from)
+    let isolated = ScanState { file: "", tracing: true }
+    if start > from {
+        let finish = style_chain(mut isolated, tokens, start, end, bindings, [], depth + 1)
+        if finish != end || isolated.error is .Some(_) || !isolated.pending.is_empty() { return move value }
+    } else if safelist_start(tokens, from) {
+        let list_end = group_end(tokens, from + 4, end)
+        let call_end = group_end(tokens, from + 3, end)
+        if list_end + 1 != call_end || call_end + 1 >= end || !symbol(tokens, call_end + 1, "[") ||
+            group_end(tokens, call_end + 1, end) != end - 1 { return move value }
+        let choices = arg_ranges(tokens, from + 5, list_end)
+        if choices.is_empty() { return move value }
+        for choice in choices {
+            let item = style_input(tokens, choice.start, choice.end, bindings, depth + 1)
+            if !item.resolved { return move value }
+            for style in item.candidates { isolated.styles.push(style.clone()) }
+        }
+    } else { return move value }
+    value.candidates = move isolated.styles
+    value.resolved = true
+    move value
+}
+
+priv fn save_call(mut scan: ScanState, tokens: [Token], from: u64, end: u64, bindings: Bindings) {
+    if scan.tracing || (from > 0 && symbol(tokens, from - 1, ".")) { return }
+    let opener = qualified_end(tokens, from, end)
+    if opener >= end || !symbol(tokens, opener, "(") { return }
+    let name = qualified_name(tokens, from, opener)
+    let function = if opener == from + 1 { member_name(bindings.namespace_name, name) } else { move name }
+    if !scan.functions.contains(function) { return }
+    let close = group_end(tokens, opener, end)
+    if close == end { return }
+    let args: Vec<ScopedArgument> = []
+    for span in arg_ranges(tokens, opener + 1, close) {
+        if span.start < span.end { args.push(style_input(tokens, span.start, span.end, bindings, 0)) }
+    }
+    scan.calls.push(StyleCall { function: move function, file: scan.file.clone(), args: move args })
+}
+
+priv fn collect_scoped_merge(mut scan: ScanState, tokens: [Token], span: TokenRange, method: str,
+                             bindings: Bindings, scopes: [tw.Modifier]) {
+    if span.start >= span.end { return }
+    let input = style_input(tokens, span.start, span.end, bindings, 0)
+    if input.resolved {
+        for style in input.candidates { scan.styles.push(scoped_style(style.clone(), scopes, 0)) }
+    } else if input.forwarded is .Some(origin) {
+        let token = tokens[span.start]
+        scan.pending.push(ScopeInput {
+            origin: origin.clone(),
+            scopes: std.slice.to_vec(scopes),
+            diagnostic: ScanError {
+                file: scan.file.clone(), line: token.line, column: token.column, method: method.clone(),
+                argument: token.text.clone(), hint: scoped_hint(),
+            },
+        })
+    } else {
+        let token = tokens[span.start]
+        scan_error(mut scan, token, method, token.text, scoped_hint())
+    }
+}
+
+priv fn trace_input(mut styles: Vec<tw.Style>, calls: [StyleCall], origin: StyleOrigin, scopes: [tw.Modifier],
+                    fallback: ScanError, mut path: Set<str>) -> Option<ScanError> {
+    let key = "${origin.function}:${origin.position}"
+    if path.contains(key) { return .Some(fallback.clone()) }
+    path.insert(key.clone())
+    let found = false
+    for call in calls {
+        if call.function != origin.function { continue }
+        found = true
+        if origin.position >= call.args.len() { return .Some(fallback.clone()) }
+        let input = call.args[origin.position]
+        let point = ScanError {
+            file: call.file.clone(), line: input.location.line, column: input.location.column,
+            method: fallback.method.clone(), argument: input.location.text.clone(), hint: scoped_hint(),
+        }
+        if input.resolved {
+            for style in input.candidates { styles.push(scoped_style(style.clone(), scopes, 0)) }
+        } else if input.forwarded is .Some(next) {
+            if trace_input(mut styles, calls, next, scopes, point, mut path) is .Some(error) {
+                return .Some(error.clone())
+            }
+        } else { return .Some(move point) }
+    }
+    path.remove(key)
+    if found { .None } else { .Some(fallback.clone()) }
+}

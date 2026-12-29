@@ -1,0 +1,6 @@
+namespace client
+
+test "tailwind probe chain" {
+    let style = tw.s().add("flex ").add("p-4")
+    assert style.value() == "flex p-4"
+}

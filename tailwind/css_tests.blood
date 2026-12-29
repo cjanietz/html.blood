@@ -1,0 +1,67 @@
+namespace tw
+
+test "Tailwind CSS deterministic cascade and escaping" {
+    let basic = s().p(.S4).px(.S6)
+    let variants = s().md { move t => t.p(.S6).hover { move t => t.bg_alpha(.Sky, ._600, ._75) } }
+        .sm { move t => t.p(.S4) }.xl2 { move t => t.w_arb("calc(100% - 2rem)") }
+    let .Ok(first) = StyleSheet.new().preflight(false).add(variants).add(basic).render_css() else { assert false; return }
+    let .Ok(second) = StyleSheet.new().preflight(false).add(basic).add(variants).render_css() else { assert false; return }
+    assert first.text() == second.text()
+    assert first.text().starts_with("@layer theme, base, components, utilities;\n")
+    assert !first.text().contains("@layer base {")
+    assert first.text().contains(".md\\:hover\\:bg-sky-600\\/75:hover")
+    assert first.text().contains(".\\32 xl\\:w-\\[calc\\(100\\%_-_2rem\\)\\]")
+    assert first.text().contains("color-mix(in oklab, var(--color-sky-600) 75%, transparent)")
+    assert (first.text().find(".p-4") ?? 999) < (first.text().find(".px-6") ?? 0)
+    assert (first.text().find("(width >= 40rem)") ?? 999) < (first.text().find("(width >= 48rem)") ?? 0)
+    assert !first.text().contains("--color-sky-500")
+}
+
+test "Tailwind CSS modifiers and minified options" {
+    let variants = s().dark { move t => t.bg(.Slate, ._900) }
+        .on(.ContainerMd) { move t => t.flex() }
+        .on(.ContainerSm) { move t => t.grid() }
+        .on(.GroupHover) { move t => t.font(.Bold) }
+        .on(.PeerChecked) { move t => t.underline() }
+        .on(.Data { key: "state", value: .Some("open") }) { move t => t.opacity(._100) }
+        .on(.AriaExpanded) { move t => t.block() }
+        .before { move t => t.bg(.White) }
+    let .Ok(css) = StyleSheet.new().dark_mode(.Media).minify(true).add(variants).render_css() else { assert false; return }
+    assert css.text().contains("@layer base{")
+    assert css.text().contains("@media (prefers-color-scheme: dark){")
+    assert (css.text().find("@container (width >= 24rem)") ?? 999) < (css.text().find("@container (width >= 28rem)") ?? 0)
+    assert css.text().contains(":is(:where(.group):hover *)") && css.text().contains(":is(:where(.peer):checked ~ *)")
+    assert css.text().contains("[data-state=\"open\"]") && css.text().contains("[aria-expanded=\"true\"]")
+    assert css.text().contains("::before{content:")
+    assert !css.text().contains("\n")
+}
+
+test "Tailwind CSS validates and resolves active tokens" {
+    let style = s().bg_token("brand").font_token("body").shadow_token("panel")
+    let theme = Theme.default().color("brand", "#abc").font("body", "'Work Sans', sans-serif")
+        .shadow("panel", "0 2px 6px rgb(0 0 0 / 20%)").color("unused", "#def")
+    let .Ok(css) = StyleSheet.new().theme(move theme).add(style).minify(true).render_css() else { assert false; return }
+    assert css.text().contains("--color-brand: #abc") && css.text().contains("var(--color-brand)")
+    assert css.text().contains("'Work Sans',sans-serif") && css.text().contains("var(--shadow-panel)")
+    assert !css.text().contains("--color-unused")
+    assert StyleSheet.new().add(style).render_css() is .Err(.UndefinedToken)
+    assert StyleSheet.new().add(s().p_arb(";")).render_css() is .Err(.InvalidLength)
+}
+
+// NIST SHA-256 examples, one-block and two-block messages.
+// https://csrc.nist.gov/csrc/media/projects/cryptographic-standards-and-guidelines/documents/examples/sha256.pdf
+test "Tailwind fingerprints match NIST SHA256 vectors" {
+    let single = css_from_text("abc")
+    assert single.hash() == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    assert single.integrity() == "sha256-ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0="
+    let double = css_from_text("abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq")
+    assert double.hash() == "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
+}
+
+test "Tailwind CSS fingerprint uses the delivered bytes" {
+    let .Ok(css) = StyleSheet.new().preflight(false).minify(true).add(s().p(.S4)).render_css() else { assert false; return }
+    assert css.hash() == "70eaa00b93298aeb014d389620b414c2e45d85e952c8694529b7851f0b99ffad"
+    assert css.integrity() == "sha256-cOqgC5MpiusBTTiWILQUwuRdhelSyGlFKbeFHwuZ/60="
+    let .Ok(pretty) = StyleSheet.new().preflight(false).add(s().p(.S4)).render_css() else { assert false; return }
+    assert pretty.hash() != css.hash()
+}

@@ -26,6 +26,10 @@ BLOCKS = {
     "docs/limits.md": ["examples/recipes"],
     "docs/rendering.md": ["examples/recipes"],
     "docs/svg.md": ["examples/recipes"],
+    "docs/tailwind.md": [None, None],
+    "docs/tailwind-build.md": [None, None],
+    "docs/tailwind-css.md": [None],
+    "docs/tailwind-http.md": [None],
 }
 
 

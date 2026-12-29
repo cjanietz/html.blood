@@ -1,0 +1,18 @@
+namespace client
+
+test "Tailwind example theme" {
+    let theme = tw.Theme.default().color("brand", "oklch(0.62 0.21 259)")
+        .spacing("gutter", "1.25rem").radius("panel", "0.75rem")
+    let panel = tw.s().bg_token("brand").p_token("gutter").rounded_token("panel")
+    let sheet = tw.StyleSheet.new().theme(move theme).preflight(false).minify(true)
+        .add(panel).add_all(tw.safelist([tw.s().flex(), tw.s().hidden()]))
+    let .Ok(css) = sheet.render_css() else { assert false; return }
+    assert css.text().contains("--color-brand: oklch(0.62 0.21 259)")
+    assert css.text().contains(".bg-brand{background-color: var(--color-brand);}")
+    assert css.text().contains(".p-gutter{padding: var(--spacing-gutter);}")
+    assert css.text().contains(".rounded-panel{border-radius: var(--radius-panel);}")
+    assert css.text().contains(".hidden{display: none;}")
+    assert css.hash().len() == 64 && css.integrity().starts_with("sha256-")
+    let html = html_dsl.fragment { h => h.p("Brand panel", panel.attrs()) }
+    assert html is .Ok(content) && content.read() == "<p class=\"bg-brand p-gutter rounded-panel\">Brand panel</p>"
+}

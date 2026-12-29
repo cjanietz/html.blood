@@ -117,6 +117,10 @@ def verify(log):
             suite = "http"
         elif key.startswith("htmx-application/") or key == "htmx-events":
             suite = "htmx"
+        elif key.startswith("tailwind-http/"):
+            suite = "tailwind-app"
+        elif key.startswith("tailwind-"):
+            suite = "tailwind"
         elif key in ("basic", "rendering", "fragments", "errors"):
             suite = "core"
         else:
@@ -126,7 +130,7 @@ def verify(log):
             require(labels and all(label + " passed" in passed for label in labels), f"Missing example {key}")
             suite = "core"
         examples[key] = suite
-    require(len(examples) == 85, "Review example inventory")
+    require(len(examples) == 90, "Review example inventory")
     controls = {"client_passes": len(re.findall(r"^.* passed$", log, re.M)),
                 "rejections": len(re.findall(r"^.* rejected", log, re.M))}
     require(controls == {"client_passes": 114, "rejections": 164}, f"Incorrect client counts {controls}")

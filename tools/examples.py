@@ -21,12 +21,13 @@ PREP = {
     "browser": "sh tests/http.sh fetch && sh tests/htmx-browser.sh fetch",
     "graphql": "sh tests/graphql.sh fetch",
 }
-GROUPS = "dsl elements attributes components forms htmx svg extensions rendering limits stories".split()
+GROUPS = "dsl elements attributes components forms htmx svg extensions rendering limits stories tailwind".split()
 SCRIPTS = {g: g + "-consumer" for g in GROUPS}
 SCRIPTS.update(
     {
         "basic": "consumer",
         "http": "http",
+        "tailwind-app": "tailwind-app",
         "htmx-http": "htmx-http",
         "htmx-browser": "htmx-browser",
         "graphql": "graphql",
@@ -53,6 +54,7 @@ def check(entries, root=ROOT):
         require(g in SCRIPTS and re.fullmatch("[a-z0-9-]+", key), key)
         tier = {
             "http": "http",
+            "tailwind-app": "http",
             "htmx-http": "http",
             "htmx-browser": "browser",
             "graphql": "graphql",

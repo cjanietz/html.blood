@@ -1,0 +1,30 @@
+namespace tw
+
+test "Tailwind theme validates each token family" {
+    let custom = Theme.default().color("brand", "oklch(0.65 0.1 260)").spacing("gutter", "2rem")
+        .font("body", "'Work Sans', sans-serif").radius("panel", "0.5rem")
+        .shadow("popover", "0 2px 6px rgb(0 0 0 / 20%)")
+    assert custom.error is .None
+    assert theme_value(custom, "color-brand") is .Some(v) && v == "oklch(0.65 0.1 260)"
+    assert theme_value(custom, "spacing-gutter") is .Some(v) && v == "2rem"
+    assert theme_value(custom, "font-body") is .Some(v) && v == "'Work Sans', sans-serif"
+    assert theme_value(custom, "radius-panel") is .Some(v) && v == "0.5rem"
+    assert theme_value(custom, "shadow-popover") is .Some(v) && v == "0 2px 6px rgb(0 0 0 / 20%)"
+    assert theme_value(custom, "color-sky-600") is .Some(_)
+    assert Theme.default().color("", "red").error is .Some(.InvalidTokenName)
+    assert Theme.default().spacing("gutter", "red").error is .Some(.InvalidTokenValue)
+    assert Theme.default().font("body", "'bad font").error is .Some(.InvalidTokenValue)
+    assert Theme.default().radius("panel", "calc(1px").error is .Some(.InvalidTokenValue)
+    assert Theme.default().shadow("popover", "0 2px; ").error is .Some(.InvalidTokenValue)
+}
+
+test "Tailwind stylesheet retains rules and first error" {
+    let settings = StyleSheet.new().add(s().p(.S2)).add_all([s().p(.S4), s().p(.S2)])
+        .preflight(false).dark_mode(.Media).minify(true)
+    assert settings.rules.len() == 2 && !settings.reset && settings.dark == .Media && settings.compact
+    let bad_theme = Theme.default().color("bad;", "red").spacing("name", "{}")
+    let sheet = settings.theme(move bad_theme).add(s().bg_hex("bad")).theme(Theme.default())
+    assert sheet.error is .Some(.InvalidTokenName)
+    let variant = StyleSheet.new().add(s().w_arb("bad")).theme(Theme.default().color("x", ";"))
+    assert variant.error is .Some(.InvalidLength)
+}

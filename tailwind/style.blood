@@ -1,0 +1,137 @@
+namespace tw
+
+@derive(Copy, Eq)
+pub enum CssError {
+    InvalidLength,
+    InvalidHexColor,
+    InvalidColor,
+    InvalidGrid,
+    InvalidTokenName,
+    InvalidTokenValue,
+    InvalidDataVariant,
+    UndefinedToken,
+}
+
+priv struct RuleEntry {
+    modifiers: Vec<Modifier> = [],
+    slot: ConflictSlot,
+    utility: str,
+    declarations: str,
+    selector: str,
+}
+
+pub struct Style {
+    priv rules: Vec<RuleEntry> = [],
+    priv error: Option<CssError> = .None,
+}
+
+pub fn Style.new() -> Style { Style {} }
+
+pub fn s() -> Style { Style.new() }
+
+priv fn reject_style(move style: Style, error: CssError) -> Style {
+    if style.error is .None { style.error = .Some(error) }
+    move style
+}
+
+priv fn insert_rule(mut style: Style, move rule: RuleEntry) {
+    // Preserve insertion order among the rules the override leaves in place.
+    let retained: Vec<RuleEntry> = []
+    let existing = std.mem.take(mut style.rules)
+    for previous in move existing {
+        if previous.modifiers != rule.modifiers ||
+            (!replaces(rule.slot, previous.slot) && previous.utility != rule.utility) {
+            retained.push(move previous)
+        }
+    }
+    retained.push(move rule)
+    style.rules = move retained
+}
+
+priv fn append_rule(move style: Style, slot: ConflictSlot, name: str, declarations: str, selector: str) -> Style {
+    if style.error is .None {
+        insert_rule(mut style, RuleEntry {
+            slot,
+            utility: name.clone(),
+            declarations: declarations.clone(),
+            selector: selector.clone(),
+        })
+    }
+    move style
+}
+
+pub fn Style.merge(move style: Style, extra: Style) -> Style {
+    if style.error is .Some(_) { return move style }
+    if extra.error is .Some(error) { return reject_style(move style, error) }
+    for rule in extra.rules {
+        insert_rule(mut style, rule.clone())
+    }
+    move style
+}
+
+pub fn merge(move base: Style, extra: Style) -> Style { base.merge(extra) }
+
+pub fn Style.on(move style: Style, move modifier: Modifier, body: (move Style) -> Style) -> Style {
+    if style.error is .Some(_) { return move style }
+    if modifier is .Data { key, value } && !valid_data_variant(key, value) {
+        return reject_style(move style, .InvalidDataVariant)
+    }
+    let scoped = body(move s())
+    if scoped.error is .Some(error) { return reject_style(move style, error) }
+    for rule in move scoped.rules {
+        let modifiers: Vec<Modifier> = [modifier.clone()]
+        for inner in move rule.modifiers { modifiers.push(move inner) }
+        rule.modifiers = move modifiers
+        insert_rule(mut style, move rule)
+    }
+    move style
+}
+
+priv fn prefix(modifier: Modifier) -> str {
+    if modifier is .Data { key, value } {
+        if value is .Some(expected) { return "data-[$key=$expected]" }
+        return "data-$key"
+    }
+    modifier_spec(modifier).prefix
+}
+
+priv fn rule_class(rule: RuleEntry) -> str {
+    let name = ""
+    for modifier in rule.modifiers {
+        name.push(prefix(modifier))
+        name.push(":")
+    }
+    name.push(rule.utility)
+    move name
+}
+
+priv fn joined_classes(style: Style) -> str {
+    let entries = ""
+    for rule in style.rules {
+        if !entries.is_empty() { entries.push(" ") }
+        entries.push(rule_class(rule))
+    }
+    move entries
+}
+
+pub fn Style.when(move style: Style, condition: bool, body: (move Style) -> Style) -> Style {
+    if !condition || style.error is .Some(_) { return move style }
+    style.merge(body(move s()))
+}
+
+pub fn Style.when_style(move style: Style, condition: bool, extra: Style) -> Style {
+    if condition { return style.merge(extra) }
+    move style
+}
+
+// A marker for the source scanner that also works with in-memory collection.
+pub fn safelist(styles: [Style]) -> Vec<Style> {
+    let list = Vec.with_capacity<Style>(styles.len())
+    for style in styles { list.push(style.clone()) }
+    move list
+}
+
+pub fn Style.class_str(style: Style) -> str {
+    if style.error is .Some(_) { return "\x00" }
+    joined_classes(style)
+}

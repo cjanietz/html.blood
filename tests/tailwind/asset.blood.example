@@ -1,0 +1,7 @@
+namespace client
+
+test "Tailwind generated asset module" {
+    let asset = stylesheet_asset()
+    assert asset.hash is .Some(hash) && asset.href == "/assets/app.$hash.css"
+    assert asset.integrity is .Some(value) && value.starts_with("sha256-")
+}

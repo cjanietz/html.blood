@@ -1185,6 +1185,68 @@
     ],
     "tier": "offline"
   },
+  "tailwind-button-recipe": {
+    "assertions": {
+      "Tailwind example recipe": 1
+    },
+    "expect": [
+      "Tailwind example recipe"
+    ],
+    "group": "tailwind",
+    "guide": "tailwind",
+    "mode": "check",
+    "selector": "recipe",
+    "sources": [
+      "tailwind-button-recipe"
+    ],
+    "tier": "offline"
+  },
+  "tailwind-card": {
+    "assertions": {
+      "Tailwind example card": 1
+    },
+    "expect": [
+      "Tailwind example card"
+    ],
+    "group": "tailwind",
+    "guide": "tailwind",
+    "mode": "check",
+    "selector": "card",
+    "sources": [
+      "tailwind-card"
+    ],
+    "tier": "offline"
+  },
+  "tailwind-http": {
+    "expect": [
+      "Tailwind application verified"
+    ],
+    "group": "tailwind-app",
+    "guide": "tailwind-http",
+    "mode": "check",
+    "selector": "test",
+    "sources": [
+      "tailwind-http/page",
+      "tailwind-http/server"
+    ],
+    "tier": "http"
+  },
+  "tailwind-theme": {
+    "assertions": {
+      "Tailwind example theme": 1
+    },
+    "expect": [
+      "Tailwind example theme"
+    ],
+    "group": "tailwind",
+    "guide": "tailwind-css",
+    "mode": "check",
+    "selector": "theme",
+    "sources": [
+      "tailwind-theme"
+    ],
+    "tier": "offline"
+  },
   "tasks": {
     "expect": [
       "Task flow passed, JavaScript=True",

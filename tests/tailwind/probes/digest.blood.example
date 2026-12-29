@@ -1,0 +1,7 @@
+namespace client
+
+test "tailwind probe digest" {
+    let digest = std.crypto.sha256(std.bytes.of_str("abc"))
+    assert digest.len() == 32
+    assert digest[0] == 0xbau8 && digest[31] == 0xadu8
+}

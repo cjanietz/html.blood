@@ -1,0 +1,112 @@
+namespace tw
+
+pub struct Theme {
+    priv tokens: Map<str, str> = Map.new<str, str>(),
+    priv error: Option<CssError> = .None,
+}
+
+pub fn Theme.default() -> Theme { Theme {} }
+
+priv fn theme_register(move theme: Theme, family: str, name: str, value: str, valid: bool) -> Theme {
+    if theme.error is .Some(_) { return move theme }
+    if !valid_token(name) {
+        theme.error = .Some(.InvalidTokenName)
+    } else if !valid {
+        theme.error = .Some(.InvalidTokenValue)
+    } else {
+        theme.tokens.insert("$family-$name", value.clone())
+    }
+    move theme
+}
+
+pub fn Theme.color(move theme: Theme, name: str, value: str) -> Theme {
+    theme_register(move theme, "color", name, value, valid_color(value))
+}
+
+pub fn Theme.spacing(move theme: Theme, name: str, value: str) -> Theme {
+    theme_register(move theme, "spacing", name, value, valid_length(value))
+}
+
+pub fn Theme.font(move theme: Theme, name: str, value: str) -> Theme {
+    theme_register(move theme, "font", name, value, valid_font(value))
+}
+
+pub fn Theme.radius(move theme: Theme, name: str, value: str) -> Theme {
+    theme_register(move theme, "radius", name, value, valid_length(value))
+}
+
+pub fn Theme.shadow(move theme: Theme, name: str, value: str) -> Theme {
+    theme_register(move theme, "shadow", name, value, valid_shadow(value))
+}
+
+priv fn theme_value(theme: Theme, name: str) -> Option<str> {
+    if name == "default-font-family" { return theme_value(theme, "font-sans") }
+    if theme.tokens.get_view(name) is .Some(custom) { return .Some(custom.to_owned()) }
+    default_theme_value(name)
+}
+
+priv fn font_word(c: u8) -> bool {
+    std.text.is_ascii_alpha(c) || std.text.is_ascii_digit(c) || c == '-'
+}
+
+priv fn font_family(mut p: ValueParser) -> bool {
+    spaces(mut p)
+    let quote = next_byte(p)
+    if quote == '\'' || quote == '"' {
+        p.at += 1
+        let start = p.at
+        while font_word(next_byte(p)) || next_byte(p) == ' ' { p.at += 1 }
+        return p.at > start && take_symbol(mut p, quote)
+    }
+    if !std.text.is_ascii_alpha(next_byte(p)) { return false }
+    while font_word(next_byte(p)) || next_byte(p) == ' ' { p.at += 1 }
+    true
+}
+
+priv fn valid_font(value: str) -> bool {
+    if value.is_empty() || value.len() > 512 { return false }
+    let p = ValueParser { text: value.clone() }
+    while font_family(mut p) {
+        spaces(mut p)
+        if p.at == value.len() { return true }
+        if !take_symbol(mut p, ',') { break }
+    }
+    false
+}
+
+priv fn shadow_value(mut p: ValueParser) -> bool {
+    spaces(mut p)
+    let start = p.at
+    if take_name(mut p) == "inset" {
+        if !spaces(mut p) { return false }
+    } else { p.at = start }
+
+    let count = 0u64
+    while count < 4 {
+        let saved = p.at
+        let dim = length_atom(mut p, 0, false)
+        if dim != .Length && dim != .Zero {
+            p.at = saved
+            break
+        }
+        count += 1
+        if !spaces(mut p) { break }
+    }
+    if count < 2 { return false }
+    if p.at == p.text.len() || next_byte(p) == ',' { return true }
+    if p.at == 0 || p.text.byte(p.at - 1) != ' ' { return false }
+    if !color_value(mut p, 0) { return false }
+    spaces(mut p)
+    true
+}
+
+priv fn valid_shadow(value: str) -> bool {
+    if value.is_empty() || value.len() > 512 { return false }
+    if value == "none" { return true }
+    let p = ValueParser { text: value.clone() }
+    while shadow_value(mut p) {
+        if p.at == value.len() { return true }
+        if !take_symbol(mut p, ',') { break }
+    }
+    false
+}

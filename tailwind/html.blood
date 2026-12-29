@@ -1,0 +1,37 @@
+namespace tw
+
+pub fn Style.validate(style: Style) -> Result<str, CssError> {
+    if style.error is .Some(error) { return .Err(error) }
+    .Ok(joined_classes(style))
+}
+
+pub fn Style.attrs(style: Style) -> html_dsl.Attrs {
+    style.apply(html_dsl.Attrs.new())
+}
+
+pub fn Style.apply(style: Style, move attrs: html_dsl.Attrs) -> html_dsl.Attrs {
+    let class_name = style.class_str()
+    if class_name.is_empty() { return move attrs }
+    // html_dsl rejects the NUL class sentinel on an invalid style.
+    attrs.add_class(class_name)
+}
+
+pub struct StylesheetAsset {
+    href: str,
+    hash: Option<str> = .None,
+    integrity: Option<str> = .None,
+    media: Option<str> = .None,
+    crossorigin: Option<html_dsl.CrossOrigin> = .None,
+}
+
+pub fn stylesheet(mut h: html_dsl.Builder, asset: StylesheetAsset) {
+    let crossorigin = asset.crossorigin
+    if crossorigin is .None && asset.integrity is .Some(_) { crossorigin = .Some(.Anonymous) }
+    h.link_resource(.{
+        rel: "stylesheet",
+        href: asset.href.clone(),
+        media: asset.media.clone(),
+        crossorigin,
+        integrity: asset.integrity.clone(),
+    })
+}

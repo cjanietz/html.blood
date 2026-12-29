@@ -1,0 +1,5 @@
+namespace client
+
+fn panel_view() -> tw.Style {
+    panel(tw.s().px(.S6))
+}

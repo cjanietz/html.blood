@@ -1,0 +1,15 @@
+namespace client
+
+pub fn main() {
+    provide { std.sys.Host } {
+        let result = tw_build.build(
+            .{ roots: ["fixture"], preflight: false },
+            .{ directory: "dist", module: .Some(.{ path: "client/asset.blood", namespace_name: "client" }) },
+        )
+        if result is .Ok(output) {
+            assert output.path.ends_with(".css")
+            assert output.asset.hash is .Some(hash) && hash.len() == 64
+            assert output.css.text().contains(".md\\:px-6")
+        } else { assert false }
+    }
+}
