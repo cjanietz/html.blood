@@ -1,5 +1,7 @@
 # html.blood
 
+[![BloodPkg](https://bloodpkg.org/badge/cjanietz/html.blood.svg)](https://bloodpkg.org/pkg/cjanietz/html.blood/)
+
 Render HTML in Blood with a single buffer, automatic escaping and checked
 completion. This source targets `html_dsl` and `html_dsl_http` version `2.0.1`.
 The core runs offline without external dependencies or capability grants.
